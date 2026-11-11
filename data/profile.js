@@ -47,7 +47,7 @@ const PROFILE = {
       glowColor: "rgba(99,102,241,0.3)",
       borderHover: "rgba(99,102,241,0.4)",
       level: 3,
-      tags: [{id: "Self-learning", en: "Self-learning"}, {id: "Dokumentasi", en: "Documentation"}, {id: "Praktik", en: "Practice"}],
+      tags: [{ id: "Self-learning", en: "Self-learning" }, { id: "Dokumentasi", en: "Documentation" }, { id: "Praktik", en: "Practice" }],
       image: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=400&q=80"
     },
     {
@@ -59,7 +59,7 @@ const PROFILE = {
       glowColor: "rgba(20,184,166,0.3)",
       borderHover: "rgba(20,184,166,0.4)",
       level: 3,
-      tags: [{id: "React", en: "React"}, {id: "Node.js", en: "Node.js"}, {id: "FastAPI", en: "FastAPI"}],
+      tags: [{ id: "React", en: "React" }, { id: "Node.js", en: "Node.js" }, { id: "FastAPI", en: "FastAPI" }],
       image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=400&q=80"
     },
     {
@@ -71,7 +71,7 @@ const PROFILE = {
       glowColor: "rgba(244,63,94,0.3)",
       borderHover: "rgba(244,63,94,0.4)",
       level: 3,
-      tags: [{id: "Figma", en: "Figma"}, {id: "Prototyping", en: "Prototyping"}, {id: "UI Design", en: "UI Design"}, {id: "Graphic Design", en: "Graphic Design"}],
+      tags: [{ id: "Figma", en: "Figma" }, { id: "Prototyping", en: "Prototyping" }, { id: "UI Design", en: "UI Design" }, { id: "Graphic Design", en: "Graphic Design" }],
       image: "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=400&q=80"
     },
     {
@@ -83,7 +83,7 @@ const PROFILE = {
       glowColor: "rgba(245,158,11,0.3)",
       borderHover: "rgba(245,158,11,0.4)",
       level: 3,
-      tags: [{id: "Analitis", en: "Analytical"}, {id: "Logika", en: "Logical"}, {id: "Adaptif", en: "Adaptive"}],
+      tags: [{ id: "Analitis", en: "Analytical" }, { id: "Logika", en: "Logical" }, { id: "Adaptif", en: "Adaptive" }],
       image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&q=80"
     },
     {
@@ -95,7 +95,7 @@ const PROFILE = {
       glowColor: "rgba(16,185,129,0.3)",
       borderHover: "rgba(16,185,129,0.4)",
       level: 3,
-      tags: [{id: "Ms. Word", en: "Ms. Word"}, {id: "Ms. Excel", en: "Ms. Excel"}, {id: "Google Docs", en: "Google Docs"}, {id: "Sheets", en: "Sheets"}],
+      tags: [{ id: "Ms. Word", en: "Ms. Word" }, { id: "Ms. Excel", en: "Ms. Excel" }, { id: "Google Docs", en: "Google Docs" }, { id: "Sheets", en: "Sheets" }],
       image: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=600&q=80"
     },
     {
@@ -143,7 +143,7 @@ const PROFILE = {
       glowColor: "rgba(217,70,239,0.3)",
       borderHover: "rgba(217,70,239,0.4)",
       level: 3,
-      tags: [{id: "ChatGPT", en: "ChatGPT"}, {id: "Claude", en: "Claude"}, {id: "Copilot", en: "Copilot"}],
+      tags: [{ id: "ChatGPT", en: "ChatGPT" }, { id: "Claude", en: "Claude" }, { id: "Copilot", en: "Copilot" }],
       image: "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=400&q=80"
     }
   ],
@@ -711,14 +711,14 @@ const PROJECTS = [
     title: { id: "Certificate Design: Ruang Aksara", en: "Certificate Design: Ruang Aksara" },
     category: "ui",
     tags: ["Canva", "Certificate Design", "Typography", "Visual Layout"],
-    desc: { 
-      id: "Merancang desain sertifikat penghargaan resmi untuk pemenang Juara 1 Lomba Kaligrafi pada acara pameran seni 'RUANG AKSARA' yang diselenggarakan oleh JQHIAC Divisi Kaligrafi UNU Yogyakarta. Desain ini mengedepankan tata letak formal yang elegan, perpaduan tipografi serif klasik untuk memberikan kesan prestise, serta hierarki visual yang menonjolkan nama penerima penghargaan.", 
-      en: "Designed the official award certificate for the 1st Place winner of the Calligraphy Competition at the 'RUANG AKSARA' art exhibition organized by JQHIAC Calligraphy Division UNU Yogyakarta. The design emphasizes an elegant formal layout, a blend of classic serif typography to give a prestigious impression, and a visual hierarchy that highlights the award recipient's name." 
+    desc: {
+      id: "Merancang desain sertifikat penghargaan resmi untuk pemenang Juara 1 Lomba Kaligrafi pada acara pameran seni 'RUANG AKSARA' yang diselenggarakan oleh JQHIAC Divisi Kaligrafi UNU Yogyakarta. Desain ini mengedepankan tata letak formal yang elegan, perpaduan tipografi serif klasik untuk memberikan kesan prestise, serta hierarki visual yang menonjolkan nama penerima penghargaan.",
+      en: "Designed the official award certificate for the 1st Place winner of the Calligraphy Competition at the 'RUANG AKSARA' art exhibition organized by JQHIAC Calligraphy Division UNU Yogyakarta. The design emphasizes an elegant formal layout, a blend of classic serif typography to give a prestigious impression, and a visual hierarchy that highlights the award recipient's name."
     },
     features: [
-      { id: "Desain Sertifikat Formal", en: "Formal Certificate Design" }, 
-      { id: "Tipografi & Hierarki Visual", en: "Typography & Visual Hierarchy" }, 
-      { id: "Konsistensi Identitas Acara", en: "Event Identity Consistency" }, 
+      { id: "Desain Sertifikat Formal", en: "Formal Certificate Design" },
+      { id: "Tipografi & Hierarki Visual", en: "Typography & Visual Hierarchy" },
+      { id: "Konsistensi Identitas Acara", en: "Event Identity Consistency" },
       { id: "Tata Letak Simetris", en: "Symmetrical Layout" }
     ],
     demo: "",
@@ -733,14 +733,14 @@ const PROJECTS = [
     title: { id: "Visual Infographic: Struktur Kepengurusan", en: "Visual Infographic: Organizational Structure" },
     category: "ui",
     tags: ["Canva", "Graphic Design", "Infographic", "Scrapbook Aesthetic"],
-    desc: { 
-      id: "Merancang desain spanduk/infografis Struktur Organisasi Pengurus JQH Kaligrafi UNU Yogyakarta periode 2025/2026. Desain ini menggunakan gaya 'Scrapbook Modern' yang mengkombinasikan foto monokrom, stiker selotip (*tape stickers*), bingkai lengkung (*arch frame*), serta aksen warna kontras bergaya *brush typography* untuk label jabatan, menciptakan visual kepengurusan yang segar, dinamis, dan artistik.", 
-      en: "Designed an organizational structure banner/infographic for the JQH Calligraphy Division of UNU Yogyakarta (2025/2026 period). The design utilizes a 'Modern Scrapbook' aesthetic, combining monochrome photos, tape stickers, arch frames, and high-contrast brush typography accents for role labels, resulting in a fresh, dynamic, and artistic visual representation of the team." 
+    desc: {
+      id: "Merancang desain spanduk/infografis Struktur Organisasi Pengurus JQH Kaligrafi UNU Yogyakarta periode 2025/2026. Desain ini menggunakan gaya 'Scrapbook Modern' yang mengkombinasikan foto monokrom, stiker selotip (*tape stickers*), bingkai lengkung (*arch frame*), serta aksen warna kontras bergaya *brush typography* untuk label jabatan, menciptakan visual kepengurusan yang segar, dinamis, dan artistik.",
+      en: "Designed an organizational structure banner/infographic for the JQH Calligraphy Division of UNU Yogyakarta (2025/2026 period). The design utilizes a 'Modern Scrapbook' aesthetic, combining monochrome photos, tape stickers, arch frames, and high-contrast brush typography accents for role labels, resulting in a fresh, dynamic, and artistic visual representation of the team."
     },
     features: [
-      { id: "Tema Scrapbook Modern", en: "Modern Scrapbook Aesthetic" }, 
-      { id: "Tata Letak Kolase", en: "Collage Layout Design" }, 
-      { id: "Efek Foto Monokrom", en: "Monochrome Photo Effects" }, 
+      { id: "Tema Scrapbook Modern", en: "Modern Scrapbook Aesthetic" },
+      { id: "Tata Letak Kolase", en: "Collage Layout Design" },
+      { id: "Efek Foto Monokrom", en: "Monochrome Photo Effects" },
       { id: "Hierarki Tipografi Kontras", en: "High-Contrast Typography" }
     ],
     demo: "",
@@ -755,14 +755,14 @@ const PROJECTS = [
     title: { id: "Event Poster: Ruang Aksara Exhibition", en: "Event Poster: Ruang Aksara Exhibition" },
     category: "ui",
     tags: ["Canva", "Poster Design", "Event Promotion", "Information Design"],
-    desc: { 
-      id: "Merancang poster pamflet interaktif untuk mempromosikan Pameran Seni & Lomba Kaligrafi 'RUANG AKSARA'. Menggunakan estetika modern-klasik dengan palet warna cokelat hangat dan aksen emas. Poster ini berfungsi sebagai pusat informasi komprehensif yang menampilkan jadwal acara, hadiah kompetisi, dan denah empat zona pameran (Lorong Waktu, Galeri Kompetisi, Eksibisi Karya, dan Papan Ekspresi) dengan tata letak visual yang terstruktur rapi dan mudah dibaca.", 
-      en: "Designed an interactive event poster/flyer to promote the 'RUANG AKSARA' Art Exhibition and Calligraphy Competition. Utilizing a modern-classic aesthetic with warm chocolate palettes and golden accents. The poster acts as a comprehensive information hub displaying event schedules, competition prizes, and a floor plan of four exhibition zones (Time Tunnel, Competition Gallery, Main Exhibition, and Expression Board) with a highly structured and legible visual layout." 
+    desc: {
+      id: "Merancang poster pamflet interaktif untuk mempromosikan Pameran Seni & Lomba Kaligrafi 'RUANG AKSARA'. Menggunakan estetika modern-klasik dengan palet warna cokelat hangat dan aksen emas. Poster ini berfungsi sebagai pusat informasi komprehensif yang menampilkan jadwal acara, hadiah kompetisi, dan denah empat zona pameran (Lorong Waktu, Galeri Kompetisi, Eksibisi Karya, dan Papan Ekspresi) dengan tata letak visual yang terstruktur rapi dan mudah dibaca.",
+      en: "Designed an interactive event poster/flyer to promote the 'RUANG AKSARA' Art Exhibition and Calligraphy Competition. Utilizing a modern-classic aesthetic with warm chocolate palettes and golden accents. The poster acts as a comprehensive information hub displaying event schedules, competition prizes, and a floor plan of four exhibition zones (Time Tunnel, Competition Gallery, Main Exhibition, and Expression Board) with a highly structured and legible visual layout."
     },
     features: [
-      { id: "Desain Promosi Acara", en: "Event Promotion Design" }, 
-      { id: "Tata Letak Grid Terstruktur", en: "Structured Grid Layout" }, 
-      { id: "Estetika Modern-Klasik Islami", en: "Modern-Classic Islamic Aesthetic" }, 
+      { id: "Desain Promosi Acara", en: "Event Promotion Design" },
+      { id: "Tata Letak Grid Terstruktur", en: "Structured Grid Layout" },
+      { id: "Estetika Modern-Klasik Islami", en: "Modern-Classic Islamic Aesthetic" },
       { id: "Desain Informasi Kompleks", en: "Complex Information Design" }
     ],
     demo: "",
