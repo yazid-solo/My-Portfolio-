@@ -560,6 +560,28 @@ const PROFILE = {
  */
 const PROJECTS = [
   {
+    id: 15,
+    title: "CatatResik",
+    category: "web",
+    tags: ["Next.js", "TypeScript", "Tailwind CSS", "FastAPI", "Supabase", "Gemini AI"],
+    desc: {
+      id: "Membangun aplikasi web PWA mobile-first untuk pembukuan UMKM laundry berbasis AI multimodal bersama Tim TechVibe pada Jogja AI Innovation Sprint 2026. Menggunakan Next.js, FastAPI, Supabase (PostgreSQL + RLS), dan Gemini AI untuk mencatat transaksi lewat rekaman suara dan foto nota, dilengkapi kalkulasi harga deterministik, pencocokan bukti QRIS otomatis, tutup kas harian, serta pengiriman nota digital 1-klik via WhatsApp.",
+      en: "Built a mobile-first PWA web application for laundry MSME bookkeeping powered by multimodal AI with Team TechVibe during Jogja AI Innovation Sprint 2026. Uses Next.js, FastAPI, Supabase (PostgreSQL + RLS), and Gemini AI to record transactions via voice notes and receipt photos, featuring a deterministic pricing engine, smart QRIS auto-matching, daily cash closing, and 1-click digital receipts via WhatsApp."
+    },
+    features: [
+      { id: "Catat Transaksi via Suara & Foto Nota (AI Multimodal)", en: "Voice & Receipt Photo Transaction Capture (Multimodal AI)" },
+      { id: "Deterministic Pricing Engine & Kartu Konfirmasi 1-Tap", en: "Deterministic Pricing Engine & 1-Tap Confirmation Card" },
+      { id: "Smart QRIS Auto-Matcher (Anti Omzet Ganda)", en: "Smart QRIS Auto-Matcher (Double-Revenue Prevention)" },
+      { id: "Tutup Kas Harian, Ekspor Excel & Multi-Tenant RLS", en: "Daily Cash Closing, Excel Export & Multi-Tenant RLS" },
+      { id: "Nota Digital & Status Cucian 1-Klik via WhatsApp", en: "1-Click Digital Receipts & Laundry Status via WhatsApp" }
+    ],
+    demo: "https://catatresik.vercel.app/",
+    github: "https://github.com/yazid-solo/CatatResik",
+    image: "assets/Foto_Project/CatatResik.png",
+    status: { id: "Selesai", en: "Finished" },
+    year: "2026"
+  },
+  {
     id: 6,
     title: "CMS Sibuku",
     category: "web",
