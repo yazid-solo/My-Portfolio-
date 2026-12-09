@@ -565,7 +565,7 @@ const PROJECTS = [
     category: "web",
     tags: ["Next.js", "TypeScript", "Tailwind CSS", "FastAPI", "Supabase", "Gemini AI"],
     desc: {
-      id: "Membangun aplikasi web PWA mobile-first untuk pembukuan UMKM laundry berbasis AI multimodal bersama Tim TechVibe pada Jogja AI Innovation Sprint 2026. Menggunakan Next.js, FastAPI, Supabase (PostgreSQL + RLS), dan Gemini AI untuk mencatat transaksi lewat rekaman suara dan foto nota, dilengkapi kalkulasi harga deterministik, pencocokan bukti QRIS otomatis, tutup kas harian, serta pengiriman nota digital 1-klik via WhatsApp.",
+      id: "Membangun aplikasi web PWA mobile-first untuk pembukuan UMKM laundry berbasis AI multimodal bersama Tim TechVibe pada acara perlombaan Jogja AI Innovation Sprint 2026. Menggunakan Next.js, FastAPI, Supabase (PostgreSQL + RLS), dan Gemini AI untuk mencatat transaksi lewat rekaman suara dan foto nota, dilengkapi kalkulasi harga deterministik, pencocokan bukti QRIS otomatis, tutup kas harian, serta pengiriman nota digital 1-klik via WhatsApp.",
       en: "Built a mobile-first PWA web application for laundry MSME bookkeeping powered by multimodal AI with Team TechVibe during Jogja AI Innovation Sprint 2026. Uses Next.js, FastAPI, Supabase (PostgreSQL + RLS), and Gemini AI to record transactions via voice notes and receipt photos, featuring a deterministic pricing engine, smart QRIS auto-matching, daily cash closing, and 1-click digital receipts via WhatsApp."
     },
     features: [
