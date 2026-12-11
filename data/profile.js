@@ -151,7 +151,7 @@ const PROFILE = {
   stats: [
     { label: "Semester Aktif", value: "5" },
     { label: "Proyek Personal", value: "10+" },
-    { label: "Sertifikat", value: "26+" },
+    { label: "Sertifikat", value: "27+" },
     { label: "Organisasi", value: "3" }
   ],
 
@@ -539,6 +539,7 @@ const PROFILE = {
     // ── KURSUS DESAIN & UI/UX ──
     { name: "Graphic Design & UI/UX Series", issuer: "Dibimbing.id", year: "2026", image: "assets/Foto-Sertifikat/Sertifikat Graphic Design and UIUX Series.png", pdfUrl: "assets/Sertifikat/Sertifikat_Graphic_Design_UIUX_Series.pdf" },
     // ── PENGHARGAAN & LAINNYA ──
+    { name: "Media Divisi Kaligrafi UKM JQH IAC Universitas Nahdlatul Ulama Yogyakarta", issuer: "UKM JQH IAC UNU Yogyakarta", year: "2025/2026", image: "assets/Foto-Sertifikat/Sertifikat Media Divisi Kaligrafi JQH IAC UNUYO.png", pdfUrl: "assets/Sertifikat/Sertifikat Media Divisi Kaligrafi JQH IAC UNUYO.pdf" },
     { name: "Ketua UKM Badminton Universitas Nahdlatul Ulama Yogyakarta", issuer: "UNU Yogyakarta", year: "2025/2026", image: "assets/Foto-Sertifikat/Sertifikat Ketua UKM Badminton UNUYO.png", pdfUrl: "assets/Sertifikat/Sertifikat UKM Ketua Badminton UNUYO.pdf" },
     { name: "International Conference: Indonesia-Russia Cooperation", issuer: "UNU Yogyakarta & Rusia", year: "2024", image: "assets/Foto-Sertifikat/Sertifikat International Conference.png", pdfUrl: "assets/Sertifikat/Sertifikat International Conference.pdf" },
     { name: "Praktek Kerja Lapangan – Band Motor", issuer: "Band Motor Yogyakarta / SMK Al-Munawwir Krapyak", year: "2024", image: "assets/Foto-Sertifikat/Sertifikat Kerja Lapangan.png", pdfUrl: "assets/Sertifikat/Sertifikat Praktik Kerja Lapangan.pdf" },
