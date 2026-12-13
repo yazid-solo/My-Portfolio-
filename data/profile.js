@@ -399,7 +399,7 @@ const PROFILE = {
       period: "2026",
       desc: { id: "Pelatihan spesialisasi keamanan siber yang membahas praktik terbaik (best practices) integrasi Kecerdasan Buatan (AI) dalam simulasi penetrasi sistem (Penetration Testing) dan evaluasi kerentanan IT.", en: "Cybersecurity specialization training covering best practices of Artificial Intelligence (AI) integration in system Penetration Testing and IT vulnerability evaluation." },
       image: "assets/Foto-Sertifikat/Sertifikat Codelamp .png",
-      url: "assets/Sertifikat/Sertifikat CodeLamp Integration AI in penetration Testing.pdf"
+      url: "assets/Sertifikat/Sertifikat CodeLamp Integration Ai in penetration Testing.pdf"
     },
     {
       title: { id: "Praktek Kerja Lapangan – Band Motor", en: "Field Work Practice - Band Motor" },
@@ -524,7 +524,7 @@ const PROFILE = {
     { name: "AI-Powered Software Engineering Practical AI Skills for Beginner", issuer: "Codelamp Indonesia", year: "2026", image: "assets/Foto-Sertifikat/Sertifikat AI-Powered Software Engineering Practical AI Skills for Beginner.png", pdfUrl: "assets/Sertifikat/Sertifikat AI-Powered Software Engineering Practical AI Skills for Beginner.pdf" },
     { name: "One API, Many AI Models: OpenRouter for Beginner Developers", issuer: "Codelamp Indonesia", year: "2026", image: "assets/Foto-Sertifikat/Sertifikat OpenRouter for Beginner Developers.png", pdfUrl: "assets/Sertifikat/Sertifikat OpenRouter for Beginner Developers.pdf" },
     // ── KURSUS KEAMANAN SIBER ──
-    { name: "Integrating AI in Penetration Testing - Best Practices", issuer: "Codelamp Indonesia", year: "2026", image: "assets/Foto-Sertifikat/Sertifikat Codelamp .png", pdfUrl: "assets/Sertifikat/Sertifikat CodeLamp Integration AI in penetration Testing.pdf" },
+    { name: "Integrating AI in Penetration Testing - Best Practices", issuer: "Codelamp Indonesia", year: "2026", image: "assets/Foto-Sertifikat/Sertifikat Codelamp .png", pdfUrl: "assets/Sertifikat/Sertifikat CodeLamp Integration Ai in penetration Testing.pdf" },
     { name: "Think Like a Pentester: Web Penetration Testing Fundamentals", issuer: "Codelamp Indonesia", year: "2026", image: "assets/Foto-Sertifikat/Sertifikat Think Like a Pentester Web Penetration Testing Fundamentals.png", pdfUrl: "assets/Sertifikat/Sertifikat Think Like a Pentester Web Penetration Testing Fundamentals.pdf" },
     { name: "Breaking the Pocket: Intro to Mobile App Penetration Testing", issuer: "Codelamp Indonesia", year: "2026", image: "assets/Foto-Sertifikat/Sertifikat Breaking the Pocket Intro to Mobile App Penetration Testing.png", pdfUrl: "assets/Sertifikat/Sertifikat Intro to Mobile App Penetration Testing.pdf" },
     { name: "IT Audit Fundamentals & Professional Standards", issuer: "Codelamp Indonesia", year: "2026", image: "assets/Foto-Sertifikat/Sertifikat IT Audit Fundamentals & Professional Standards.png", pdfUrl: "assets/Sertifikat/Sertifikat IT Audit Fundamentals & Professional Standards.pdf" },
@@ -535,7 +535,7 @@ const PROFILE = {
     { name: "Pengenalan Web & Persiapan Lingkungan Kerja", issuer: "Codelamp Indonesia", year: "2026", image: "assets/Foto-Sertifikat/Sertifikat Pengenalan Web & Persiapan Lingkungan Kerja.png", pdfUrl: "assets/Sertifikat/Pengenalan Web & Persiapan Lingkungan Kerja.pdf" },
     { name: "Stop Designing Without Structure", issuer: "Codelamp Indonesia", year: "2026", image: "assets/Foto-Sertifikat/Sertifikat Stop Designing Without Structure.png", pdfUrl: "assets/Sertifikat/Sertifikat Stop Designing Without Structure.pdf" },
     { name: "Kenapa Game Roblox Kamu Gampang Di-Hack?", issuer: "Codelamp Indonesia", year: "2026", image: "assets/Foto-Sertifikat/Sertifikat Kenapa Game Roblox Kamu Gampang DiHack.png", pdfUrl: "assets/Sertifikat/Sertifikat Kenapa Game Roblox Kamu Gampang DiHack.pdf" },
-    { name: "Web 3 On Campus", issuer: "Kampus / UPbit Indonesia / IDNFT", year: "2025", image: "assets/Foto-Sertifikat/Sertifikat Web3.png", pdfUrl: "assets/Sertifikat/Sertifikat Web3.pdf " },
+    { name: "Web 3 On Campus", issuer: "Kampus / UPbit Indonesia / IDNFT", year: "2025", image: "assets/Foto-Sertifikat/Sertifikat Web3.png", pdfUrl: "assets/Sertifikat/Sertifikat Web3.pdf" },
     // ── KURSUS DESAIN & UI/UX ──
     { name: "Graphic Design & UI/UX Series", issuer: "Dibimbing.id", year: "2026", image: "assets/Foto-Sertifikat/Sertifikat Graphic Design and UIUX Series.png", pdfUrl: "assets/Sertifikat/Sertifikat_Graphic_Design_UIUX_Series.pdf" },
     // ── PENGHARGAAN & LAINNYA ──
