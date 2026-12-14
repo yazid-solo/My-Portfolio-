@@ -142,3 +142,4 @@ export interface ProjectItem {
   status: LocalizedText;
   year: string;
 }
+

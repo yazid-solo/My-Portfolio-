@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
 
 const STAR_SVG = `<svg viewBox="0 0 784.11 815.53"><path class="fil0" d="M392.05 0c-20.9,210.08 -184.06,378.41 -392.05,407.78 207.96,29.37 371.12,197.68 392.05,407.74 20.93,-210.06 184.09,-378.37 392.05,-407.74 -207.98,-29.38 -371.16,-197.69 -392.06,-407.78z"></path></svg>`;
@@ -21,24 +20,9 @@ export default function ClientEffects() {
 
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    document.documentElement.classList.remove("intro-loading");
     document.documentElement.classList.add("intro-finished");
 
-    // ── 1. Sync Global Stat IDs if present in DOM ──
-    const setIfExist = (id: string, val: string | number) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = String(val);
-    };
-    setIfExist("stat-semester", PROFILE.semester || 5);
-    setIfExist("stat-project", `${PROJECTS.length}+`);
-    setIfExist("stat-cert", PROFILE.certificates.length);
-    setIfExist("stat-org", PROFILE.organization.length);
-    setIfExist("stat-training", PROFILE.training.length);
-    setIfExist("stat-project-resume", PROJECTS.length);
-    setIfExist("stat-cert-resume", PROFILE.certificates.length);
-    setIfExist("stat-exp-resume", PROFILE.experience.length);
-
-    // ── 2. Button Stars Injection ──
+    // ── 1. Button Stars Injection ──
     const injectStars = () => {
       document.querySelectorAll(".btn-primary").forEach((btn) => {
         if (!btn.querySelector(".btn-star")) {
@@ -204,3 +188,4 @@ export default function ClientEffects() {
 
   return null;
 }
+

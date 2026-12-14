@@ -4,22 +4,6 @@
 import type { Lang, LocalizedText } from "@/types/portfolio";
 
 export const I18N_DICT: Record<string, { id: string; en: string }> = {
-  "lvl_dasar": {
-    "id": "Dasar",
-    "en": "Basic"
-  },
-  "lvl_mempelajari": {
-    "id": "Mempelajari",
-    "en": "Learning"
-  },
-  "lvl_menengah": {
-    "id": "Dasar-Menengah",
-    "en": "Basic-Intermediate"
-  },
-  "lvl_advanced": {
-    "id": "Lanjutan",
-    "en": "Advanced"
-  },
   "lbl_in_progress": {
     "id": "Sedang Ditempuh",
     "en": "In Progress"
@@ -104,22 +88,6 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "id": "Hak Cipta & Kekayaan Intelektual Dilindungi.",
     "en": "All Rights Reserved."
   },
-  "hero_hello": {
-    "id": "Halo, saya Yazid 👋",
-    "en": "Hello, I'm Yazid 👋"
-  },
-  "hero_explore": {
-    "id": "Jelajahi Portofolio",
-    "en": "Explore Portfolio"
-  },
-  "hero_contact": {
-    "id": "Hubungi Saya",
-    "en": "Contact Me"
-  },
-  "hero_open_to_work": {
-    "id": "Open to Work",
-    "en": "Open to Work"
-  },
   "hero_status_pill": {
     "id": "Tersedia untuk Kolaborasi &amp; Belajar",
     "en": "Available for Collaboration &amp; Learning"
@@ -127,14 +95,6 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
   "hero_tagline": {
     "id": "Mahasiswa Informatika <strong style=\"color:#fff;font-weight:700;\">Semester 5</strong> di <strong style=\"color:var(--accent);font-weight:600;\">UNU Yogyakarta</strong> yang sedang fokus mendalami dunia <em>Software Engineering</em>. Sejauh ini, saya banyak mengulik seputar pengembangan <em>Web</em>, merancang <span style=\"color:var(--accent);font-weight:700;\">API & Database</span>, eksplorasi <span style=\"color:var(--accent);font-weight:700;\">UI/UX</span>, sampai mencoba kontainerisasi dengan <em>Docker</em>. Walaupun masih berproses, saya terbiasa belajar mandiri maupun kolaborasi tim. Selain menulis kode, saya juga cukup luwes mengoperasikan tools <span style=\"color:var(--accent);font-weight:700;\">Office & Manajemen Data</span>. Untuk mengakselerasi proses belajar dan pengerjaan tugas, saya rutin tandem dengan <strong style=\"color:var(--accent);font-weight:600;\">AI Assistants</strong>—baik itu untuk riset ide, membaca dokumentasi, atau sekadar <em>debugging</em> error.",
     "en": "A <strong style=\"color:#fff;font-weight:700;\">5th Semester</strong> Informatics Student at <strong style=\"color:var(--accent);font-weight:600;\">UNU Yogyakarta</strong> focusing deeply on the world of <em>Software Engineering</em>. So far, I have extensively explored <em>Web</em> development, designing <span style=\"color:var(--accent);font-weight:700;\">APIs & Databases</span>, exploring <span style=\"color:var(--accent);font-weight:700;\">UI/UX</span>, and trying containerization with <em>Docker</em>. Although still a work in progress, I am used to independent learning as well as team collaboration. Beyond writing code, I am also quite fluent in operating <span style=\"color:var(--accent);font-weight:700;\">Office & Data Management</span> tools. To accelerate learning and task completion, I routinely pair with <strong style=\"color:var(--accent);font-weight:600;\">AI Assistants</strong>—whether for idea research, reading documentation, or simply <em>debugging</em> errors."
-  },
-  "hero_btn_projects": {
-    "id": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\"/></svg> Lihat Projects",
-    "en": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\"/></svg> View Projects"
-  },
-  "hero_btn_contact": {
-    "id": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z\"/></svg> Hubungi Saya",
-    "en": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z\"/></svg> Contact Me"
   },
   "idx_focus_desc": {
     "id": "Masih dalam proses belajar secara intensif — inilah area yang saya tekuni sungguh-sungguh untuk memecahkan masalah lewat barisan kode.",
@@ -176,10 +136,6 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "id": "Sebagai mahasiswa Informatika yang berdedikasi pada rekayasa perangkat lunak, saya fokus membangun solusi digital yang tangguh, efisien, dan berpusat pada pengguna. Spesialisasi saya berakar pada ekosistem <strong style=\"color:#fff;\">Web Development</strong>, arsitektur <strong style=\"color:#fff;\">API & Database</strong>, hingga eksplorasi <strong style=\"color:#fff;\">UI/UX Design</strong>. Saya mengombinasikan keahlian teknis ini dengan manajemen data yang rapi, kontrol versi via <strong style=\"color:#fff;\">Git</strong>, dan dasar <em>deployment</em> (<strong style=\"color:#fff;\">Docker</strong>). Di keseharian, saya memanfaatkan <strong>Kecerdasan Buatan (AI)</strong> untuk melipatgandakan produktivitas, riset mendalam, serta pemecahan masalah teknis.",
     "en": "As an Informatics student dedicated to software engineering, I focus on building resilient, efficient, and user-centric digital solutions. My specialization is rooted in the <strong style=\"color:#fff;\">Web Development</strong> ecosystem, <strong style=\"color:#fff;\">API & Database</strong> architecture, and <strong style=\"color:#fff;\">UI/UX Design</strong> exploration. I combine these technical skills with organized data management, version control via <strong style=\"color:#fff;\">Git</strong>, and deployment fundamentals (<strong style=\"color:#fff;\">Docker</strong>). In my daily routine, I leverage <strong>Artificial Intelligence (AI)</strong> to multiply productivity, conduct deep research, and solve complex technical challenges."
   },
-  "idx_about_btn": {
-    "id": "Baca Selengkapnya",
-    "en": "Read More"
-  },
   "idx_stat_sem": {
     "id": "Semester Aktif",
     "en": "Active Semester"
@@ -216,10 +172,6 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "id": "Pelatihan yang Diikuti",
     "en": "Attended Training"
   },
-  "idx_stat_train_sub": {
-    "id": "PELATIHAN & KURSUS",
-    "en": "TRAINING & COURSES"
-  },
   "abt_badge": {
     "id": "mengenal saya",
     "en": "get to know me"
@@ -248,38 +200,6 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "id": "Tahun Belajar",
     "en": "Years of Study"
   },
-  "abt_title1": {
-    "id": "Lebih Dekat",
-    "en": "Closer"
-  },
-  "abt_title2": {
-    "id": "dengan Saya",
-    "en": "with Me"
-  },
-  "abt_subtitle": {
-    "id": "// cerita di balik barisan kode",
-    "en": "// the story behind the lines of code"
-  },
-  "abt_header": {
-    "id": "Membangun Solusi lewat",
-    "en": "Building Solutions through"
-  },
-  "abt_header_hl": {
-    "id": "Eksplorasi & Logika",
-    "en": "Exploration & Logic"
-  },
-  "abt_p1": {
-    "id": "Halo! Saya Yazid, seorang tech-enthusiast yang berdedikasi pada rekayasa perangkat lunak dan arsitektur web modern. Bagi saya, memecahkan *bug* dan merancang arsitektur kode memiliki kepuasan tersendiri—keduanya membutuhkan ketelitian, logika terstruktur, dan analisis yang mendalam.",
-    "en": "Hello! I'm Yazid, a tech-enthusiast dedicated to software engineering and modern web architecture. For me, solving *bugs* and designing code architecture brings immense satisfaction—both require precision, structured logic, and deep analysis."
-  },
-  "abt_p2": {
-    "id": "Sebagai Mahasiswa Informatika Semester 5, saya berfokus pada pengembangan *Web* (Frontend & Backend), perancangan *UI/UX*, hingga mengeksplorasi *DevOps* (Docker). Di luar kelas, saya menghabiskan waktu bereksplorasi membangun proyek nyata, mengikuti bootcamp, dan mengelola komunitas.",
-    "en": "As a 5th-semester Informatics Student, I focus on *Web* development (Frontend & Backend), *UI/UX* design, and exploring *DevOps* (Docker). Outside of class, I spend my time exploring by building real projects, joining bootcamps, and managing communities."
-  },
-  "abt_p3": {
-    "id": "Satu hal yang membedakan alur kerja saya adalah integrasi mendalam dengan <strong style=\"color:var(--accent);\">Kecerdasan Buatan (AI)</strong>. Saya memposisikan AI sebagai asisten *pair-programming* harian untuk mempercepat riset, menulis dokumentasi, dan men-debug aplikasi, sehingga saya dapat berfokus pada arsitektur dan inovasi.",
-    "en": "One thing that distinguishes my workflow is the deep integration with <strong style=\"color:var(--accent);\">Artificial Intelligence (AI)</strong>. I position AI as a daily *pair-programming* assistant to accelerate research, write documentation, and debug applications, allowing me to focus on architecture and innovation."
-  },
   "abt_new_p1": {
     "id": "Halo! Saya Muchamad Yazid Ardani, biasa dipanggil Yazid. Saat ini saya adalah mahasiswa <strong style=\"color:#fff;font-weight:700;\">Semester 5 Teknik Informatika</strong> di <strong style=\"color:var(--accent);font-weight:600;\">Universitas Nahdlatul Ulama Yogyakarta</strong>. Sejak awal mendalami dunia informatika, saya tertarik pada bagaimana barisan kode dan logika algoritma dapat saling terhubung untuk memecahkan kendala nyata dalam kehidupan sehari-hari.",
     "en": "Hello! I am Muchamad Yazid Ardani, usually called Yazid. Currently, I am a <strong style=\"color:#fff;font-weight:700;\">5th Semester Informatics Engineering</strong> student at <strong style=\"color:var(--accent);font-weight:600;\">Universitas Nahdlatul Ulama Yogyakarta</strong>. Since immersing myself in informatics, I have been captivated by how lines of code and algorithmic logic connect to solve real-world problems."
@@ -299,34 +219,6 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
   "abt_lang_h3": {
     "id": "Bahasa",
     "en": "Language"
-  },
-  "abt_principle_title": {
-    "id": "Prinsip Kerja Saya",
-    "en": "My Work Principles"
-  },
-  "abt_pr1_title": {
-    "id": "Pembelajar Cepat",
-    "en": "Fast Learner"
-  },
-  "abt_pr1_desc": {
-    "id": "Teknologi bergerak cepat. Saya terbiasa membaca dokumentasi dan beradaptasi dengan *tools* baru dalam hitungan hari.",
-    "en": "Technology moves fast. I'm used to reading documentation and adapting to new *tools* in a matter of days."
-  },
-  "abt_pr2_title": {
-    "id": "Kolaboratif",
-    "en": "Collaborative"
-  },
-  "abt_pr2_desc": {
-    "id": "Kode yang baik adalah yang bisa dibaca tim. Saya mengedepankan komunikasi, *Git flow* yang rapi, dan empati dalam tim.",
-    "en": "Good code is readable by the team. I prioritize communication, neat *Git flow*, and empathy within the team."
-  },
-  "abt_pr3_title": {
-    "id": "Berorientasi Detail",
-    "en": "Detail Oriented"
-  },
-  "abt_pr3_desc": {
-    "id": "Mulai dari presisi *pixel* pada UI hingga penanganan *error* pada API, detail kecil menentukan kualitas produk.",
-    "en": "From *pixel* precision on the UI to *error* handling on the API, small details determine product quality."
   },
   "abt_val1_title": {
     "id": "Terus Belajar",
@@ -440,29 +332,9 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "id": "Hubungi Saya",
     "en": "Contact Me"
   },
-  "abt_cta_title": {
-    "id": "Siap Memulai Sesuatu yang Besar?",
-    "en": "Ready to Start Something Big?"
-  },
-  "abt_cta_desc": {
-    "id": "Mari diskusikan ide Anda dan ubah menjadi solusi digital yang nyata.",
-    "en": "Let's discuss your ideas and turn them into real digital solutions."
-  },
   "abt_cta_btn": {
     "id": "Mari Berkolaborasi",
     "en": "Let's Collaborate"
-  },
-  "prj_title1": {
-    "id": "Katalog",
-    "en": "Project"
-  },
-  "prj_title2": {
-    "id": "Karya",
-    "en": "Catalog"
-  },
-  "prj_subtitle": {
-    "id": "// eksplorasi, dedikasi, dan eksekusi",
-    "en": "// exploration, dedication, and execution"
   },
   "prj_karya_label": {
     "id": "Karya Saya",
@@ -476,10 +348,6 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "id": "Web Dev",
     "en": "Web Dev"
   },
-  "prj_filter_ui": {
-    "id": "UI/UX",
-    "en": "UI/UX"
-  },
   "prj_filter_ui_d": {
     "id": "UI Design",
     "en": "UI Design"
@@ -488,18 +356,6 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "id": "Mini Apps",
     "en": "Mini Apps"
   },
-  "prj_search": {
-    "id": "Cari proyek...",
-    "en": "Search projects..."
-  },
-  "prj_modal_features": {
-    "id": "Fitur Utama",
-    "en": "Key Features"
-  },
-  "prj_modal_tech": {
-    "id": "Tech Stack",
-    "en": "Tech Stack"
-  },
   "prj_coming_soon": {
     "id": "Lebih Banyak Project Coming Soon",
     "en": "More Projects Coming Soon"
@@ -507,18 +363,6 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
   "prj_view_github": {
     "id": "Lihat GitHub Repository",
     "en": "View GitHub Repository"
-  },
-  "res_title1": {
-    "id": "Perjalanan",
-    "en": "Career"
-  },
-  "res_title2": {
-    "id": "Karir",
-    "en": "Journey"
-  },
-  "res_subtitle": {
-    "id": "// jejak langkah dan pencapaian",
-    "en": "// footsteps and achievements"
   },
   "res_prof_label": {
     "id": "Profil Profesional",
@@ -568,101 +412,13 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "id": "Pendidikan",
     "en": "Education"
   },
-  "res_btn_more": {
-    "id": "Tampilkan Lebih Banyak",
-    "en": "Show More"
-  },
-  "res_btn_less": {
-    "id": "Tampilkan Sedikit",
-    "en": "Show Less"
-  },
-  "res_btn_cv": {
-    "id": "Download CV Utama (ATS)",
-    "en": "Download Main CV (ATS)"
-  },
-  "res_btn_cv_btn": {
-    "id": "Download CV Lengkap",
-    "en": "Download Full CV"
-  },
-  "res_stat_proj": {
-    "id": "Proyek",
-    "en": "Projects"
-  },
-  "res_stat_cert": {
-    "id": "Sertifikasi",
-    "en": "Certifications"
-  },
   "res_stat_exp": {
     "id": "Pengalaman",
     "en": "Experience"
   },
-  "res_tab_edu": {
-    "id": "Pendidikan & Organisasi",
-    "en": "Education & Organization"
-  },
-  "res_tab_exp": {
-    "id": "Pengalaman & Keahlian",
-    "en": "Experience & Skills"
-  },
-  "res_tab_cert": {
-    "id": "Sertifikasi & Pelatihan",
-    "en": "Certifications & Training"
-  },
-  "res_sect_edu": {
-    "id": "Riwayat Pendidikan",
-    "en": "Education History"
-  },
-  "res_sect_org": {
-    "id": "Pengalaman Organisasi",
-    "en": "Organization Experience"
-  },
-  "res_sect_exp": {
-    "id": "Pengalaman Profesional",
-    "en": "Professional Experience"
-  },
-  "res_sect_skill": {
-    "id": "Distribusi Keahlian",
-    "en": "Skills Distribution"
-  },
-  "res_sect_lang": {
-    "id": "Bahasa",
-    "en": "Languages"
-  },
-  "res_sect_cert": {
-    "id": "Sertifikasi Profesional",
-    "en": "Professional Certifications"
-  },
-  "res_sect_train": {
-    "id": "Pelatihan & Bootcamp",
-    "en": "Training & Bootcamp"
-  },
-  "con_title1": {
-    "id": "Mari",
-    "en": "Let's"
-  },
-  "con_title2": {
-    "id": "Berdiskusi",
-    "en": "Discuss"
-  },
-  "con_subtitle": {
-    "id": "// punya ide gila? mari kita wujudkan",
-    "en": "// have a crazy idea? let's make it happen"
-  },
-  "con_card_email": {
-    "id": "Email Saya",
-    "en": "My Email"
-  },
-  "con_card_phone": {
-    "id": "Telepon / WA",
-    "en": "Phone / WA"
-  },
   "con_card_loc": {
     "id": "Lokasi",
     "en": "Location"
-  },
-  "con_form_title": {
-    "id": "Kirim Pesan Langsung",
-    "en": "Send Direct Message"
   },
   "con_form_name": {
     "id": "Nama Lengkap",
@@ -671,18 +427,6 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
   "con_form_email": {
     "id": "Alamat Email",
     "en": "Email Address"
-  },
-  "con_form_subject": {
-    "id": "Topik Pembicaraan (Opsional)",
-    "en": "Topic (Optional)"
-  },
-  "con_form_msg": {
-    "id": "Tulis pesan Anda di sini...",
-    "en": "Write your message here..."
-  },
-  "con_form_btn": {
-    "id": "Kirim Pesan Sekarang",
-    "en": "Send Message Now"
   },
   "idx_skill_pre": {
     "id": "Apa yang saya bawa",
@@ -703,14 +447,6 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
   "idx_skill_t2": {
     "id": "Selalu Mengasah Skill",
     "en": "Always Sharpening Skills"
-  },
-  "abt_h2_org": {
-    "id": "Pengalaman Organisasi",
-    "en": "Organizational Experience"
-  },
-  "abt_h2_edu": {
-    "id": "Riwayat Pendidikan",
-    "en": "Educational Background"
   },
   "prj_hero_desc": {
     "id": "Kumpulan studi kasus, proyek personal, dan eksplorasi teknologi. Dibangun untuk memecahkan masalah nyata melalui desain dan barisan kode.",
@@ -804,10 +540,6 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "id": "Implementasi keahlian teknis dan organisasional dari pengalaman nyata di lapangan.",
     "en": "Implementation of technical and organizational skills from real-world field experience."
   },
-  "res_add_skills": {
-    "id": "Kemampuan Tambahan",
-    "en": "Additional Skills"
-  },
   "res_hist_work": {
     "id": "Riwayat Kerja & Magang",
     "en": "Work & Internship History"
@@ -843,14 +575,6 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
   "res_skill_adapt": {
     "id": "Adaptif & Proaktif",
     "en": "Adaptive & Proactive"
-  },
-  "con_send_desc": {
-    "id": "Silakan isi form di bawah ini untuk mengirim pesan via email atau WhatsApp secara langsung.",
-    "en": "Please fill out the form below to send a message via email or WhatsApp directly."
-  },
-  "con_btn_em": {
-    "id": "Kirim Email",
-    "en": "Send Email"
   }
 };
 

@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
 import { PROFILE } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
@@ -138,3 +137,4 @@ export default function Footer() {
     </footer>
   );
 }
+

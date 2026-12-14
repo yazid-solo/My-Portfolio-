@@ -417,3 +417,4 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
     </div>
   );
 }
+

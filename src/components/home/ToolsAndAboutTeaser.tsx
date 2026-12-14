@@ -235,3 +235,4 @@ export function AboutTeaserSection() {
     </section>
   );
 }
+

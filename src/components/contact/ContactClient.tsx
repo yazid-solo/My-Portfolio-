@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { PROFILE } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
 
@@ -341,3 +341,4 @@ export default function ContactClient() {
     </main>
   );
 }
+

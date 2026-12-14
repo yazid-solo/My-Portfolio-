@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { usePortfolio } from "@/context/PortfolioContext";
 
 export default function ImageLightbox() {
@@ -91,3 +91,4 @@ export default function ImageLightbox() {
     </div>
   );
 }
+
