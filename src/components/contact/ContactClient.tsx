@@ -1,0 +1,343 @@
+"use client";
+
+import React, { useState } from "react";
+import { PROFILE } from "@/data/profile";
+import { usePortfolio } from "@/context/PortfolioContext";
+
+export default function ContactClient() {
+  const { d, lang } = usePortfolio();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
+  const [sendingEmail, setSendingEmail] = useState(false);
+  const [feedback, setFeedback] = useState<{ text: string; type: "error" | "success" } | null>(null);
+
+  const showMsg = (text: string, type: "error" | "success") => {
+    setFeedback({ text, type });
+    setTimeout(() => setFeedback(null), 5000);
+  };
+
+  const validate = () => {
+    const cleanName = name.trim();
+    const cleanEmail = email.trim();
+    const cleanSubject = subject.trim() || "-";
+    const cleanMsg = message.trim();
+
+    if (!cleanName || !cleanEmail || !cleanMsg) {
+      showMsg(
+        lang === "en"
+          ? "All fields are required (except Subject)!"
+          : "Semua field wajib diisi (kecuali Subjek)!",
+        "error"
+      );
+      return null;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      showMsg(lang === "en" ? "Invalid email format." : "Format email tidak valid.", "error");
+      return null;
+    }
+    return { name: cleanName, email: cleanEmail, subject: cleanSubject, msg: cleanMsg };
+  };
+
+  const resetForm = () => {
+    setName("");
+    setEmail("");
+    setSubject("");
+    setMessage("");
+  };
+
+  const handleSendWhatsApp = () => {
+    const data = validate();
+    if (!data) return;
+    const text = `Halo Yazid, saya ${data.name}.\nEmail saya: ${data.email}\nTopik: ${data.subject}\n\nPesan:\n${data.msg}`;
+    window.open(`${PROFILE.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+    showMsg(
+      `✅ ${lang === "en" ? "Redirecting to WhatsApp. Thank you, " : "Mengalihkan ke WhatsApp. Terima kasih, "}${data.name}!`,
+      "success"
+    );
+    resetForm();
+  };
+
+  const handleSendEmail = async () => {
+    const data = validate();
+    if (!data) return;
+    setSendingEmail(true);
+    try {
+      const res = await fetch("https://formspree.io/f/mrpzznvj", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: data.name,
+          email: data.email,
+          subject: data.subject,
+          message: data.msg,
+        }),
+      });
+      if (res.ok) {
+        showMsg(
+          `✅ ${lang === "en" ? "Message sent successfully. I will reply shortly!" : "Pesan berhasil dikirim. Saya akan segera membalasnya!"}`,
+          "success"
+        );
+        resetForm();
+      } else {
+        throw new Error("Formspree fallback");
+      }
+    } catch {
+      const body = `Nama: ${data.name}\nEmail: ${data.email}\n\nPesan:\n${data.msg}`;
+      const subj = `Pesan dari ${data.name}${data.subject !== "-" ? ` — ${data.subject}` : ""}`;
+      const mailtoLink = `mailto:${PROFILE.email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+      window.open(mailtoLink, "_blank");
+      showMsg(
+        `✅ ${lang === "en" ? "Opening your email client (Fallback)." : "Membuka klien email Anda (Fallback)."}`,
+        "success"
+      );
+      resetForm();
+    } finally {
+      setSendingEmail(false);
+    }
+  };
+
+  const mapLocale = lang === "en" ? "en" : "id";
+  const mapSrc = `https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d104754.94515539042!2d110.27355806742433!3d-7.788043147165953!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7a59d8b717500d%3A0xd1d3c0f0864f823!2sDipo%20Kost!5e1!3m2!1s${mapLocale}!2s${mapLocale}!4v1776742848948!5m2!1s${mapLocale}!2s${mapLocale}`;
+
+  return (
+    <main>
+      {/* ========== PAGE HERO ========== */}
+      <section style={{ padding: "calc(6rem + 68px) 0 4rem", background: "var(--bg)", position: "relative", overflow: "hidden", borderBottom: "1px solid rgba(255,255,255,0.03)" }}>
+        <div className="glow-blob" style={{ width: "600px", height: "600px", background: "radial-gradient(circle, rgba(var(--accent-rgb),0.07) 0%, transparent 60%)", top: "-200px", right: "-200px", animation: "floatStat 12s ease-in-out infinite" }} />
+        <div className="glow-blob" style={{ width: "400px", height: "400px", background: "radial-gradient(circle, rgba(139,92,246,0.05) 0%, transparent 60%)", bottom: "-100px", left: "-100px", animation: "floatStat 15s ease-in-out infinite reverse" }} />
+
+        <div className="container" style={{ position: "relative", zIndex: 1, textAlign: "center" }}>
+          <div className="reveal" style={{ display: "inline-block", padding: "0.4rem 1rem", background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "99px", marginBottom: "1.5rem", backdropFilter: "blur(10px)" }}>
+            <span style={{ fontFamily: "var(--font-main)", fontSize: "0.75rem", color: "var(--text-muted)", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 600 }}>
+              {d("abt_cta_btn", "Mari Berkolaborasi")}
+            </span>
+          </div>
+          <h1
+            className="section-title reveal"
+            style={{ fontSize: "clamp(2.5rem,7vw,4.5rem)", marginBottom: "1rem", lineHeight: 1.1, letterSpacing: "-0.03em" }}
+            dangerouslySetInnerHTML={{
+              __html: d("con_hero_title", 'Hubungi <span style="color:var(--accent);">Saya</span>'),
+            }}
+          />
+          <p className="reveal reveal-delay-1" style={{ color: "var(--text-muted)", maxWidth: "550px", margin: "1.5rem auto 0", lineHeight: 1.7, fontSize: "1.05rem" }}>
+            {d("con_hero_desc", "Terbuka untuk diskusi pengembangan teknologi, kolaborasi proyek, atau peluang magang yang menantang.")}
+          </p>
+        </div>
+      </section>
+
+      {/* ========== CONTACT SECTION ========== */}
+      <section className="section-pad" style={{ background: "var(--bg2)" }}>
+        <div className="container">
+          <div className="contact-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1.3fr", gap: "4rem", alignItems: "start" }}>
+            {/* LEFT: Info & Social Links */}
+            <div style={{ display: "flex", flexDirection: "column", gap: "2rem", perspective: "1000px" }}>
+              <div className="glass-card tilt-card reveal" style={{ padding: "1.5rem", borderLeft: "3px solid #10b981", background: "rgba(255,255,255,0.02)" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.5rem" }}>
+                  <span style={{ position: "relative", width: "10px", height: "10px", borderRadius: "50%", background: "#10b981", boxShadow: "0 0 10px #10b981" }} />
+                  <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "#10b981", letterSpacing: "0.05em", textTransform: "uppercase" }}>
+                    {d("con_status_avail", "Tersedia")}
+                  </span>
+                </div>
+                <p style={{ fontSize: "0.85rem", color: "var(--text-muted)", lineHeight: 1.6 }}>
+                  {d("con_status_desc", "Terbuka untuk proyek kolaborasi, diskusi teknologi, serta peluang magang atau proyek freelance.")}
+                </p>
+              </div>
+
+              <div className="reveal reveal-delay-1" style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+                <a href={`mailto:${PROFILE.email}`} className="glass-card tilt-card contact-item" style={{ padding: "1.25rem 1.5rem", display: "flex", alignItems: "center", gap: "1rem", textDecoration: "none", color: "inherit", border: "1px solid rgba(255,255,255,0.04)", transition: "all 0.3s" }}>
+                  <div style={{ width: "45px", height: "45px", borderRadius: "12px", background: "rgba(var(--accent-rgb),0.08)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" /><polyline points="22,6 12,13 2,6" /></svg>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: "0.75rem", color: "var(--text-dim)", fontFamily: "var(--font-mono)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.15rem" }}>Email</div>
+                    <div style={{ fontSize: "0.95rem", fontWeight: 500 }}>{PROFILE.email}</div>
+                  </div>
+                </a>
+
+                <a href={PROFILE.whatsapp} target="_blank" rel="noopener noreferrer" className="glass-card tilt-card contact-item" style={{ padding: "1.25rem 1.5rem", display: "flex", alignItems: "center", gap: "1rem", textDecoration: "none", color: "inherit", border: "1px solid rgba(255,255,255,0.04)", transition: "all 0.3s" }}>
+                  <div style={{ width: "45px", height: "45px", borderRadius: "12px", background: "rgba(16,185,129,0.08)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="#10b981"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" /></svg>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: "0.75rem", color: "var(--text-dim)", fontFamily: "var(--font-mono)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.15rem" }}>WhatsApp</div>
+                    <div style={{ fontSize: "0.95rem", fontWeight: 500 }}>{PROFILE.phone}</div>
+                  </div>
+                </a>
+              </div>
+
+              <div className="reveal reveal-delay-2">
+                <h3 style={{ fontSize: "0.8rem", color: "var(--text-muted)", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "1rem" }}>
+                  Social Media
+                </h3>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
+                  <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" className="glass-card tilt-card social-3d" style={{ padding: "1rem", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "0.5rem", textDecoration: "none", color: "inherit", textAlign: "center" }}>
+                    <div style={{ color: "#fff" }}><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" /></svg></div>
+                    <div style={{ fontSize: "0.8rem", fontWeight: 500 }}>GitHub</div>
+                  </a>
+                  <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" className="glass-card tilt-card social-3d" style={{ padding: "1rem", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "0.5rem", textDecoration: "none", color: "inherit", textAlign: "center" }}>
+                    <div style={{ color: "#0a66c2" }}><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z" /><circle cx="4" cy="4" r="2" /></svg></div>
+                    <div style={{ fontSize: "0.8rem", fontWeight: 500 }}>LinkedIn</div>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            {/* RIGHT: Modern Contact Form */}
+            <div className="reveal reveal-delay-1">
+              <div className="glass-card tilt-card" style={{ padding: "2.5rem", border: "1px solid rgba(255,255,255,0.05)" }}>
+                <h2 style={{ fontSize: "1.5rem", fontWeight: 700, marginBottom: "0.5rem", letterSpacing: "-0.02em" }}>
+                  {d("con_send_msg", "Kirim Pesan")}
+                </h2>
+                <p style={{ fontSize: "0.9rem", color: "var(--text-muted)", marginBottom: "2rem", lineHeight: 1.6 }}>
+                  {d(
+                    "con_form_desc",
+                    "Saat ini saya terbuka untuk peluang Magang (Internship), Junior Role, maupun kolaborasi proyek lepas (Freelance). Jika Anda mencari developer yang adaptif, komunikatif, dan terbiasa bekerja dengan target, mari berdiskusi. Silakan isi form di bawah ini."
+                  )}
+                </p>
+
+                <form id="contact-form" onSubmit={(e) => e.preventDefault()} noValidate style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+                  <div className="form-row-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem" }}>
+                    <div className="modern-input-group">
+                      <input
+                        type="text"
+                        id="f-name"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        className="modern-input"
+                        placeholder=" "
+                        required
+                        autoComplete="name"
+                      />
+                      <label className="modern-label" htmlFor="f-name">{d("con_form_name", "Nama Lengkap")}</label>
+                    </div>
+                    <div className="modern-input-group">
+                      <input
+                        type="email"
+                        id="f-email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="modern-input"
+                        placeholder=" "
+                        required
+                        autoComplete="email"
+                      />
+                      <label className="modern-label" htmlFor="f-email">{d("con_form_email", "Alamat Email")}</label>
+                    </div>
+                  </div>
+
+                  <div className="modern-input-group">
+                    <input
+                      type="text"
+                      id="f-subject"
+                      value={subject}
+                      onChange={(e) => setSubject(e.target.value)}
+                      className="modern-input"
+                      placeholder=" "
+                    />
+                    <label className="modern-label" htmlFor="f-subject">{d("con_lbl_sub", "Subjek (Opsional)")}</label>
+                  </div>
+
+                  <div className="modern-input-group">
+                    <textarea
+                      id="f-msg"
+                      value={message}
+                      onChange={(e) => setMessage(e.target.value)}
+                      className="modern-input"
+                      placeholder=" "
+                      rows={4}
+                      required
+                      style={{ resize: "vertical", minHeight: "120px" }}
+                    />
+                    <label className="modern-label" htmlFor="f-msg">{d("con_lbl_msg", "Pesan Anda")}</label>
+                  </div>
+
+                  {feedback && (
+                    <p
+                      id="form-msg"
+                      style={{
+                        fontSize: "0.85rem",
+                        padding: "0.75rem",
+                        borderRadius: "8px",
+                        color: feedback.type === "error" ? "#f87171" : "#34d399",
+                        background: "rgba(0,0,0,0.25)",
+                      }}
+                    >
+                      {feedback.text}
+                    </p>
+                  )}
+
+                  <div style={{ display: "flex", gap: "1rem", marginTop: "0.5rem", flexWrap: "wrap" }}>
+                    <button
+                      type="button"
+                      id="btn-send-wa"
+                      onClick={handleSendWhatsApp}
+                      className="btn-primary"
+                      style={{ flex: 1, justifyContent: "center", padding: "1rem", fontSize: "0.9rem", fontWeight: 600, background: "#10b981", borderColor: "#10b981", color: "#fff", borderRadius: "10px" }}
+                    >
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ marginRight: "8px" }}>
+                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                      </svg>
+                      <span>{d("con_btn_wa", "Kirim via WA")}</span>
+                    </button>
+                    <button
+                      type="button"
+                      id="btn-send-email"
+                      disabled={sendingEmail}
+                      onClick={handleSendEmail}
+                      className="btn-ghost"
+                      style={{ flex: 1, justifyContent: "center", padding: "1rem", fontSize: "0.9rem", fontWeight: 600, border: "1px solid rgba(255,255,255,0.1)", borderRadius: "10px", background: "rgba(255,255,255,0.03)" }}
+                    >
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ marginRight: "8px" }}>
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                        <polyline points="22,6 12,13 2,6" />
+                      </svg>
+                      <span>
+                        {sendingEmail
+                          ? lang === "en"
+                            ? "Sending..."
+                            : "Mengirim..."
+                          : d("con_btn_email", "Kirim Email")}
+                      </span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ========== 3D MAP CARD ========== */}
+      <section style={{ padding: "4rem 0 6rem", background: "var(--bg2)" }}>
+        <div className="container reveal">
+          <div className="glass-card tilt-card" style={{ padding: "1.5rem", overflow: "hidden", border: "1px solid rgba(255,255,255,0.05)", position: "relative" }}>
+            <div style={{ position: "absolute", top: "2.5rem", left: "2.5rem", background: "rgba(15,23,42,0.7)", backdropFilter: "blur(12px)", padding: "1rem 1.5rem", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.08)", display: "flex", alignItems: "center", gap: "1rem", pointerEvents: "none", zIndex: 10 }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" /><circle cx="12" cy="10" r="3" /></svg>
+              <div>
+                <div style={{ fontSize: "0.75rem", color: "var(--text-dim)", letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: "0.1rem" }}>
+                  {d("con_card_loc", "Lokasi")}
+                </div>
+                <div style={{ fontSize: "0.95rem", fontWeight: 600, color: "#fff" }}>{PROFILE.location}</div>
+              </div>
+            </div>
+            <div style={{ borderRadius: "14px", overflow: "hidden", height: "350px", border: "1px solid rgba(255,255,255,0.03)", position: "relative", background: "var(--bg)" }}>
+              <iframe
+                id="gmap-iframe"
+                src={mapSrc}
+                width="100%"
+                height="350"
+                style={{ border: 0, filter: "invert(100%) hue-rotate(180deg) brightness(0.85) contrast(1.15) grayscale(20%)" }}
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                title="Lokasi: Banyuraden, Gamping, Sleman, Yogyakarta"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}

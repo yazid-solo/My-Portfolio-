@@ -1,0 +1,369 @@
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
+import { PROFILE, PROJECTS } from "@/data/profile";
+import { usePortfolio } from "@/context/PortfolioContext";
+import type { ProjectItem } from "@/types/portfolio";
+
+const CATEGORY_LABELS: Record<string, string> = {
+  web: "Web Dev",
+  fullstack: "Full-Stack",
+  ui: "UI/UX & Design",
+  mini: "Mini App",
+};
+
+export default function ProjectsClient() {
+  const { d, t } = usePortfolio();
+  const [filter, setFilter] = useState<string>("all");
+  const [search, setSearch] = useState<string>("");
+  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+
+  const filteredProjects = useMemo(() => {
+    const q = search.toLowerCase().trim();
+    return PROJECTS.filter((p) => {
+      const matchCat = filter === "all" || p.category === filter;
+      const matchSearch =
+        !q ||
+        t(p.title).toLowerCase().includes(q) ||
+        p.tags.some((tag) => t(tag).toLowerCase().includes(q));
+      return matchCat && matchSearch;
+    });
+  }, [filter, search, t]);
+
+  // Lock body scroll & handle Escape when project modal is open
+  useEffect(() => {
+    if (!selectedProject) {
+      document.body.style.overflow = "";
+      return;
+    }
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedProject(null);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [selectedProject]);
+
+  const pills = [
+    { id: "all", key: "prj_filter_all", fallback: "Semua" },
+    { id: "web", key: "prj_filter_web", fallback: "Web Dev" },
+    { id: "ui", key: "prj_filter_ui_d", fallback: "UI Design" },
+    { id: "mini", key: "prj_filter_mini", fallback: "Mini Apps" },
+  ];
+
+  return (
+    <>
+      <main>
+        {/* ========== PAGE HERO ========== */}
+        <section style={{ padding: "calc(5rem + 68px) 0 3rem", background: "var(--bg2)", position: "relative", overflow: "hidden" }}>
+          <div className="glow-blob" style={{ width: "500px", height: "500px", background: "rgba(var(--accent-rgb),0.07)", top: "-150px", left: "-100px" }} />
+          <div className="container" style={{ position: "relative", zIndex: 1 }}>
+            <p className="section-label reveal">{d("prj_karya_label", "Karya Saya")}</p>
+            <h1 className="section-title reveal" style={{ fontSize: "clamp(2rem,5vw,3.5rem)", marginBottom: "0.5rem" }}>
+              Projects
+            </h1>
+            <div className="accent-line reveal" />
+            <p className="reveal" style={{ color: "var(--text-muted)", maxWidth: "520px", lineHeight: 1.8, fontSize: "0.925rem" }}>
+              {d(
+                "prj_hero_desc",
+                "Kumpulan studi kasus, proyek personal, dan eksplorasi teknologi. Dibangun untuk memecahkan masalah nyata melalui desain dan barisan kode."
+              )}
+            </p>
+          </div>
+        </section>
+
+        {/* ========== FILTER & SEARCH ========== */}
+        <section style={{ padding: "2.5rem 0", borderBottom: "1px solid var(--border)", position: "sticky", top: "68px", zIndex: 50, background: "var(--bg)", backdropFilter: "blur(16px)" }}>
+          <div className="container">
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", alignItems: "center", justifyContent: "space-between" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+                {pills.map((pill) => (
+                  <button
+                    key={pill.id}
+                    type="button"
+                    onClick={() => setFilter(pill.id)}
+                    className={`filter-pill ${filter === pill.id ? "active" : ""}`}
+                  >
+                    {d(pill.key, pill.fallback)}
+                  </button>
+                ))}
+              </div>
+
+              <div className="premium-search-wrapper" style={{ position: "relative", display: "flex", alignItems: "center", gap: "0.5rem", zIndex: 10 }}>
+                <input
+                  id="project-search"
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder={d("prj_search_placeholder", "Search here...")}
+                  className="premium-search-input"
+                  aria-label="Cari project"
+                  autoComplete="off"
+                />
+                <span className="premium-search-btn" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2.2" style={{ transform: "rotate(-45deg)" }}>
+                    <circle cx="11" cy="11" r="7" />
+                    <line x1="20" y1="20" x2="16.3" y2="16.3" />
+                  </svg>
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ========== PROJECTS GRID ========== */}
+        <section className="section-pad">
+          <div className="container">
+            <div
+              id="projects-grid"
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fill,minmax(min(100%, 300px), 1fr))",
+                gap: "1.25rem",
+              }}
+            >
+              {filteredProjects.length === 0 ? (
+                <div style={{ gridColumn: "1/-1", textAlign: "center", padding: "3rem", color: "var(--text-dim)" }}>
+                  {t({ id: "Tidak ada proyek yang ditemukan.", en: "No matching projects found." })}
+                </div>
+              ) : (
+                filteredProjects.map((p) => {
+                  const categoryLabel = CATEGORY_LABELS[p.category] || "Project";
+                  const isDone = (typeof p.status === "object" ? p.status.id : p.status) === "Selesai";
+
+                  return (
+                    <div
+                      key={p.id}
+                      className="project-card tilt-card"
+                      onClick={() => setSelectedProject(p)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setSelectedProject(p);
+                        }
+                      }}
+                      tabIndex={0}
+                      role="button"
+                      aria-label={`Lihat detail ${t(p.title)}`}
+                    >
+                      <div className="pc-img-wrapper">
+                        <Image
+                          src={p.image}
+                          alt={t(p.title)}
+                          fill
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 360px"
+                          style={{ objectFit: "cover" }}
+                        />
+                        <span className="pc-category">{categoryLabel}</span>
+                        <span className="pc-year">{p.year}</span>
+                        <div className="pc-arrow-hint">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M7 17L17 7M17 7H7M17 7v10" />
+                          </svg>
+                        </div>
+                      </div>
+                      <div className="pc-body">
+                        <div className="pc-title-row">
+                          <h3 className="pc-title">{t(p.title)}</h3>
+                          <span className={`status-badge ${isDone ? "status-done" : "status-wip"}`}>
+                            {t(p.status)}
+                          </span>
+                        </div>
+                        <p className="pc-desc">{t(p.desc).substring(0, 110)}...</p>
+                        <div className="pc-tags">
+                          {p.tags.slice(0, 4).map((tag, ti) => (
+                            <span key={ti} className="project-tag">
+                              {t(tag)}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* ========== COMING SOON TEASER ========== */}
+        <section style={{ padding: "4rem 0 6rem" }} className="grid-bg">
+          <div className="container" style={{ textAlign: "center" }}>
+            <div className="reveal cs-3d-card">
+              <div className="cs-real-bg" />
+              <div className="cs-bg-glow" />
+              <div className="cs-content-wrap">
+                <div className="cs-floating-orb">
+                  <div className="cs-orb-ring cs-ring-1" />
+                  <div className="cs-orb-ring cs-ring-2" />
+                  <div className="cs-orb-core">
+                    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="cs-orb-icon">
+                      <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2" />
+                      <polyline points="8 10 5 12 8 14" />
+                      <polyline points="16 10 19 12 16 14" />
+                      <line x1="14" y1="8" x2="10" y2="16" />
+                    </svg>
+                  </div>
+                </div>
+
+                <h3 className="cs-title">{d("prj_coming_soon", "Lebih Banyak Project Coming Soon")}</h3>
+                <p className="cs-desc">
+                  {d(
+                    "prj_hero_repo",
+                    "Saya terus belajar dan mengeksplorasi tantangan pengembangan perangkat lunak baru. Follow GitHub saya untuk update kode dan teknologi terbaru."
+                  )}
+                </p>
+
+                <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" className="cs-btn-github">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
+                  </svg>
+                  <span>{d("prj_view_github", "Lihat GitHub Repository")}</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* ========== PROJECT MODAL ========== */}
+      <div
+        id="project-modal"
+        className={selectedProject ? "open" : ""}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Detail project"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) setSelectedProject(null);
+        }}
+      >
+        <div id="modal-box">
+          {selectedProject && (() => {
+            const p = selectedProject;
+            const hasDemo = Boolean(p.demo && p.demo !== "#");
+            const hasGithub = Boolean(p.github && p.github !== "#");
+            const isGitLab = hasGithub && p.github.includes("gitlab");
+            const isDone = (typeof p.status === "object" ? p.status.id : p.status) === "Selesai";
+            const categoryLabel = CATEGORY_LABELS[p.category] || "Project";
+
+            return (
+              <>
+                <div className="modal-img-header">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.image} alt={t(p.title)} loading="lazy" />
+                  <span className="modal-category-chip">{categoryLabel}</span>
+                  <span className="modal-year-chip">{p.year}</span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProject(null)}
+                    className="modal-close-btn"
+                    aria-label="Tutup modal"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div className="modal-body">
+                  <div className="modal-stagger modal-title-row">
+                    <h2 className="modal-title">{t(p.title)}</h2>
+                    <span className={`status-badge ${isDone ? "status-done" : "status-wip"}`}>
+                      {t(p.status)}
+                    </span>
+                  </div>
+                  <p className="modal-stagger modal-desc">{t(p.desc)}</p>
+
+                  {p.embed && (
+                    <div className="modal-stagger" style={{ marginBottom: "1.4rem" }}>
+                      <div className="modal-section-label">Interactive Preview</div>
+                      <div style={{ position: "relative", width: "100%", paddingBottom: "56.25%", height: 0, overflow: "hidden", borderRadius: "14px", border: "1px solid rgba(255,255,255,0.1)", background: "#070b13", boxShadow: "0 12px 40px rgba(0,0,0,0.55)" }}>
+                        <iframe
+                          src={p.embed}
+                          title={`Preview ${t(p.title)}`}
+                          style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", border: 0 }}
+                          allowFullScreen
+                          loading="lazy"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="modal-stagger" style={{ marginBottom: "1.4rem" }}>
+                    <div className="modal-section-label">{t({ id: "Fitur Utama", en: "Key Features" })}</div>
+                    <ul className="modal-feature-list">
+                      {p.features.map((f, fi) => (
+                        <li key={fi} className="modal-feature-item">
+                          <span className="fi-dot" />
+                          {t(f)}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="modal-stagger" style={{ marginBottom: "1.5rem" }}>
+                    <div className="modal-section-label">Tech Stack</div>
+                    <div className="modal-tags-wrapper">
+                      {p.tags.map((tag, ti) => (
+                        <span key={ti} className="modal-tag">
+                          {t(tag)}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="modal-stagger modal-cta-row">
+                    {hasDemo ? (
+                      <a href={p.demo} target="_blank" rel="noopener noreferrer" className="btn-primary" style={{ flex: 1, justifyContent: "center" }}>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
+                          <polyline points="15 3 21 3 21 9" />
+                          <line x1="10" y1="14" x2="21" y2="3" />
+                        </svg>
+                        Live Demo
+                      </a>
+                    ) : !(p.category === "ui" || p.embed) ? (
+                      <button
+                        type="button"
+                        disabled
+                        style={{ flex: 1, justifyContent: "center", padding: "0.6rem 1rem", borderRadius: "10px", border: "1px dashed rgba(255,255,255,0.12)", background: "rgba(255,255,255,0.02)", color: "var(--text-dim)", fontSize: "0.875rem", cursor: "not-allowed", display: "flex", alignItems: "center", gap: "6px" }}
+                      >
+                        {t({ id: "Demo Belum Tersedia", en: "Demo Unavailable" })}
+                      </button>
+                    ) : null}
+
+                    {hasGithub ? (
+                      <a href={p.github} target="_blank" rel="noopener noreferrer" className="btn-ghost" style={{ flex: 1, justifyContent: "center" }}>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                          {isGitLab ? (
+                            <path d="M23.955 13.587l-1.342-4.135-2.664-8.189c-.135-.423-.73-.423-.867 0L16.418 9.45H7.582L4.918 1.263c-.137-.423-.73-.423-.867 0L1.387 9.452.045 13.587c-.121.38.016.795.344 1.033l11.611 8.442 11.611-8.442c.328-.238.465-.653.344-1.033z" />
+                          ) : (
+                            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
+                          )}
+                        </svg>
+                        {isGitLab ? t({ id: "Lihat GitLab", en: "View GitLab" }) : t({ id: "Lihat GitHub", en: "View GitHub" })}
+                      </a>
+                    ) : !(p.category === "ui" || p.embed) ? (
+                      <button
+                        type="button"
+                        disabled
+                        style={{ flex: 1, justifyContent: "center", padding: "0.6rem 1rem", borderRadius: "10px", border: "1px dashed rgba(255,255,255,0.12)", background: "rgba(255,255,255,0.02)", color: "var(--text-dim)", fontSize: "0.875rem", cursor: "not-allowed", display: "flex", alignItems: "center", gap: "6px" }}
+                      >
+                        Repositori Privat
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+              </>
+            );
+          })()}
+        </div>
+      </div>
+    </>
+  );
+}

@@ -1,0 +1,523 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { PROFILE, PROJECTS } from "@/data/profile";
+import { usePortfolio } from "@/context/PortfolioContext";
+import RobotScene from "./RobotScene";
+
+const ROLES = [
+  "Aspiring Web Developer",
+  "Informatics Student",
+  "Problem Solver",
+  "Data Administration",
+  "Ms. Office & Workspace",
+  "API & Infrastructure",
+  "UI/UX Enthusiast",
+  "Tech Explorer",
+  "AI Workflow Adopter",
+];
+
+export default function HeroSection() {
+  const { d, t } = usePortfolio();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const statsRef = useRef<HTMLDivElement>(null);
+
+  const [heroStarted, setHeroStarted] = useState(false);
+  const [line1Visible, setLine1Visible] = useState(false);
+  const [typedName, setTypedName] = useState("");
+  const [typingDone, setTypingDone] = useState(false);
+  const [roleIdx, setRoleIdx] = useState(0);
+  const [roleVisible, setRoleVisible] = useState(true);
+  const [isMobileRobot, setIsMobileRobot] = useState(false);
+  const [statCounts, setStatCounts] = useState([0, 0, 0, 0]);
+
+  const targetStats = [
+    { label: t({ id: "Semester Aktif", en: "Active Semester" }), value: PROFILE.semester || 5 },
+    { label: t({ id: "Proyek Personal", en: "Personal Projects" }), value: PROJECTS.length },
+    { label: t({ id: "Pelatihan", en: "Training" }), value: PROFILE.training.length },
+    { label: t({ id: "Sertifikat", en: "Certificates" }), value: PROFILE.certificates.length },
+  ];
+
+  // Responsive robot placement (<= 900px)
+  useEffect(() => {
+    const check = () => setIsMobileRobot(window.innerWidth <= 900);
+    check();
+    window.addEventListener("resize", check, { passive: true });
+    return () => window.removeEventListener("resize", check);
+  }, []);
+
+  // Start hero entrance & typewriter
+  useEffect(() => {
+    setHeroStarted(true);
+    document.body.classList.add("start-hero");
+
+    const t1 = window.setTimeout(() => setLine1Visible(true), 200);
+
+    const fullName = "Yazid Ardani";
+    let idx = 0;
+    let typeTimer: number;
+
+    const startTyping = () => {
+      const step = () => {
+        if (idx < fullName.length) {
+          idx += 1;
+          setTypedName(fullName.slice(0, idx));
+          typeTimer = window.setTimeout(step, idx < 7 ? 80 : 60);
+        } else {
+          typeTimer = window.setTimeout(() => setTypingDone(true), 500);
+        }
+      };
+      step();
+    };
+
+    const t2 = window.setTimeout(startTyping, 600);
+
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(typeTimer);
+      document.body.classList.remove("start-hero");
+    };
+  }, []);
+
+  // Role cycling once typing finishes
+  useEffect(() => {
+    if (!typingDone) return;
+    let fadeTimer: number;
+    const interval = window.setInterval(() => {
+      setRoleVisible(false);
+      fadeTimer = window.setTimeout(() => {
+        setRoleIdx((prev) => (prev + 1) % ROLES.length);
+        setRoleVisible(true);
+      }, 250);
+    }, 2500);
+
+    return () => {
+      clearInterval(interval);
+      clearTimeout(fadeTimer);
+    };
+  }, [typingDone]);
+
+  // Hero stats count-up animation on viewport entry
+  useEffect(() => {
+    const el = statsRef.current;
+    if (!el) return;
+    let rafId = 0;
+    const targets = [
+      PROFILE.semester || 5,
+      PROJECTS.length,
+      PROFILE.training.length,
+      PROFILE.certificates.length,
+    ];
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          io.disconnect();
+          const start = performance.now();
+          const duration = 2200;
+          const step = (now: number) => {
+            const progress = Math.min((now - start) / duration, 1);
+            const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+            setStatCounts(targets.map((v) => Math.floor(v * ease)));
+            if (progress < 1) {
+              rafId = requestAnimationFrame(step);
+            } else {
+              setStatCounts(targets);
+            }
+          };
+          rafId = requestAnimationFrame(step);
+        }
+      },
+      { threshold: 0.1 }
+    );
+    io.observe(el);
+
+    return () => {
+      io.disconnect();
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  // Hero particle constellation canvas (pauses when scrolled away)
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const resize = () => {
+      canvas.width = canvas.offsetWidth || window.innerWidth;
+      canvas.height = canvas.offsetHeight || window.innerHeight;
+    };
+    resize();
+    window.addEventListener("resize", resize, { passive: true });
+
+    const getAccentColor = () =>
+      getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#00d4ff";
+
+    const particles = Array.from({ length: 40 }, () => ({
+      x: Math.random() * (canvas.width || window.innerWidth),
+      y: Math.random() * (canvas.height || window.innerHeight),
+      r: Math.random() * 1.5 + 0.5,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+      opacity: Math.random() * 0.4 + 0.1,
+    }));
+
+    let visible = true;
+    let rafId: number | null = null;
+
+    const draw = () => {
+      if (!visible) {
+        rafId = null;
+        return;
+      }
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      const accent = getAccentColor();
+
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0) p.x = W;
+        if (p.x > W) p.x = 0;
+        if (p.y < 0) p.y = H;
+        if (p.y > H) p.y = 0;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = accent;
+        ctx.globalAlpha = p.opacity;
+        ctx.fill();
+      }
+
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 100) {
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.strokeStyle = accent;
+            ctx.globalAlpha = (1 - dist / 100) * 0.1;
+            ctx.lineWidth = 0.6;
+            ctx.stroke();
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
+      rafId = requestAnimationFrame(draw);
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        visible = entries[0]?.isIntersecting ?? false;
+        if (visible && rafId === null) {
+          rafId = requestAnimationFrame(draw);
+        }
+      },
+      { threshold: 0 }
+    );
+    io.observe(canvas);
+    rafId = requestAnimationFrame(draw);
+
+    return () => {
+      io.disconnect();
+      window.removeEventListener("resize", resize);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  return (
+    <section
+      id="hero"
+      className={`grid-bg ${heroStarted ? "start-hero" : ""}`}
+      style={{ minHeight: "100svh", display: "flex", alignItems: "center", position: "relative", overflow: "hidden" }}
+    >
+      <canvas id="hero-canvas" ref={canvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 0 }} />
+
+      {!isMobileRobot && <RobotScene isMobileLayout={false} />}
+
+      <div className="glow-blob" style={{ width: "600px", height: "600px", background: "rgba(var(--accent-rgb),0.08)", top: "-100px", right: "-150px", zIndex: 1 }} />
+      <div className="glow-blob" style={{ width: "400px", height: "400px", background: "rgba(var(--accent-rgb),0.05)", bottom: "-100px", left: "-100px", zIndex: 1 }} />
+
+      <div className="container hero-content" style={{ position: "relative", zIndex: 10, paddingTop: "calc(5rem + 68px)", paddingBottom: "8rem" }}>
+        <div className="hero-main-layout" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: "3rem" }}>
+          {/* Left Column */}
+          <div style={{ maxWidth: "500px", flex: "1 1 280px", position: "relative", zIndex: 20, marginTop: "-2.5rem" }}>
+            <div
+              className="hero-badge"
+              style={{
+                background: "linear-gradient(135deg,rgba(var(--accent-rgb),0.12),rgba(139,92,246,0.08))",
+                border: "1px solid rgba(var(--accent-rgb),0.35)",
+                padding: "0.4rem 1.1rem 0.4rem 0.7rem",
+                marginBottom: "1.75rem",
+                boxShadow: "0 0 20px rgba(var(--accent-rgb),0.15)",
+              }}
+            >
+              <span style={{ boxShadow: "0 0 8px var(--accent)" }} />
+              <span
+                style={{ fontFamily: "var(--font-mono)", fontSize: "0.72rem", letterSpacing: "0.1em" }}
+                dangerouslySetInnerHTML={{ __html: d("hero_status_pill", "Tersedia untuk Kolaborasi &amp; Belajar") }}
+              />
+            </div>
+
+            {/* Name with Typewriter */}
+            <div style={{ marginBottom: "1.25rem" }}>
+              <div style={{ overflow: "hidden" }}>
+                <div
+                  id="hero-name-line1"
+                  className="hero-name"
+                  style={{
+                    marginBottom: 0,
+                    color: "var(--text)",
+                    opacity: line1Visible ? 1 : 0,
+                    transform: line1Visible ? "translateY(0)" : "translateY(30px)",
+                    transition: "opacity 0.5s ease, transform 0.5s ease",
+                  }}
+                >
+                  Muchamad
+                </div>
+              </div>
+              <div style={{ overflow: "hidden", position: "relative" }}>
+                <div className="hero-name" style={{ marginBottom: 0 }}>
+                  <span
+                    id="hero-name-line2"
+                    style={{
+                      background: "linear-gradient(125deg,#ffffff 10%,var(--accent) 50%,#8b5cf6 95%)",
+                      WebkitBackgroundClip: "text",
+                      WebkitTextFillColor: "transparent",
+                      backgroundClip: "text",
+                    }}
+                  >
+                    {typedName}
+                  </span>
+                  {!typingDone && (
+                    <span
+                      id="hero-name-cursor"
+                      style={{
+                        display: "inline-block",
+                        width: "4px",
+                        height: "0.85em",
+                        background: "var(--accent)",
+                        verticalAlign: "middle",
+                        marginLeft: "4px",
+                        borderRadius: "2px",
+                        animation: "cursorBlink 0.75s step-end infinite",
+                        boxShadow: "0 0 10px var(--accent)",
+                      }}
+                    />
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Animated Role Under Name */}
+            <div
+              id="hero-role-row"
+              style={{
+                marginBottom: "1.5rem",
+                display: "flex",
+                alignItems: "center",
+                gap: "0.6rem",
+                opacity: typingDone ? 1 : 0,
+                transform: typingDone ? "translateY(0)" : "translateY(8px)",
+                transition: "opacity 0.5s ease, transform 0.5s ease",
+              }}
+            >
+              <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.78rem", color: "var(--text-dim)" }}>// currently:</span>
+              <span
+                id="hero-role-text"
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.78rem",
+                  fontWeight: 600,
+                  color: "var(--accent)",
+                  borderBottom: "1px dashed rgba(var(--accent-rgb),0.4)",
+                  paddingBottom: "1px",
+                  opacity: roleVisible ? 1 : 0,
+                  transform: roleVisible ? "translateY(0)" : "translateY(-6px)",
+                  transition: "opacity 0.25s ease, transform 0.25s ease",
+                }}
+              >
+                {ROLES[roleIdx]}
+              </span>
+              <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.78rem", color: "var(--text-dim)", animation: "cursorBlink 1.2s step-end infinite" }}>
+                |
+              </span>
+            </div>
+
+            {/* Tagline Card */}
+            <div
+              style={{
+                background: "rgba(8,13,26,0.6)",
+                backdropFilter: "blur(16px)",
+                WebkitBackdropFilter: "blur(16px)",
+                borderRadius: "18px",
+                border: "1px solid rgba(255,255,255,0.07)",
+                borderLeft: "3px solid var(--accent)",
+                padding: "1.5rem 1.6rem",
+                boxShadow: "0 16px 40px rgba(0,0,0,0.5), inset 0 0 20px rgba(var(--accent-rgb),0.04)",
+                position: "relative",
+                overflow: "hidden",
+              }}
+            >
+              <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "1px", background: "linear-gradient(90deg,rgba(var(--accent-rgb),0.9) 0%,transparent 50%)" }} />
+              <div style={{ position: "absolute", bottom: "-40px", right: "-20px", width: "120px", height: "120px", background: "radial-gradient(circle,rgba(var(--accent-rgb),0.08),transparent 70%)", pointerEvents: "none" }} />
+
+              <p
+                style={{ margin: 0, color: "#c8d8f2", lineHeight: 1.9, fontSize: "0.95rem", fontWeight: 400 }}
+                dangerouslySetInnerHTML={{ __html: d("hero_tagline") }}
+              />
+
+              <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginTop: "1.2rem" }}>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "5px", padding: "4px 10px", borderRadius: "8px", fontSize: "0.78rem", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.09)", color: "#94a3b8" }}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2" /><line x1="8" y1="21" x2="16" y2="21" /><line x1="12" y1="17" x2="12" y2="21" /></svg> Web Development
+                </span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "5px", padding: "4px 10px", borderRadius: "8px", fontSize: "0.78rem", background: "rgba(59,130,246,0.08)", border: "1px solid rgba(59,130,246,0.2)", color: "#60a5fa" }}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" /><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" /></svg> API &amp; Database
+                </span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "5px", padding: "4px 10px", borderRadius: "8px", fontSize: "0.78rem", background: "rgba(244,63,94,0.08)", border: "1px solid rgba(244,63,94,0.2)", color: "#fb7185" }}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2" /><line x1="3" y1="9" x2="21" y2="9" /><line x1="9" y1="21" x2="9" y2="9" /></svg> UI/UX Design
+                </span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "5px", padding: "4px 10px", borderRadius: "8px", fontSize: "0.78rem", background: "rgba(14,165,233,0.08)", border: "1px solid rgba(14,165,233,0.2)", color: "#38bdf8" }}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2" /><rect x="2" y="14" width="20" height="8" rx="2" ry="2" /><line x1="6" y1="6" x2="6.01" y2="6" /><line x1="6" y1="18" x2="6.01" y2="18" /></svg> Docker Learner
+                </span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "5px", padding: "4px 10px", borderRadius: "8px", fontSize: "0.78rem", background: "rgba(16,185,129,0.08)", border: "1px solid rgba(16,185,129,0.2)", color: "#34d399" }}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></svg> Office &amp; Data
+                </span>
+              </div>
+            </div>
+
+            {/* CTA */}
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "2rem" }}>
+              <Link href="/projects" className="btn-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <rect x="3" y="3" width="7" height="7" />
+                  <rect x="14" y="3" width="7" height="7" />
+                  <rect x="14" y="14" width="7" height="7" />
+                  <rect x="3" y="14" width="7" height="7" />
+                </svg>
+                <span>{t({ id: "Lihat Projects", en: "View Projects" })}</span>
+              </Link>
+              <Link href="/contact" className="btn-ghost">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+                </svg>
+                <span>{t({ id: "Hubungi Saya", en: "Contact Me" })}</span>
+              </Link>
+            </div>
+          </div>
+
+          {isMobileRobot && <RobotScene isMobileLayout={true} />}
+
+          {/* Right Column: Hanging Lanyard ID Card + Hero Stats */}
+          <div style={{ flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: "1.5rem", zIndex: 10, position: "relative" }}>
+            <div className="hanging-container hero-hanging-container" style={{ position: "relative", width: "320px", display: "flex", justifyContent: "center", perspective: "1500px" }}>
+              {/* Anchor Pin */}
+              <div className="lanyard-anchor" style={{ position: "absolute", top: "-150px", left: "50%", transform: "translate(-50%, -50%)", zIndex: 10, pointerEvents: "none" }}>
+                <div style={{ position: "absolute", top: "4px", left: "4px", width: "20px", height: "20px", background: "rgba(0,0,0,0.6)", borderRadius: "50%", filter: "blur(4px)" }} />
+                <div style={{ width: "20px", height: "20px", background: "radial-gradient(circle at 35% 35%, #f8fafc, #cbd5e1, #64748b, #334155)", borderRadius: "50%", boxShadow: "inset 0 1px 2px rgba(255,255,255,0.9), 0 3px 6px rgba(0,0,0,0.5)", position: "relative", zIndex: 2 }}>
+                  <div style={{ position: "absolute", top: "5px", left: "5px", width: "4px", height: "4px", background: "rgba(255,255,255,0.8)", borderRadius: "50%", filter: "blur(1px)" }} />
+                </div>
+                <div style={{ position: "absolute", top: "8px", left: "50%", transform: "translateX(-50%)", width: "24px", height: "14px", border: "4px solid #0284c7", borderBottom: "none", borderRadius: "12px 12px 0 0", zIndex: 1, boxShadow: "inset 0 2px 2px rgba(255,255,255,0.4), 0 -2px 4px rgba(0,0,0,0.4)" }} />
+              </div>
+
+              <div className="hanging-element" style={{ position: "relative", width: "320px", display: "flex", flexDirection: "column", alignItems: "center", transformOrigin: "50% -150px", opacity: 0 }}>
+                {/* Lanyard Straps */}
+                <div className="lanyard" style={{ position: "absolute", top: "-150px", left: "50%", transform: "translateX(-50%)", width: "80px", height: "110px", pointerEvents: "none", zIndex: 1 }}>
+                  <div style={{ position: "absolute", top: "8px", left: "28px", width: "4px", height: "calc(100% - 8px)", background: "linear-gradient(to bottom, #0284c7, #0ea5e9, #0f172a)", transformOrigin: "top center", transform: "rotate(-1.5deg)", boxShadow: "inset -1px 0 2px rgba(0,0,0,0.5), 0 0 10px rgba(2,132,199,0.3)" }} />
+                  <div style={{ position: "absolute", top: "8px", right: "28px", width: "4px", height: "calc(100% - 8px)", background: "linear-gradient(to bottom, #0284c7, #0ea5e9, #0f172a)", transformOrigin: "top center", transform: "rotate(1.5deg)", boxShadow: "inset 1px 0 2px rgba(0,0,0,0.5), 0 0 10px rgba(2,132,199,0.3)" }} />
+                </div>
+
+                {/* Metal Clip */}
+                <div className="id-clip-container" style={{ position: "absolute", top: "-40px", left: "50%", transform: "translateX(-50%)", display: "flex", flexDirection: "column", alignItems: "center", zIndex: 5 }}>
+                  <div style={{ width: "28px", height: "18px", border: "4px solid #cbd5e1", borderBottom: "none", borderRadius: "14px 14px 0 0", boxShadow: "inset 0 2px 4px rgba(255,255,255,0.9), 0 -2px 5px rgba(0,0,0,0.4)" }} />
+                  <div style={{ width: "56px", height: "24px", background: "linear-gradient(135deg, #f8fafc 0%, #94a3b8 50%, #475569 100%)", borderRadius: "6px", boxShadow: "0 6px 12px rgba(0,0,0,0.5), inset 0 2px 4px rgba(255,255,255,0.9), inset 0 -2px 4px rgba(0,0,0,0.4)", display: "flex", justifyContent: "center", alignItems: "center", position: "relative", zIndex: 2, overflow: "hidden" }}>
+                    <div style={{ position: "absolute", top: 0, left: "-150%", width: "50%", height: "100%", background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent)", transform: "skewX(-20deg)", animation: "clipShine 5s infinite" }} />
+                    <div style={{ width: "30px", height: "5px", background: "#1e293b", borderRadius: "2px", boxShadow: "0 1px 1px rgba(255,255,255,0.5)", overflow: "hidden", position: "relative" }}>
+                      <div style={{ position: "absolute", inset: 0, boxShadow: "inset 0 2px 3px rgba(0,0,0,0.9)" }} />
+                    </div>
+                  </div>
+                  <div style={{ width: "24px", height: "24px", background: "linear-gradient(180deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0.2) 60%, rgba(255,255,255,0) 100%)", borderLeft: "1px solid rgba(255,255,255,0.5)", borderRight: "1px solid rgba(255,255,255,0.5)", borderRadius: "3px", marginTop: "-2px", position: "relative", zIndex: 6, backdropFilter: "blur(2px)", boxShadow: "0 4px 6px rgba(0,0,0,0.1)" }}>
+                    <div style={{ position: "absolute", top: "6px", left: "50%", transform: "translateX(-50%)", width: "10px", height: "10px", background: "radial-gradient(circle at 35% 35%, #ffffff, #64748b, #1e293b)", borderRadius: "50%", boxShadow: "0 2px 4px rgba(0,0,0,0.6), inset 0 1px 1px rgba(255,255,255,0.9)" }} />
+                  </div>
+                </div>
+
+                {/* ID Card */}
+                <div className="glass-card tilt-card" style={{ width: "320px", padding: "1.2rem", paddingTop: "2.2rem", borderRadius: "32px", position: "relative", background: "var(--surface2)", zIndex: 2, boxShadow: "0 25px 50px rgba(0,0,0,0.5)", borderTop: "1px solid rgba(255,255,255,0.3)" }}>
+                  <div style={{ position: "absolute", top: "12px", left: "50%", transform: "translateX(-50%)", width: "46px", height: "12px", background: "#020617", borderRadius: "6px", zIndex: 4, boxShadow: "inset 0 4px 6px rgba(0,0,0,1), 0 1px 2px rgba(255,255,255,0.1)", overflow: "hidden", display: "flex", justifyContent: "center" }}>
+                    <div style={{ width: "22px", height: "12px", background: "linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(255,255,255,0.15) 100%)" }} />
+                  </div>
+
+                  <div style={{ position: "relative", borderRadius: "22px", overflow: "hidden", aspectRatio: "3/4", background: "var(--bg3)" }}>
+                    <Image
+                      id="hero-photo"
+                      src="/assets/Foto_Profil/foto-profile.png"
+                      alt="Muchamad Yazid Ardani"
+                      fill
+                      priority
+                      sizes="320px"
+                      style={{ objectFit: "cover", filter: "contrast(1.05) saturate(1.1)", transition: "transform 0.6s var(--ease)" }}
+                    />
+                    <div style={{ position: "absolute", inset: 0, border: "2px solid rgba(var(--accent-rgb),0.35)", borderRadius: "22px", pointerEvents: "none", zIndex: 2 }} />
+                    <div style={{ position: "absolute", bottom: 0, left: 0, width: "100%", height: "60%", background: "linear-gradient(to top, var(--bg) 0%, transparent 100%)", pointerEvents: "none", zIndex: 1 }} />
+                    <div style={{ position: "absolute", bottom: "18px", left: "18px", right: "18px", zIndex: 3 }}>
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "var(--surface)", backdropFilter: "blur(8px)", padding: "6px 12px", borderRadius: "99px", border: "1px solid var(--border-accent)", fontSize: "0.75rem", fontWeight: 700, color: "var(--text)", marginBottom: "0.6rem", letterSpacing: "0.02em", boxShadow: "0 4px 10px rgba(0,0,0,0.1)" }}>
+                        <span style={{ display: "block", width: "8px", height: "8px", background: "#10b981", borderRadius: "50%", boxShadow: "0 0 10px #10b981", animation: "pulse-dot 2s infinite" }} />
+                        Open to Work
+                      </span>
+                      <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "1.3rem", color: "var(--text)", lineHeight: 1.2, textShadow: "0 2px 4px rgba(0,0,0,0.2)" }}>
+                        Informatics
+                        <br />
+                        <span style={{ color: "var(--accent)" }}>Learner</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style={{ position: "absolute", top: "15%", left: "10%", right: "10%", bottom: "10%", background: "var(--accent)", filter: "blur(60px)", opacity: 0.18, borderRadius: "50%", zIndex: -1, animation: "pulseGlow 4s ease-in-out infinite alternate", pointerEvents: "none" }} />
+
+            {/* Quick Stats */}
+            <div id="hero-stats" ref={statsRef}>
+              {targetStats.map((s, i) => (
+                <div key={i} className="stat-item-premium">
+                  {i > 0 && <div className="stat-item-divider" />}
+                  <div
+                    style={{
+                      fontSize: "1.8rem",
+                      fontWeight: 800,
+                      fontFamily: "var(--font-display)",
+                      color: "var(--text)",
+                      textShadow: "0 0 15px rgba(255,255,255,0.3)",
+                      lineHeight: 1,
+                      marginBottom: "0.3rem",
+                    }}
+                  >
+                    {statCounts[i]}
+                  </div>
+                  <span style={{ fontSize: "0.65rem", fontFamily: "var(--font-mono)", color: "var(--text-dim)", textTransform: "uppercase", letterSpacing: "0.1em", textAlign: "center" }}>
+                    {s.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="hero-scroll-indicator" style={{ position: "absolute", bottom: "2rem", left: "50%", transform: "translateX(-50%)", display: "flex", flexDirection: "column", alignItems: "center", gap: "0.5rem", zIndex: 2, opacity: 0 }}>
+        <span style={{ fontSize: "0.7rem", color: "var(--text-dim)", fontFamily: "var(--font-mono)" }}>scroll</span>
+        <div style={{ width: "1px", height: "40px", background: "linear-gradient(to bottom, var(--accent), transparent)", animation: "fadeDown 2s ease infinite" }} />
+      </div>
+    </section>
+  );
+}

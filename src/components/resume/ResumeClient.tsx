@@ -1,0 +1,778 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { PROFILE, PROJECTS } from "@/data/profile";
+import { usePortfolio } from "@/context/PortfolioContext";
+
+const COMPETENCIES = [
+  {
+    title: "UI/UX Prototyping & Design Thinking",
+    desc: "Merancang alur dan antarmuka dari wireframe hingga interactive prototype dalam 3 proyek desain tim di Figma (Vareway, Warmindo, Warehouse).",
+    tags: ["Figma", "Prototyping", "Design System"],
+    accentLine: "linear-gradient(90deg,#8b5cf6,#a78bfa)",
+    glow: "radial-gradient(ellipse at top left,rgba(139,92,246,0.18),transparent 65%)",
+    iconBg: "rgba(139,92,246,0.18)",
+    iconBorder: "rgba(139,92,246,0.3)",
+    tagColor: "#a78bfa",
+    tagBorder: "rgba(139,92,246,0.4)",
+    tagBg: "rgba(139,92,246,0.1)",
+    icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 9h1m5 0h1M9 15h6"/><circle cx="9" cy="9" r="1" fill="#a78bfa"/><circle cx="15" cy="9" r="1" fill="#a78bfa"/></svg>`,
+  },
+  {
+    title: "Administrative & Program Management",
+    desc: "Terbiasa menyusun penataan administrasi, pembuatan program kerja, serta manajemen sarana prasarana melalui pengalaman memimpin organisasi (IPNU & UKM).",
+    tags: ["Word/Docs", "Spreadsheet", "API Docs"],
+    accentLine: "linear-gradient(90deg,#3b82f6,#60a5fa)",
+    glow: "radial-gradient(ellipse at top left,rgba(59,130,246,0.18),transparent 65%)",
+    iconBg: "rgba(59,130,246,0.18)",
+    iconBorder: "rgba(59,130,246,0.3)",
+    tagColor: "#60a5fa",
+    tagBorder: "rgba(59,130,246,0.4)",
+    tagBg: "rgba(59,130,246,0.1)",
+    icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>`,
+  },
+  {
+    title: "Agile / Collaborative Team Development",
+    desc: "5+ proyek tim dengan sprint-based workflow, meliputi CatatResik, JogjaCourt, Warehouse System, CMS Sibuku, dan CASHNOTE dikerjakan bersama tim multi-role.",
+    tags: ["Git Flow", "Team Sprint", "Code Review"],
+    accentLine: "linear-gradient(90deg,#10b981,#34d399)",
+    glow: "radial-gradient(ellipse at top left,rgba(16,185,129,0.18),transparent 65%)",
+    iconBg: "rgba(16,185,129,0.18)",
+    iconBorder: "rgba(16,185,129,0.3)",
+    tagColor: "#34d399",
+    tagBorder: "rgba(16,185,129,0.4)",
+    tagBg: "rgba(16,185,129,0.1)",
+    icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+  },
+  {
+    title: "AI-Augmented Development Workflow",
+    desc: "Mengintegrasikan 7 AI tools (Gemini, Claude, Copilot, ChatGPT, dll.) ke dalam siklus pengembangan nyata, bukan sekadar eksperimen, tapi bagian rutin dari workflow.",
+    tags: ["Prompt Eng.", "Code Gen.", "AI Review"],
+    accentLine: "linear-gradient(90deg,#06b6d4,#22d3ee)",
+    glow: "radial-gradient(ellipse at top left,rgba(6,182,212,0.18),transparent 65%)",
+    iconBg: "rgba(6,182,212,0.18)",
+    iconBorder: "rgba(6,182,212,0.3)",
+    tagColor: "#22d3ee",
+    tagBorder: "rgba(6,182,212,0.4)",
+    tagBg: "rgba(6,182,212,0.1)",
+    icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+  },
+  {
+    title: "Database Design & API Integration",
+    desc: "Merancang skema relasional dan menghubungkan frontend ke REST API backend yang telah diterapkan pada proyek produksi dengan PostgreSQL, MySQL, Supabase, dan Postman.",
+    tags: ["PostgreSQL", "REST API", "Postman"],
+    accentLine: "linear-gradient(90deg,#f59e0b,#fbbf24)",
+    glow: "radial-gradient(ellipse at top left,rgba(245,158,11,0.18),transparent 65%)",
+    iconBg: "rgba(245,158,11,0.18)",
+    iconBorder: "rgba(245,158,11,0.3)",
+    tagColor: "#fbbf24",
+    tagBorder: "rgba(245,158,11,0.4)",
+    tagBg: "rgba(245,158,11,0.1)",
+    icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>`,
+  },
+  {
+    title: "Office & Digital Productivity",
+    desc: "Mampu mengoperasikan Microsoft Word/Excel dan Google Workspace secara fasih untuk menyusun laporan organisasi dan dokumentasi proyek pengembangan.",
+    tags: ["MS Office", "Google Workspace"],
+    accentLine: "linear-gradient(90deg,#f43f5e,#fb7185)",
+    glow: "radial-gradient(ellipse at top left,rgba(244,63,94,0.18),transparent 65%)",
+    iconBg: "rgba(244,63,94,0.18)",
+    iconBorder: "rgba(244,63,94,0.3)",
+    tagColor: "#fb7185",
+    tagBorder: "rgba(244,63,94,0.4)",
+    tagBg: "rgba(244,63,94,0.1)",
+    icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>`,
+  },
+];
+
+export default function ResumeClient() {
+  const { d, t, openImageModal } = usePortfolio();
+  const cvParticlesRef = useRef<HTMLDivElement>(null);
+  const cvInnerRef = useRef<HTMLDivElement>(null);
+  const trainingSectionRef = useRef<HTMLHeadingElement>(null);
+  const certsSectionRef = useRef<HTMLHeadingElement>(null);
+
+  const [trainingExpanded, setTrainingExpanded] = useState(false);
+  const [certsExpanded, setCertsExpanded] = useState(false);
+
+  // Spawn floating particles around CV card ONLY when hero is in viewport
+  useEffect(() => {
+    const container = cvParticlesRef.current;
+    if (!container) return;
+
+    let visible = true;
+    const io = new IntersectionObserver(
+      (entries) => {
+        visible = entries[0]?.isIntersecting ?? false;
+      },
+      { threshold: 0.05 }
+    );
+    io.observe(container);
+
+    const colors = ["var(--accent)", "#ffffff", "rgba(var(--accent-rgb),0.6)"];
+    const timer = window.setInterval(() => {
+      if (!visible || !cvParticlesRef.current) return;
+      const p = document.createElement("div");
+      p.className = "cv-particle";
+      const size = Math.random() * 4 + 2;
+      p.style.cssText = `
+        width:${size}px; height:${size}px;
+        left:${Math.random() * 100}%;
+        bottom:${Math.random() * 30}%;
+        background:${colors[Math.floor(Math.random() * colors.length)]};
+        animation-duration:${Math.random() * 2 + 2}s;
+        animation-delay:${Math.random() * 2}s;
+      `;
+      cvParticlesRef.current.appendChild(p);
+      window.setTimeout(() => p.remove(), 4200);
+    }, 450);
+
+    return () => {
+      io.disconnect();
+      clearInterval(timer);
+    };
+  }, []);
+
+  const visibleTrainings = trainingExpanded ? PROFILE.training : PROFILE.training.slice(0, 4);
+  const visibleCerts = certsExpanded ? PROFILE.certificates : PROFILE.certificates.slice(0, 6);
+
+  return (
+    <main>
+      {/* ========== PAGE HERO ========== */}
+      <section style={{ padding: "calc(5rem + 68px) 0 3rem", background: "var(--bg2)", position: "relative", overflow: "hidden" }}>
+        <div className="glow-blob" style={{ width: "450px", height: "450px", background: "rgba(var(--accent-rgb),0.07)", bottom: "-100px", right: "-100px" }} />
+        <div className="glow-blob" style={{ width: "300px", height: "300px", background: "rgba(var(--accent-rgb),0.04)", top: "-50px", left: "30%" }} />
+
+        <div className="container" style={{ position: "relative", zIndex: 1 }}>
+          <div className="cv-hero-wrap">
+            <div>
+              <p className="section-label reveal">{d("res_prof_label", "Profil Profesional")}</p>
+              <h1 className="section-title reveal" style={{ fontSize: "clamp(2rem,5vw,3.5rem)", marginBottom: "0.5rem" }}>
+                Resume
+              </h1>
+              <div className="accent-line reveal" />
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "1.2rem" }}>
+              <div className="cv-deco-zone reveal">
+                <div className="cv-info-stack">
+                  <div className="cv-badge">
+                    <span className="badge-dot" />
+                    <span>{d("res_cv_label", "📄 File CV")}</span>
+                  </div>
+                  <div className="cv-badge">
+                    <span className="badge-dot" />
+                    <span>{d("res_cv_update", "🗓️ Diperbarui 2026")}</span>
+                  </div>
+                  <div className="cv-badge">
+                    <span className="badge-dot" />
+                    <span>{d("res_cv_click", "👁️ Klik untuk Lihat")}</span>
+                  </div>
+                </div>
+
+                <div
+                  className="cv-3d-card"
+                  id="cv3dCard"
+                  onMouseMove={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const dx = (e.clientX - (rect.left + rect.width / 2)) / 8;
+                    const dy = (e.clientY - (rect.top + rect.height / 2)) / 8;
+                    if (cvInnerRef.current) {
+                      cvInnerRef.current.style.transform = `rotateY(${dx}deg) rotateX(${-dy}deg) translateZ(10px)`;
+                      cvInnerRef.current.style.transition = "transform 0.1s ease";
+                    }
+                  }}
+                  onMouseLeave={() => {
+                    if (cvInnerRef.current) {
+                      cvInnerRef.current.style.transform = "";
+                      cvInnerRef.current.style.transition = "transform 0.5s ease";
+                    }
+                  }}
+                >
+                  <div className="cv-ring" />
+                  <div className="cv-ring" />
+                  <div className="cv-ring" />
+                  <div className="cv-3d-inner" ref={cvInnerRef}>
+                    <div className="cv-doc-icon">📋</div>
+                    <div className="cv-label-tag">CV</div>
+                    <div className="cv-lines">
+                      <div className="cv-line" />
+                      <div className="cv-line" />
+                      <div className="cv-line" />
+                      <div className="cv-line" />
+                    </div>
+                  </div>
+                  <div className="cv-particles" id="cvParticles" ref={cvParticlesRef} />
+                </div>
+              </div>
+
+              <a
+                href="/assets/CV/CV_Utama_MuchamadYazidArdani.pdf?v=2026b"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary reveal"
+                style={{ alignSelf: "flex-end" }}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span>{d("res_cv_download", "Download CV")}</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ========== SUMMARY ========== */}
+      <section style={{ padding: "3rem 0" }}>
+        <div className="container">
+          <div className="glass-card reveal" style={{ padding: 0, overflow: "hidden", border: "1px solid rgba(var(--accent-rgb),0.25)", boxShadow: "0 8px 40px rgba(0,0,0,0.3)" }}>
+            <div style={{ padding: "1.8rem 2rem", background: "linear-gradient(110deg,rgba(var(--accent-rgb),0.18) 0%,rgba(var(--accent-rgb),0.04) 60%,transparent 100%)", borderBottom: "1px solid rgba(var(--accent-rgb),0.15)", display: "flex", alignItems: "center", gap: "1.2rem" }}>
+              <div style={{ position: "relative", flexShrink: 0 }}>
+                <div style={{ position: "absolute", inset: "-4px", borderRadius: "50%", background: "conic-gradient(from 0deg,var(--accent),transparent 60%,var(--accent))", animation: "spin 4s linear infinite", zIndex: 0 }} />
+                <div style={{ position: "relative", zIndex: 1, width: "62px", height: "62px", borderRadius: "50%", background: "var(--bg2)", border: "2.5px solid var(--bg)", overflow: "hidden", boxShadow: "0 0 18px rgba(var(--accent-rgb),0.35)" }}>
+                  <Image
+                    src="/assets/Foto_Profil/foto profile.jpeg"
+                    alt="Foto profil Muchamad Yazid Ardani"
+                    width={62}
+                    height={62}
+                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                  />
+                </div>
+                <span style={{ position: "absolute", bottom: "2px", right: "2px", width: "14px", height: "14px", background: "#22c55e", borderRadius: "50%", border: "2px solid var(--bg)", zIndex: 2, boxShadow: "0 0 6px rgba(34,197,94,0.6)" }} />
+              </div>
+
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <h2 style={{ fontSize: "1.25rem", fontWeight: 800, margin: "0 0 2px", letterSpacing: "-0.01em", color: "var(--text)" }}>
+                  {d("res_prof_title", "Ringkasan Profil")}
+                </h2>
+                <p style={{ fontSize: "0.78rem", color: "var(--accent)", margin: 0, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase" }}>
+                  Muchamad Yazid Ardani · Profile Summary
+                </p>
+              </div>
+              <div style={{ flexShrink: 0, width: "60px", height: "3px", borderRadius: "99px", background: "linear-gradient(90deg,var(--accent),transparent)" }} />
+            </div>
+
+            <div style={{ padding: "2rem 2.2rem" }}>
+              <div className="resume-summary-grid" style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: "2.5rem", alignItems: "start", marginBottom: "1.8rem" }}>
+                <p style={{ fontSize: "1rem", color: "var(--text-muted)", lineHeight: 2, margin: 0, maxWidth: "760px" }}>
+                  <span dangerouslySetInnerHTML={{ __html: d("res_prof_p1") }} />
+                  <br />
+                  <br />
+                  <span dangerouslySetInnerHTML={{ __html: d("res_prof_p2") }} />
+                </p>
+
+                <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", minWidth: "150px", flexShrink: 0 }}>
+                  <div style={{ textAlign: "center", padding: "0.9rem 1.2rem", borderRadius: "14px", background: "rgba(var(--accent-rgb),0.08)", border: "1px solid rgba(var(--accent-rgb),0.2)" }}>
+                    <div id="resume-stat-proyek" style={{ fontSize: "1.6rem", fontWeight: 800, color: "var(--accent)", lineHeight: 1 }}>
+                      {PROJECTS.length}
+                    </div>
+                    <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "3px", fontWeight: 500 }}>
+                      {d("res_prof_stat1", "Proyek Selesai")}
+                    </div>
+                  </div>
+                  <div style={{ textAlign: "center", padding: "0.9rem 1.2rem", borderRadius: "14px", background: "rgba(139,92,246,0.09)", border: "1px solid rgba(139,92,246,0.2)" }}>
+                    <div id="resume-stat-sertifikat" style={{ fontSize: "1.6rem", fontWeight: 800, color: "#a78bfa", lineHeight: 1 }}>
+                      {PROFILE.certificates.length}
+                    </div>
+                    <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "3px", fontWeight: 500 }}>
+                      {d("res_prof_stat2", "Sertifikat")}
+                    </div>
+                  </div>
+                  <div style={{ textAlign: "center", padding: "0.9rem 1.2rem", borderRadius: "14px", background: "rgba(34,197,94,0.08)", border: "1px solid rgba(34,197,94,0.2)" }}>
+                    <div id="resume-stat-pengalaman" style={{ fontSize: "1.6rem", fontWeight: 800, color: "#4ade80", lineHeight: 1 }}>
+                      {PROFILE.experience.length}
+                    </div>
+                    <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "3px", fontWeight: 500 }}>
+                      {d("res_prof_stat3", "Pengalaman Kerja")}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ height: "1px", background: "linear-gradient(90deg,rgba(var(--accent-rgb),0.3),rgba(255,255,255,0.05),transparent)", marginBottom: "1.5rem" }} />
+
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.65rem" }}>
+                {[
+                  { key: "res_skill_fs", fallback: "Web Development", color: "#67e8f9", bg: "rgba(0,212,255,0.12)", border: "rgba(0,212,255,0.3)" },
+                  { key: "res_skill_api", fallback: "API & Database", color: "#c4b5fd", bg: "rgba(139,92,246,0.12)", border: "rgba(139,92,246,0.3)" },
+                  { key: "res_skill_fast", fallback: "Cepat Belajar", color: "#fdba74", bg: "rgba(251,146,60,0.12)", border: "rgba(251,146,60,0.3)" },
+                  { key: "res_skill_team", fallback: "Team & Mandiri", color: "#86efac", bg: "rgba(34,197,94,0.12)", border: "rgba(34,197,94,0.3)" },
+                  { key: "res_skill_prob", fallback: "Problem Solver", color: "#f9a8d4", bg: "rgba(236,72,153,0.12)", border: "rgba(236,72,153,0.3)" },
+                  { key: "res_skill_adapt", fallback: "Adaptif & Proaktif", color: "#fde68a", bg: "rgba(251,191,36,0.12)", border: "rgba(251,191,36,0.3)" },
+                ].map((b) => (
+                  <span
+                    key={b.key}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "7px",
+                      padding: "8px 16px",
+                      borderRadius: "12px",
+                      background: b.bg,
+                      border: `1px solid ${b.border}`,
+                      fontSize: "0.82rem",
+                      fontWeight: 700,
+                      color: b.color,
+                    }}
+                  >
+                    <span>{d(b.key, b.fallback)}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ========== SKILLS & COMPETENCIES ========== */}
+      <section className="section-pad" style={{ background: "var(--bg2)" }}>
+        <div className="container">
+          <div className="reveal" style={{ marginBottom: "2.5rem" }}>
+            <p className="section-label">{d("res_sec_kemampuan", "Kemampuan")}</p>
+            <h2 className="section-title">{d("res_chart_t1", "Skill & Tools")}</h2>
+            <div className="accent-line" />
+            <p style={{ fontSize: "0.8rem", color: "var(--text-dim)", fontFamily: "var(--font-mono)" }}>
+              {d("res_chart_sub", "// Level jujur berdasarkan pemahaman aktual, bukan klaim berlebihan.")}
+            </p>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 280px), 1fr))", gap: "2rem" }}>
+            {PROFILE.skills.map((group) => (
+              <div
+                key={group.category}
+                className="glass-card reveal"
+                style={{
+                  padding: "1.5rem",
+                  backgroundImage: group.image
+                    ? `linear-gradient(135deg, rgba(8, 12, 20, 0.95) 0%, rgba(8, 12, 20, 0.8) 100%), url('${group.image}')`
+                    : undefined,
+                  backgroundSize: "cover",
+                  backgroundPosition: "center",
+                  border: "1px solid rgba(255,255,255,0.1)",
+                  boxShadow: "0 8px 32px rgba(0,0,0,0.3)",
+                }}
+              >
+                <h3 style={{ fontSize: "0.9rem", fontWeight: 700, marginBottom: "1.25rem", display: "flex", alignItems: "center", gap: "0.5rem", color: "var(--text)" }}>
+                  <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "24px", height: "24px", background: "rgba(var(--accent-rgb),0.15)", borderRadius: "6px", color: "var(--accent)", fontSize: "0.75rem" }}>
+                    ✦
+                  </span>
+                  {group.category}
+                </h3>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.65rem", marginTop: "0.5rem" }}>
+                  {group.items.map((s) => (
+                    <div
+                      key={s.name}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "8px",
+                        background: "rgba(255,255,255,0.04)",
+                        border: "1px solid rgba(255,255,255,0.09)",
+                        borderRadius: "10px",
+                        padding: "7px 14px",
+                      }}
+                    >
+                      {s.icon && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={s.icon}
+                          alt={s.name}
+                          style={{
+                            width: "20px",
+                            height: "20px",
+                            objectFit: "contain",
+                            flexShrink: 0,
+                            filter: s.filter || "drop-shadow(0 1px 3px rgba(0,0,0,0.5))",
+                          }}
+                        />
+                      )}
+                      <span style={{ fontSize: "0.82rem", fontWeight: 600, color: "#e2e8f0", whiteSpace: "nowrap" }}>
+                        {s.name}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="reveal" style={{ marginTop: "4.5rem", marginBottom: "-1rem", paddingLeft: "0.25rem", borderLeft: "4px solid var(--accent)", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+            <h3 style={{ fontSize: "1.35rem", fontWeight: 800, color: "#fff", margin: "0 0 0.35rem 0.85rem" }}>
+              {d("res_core_competencies", "Kompetensi Inti & Profesionalisme")}
+            </h3>
+            <p style={{ color: "rgba(200,210,230,0.8)", fontSize: "0.9rem", margin: "0 0 0 0.85rem" }}>
+              {d("res_core_comp_desc", "Implementasi keahlian teknis dan organisasional dari pengalaman nyata di lapangan.")}
+            </p>
+          </div>
+
+          <div id="competency-grid" className="reveal">
+            {COMPETENCIES.map((c, idx) => (
+              <div key={idx} className="comp-card" style={{ "--card-glow": c.glow } as React.CSSProperties}>
+                <div className="comp-accent-line" style={{ background: c.accentLine }} />
+                <div className="comp-icon-wrap" style={{ background: c.iconBg, border: `1px solid ${c.iconBorder}` }} dangerouslySetInnerHTML={{ __html: c.icon }} />
+                <div className="comp-title">{c.title}</div>
+                <div className="comp-desc">{c.desc}</div>
+                <div className="comp-tag-row">
+                  {c.tags.map((tag) => (
+                    <span key={tag} className="comp-tag" style={{ color: c.tagColor, borderColor: c.tagBorder, background: c.tagBg }}>
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ========== EXPERIENCE ========== */}
+      <section className="section-pad">
+        <div className="container" style={{ maxWidth: "1300px", margin: "0 auto" }}>
+          <div className="reveal" style={{ marginBottom: "2.5rem" }}>
+            <p className="section-label">{d("res_stat_exp", "Pengalaman")}</p>
+            <h2 className="section-title">{d("res_hist_work", "Riwayat Kerja & Magang")}</h2>
+            <div className="accent-line" />
+          </div>
+          <div id="experience-list">
+            {PROFILE.experience.map((exp, idx) => (
+              <div
+                key={idx}
+                className="glass-card tilt-card reveal"
+                style={{ padding: 0, marginBottom: "1.5rem", borderLeft: "4px solid var(--accent)", overflow: "hidden", background: "var(--surface2)" }}
+              >
+                <div
+                  style={{
+                    padding: "1.5rem 1.5rem 1.2rem",
+                    backgroundImage: `linear-gradient(135deg, rgba(8, 12, 20, 0.95) 0%, rgba(8, 12, 20, 0.7) 100%), url('${exp.image || ""}')`,
+                    backgroundPosition: "center",
+                    backgroundSize: "cover",
+                    borderBottom: "1px solid var(--border)",
+                  }}
+                >
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.5rem" }}>
+                    <h3 style={{ fontSize: "1.15rem", fontWeight: 800, color: "#ffffff", lineHeight: 1.3 }}>{t(exp.role)}</h3>
+                    <span style={{ fontSize: "0.75rem", fontFamily: "var(--font-mono)", color: "var(--accent)", background: "rgba(0,0,0,0.6)", padding: "4px 12px", borderRadius: "99px", border: "1px solid rgba(255,255,255,0.1)", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                      {t(exp.period)}
+                    </span>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.75rem" }}>
+                    <p style={{ fontSize: "0.9rem", fontWeight: 700, color: "var(--accent)", margin: 0 }}>{t(exp.company)}</p>
+                    <span style={{ fontSize: "0.75rem", color: "#e2e8f0", background: "rgba(0,0,0,0.5)", padding: "2px 8px", borderRadius: "4px", fontWeight: 600, border: "1px solid rgba(255,255,255,0.1)" }}>
+                      {t(exp.type)}
+                    </span>
+                    {exp.mapUrl && (
+                      <a href={exp.mapUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "0.72rem", fontWeight: 600, color: "var(--accent)", border: "1px solid rgba(255,255,255,0.15)", padding: "2px 10px", borderRadius: "99px", textDecoration: "none", background: "rgba(0,0,0,0.6)" }}>
+                        📍 {d("lbl_view_location", "Lihat Lokasi")}
+                      </a>
+                    )}
+                  </div>
+                </div>
+                <div style={{ padding: "1.5rem" }}>
+                  <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: "0.75rem", margin: 0, padding: 0 }}>
+                    {exp.tasks.map((task, ti) => (
+                      <li key={ti} style={{ fontSize: "0.875rem", color: "var(--text-muted)", display: "flex", gap: "0.75rem", alignItems: "flex-start", lineHeight: 1.65 }}>
+                        <span style={{ color: "var(--accent)", marginTop: "3px", flexShrink: 0 }}>✓</span>
+                        {t(task)}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ========== TRAINING ========== */}
+      <section className="section-pad">
+        <div className="container" style={{ maxWidth: "1300px", margin: "0 auto" }}>
+          <div className="reveal" style={{ marginBottom: "2.5rem" }}>
+            <p className="section-label">{d("res_sec_belajar", "Pengalaman Belajar")}</p>
+            <h2 className="section-title" id="training-section" ref={trainingSectionRef}>
+              {d("res_hist_train", "Pelatihan & Bootcamp")}
+            </h2>
+            <div className="accent-line" />
+          </div>
+
+          <div id="training-list" style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+            {visibleTrainings.map((tr, i) => (
+              <div
+                key={i}
+                className="glass-card tilt-card training-card-item"
+                style={{ padding: 0, position: "relative", overflow: "hidden", border: "1px solid rgba(0,212,255,0.2)", boxShadow: "0 8px 32px rgba(0,0,0,0.3)", borderRadius: "18px" }}
+              >
+                <div style={{ position: "absolute", inset: 0, backgroundImage: "linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px)", backgroundSize: "20px 20px", zIndex: 0, pointerEvents: "none", opacity: 0.6 }} />
+                {tr.image && (
+                  <div style={{ position: "absolute", top: 0, right: 0, bottom: 0, width: "40%", backgroundImage: `url('${tr.image}')`, backgroundSize: "cover", backgroundPosition: "center", opacity: 0.1, zIndex: 0, maskImage: "linear-gradient(to right, transparent, black 60%)", WebkitMaskImage: "linear-gradient(to right, transparent, black 60%)" }} />
+                )}
+
+                <div className="training-card-body" style={{ padding: "1.75rem", position: "relative", zIndex: 2, display: "grid", gridTemplateColumns: "1fr auto", gap: "1.5rem", alignItems: "center" }}>
+                  <div>
+                    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.65rem", marginBottom: "0.75rem" }}>
+                      <span style={{ fontSize: "0.75rem", fontFamily: "var(--font-mono)", fontWeight: 700, color: "var(--bg)", background: "var(--accent)", padding: "3px 10px", borderRadius: "6px" }}>
+                        {t({ id: "PELATIHAN", en: "TRAINING" })}
+                      </span>
+                      <span style={{ fontSize: "0.75rem", fontFamily: "var(--font-mono)", color: "var(--text-muted)" }}>
+                        {t(tr.period)}
+                      </span>
+                    </div>
+                    <h3 style={{ fontSize: "1.15rem", fontWeight: 800, color: "var(--text)", marginBottom: "0.4rem", lineHeight: 1.3 }}>
+                      {t(tr.title)}
+                    </h3>
+                    <p style={{ fontSize: "0.875rem", fontWeight: 700, color: "var(--accent)", marginBottom: "1rem" }}>
+                      {tr.organizer}
+                    </p>
+                    <p style={{ fontSize: "0.85rem", color: "var(--text-muted)", lineHeight: 1.7, maxWidth: "600px", margin: 0 }}>
+                      {t(tr.desc)}
+                    </p>
+                  </div>
+
+                  <div className="training-card-btns" style={{ display: "flex", flexDirection: "column", gap: "0.65rem" }}>
+                    {tr.image && (
+                      <button
+                        type="button"
+                        onClick={() => openImageModal(tr.image!)}
+                        className="btn-ghost"
+                        style={{ padding: "8px 14px", fontSize: "0.75rem" }}
+                      >
+                        {t({ id: "Lihat Sertifikat", en: "View Certificate" })}
+                      </button>
+                    )}
+                    {tr.url && (
+                      <a
+                        href={tr.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-primary"
+                        style={{ padding: "8px 14px", fontSize: "0.75rem" }}
+                      >
+                        PDF View
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {PROFILE.training.length > 4 && (
+            <div id="training-btn-container" style={{ textAlign: "center", marginTop: "2rem" }}>
+              <button
+                type="button"
+                onClick={() => {
+                  if (trainingExpanded) {
+                    setTrainingExpanded(false);
+                    trainingSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  } else {
+                    setTrainingExpanded(true);
+                  }
+                }}
+                className="btn-ghost"
+                style={{ padding: "10px 24px", fontWeight: 600, borderRadius: "99px", display: "inline-flex", alignItems: "center", gap: "8px" }}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d={trainingExpanded ? "M18 15l-6-6-6 6" : "M6 9l6 6 6-6"} />
+                </svg>
+                {trainingExpanded
+                  ? t({ id: "Tampilkan Lebih Sedikit", en: "Show Less" })
+                  : `${t({ id: "Lihat Semua", en: "View All" })} (${PROFILE.training.length})`}
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ========== CERTIFICATES ========== */}
+      <section className="section-pad" style={{ background: "var(--bg2)" }}>
+        <div className="container" style={{ maxWidth: "1300px", margin: "0 auto" }}>
+          <div className="reveal" style={{ marginBottom: "2.5rem" }}>
+            <p className="section-label">{d("res_sec_pencapaian", "Pencapaian")}</p>
+            <h2 className="section-title" ref={certsSectionRef}>
+              {d("res_hist_cert", "Sertifikat & Penghargaan")}
+            </h2>
+            <div className="accent-line" />
+          </div>
+
+          <div
+            id="certs-list"
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 280px), 1fr))",
+              gap: "1.5rem",
+            }}
+          >
+            {visibleCerts.map((c, i) => (
+              <div
+                key={`${t(c.name)}-${i}`}
+                className="project-card tilt-card cert-card-item"
+                style={{ display: "flex", background: "var(--surface2)", flexDirection: "column", height: "100%" }}
+              >
+                <div
+                  style={{ flex: "0 0 auto", overflow: "hidden", height: "180px", position: "relative", background: "var(--bg3)", cursor: "pointer" }}
+                  onClick={() => openImageModal(c.image)}
+                  title="Klik untuk perbesar sertifikat"
+                >
+                  <Image
+                    src={c.image}
+                    alt={t(c.name)}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 350px"
+                    style={{ objectFit: "cover", opacity: 0.9 }}
+                  />
+                  <div style={{ position: "absolute", top: "12px", right: "12px", background: "rgba(0,0,0,0.6)", padding: "4px 10px", borderRadius: "99px", fontSize: "0.7rem", color: "#fff", backdropFilter: "blur(4px)", border: "1px solid rgba(255,255,255,0.1)", display: "flex", alignItems: "center", gap: "4px", pointerEvents: "none" }}>
+                    <span style={{ color: "var(--accent)" }}>★</span> {c.year}
+                  </div>
+                </div>
+
+                <div style={{ flex: "1 1 auto", padding: "1.25rem", display: "flex", flexDirection: "column" }}>
+                  <h4 style={{ fontSize: "0.95rem", fontWeight: 700, marginBottom: "0.35rem", lineHeight: 1.4 }}>
+                    {t(c.name)}
+                  </h4>
+                  <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", fontFamily: "var(--font-mono)", display: "flex", alignItems: "center", gap: "6px", marginBottom: "1rem", flex: "1 1 auto" }}>
+                    <span style={{ color: "var(--accent)" }}>🏛</span> {c.issuer}
+                  </p>
+
+                  {c.pdfUrl && (
+                    <div style={{ marginTop: "auto" }}>
+                      <a
+                        href={c.pdfUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "6px",
+                          fontSize: "0.75rem",
+                          color: "var(--accent)",
+                          border: "1px solid var(--border-accent)",
+                          padding: "6px 12px",
+                          borderRadius: "8px",
+                          textDecoration: "none",
+                          fontWeight: 600,
+                        }}
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                          <polyline points="14 2 14 8 20 8" />
+                          <line x1="12" y1="18" x2="12" y2="12" />
+                          <line x1="9" y1="15" x2="15" y2="15" />
+                        </svg>
+                        {t({ id: "Buka PDF", en: "Open PDF" })}
+                      </a>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {PROFILE.certificates.length > 6 && (
+            <div id="certs-btn-container" style={{ textAlign: "center", marginTop: "2.5rem" }}>
+              <button
+                type="button"
+                onClick={() => {
+                  if (certsExpanded) {
+                    setCertsExpanded(false);
+                    certsSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  } else {
+                    setCertsExpanded(true);
+                  }
+                }}
+                className="btn-ghost"
+                style={{ padding: "10px 24px", fontWeight: 600, borderRadius: "99px", display: "inline-flex", alignItems: "center", gap: "8px" }}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d={certsExpanded ? "M18 15l-6-6-6 6" : "M6 9l6 6 6-6"} />
+                </svg>
+                {certsExpanded
+                  ? t({ id: "Tampilkan Lebih Sedikit", en: "Show Less" })
+                  : `${t({ id: "Lihat Semua", en: "View All" })} (${PROFILE.certificates.length})`}
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ========== EDUCATION QUICK VIEW ========== */}
+      <section className="section-pad">
+        <div className="container" style={{ maxWidth: "1300px", margin: "0 auto" }}>
+          <div className="reveal" style={{ marginBottom: "2.5rem" }}>
+            <p className="section-label">{d("res_sec_akademik", "Akademik")}</p>
+            <h2 className="section-title">{d("res_title_pendidikan", "Pendidikan")}</h2>
+            <div className="accent-line" />
+          </div>
+
+          <div id="resume-education-list" style={{ position: "relative", display: "block" }}>
+            <div style={{ position: "absolute", top: "2rem", bottom: 0, left: "16px", width: "4px", background: "linear-gradient(to bottom, var(--accent), rgba(var(--accent-rgb),0.1) 80%, transparent)", borderRadius: "4px", boxShadow: "0 0 20px rgba(var(--accent-rgb), 0.8)", zIndex: 0 }} />
+            <div style={{ display: "flex", flexDirection: "column", gap: "3rem" }}>
+              {PROFILE.education.map((edu, i) => (
+                <div key={i} className="reveal" style={{ position: "relative", paddingLeft: "3.5rem" }}>
+                  <div style={{ position: "absolute", top: "2.5rem", left: "8px", width: "20px", height: "20px", background: "var(--bg)", border: "4px solid var(--accent)", borderRadius: "50%", boxShadow: "0 0 15px var(--accent)", zIndex: 2, animation: "pulse-dot 3s infinite" }} />
+                  <div style={{ position: "absolute", top: "3rem", left: "28px", width: "1.5rem", height: "2px", background: "linear-gradient(to right, var(--accent), transparent)", opacity: 0.6, zIndex: 1 }} />
+
+                  <div className="glass-card tilt-card resume-edu-card" style={{ display: "flex", flexWrap: "wrap", overflow: "hidden", background: "var(--surface2)", padding: 0, border: "1px solid rgba(255,255,255,0.08)", boxShadow: "0 15px 40px rgba(0,0,0,0.5)" }}>
+                    <div
+                      className="resume-edu-img"
+                      style={{ flex: "0 0 auto", width: "100%", maxWidth: "240px", position: "relative", background: "var(--bg3)", minHeight: "180px", cursor: "pointer" }}
+                      onClick={() => openImageModal(edu.image)}
+                      title="Klik untuk perbesar"
+                    >
+                      <Image
+                        src={edu.image}
+                        alt={t(edu.institution)}
+                        fill
+                        sizes="240px"
+                        style={{ objectFit: "cover", opacity: 0.85 }}
+                      />
+                    </div>
+
+                    <div style={{ flex: "1 1 0%", padding: "2.5rem 2rem", display: "flex", flexDirection: "column", justifyContent: "center", position: "relative" }}>
+                      <div style={{ position: "absolute", top: "-10px", right: "15px", fontSize: "7rem", fontWeight: 900, color: "var(--text)", opacity: 0.02, zIndex: 0, pointerEvents: "none", fontFamily: "var(--font-display)" }}>
+                        {i + 1}
+                      </div>
+                      <div style={{ position: "relative", zIndex: 1 }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.75rem" }}>
+                          <h3 style={{ fontSize: "1.4rem", fontWeight: 800, lineHeight: 1.3 }}>{t(edu.institution)}</h3>
+                          <span style={{ fontSize: "0.75rem", color: "var(--accent)", background: "rgba(var(--accent-rgb),0.1)", padding: "5px 14px", borderRadius: "99px", border: "1px solid rgba(var(--accent-rgb),0.3)", whiteSpace: "nowrap", fontWeight: 700 }}>
+                            {t(edu.period)}
+                          </span>
+                        </div>
+                        <p style={{ fontSize: "1rem", fontWeight: 700, color: "var(--text-muted)", marginBottom: "1rem" }}>
+                          {t(edu.degree)}
+                        </p>
+                        <p style={{ fontSize: "0.925rem", color: "var(--text-dim)", lineHeight: 1.75, marginBottom: "1.5rem" }}>
+                          {t(edu.desc)}
+                        </p>
+                        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "1rem" }}>
+                          {edu.current ? (
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "0.75rem", color: "#10b981", background: "rgba(16,185,129,0.1)", padding: "6px 14px", borderRadius: "99px", fontWeight: 700, border: "1px solid rgba(16,185,129,0.3)" }}>
+                              <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#10b981", animation: "pulse-dot 2s infinite" }} />
+                              {d("lbl_in_progress", "Sedang Ditempuh")}
+                            </span>
+                          ) : (
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "0.75rem", color: "var(--text-dim)", fontWeight: 600, padding: "6px 14px", background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "99px" }}>
+                              ✓ {d("lbl_graduated", "Lulus / Selesai")}
+                            </span>
+                          )}
+                          {edu.mapUrl && (
+                            <a href={edu.mapUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "0.75rem", color: "var(--accent)", border: "1px solid var(--border-accent)", padding: "6px 14px", borderRadius: "99px", textDecoration: "none", fontWeight: 600 }}>
+                              📍 {d("lbl_view_location", "Lihat Lokasi")}
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}

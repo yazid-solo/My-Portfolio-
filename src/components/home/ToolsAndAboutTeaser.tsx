@@ -1,0 +1,237 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import { PROFILE, PROJECTS } from "@/data/profile";
+import { usePortfolio } from "@/context/PortfolioContext";
+import type { ToolItem } from "@/types/portfolio";
+
+const TECH_STACK_NAMES = new Set([
+  "html5",
+  "css3",
+  "javascript",
+  "typescript",
+  "python",
+  "react",
+  "vite",
+  "nodejs",
+  "mysql",
+  "postgresql",
+  "supabase",
+]);
+
+function parseInlineStyle(styleStr?: string): React.CSSProperties | undefined {
+  if (!styleStr) return undefined;
+  const out: Record<string, string> = {};
+  for (const part of styleStr.split(";")) {
+    const [k, v] = part.split(":");
+    if (k && v) {
+      const camel = k.trim().replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
+      out[camel] = v.trim();
+    }
+  }
+  return out as React.CSSProperties;
+}
+
+function MarqueeRow({ items, direction }: { items: ToolItem[]; direction: "left" | "right" }) {
+  const repeated = [...items, ...items, ...items, ...items];
+  return (
+    <div
+      className={`marquee-content ${direction === "left" ? "marquee-track-left" : "marquee-track-right"}`}
+      style={direction === "right" ? { marginLeft: "-60px" } : undefined}
+    >
+      {repeated.map((tool, idx) => (
+        <div
+          key={`${tool.name}-${idx}`}
+          className="tool-item"
+          style={{ "--tool-color": tool.color || "var(--accent)" } as React.CSSProperties}
+        >
+          <div className="tool-glow" style={{ background: tool.color || "var(--accent)" }} />
+          <div className="tool-icon-ring">
+            <div className="tool-icon-inner">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={tool.icon}
+                alt={tool.name}
+                loading="lazy"
+                width={26}
+                height={26}
+                style={parseInlineStyle(tool.style)}
+              />
+            </div>
+          </div>
+          <span className="tool-name">{tool.name}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function ToolsMarqueeSection() {
+  const { d } = usePortfolio();
+  const row1 = PROFILE.tools.filter((t) => TECH_STACK_NAMES.has(t.name.toLowerCase()));
+  const row2 = PROFILE.tools.filter((t) => !TECH_STACK_NAMES.has(t.name.toLowerCase()));
+
+  return (
+    <section
+      className="section-pad"
+      style={{
+        position: "relative",
+        overflow: "hidden",
+        background:
+          "url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=40&w=800&auto=format&fit=crop&fm=webp') center/cover no-repeat",
+      }}
+    >
+      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, var(--bg) 0%, rgba(8, 13, 26, 0.75) 50%, var(--bg) 100%)" }} />
+      <div style={{ position: "absolute", inset: 0, background: "radial-gradient(circle at center, transparent 0%, var(--bg) 100%)" }} />
+
+      <div className="container" style={{ position: "relative", zIndex: 2 }}>
+        <div className="reveal" style={{ textAlign: "center", marginBottom: "3.5rem" }}>
+          <p className="section-label" style={{ textShadow: "0 0 12px rgba(0,212,255,0.8)", fontWeight: 800, letterSpacing: "0.2em" }}>
+            {d("idx_skills_label", "SKILLS")}
+          </p>
+          <h2 className="section-title" style={{ textShadow: "0 5px 25px rgba(0,0,0,0.9)", fontWeight: 900 }}>
+            {d("idx_skills_title", "Teknologi & Tools")}
+          </h2>
+          <div className="accent-line" style={{ margin: "0.75rem auto 0", boxShadow: "0 0 15px var(--accent)", height: "4px" }} />
+        </div>
+        <div className="gallery-nav-wrapper" style={{ marginBottom: "2rem" }}>
+          <div className="marquee-wrapper" style={{ padding: "1rem 0", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+            <p style={{ textAlign: "center", color: "var(--text-muted)", fontSize: "0.85rem", letterSpacing: "0.15em", textTransform: "uppercase", margin: "0 0 0.5rem 0", fontWeight: 600, textShadow: "0 2px 4px rgba(0,0,0,0.8)" }}>
+              {d("idx_skills_stack", "— Tech Stack —")}
+            </p>
+            <MarqueeRow items={row1} direction="left" />
+
+            <p style={{ textAlign: "center", color: "var(--text-muted)", fontSize: "0.85rem", letterSpacing: "0.15em", textTransform: "uppercase", margin: "1.5rem 0 0.5rem 0", fontWeight: 600, textShadow: "0 2px 4px rgba(0,0,0,0.8)" }}>
+              {d("idx_skills_soft", "— Software & Tools —")}
+            </p>
+            <MarqueeRow items={row2} direction="right" />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function AboutTeaserSection() {
+  const { d } = usePortfolio();
+
+  return (
+    <section className="section-pad about-teaser-section" style={{ position: "relative", overflow: "hidden", background: "var(--bg2)" }}>
+      <div style={{ position: "absolute", inset: 0, background: "url('https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?q=40&w=800&auto=format&fit=crop&fm=webp') center/cover no-repeat", opacity: 0.12, pointerEvents: "none", zIndex: 0 }} />
+      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, var(--bg2) 0%, rgba(3, 7, 18, 0.8) 50%, var(--bg2) 100%)", zIndex: 0 }} />
+      <div style={{ position: "absolute", top: "-100px", left: "-100px", width: "450px", height: "450px", background: "radial-gradient(circle, rgba(var(--accent-rgb),0.1) 0%, transparent 70%)", pointerEvents: "none", zIndex: 0 }} />
+      <div style={{ position: "absolute", bottom: "-80px", right: "-80px", width: "400px", height: "400px", background: "radial-gradient(circle, rgba(var(--accent-rgb),0.08) 0%, transparent 70%)", pointerEvents: "none", zIndex: 0 }} />
+
+      <div className="container" style={{ position: "relative", zIndex: 1 }}>
+        <div className="about-teaser-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "5rem", alignItems: "center" }}>
+          {/* Left: Text */}
+          <div className="reveal">
+            <p className="section-label" style={{ textShadow: "0 0 10px rgba(var(--accent-rgb),0.6)", letterSpacing: "0.15em", fontWeight: 700 }}>
+              {d("idx_about_label", "Tentang Saya")}
+            </p>
+            <h2
+              className="section-title"
+              style={{ lineHeight: 1.15, textShadow: "0 5px 20px rgba(0,0,0,0.9)", fontWeight: 800 }}
+              dangerouslySetInnerHTML={{ __html: d("idx_about_title") }}
+            />
+            <div className="accent-line" style={{ boxShadow: "0 0 15px var(--accent)", height: "3px" }} />
+            <p
+              style={{ color: "var(--text-muted)", lineHeight: 1.85, marginBottom: "2rem", fontSize: "0.95rem", maxWidth: "440px", textShadow: "0 2px 5px rgba(0,0,0,0.8)" }}
+              dangerouslySetInnerHTML={{ __html: d("idx_about_desc") }}
+            />
+
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.65rem", marginBottom: "2rem" }}>
+              {[
+                { key: "idx_hero_li1", color: "rgba(234,179,8,0.8)", icon: "⚡" },
+                { key: "idx_hero_li2", color: "rgba(239,68,68,0.8)", icon: "🎯" },
+                { key: "idx_hero_li3", color: "rgba(59,130,246,0.8)", icon: "📁" },
+                { key: "idx_hero_li4", color: "rgba(16,185,129,0.8)", icon: "🤝" },
+              ].map((item) => (
+                <div key={item.key} style={{ display: "flex", alignItems: "center", gap: "0.75rem", fontSize: "0.85rem", color: "var(--text-muted)" }}>
+                  <span style={{ width: "36px", height: "36px", borderRadius: "10px", background: "linear-gradient(145deg, rgba(30,41,59,0.8), rgba(15,23,42,0.9))", border: "1px solid rgba(255,255,255,0.08)", borderTopColor: "rgba(255,255,255,0.2)", boxShadow: "0 4px 12px rgba(0,0,0,0.5), inset 0 2px 4px rgba(255,255,255,0.05)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, position: "relative", overflow: "hidden" }}>
+                    <span style={{ position: "absolute", top: 0, left: "20%", width: "60%", height: "2px", background: `radial-gradient(circle, ${item.color} 0%, transparent 100%)` }} />
+                    <span>{item.icon}</span>
+                  </span>
+                  <span>{d(item.key)}</span>
+                </div>
+              ))}
+            </div>
+
+            <Link href="/about" className="btn-primary" style={{ gap: "10px" }}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 8v4l3 3" />
+              </svg>
+              <span>{d("idx_hero_btn", "Baca Selengkapnya")}</span>
+            </Link>
+          </div>
+
+          {/* Right: Stat Cards */}
+          <div className="reveal reveal-delay-2">
+            <div className="about-teaser-stats" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+              <div className="about-stat-card glass-card" style={{ "--c": "var(--accent)" } as React.CSSProperties}>
+                <div className="about-stat-bg-glow" style={{ background: "var(--accent)" }} />
+                <div className="stat-number about-count" id="stat-semester">{PROFILE.semester || 5}</div>
+                <div className="about-stat-label">{d("idx_stat_sem", "Semester Aktif")}</div>
+                <div style={{ marginTop: "0.75rem", fontSize: "0.75rem", fontWeight: 600, color: "#06b6d4", background: "rgba(6,182,212,0.1)", border: "1px solid rgba(6,182,212,0.2)", padding: "4px 8px", borderRadius: "99px", display: "inline-block" }}>
+                  {d("idx_stat_sem_sub", "Mahasiswa Aktif")}
+                </div>
+              </div>
+
+              <div className="about-stat-card glass-card" style={{ "--c": "#f59e0b" } as React.CSSProperties}>
+                <div className="about-stat-bg-glow" style={{ background: "#f59e0b" }} />
+                <div className="stat-number about-count" id="stat-project">{`${PROJECTS.length}+`}</div>
+                <div className="about-stat-label">{d("idx_stat_proj", "Proyek Latihan")}</div>
+                <div style={{ marginTop: "0.75rem", fontSize: "0.75rem", fontWeight: 600, color: "#f59e0b", background: "rgba(245,158,11,0.1)", border: "1px solid rgba(245,158,11,0.2)", padding: "4px 8px", borderRadius: "99px", display: "inline-block" }}>
+                  {d("idx_stat_proj_sub", "Terus Bertambah")}
+                </div>
+              </div>
+
+              <div className="about-stat-card glass-card" style={{ "--c": "#10b981" } as React.CSSProperties}>
+                <div className="about-stat-bg-glow" style={{ background: "#10b981" }} />
+                <div className="stat-number about-count" id="stat-cert">{PROFILE.certificates.length}</div>
+                <div className="about-stat-label">{d("idx_stat_cert", "Sertifikat")}</div>
+                <div style={{ marginTop: "0.75rem", fontSize: "0.75rem", fontWeight: 600, color: "#10b981", background: "rgba(16,185,129,0.1)", border: "1px solid rgba(16,185,129,0.2)", padding: "4px 8px", borderRadius: "99px", display: "inline-block" }}>
+                  {d("idx_stat_cert_sub", "Tervalidasi Resmi")}
+                </div>
+              </div>
+
+              <div className="about-stat-card glass-card" style={{ "--c": "#8b5cf6" } as React.CSSProperties}>
+                <div className="about-stat-bg-glow" style={{ background: "#8b5cf6" }} />
+                <div className="stat-number about-count" id="stat-org">{PROFILE.organization.length}</div>
+                <div className="about-stat-label">{d("idx_stat_org", "Organisasi")}</div>
+                <div style={{ marginTop: "0.75rem", fontSize: "0.75rem", fontWeight: 600, color: "#8b5cf6", background: "rgba(139,92,246,0.1)", border: "1px solid rgba(139,92,246,0.2)", padding: "4px 8px", borderRadius: "99px", display: "inline-block" }}>
+                  {d("idx_stat_org_sub", "Aktif Berpartisipasi")}
+                </div>
+              </div>
+
+              <Link
+                href="/resume#training-section"
+                className="about-stat-card glass-card"
+                style={{ "--c": "#ef4444", gridColumn: "1 / -1", cursor: "pointer", textDecoration: "none", color: "inherit" } as React.CSSProperties}
+              >
+                <div className="about-stat-bg-glow" style={{ background: "#ef4444" }} />
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                  <div>
+                    <div className="stat-number about-count" id="stat-training">{PROFILE.training.length}</div>
+                    <div className="about-stat-label">{d("idx_stat_train", "Pelatihan yang Diikuti")}</div>
+                  </div>
+                  <div style={{ background: "rgba(239, 68, 68, 0.1)", border: "1px solid rgba(239, 68, 68, 0.2)", borderRadius: "99px", padding: "4px 12px", fontSize: "0.75rem", fontWeight: 700, color: "#fca5a5", display: "flex", alignItems: "center", gap: "4px", marginTop: "0.5rem", position: "relative", zIndex: 2 }}>
+                    <span>{d("idx_stat_detail", "Lihat Detail")}</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                      <path d="M5 12h14M12 5l7 7-7 7" />
+                    </svg>
+                  </div>
+                </div>
+                <div style={{ marginTop: "1rem", position: "relative", zIndex: 2, fontSize: "0.75rem", fontWeight: 600, color: "#ef4444", background: "rgba(239, 68, 68, 0.1)", border: "1px solid rgba(239, 68, 68, 0.2)", padding: "4px 8px", borderRadius: "99px", display: "inline-block" }}>
+                  {d("idx_skill_t2", "Selalu Mengasah Skill")}
+                </div>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
