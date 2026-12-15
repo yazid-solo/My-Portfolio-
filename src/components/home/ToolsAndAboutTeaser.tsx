@@ -138,7 +138,7 @@ export function ToolsMarqueeSection() {
           </h2>
           <div className="accent-line" style={{ margin: "0.75rem auto 0", boxShadow: "0 0 15px var(--accent)", height: "4px" }} />
         </div>
-        <div className="gallery-nav-wrapper" style={{ marginBottom: "2rem" }}>
+        <div className="gallery-nav-wrapper reveal" style={{ marginBottom: "2rem" }}>
           <div className="marquee-wrapper" style={{ padding: "1rem 0", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
             <p style={{ textAlign: "center", color: "var(--text-muted)", fontSize: "0.85rem", letterSpacing: "0.15em", textTransform: "uppercase", margin: "0 0 0.5rem 0", fontWeight: 600, textShadow: "0 2px 4px rgba(0,0,0,0.8)" }}>
               {d("idx_skills_stack", "— Tech Stack —")}
@@ -214,7 +214,7 @@ export function AboutTeaserSection() {
           enterIo.disconnect();
         }
       },
-      { threshold: 0.05 }
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
     );
 
     enterIo.observe(el);

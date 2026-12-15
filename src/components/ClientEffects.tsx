@@ -35,10 +35,10 @@ export default function ClientEffects() {
     };
     injectStars();
 
-    // ── 2. Pre-Viewport Smooth Editorial Reveal Engine ──
-    // - Above-the-fold cards show immediately alongside template.tsx's silky page entrance (zero blank flash!).
-    // - Below-the-fold cards trigger 140px AHEAD of viewport entry so scrolling never shows blank dark voids!
-    // - Once revealed (once: true), cards stay 100% calm and solid during up/down scrolling.
+    // ── 2. True Scroll-Follow Smooth Editorial Reveal Engine ──
+    // - Elements below the fold stay hidden until they actually scroll 60px into the visible viewport.
+    // - Above-the-fold elements on route open play a fresh smooth entrance.
+    // - Once revealed (once: true per route visit), cards stay calm (transform: none) when scrolling back up.
     const autoTagRules: Array<{ sel: string; cls: string }> = [
       { sel: ".glass-card:not(#hero .glass-card)", cls: "sr4d" },
       { sel: ".project-card", cls: "sr4d" },
@@ -79,7 +79,7 @@ export default function ClientEffects() {
           el.classList.add("sr4d");
         });
 
-      // Minimal sibling stagger (1..4 max -> at most 0.08s so scrolling always feels snappy & natural)
+      // Rhythmic sibling stagger (1..4 max) for smooth row-by-row cascade on scroll
       const seenParents = new Set<Element>();
       document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR).forEach((el) => {
         const parent = el.parentElement;
@@ -100,6 +100,7 @@ export default function ClientEffects() {
     const observedSet = new WeakSet<Element>();
     let mountRaf1 = 0;
     let mountRaf2 = 0;
+    let resetRaf = 0;
     let scrollSweepTimer = 0;
 
     const revealNow = (el: HTMLElement) => {
@@ -108,7 +109,7 @@ export default function ClientEffects() {
       enterObserver.unobserve(el);
     };
 
-    // Pre-trigger 140px ahead of bottom edge so cards glide in BEFORE the user's eye reaches empty space
+    // Trigger ONLY after an element genuinely enters 60px into the visible viewport (never pre-revealed off-screen!)
     const enterObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -117,7 +118,7 @@ export default function ClientEffects() {
           }
         }
       },
-      { threshold: 0, rootMargin: "120px 0px 140px 0px" }
+      { threshold: 0.01, rootMargin: "0px 0px -60px 0px" }
     );
 
     const runViewportSafetySweep = () => {
@@ -137,7 +138,7 @@ export default function ClientEffects() {
       const toShow: HTMLElement[] = [];
       unrevealed.forEach((el) => {
         const rect = el.getBoundingClientRect();
-        if (rect.top < vh + 120 && rect.bottom > -80 && rect.height > 0) {
+        if (rect.top < vh - 40 && rect.bottom > 20 && rect.height > 0) {
           toShow.push(el);
         }
       });
@@ -146,7 +147,7 @@ export default function ClientEffects() {
 
     const onScrollScheduleSweep = () => {
       window.clearTimeout(scrollSweepTimer);
-      scrollSweepTimer = window.setTimeout(runViewportSafetySweep, 120);
+      scrollSweepTimer = window.setTimeout(runViewportSafetySweep, 140);
     };
 
     const registerAndPlay = (replayVisible: boolean) => {
@@ -160,25 +161,40 @@ export default function ClientEffects() {
 
       const vh = window.innerHeight;
       const inViewNow: HTMLElement[] = [];
+      const toResetBelow: HTMLElement[] = [];
 
       // Single read pass (zero layout thrashing)
       const measured = targets.map((el) => ({ el, rect: el.getBoundingClientRect() }));
 
       for (const { el, rect } of measured) {
         const alreadyShown = el.classList.contains("visible") && el.classList.contains("sr-visible");
-        const isOnScreen = rect.top < vh + 120 && rect.bottom > -60 && rect.height > 0;
+        const isOnScreen = rect.top < vh - 40 && rect.bottom > 0 && rect.height > 0;
 
         if (isOnScreen) {
-          if (replayVisible) {
+          if (replayVisible || !alreadyShown) {
             inViewNow.push(el);
-          } else if (!alreadyShown) {
-            // Instant reveal on page mount (paired with template.tsx's unified silky transition -> zero blank grid!)
-            revealNow(el);
           }
-        } else if (!alreadyShown && !observedSet.has(el)) {
-          observedSet.add(el);
-          enterObserver.observe(el);
+        } else {
+          // On a fresh route visit, reset persistent layout blocks (e.g. Footer) below the fold so they reveal on scroll again
+          if (replayVisible && alreadyShown) {
+            toResetBelow.push(el);
+          }
+          if (!observedSet.has(el)) {
+            observedSet.add(el);
+            enterObserver.observe(el);
+          }
         }
+      }
+
+      if (toResetBelow.length > 0) {
+        toResetBelow.forEach((el) => {
+          el.classList.add("sr-resetting");
+          el.classList.remove("visible", "sr-visible");
+        });
+        cancelAnimationFrame(resetRaf);
+        resetRaf = requestAnimationFrame(() => {
+          toResetBelow.forEach((el) => el.classList.remove("sr-resetting"));
+        });
       }
 
       if (inViewNow.length > 0) {
@@ -197,8 +213,8 @@ export default function ClientEffects() {
       }
     };
 
-    // On initial mount / route arrival: immediately show visible viewport cards (template.tsx handles page glide!)
-    registerAndPlay(false);
+    // On initial mount / route arrival: animate elements currently in view, keep everything below waiting for scroll!
+    registerAndPlay(true);
     window.addEventListener("scroll", onScrollScheduleSweep, { passive: true });
 
     const onDomUpdated = (e: Event) => {
@@ -212,13 +228,14 @@ export default function ClientEffects() {
       injectStars();
       registerAndPlay(false);
       runViewportSafetySweep();
-    }, 220);
+    }, 260);
 
     return () => {
       window.clearTimeout(safetyTimer);
       window.clearTimeout(scrollSweepTimer);
       cancelAnimationFrame(mountRaf1);
       cancelAnimationFrame(mountRaf2);
+      cancelAnimationFrame(resetRaf);
       enterObserver.disconnect();
       window.removeEventListener("scroll", onScrollScheduleSweep);
       window.removeEventListener("portfolio:dom-updated", onDomUpdated);

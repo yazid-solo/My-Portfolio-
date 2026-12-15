@@ -22,7 +22,7 @@ export default function Footer() {
     <footer className="pro-footer">
       <div className="pro-footer-glow" />
       <div className="container">
-        <div className="footer-grid">
+        <div className="footer-grid reveal">
           {/* Column 1: Brand & Bio */}
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div

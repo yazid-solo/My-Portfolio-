@@ -76,7 +76,8 @@ export default function HighlightsSection() {
             return (
               <div
                 key={i}
-                className="hl-card-new"
+                className="hl-card-new sr4d"
+                data-delay={String((i % 4) + 1)}
                 style={{
                   position: "relative",
                   overflow: "hidden",

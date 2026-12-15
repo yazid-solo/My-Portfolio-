@@ -296,7 +296,7 @@ export default function FeaturedProjectsCarousel() {
           </Link>
         </div>
 
-        <div style={{ position: "relative" }}>
+        <div className="reveal" style={{ position: "relative" }}>
           <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: "80px", background: "linear-gradient(to right,var(--bg2),transparent)", zIndex: 5, pointerEvents: "none" }} />
           <div style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: "80px", background: "linear-gradient(to left,var(--bg),transparent)", zIndex: 5, pointerEvents: "none" }} />
 
