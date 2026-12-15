@@ -93,33 +93,16 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
 
     playEntrance();
 
-    let wasOffScreen = false;
     const io = new IntersectionObserver(
       (entries) => {
         isVisible = entries[0]?.isIntersecting ?? false;
         if (!isVisible) {
           stopLoop();
-        } else if (wasOffScreen || svg.style.opacity === "0") {
-          wasOffScreen = false;
-          playEntrance();
         }
       },
       { threshold: 0.01 }
     );
-    const resetIo = new IntersectionObserver(
-      (entries) => {
-        if (!entries[0]?.isIntersecting) {
-          wasOffScreen = true;
-          clearTimeout(t1);
-          clearTimeout(t2);
-          svg.style.animation = "none";
-          svg.style.opacity = "0";
-        }
-      },
-      { threshold: 0, rootMargin: "65px 0px 65px 0px" }
-    );
     io.observe(scene);
-    resetIo.observe(scene);
 
     const onVisibilityChange = () => {
       isTabVisible = !document.hidden;
@@ -203,7 +186,6 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
       clearTimeout(t2);
       clearTimeout(clickTimerRef.current);
       io.disconnect();
-      resetIo.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
       document.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("scroll", markCenterDirty);
@@ -237,32 +219,32 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
 
   const containerStyle: React.CSSProperties = isMobileLayout
     ? {
-        width: "min(100%, 420px)",
-        height: "auto",
-        margin: "0 auto",
-        zIndex: 5,
-        pointerEvents: "none",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        perspective: "1200px",
-        opacity: 0,
-      }
+      width: "min(100%, 420px)",
+      height: "auto",
+      margin: "0 auto",
+      zIndex: 5,
+      pointerEvents: "none",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      perspective: "1200px",
+      opacity: 0,
+    }
     : {
-        position: "absolute",
-        left: "50%",
-        top: "50%",
-        transform: "translate(-50%, -50%)",
-        width: "620px",
-        height: "700px",
-        zIndex: 5,
-        pointerEvents: "none",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        perspective: "1200px",
-        opacity: 0,
-      };
+      position: "absolute",
+      left: "50%",
+      top: "50%",
+      transform: "translate(-50%, -50%)",
+      width: "620px",
+      height: "700px",
+      zIndex: 5,
+      pointerEvents: "none",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      perspective: "1200px",
+      opacity: 0,
+    };
 
   return (
     <div id="robot-scene" ref={sceneRef} style={containerStyle}>

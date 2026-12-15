@@ -85,25 +85,10 @@ export default function HighlightsSection() {
                   background: "linear-gradient(145deg,rgba(15,22,41,0.96) 0%,rgba(8,13,26,0.99) 100%)",
                   border: "1px solid rgba(255,255,255,0.08)",
                   cursor: "default",
-                  transition: "opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, border-color 0.35s ease",
-                  boxShadow: "0 8px 32px rgba(0,0,0,0.35)",
-                  contain: "layout style",
-                }}
-                onMouseEnter={(e) => {
-                  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-                  const card = e.currentTarget;
-                  card.style.transform = "translateY(-10px) scale(1.025)";
-                  card.style.boxShadow = `0 30px 60px rgba(0,0,0,0.55), 0 0 40px ${glowC.replace("0.3", "0.18")}`;
-                  card.style.borderColor = borderH;
-                }}
-                onMouseLeave={(e) => {
-                  const card = e.currentTarget;
-                  card.style.transform = "";
-                  card.style.boxShadow = "0 8px 32px rgba(0,0,0,0.35)";
-                  card.style.borderColor = "rgba(255,255,255,0.08)";
+                  boxShadow: "0 8px 24px rgba(0,0,0,0.32)",
+                  ["--hl-border-hover" as string]: borderH,
                 }}
               >
-                <div className="hl-shimmer-line" />
                 {particles.map((p, pi) => (
                   <div
                     key={pi}
@@ -150,12 +135,9 @@ export default function HighlightsSection() {
                           "--glow-c": glowC,
                           position: "relative",
                           overflow: "hidden",
-                          transformStyle: "preserve-3d",
-                          perspective: "1000px",
                         } as React.CSSProperties
                       }
                     >
-                      <div style={{ position: "absolute", top: 0, left: "-100%", width: "50%", height: "100%", background: "linear-gradient(90deg,transparent,rgba(255,255,255,0.25),transparent)", transform: "skewX(-25deg)", animation: "hlIconSweep 4s infinite linear" }} />
                       {svgIcon ? (
                         <div
                           style={{ transform: "translateZ(20px)", animation: "hlAmbientFloat 3s infinite alternate ease-in-out" }}

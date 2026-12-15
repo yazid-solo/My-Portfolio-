@@ -123,29 +123,16 @@ export default function AboutClient() {
       (entries) => {
         if (entries[0]?.isIntersecting && !active) {
           startTyping();
+          enterIo.disconnect();
         }
       },
-      { threshold: 0.1 }
-    );
-
-    const resetIo = new IntersectionObserver(
-      (entries) => {
-        if (!entries[0]?.isIntersecting && active) {
-          active = false;
-          clearTimeout(timer);
-          setBioTypingDone(false);
-          if (bioHeadingTextRef.current) bioHeadingTextRef.current.textContent = "";
-        }
-      },
-      { threshold: 0, rootMargin: "70px 0px 70px 0px" }
+      { threshold: 0.05 }
     );
 
     enterIo.observe(wrap);
-    resetIo.observe(wrap);
 
     return () => {
       enterIo.disconnect();
-      resetIo.disconnect();
       clearTimeout(timer);
     };
   }, [lang, targetGreeting]);
@@ -493,7 +480,6 @@ export default function AboutClient() {
                     <div style={{ position: "absolute", top: "3.4rem", left: "32px", width: "2rem", height: "6px", borderRadius: "6px", background: "linear-gradient(to right, var(--accent), transparent)", opacity: 0.9, zIndex: 1, boxShadow: "inset 0 1px 3px rgba(255,255,255,0.4), 0 4px 10px rgba(0,0,0,0.6)" }} />
 
                     <div className="edu-card-3d">
-                      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(105deg,transparent 20%,rgba(255,255,255,0.03) 50%,transparent 80%)", transform: "skewX(-20deg)", pointerEvents: "none", zIndex: 0 }} />
                       <div
                         className="edu-image-wrap"
                         style={{ flex: "0 0 auto", width: "100%", maxWidth: "270px", minHeight: "220px", cursor: "pointer" }}
@@ -571,8 +557,8 @@ export default function AboutClient() {
             {sortedOrg.map((o, i) => (
               <div
                 key={i}
-                className="org-card-premium reveal sr4d tilt-card"
-                data-delay={(i % 5) + 1}
+                className="org-card-premium sr4d"
+                data-delay={(i % 4) + 1}
                 style={{
                   position: "relative",
                   background: "linear-gradient(145deg, rgba(15,22,41,0.9) 0%, rgba(8,13,26,0.95) 100%)",
@@ -598,7 +584,6 @@ export default function AboutClient() {
                   <div style={{ display: "flex", justifyContent: "flex-start", alignItems: "center", gap: "1.2rem", width: "100%" }}>
                     <div className="org-icon-container" style={{ flexShrink: 0 }}>
                       <div className="org-icon-wrap" style={{ width: "68px", height: "68px", borderRadius: "18px", background: "linear-gradient(135deg, rgba(30,41,59,0.9), rgba(10,15,25,0.95))", border: "1px solid rgba(255,255,255,0.1)", borderTopColor: "rgba(255,255,255,0.3)", borderLeftColor: "rgba(255,255,255,0.2)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 12px 25px rgba(0,0,0,0.6), 0 0 15px rgba(var(--accent-rgb),0.3)", position: "relative", overflow: "hidden" }}>
-                        <div style={{ position: "absolute", top: 0, left: 0, width: "50%", height: "100%", background: "linear-gradient(90deg,transparent,rgba(255,255,255,0.25),transparent)", transform: "translateX(-200%) skewX(-25deg)", animation: "orgIconSweep 3.5s infinite linear" }} />
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={o.icon} alt={t(o.org)} width={44} height={44} loading="lazy" decoding="async" style={{ width: "65%", height: "65%", objectFit: "contain", filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.8))" }} />
                       </div>

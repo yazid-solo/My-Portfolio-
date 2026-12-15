@@ -157,37 +157,18 @@ export default function HeroSection() {
 
     playHeroEntrance();
 
-    let wasOffScreen = false;
     const enterIo = new IntersectionObserver(
       (entries) => {
         isHeroVisible = entries[0]?.isIntersecting ?? false;
-        if (isHeroVisible && (wasOffScreen || !heroEl.classList.contains("start-hero"))) {
-          wasOffScreen = false;
-          playHeroEntrance();
-        }
       },
       { threshold: 0.01 }
     );
 
-    const resetIo = new IntersectionObserver(
-      (entries) => {
-        if (!entries[0]?.isIntersecting) {
-          wasOffScreen = true;
-          isHeroVisible = false;
-          stopAllTimers();
-          heroEl.classList.remove("start-hero");
-        }
-      },
-      { threshold: 0, rootMargin: "70px 0px 70px 0px" }
-    );
-
     enterIo.observe(heroEl);
-    resetIo.observe(heroEl);
 
     return () => {
       stopAllTimers();
       enterIo.disconnect();
-      resetIo.disconnect();
     };
   }, []);
 
@@ -240,31 +221,16 @@ export default function HeroSection() {
         if (entries[0]?.isIntersecting && !hasCounted) {
           hasCounted = true;
           runCountUp();
+          enterIo.disconnect();
         }
       },
       { threshold: 0.05 }
     );
 
-    const resetIo = new IntersectionObserver(
-      (entries) => {
-        if (!entries[0]?.isIntersecting && hasCounted) {
-          hasCounted = false;
-          if (rafId) {
-            cancelAnimationFrame(rafId);
-            rafId = 0;
-          }
-          writeNumbers([0, 0, 0, 0]);
-        }
-      },
-      { threshold: 0, rootMargin: "70px 0px 70px 0px" }
-    );
-
     enterIo.observe(el);
-    resetIo.observe(el);
 
     return () => {
       enterIo.disconnect();
-      resetIo.disconnect();
       if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);

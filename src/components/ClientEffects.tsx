@@ -24,9 +24,8 @@ export default function ClientEffects() {
 
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const supportsHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-    // ── 1. Button Stars Injection ──
+    // ── 1. Button Stars Injection (once per button) ──
     const injectStars = () => {
       document.querySelectorAll(".btn-primary").forEach((btn) => {
         if (!btn.querySelector(".btn-star")) {
@@ -36,8 +35,10 @@ export default function ClientEffects() {
     };
     injectStars();
 
-    // ── 2. Leaf-Only Dual-Observer Page-Open & Repeatable Scroll Entrance Engine ──
-    // Never tags tall multi-card grid containers (prevents 390px mobile threshold opacity:0 traps!)
+    // ── 2. Calm, Natural Once-Per-Page-Visit Editorial Reveal Engine ──
+    // - Plays smoothly on initial page open, route switch, and filter/expand updates.
+    // - Never tears down or re-resets visible cards while scrolling up/down (zero lag/snap!).
+    // - Never double-tags cards inside an already-tagged reveal parent (zero nested transform conflict!).
     const autoTagRules: Array<{ sel: string; cls: string }> = [
       { sel: ".glass-card:not(#hero .glass-card)", cls: "sr4d" },
       { sel: ".project-card", cls: "sr4d" },
@@ -46,20 +47,25 @@ export default function ClientEffects() {
       { sel: ".hl-card-new", cls: "sr4d" },
       { sel: ".comp-card", cls: "sr4d" },
       { sel: ".cv-deco-zone", cls: "sr4d-right" },
-      { sel: ".org-card-premium", cls: "sr4d-left" },
-      { sel: ".edu-card-3d", cls: "sr4d-left" },
-      { sel: ".resume-edu-card", cls: "sr4d-left" },
-      { sel: ".timeline-item", cls: "sr4d-left" },
+      { sel: ".org-card-premium", cls: "sr4d" },
+      { sel: ".edu-card-3d", cls: "sr4d" },
+      { sel: ".resume-edu-card", cls: "sr4d" },
+      { sel: ".timeline-item", cls: "sr4d" },
     ];
+
+    const hasRevealAncestor = (el: HTMLElement): boolean => {
+      const parent = el.parentElement;
+      return Boolean(parent && parent.closest(REVEAL_SELECTOR));
+    };
 
     const tagElements = () => {
       if (prefersReduced) return;
       for (const { sel, cls } of autoTagRules) {
         document.querySelectorAll<HTMLElement>(sel).forEach((el) => {
           if (el.closest("#hero")) return;
-          if (!el.matches(REVEAL_SELECTOR)) {
-            el.classList.add(cls);
-          }
+          if (el.matches(REVEAL_SELECTOR)) return;
+          if (hasRevealAncestor(el)) return;
+          el.classList.add(cls);
         });
       }
 
@@ -74,7 +80,7 @@ export default function ClientEffects() {
           el.classList.add("sr4d");
         });
 
-      // Assign sibling stagger delays (1..6) inside grid/flex/section parents
+      // Gentle sibling stagger (1..4 max -> at most 0.15s)
       const seenParents = new Set<Element>();
       document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR).forEach((el) => {
         const parent = el.parentElement;
@@ -84,7 +90,7 @@ export default function ClientEffects() {
         Array.from(parent.children).forEach((child) => {
           if (child instanceof HTMLElement && child.matches(REVEAL_SELECTOR)) {
             if (!child.hasAttribute("data-delay")) {
-              child.setAttribute("data-delay", String((idx % 6) + 1));
+              child.setAttribute("data-delay", String((idx % 4) + 1));
             }
             idx += 1;
           }
@@ -93,24 +99,17 @@ export default function ClientEffects() {
     };
 
     const observedSet = new WeakSet<Element>();
-    const hasEnteredOnce = new WeakSet<Element>();
-    const resetRafMap = new Map<HTMLElement, number>();
     let mountRaf1 = 0;
     let mountRaf2 = 0;
     let scrollSweepTimer = 0;
 
     const revealNow = (el: HTMLElement) => {
-      const pending = resetRafMap.get(el);
-      if (pending !== undefined) {
-        cancelAnimationFrame(pending);
-        resetRafMap.delete(el);
-      }
       el.classList.remove("sr-resetting");
       el.classList.add("visible", "sr-visible");
-      hasEnteredOnce.add(el);
+      enterObserver.unobserve(el);
     };
 
-    // Observer A: threshold 0.01 ensures even tall cards on 390px screens ALWAYS trigger cleanly!
+    // Single lightweight once:true observer (zero exit churn, zero up-scroll jank)
     const enterObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -119,31 +118,10 @@ export default function ClientEffects() {
           }
         }
       },
-      { threshold: 0.01, rootMargin: "0px 0px -2% 0px" }
+      { threshold: 0.01, rootMargin: "0px 0px -16px 0px" }
     );
 
-    // Observer B: Hysteresis reset — ONLY resets when element is >= 70px completely off-screen
-    const exitResetObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting && hasEnteredOnce.has(entry.target)) {
-            const el = entry.target as HTMLElement;
-            const prev = resetRafMap.get(el);
-            if (prev !== undefined) cancelAnimationFrame(prev);
-            el.classList.add("sr-resetting");
-            el.classList.remove("visible", "sr-visible");
-            const id = requestAnimationFrame(() => {
-              el.classList.remove("sr-resetting");
-              resetRafMap.delete(el);
-            });
-            resetRafMap.set(el, id);
-          }
-        }
-      },
-      { threshold: 0, rootMargin: "70px 0px 70px 0px" }
-    );
-
-    // Failsafe post-scroll settle sweep: guarantees ZERO elements (including #hero) ever stay stuck at opacity:0 after rapid scroll
+    // Lightweight failsafe sweep ONLY checking unrevealed nodes (0 work once revealed)
     const runViewportSafetySweep = () => {
       const vh = window.innerHeight;
       const heroEl = document.getElementById("hero");
@@ -153,10 +131,13 @@ export default function ClientEffects() {
           heroEl.classList.add("start-hero");
         }
       }
-      const targets = document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR);
+      const unrevealed = document.querySelectorAll<HTMLElement>(
+        ".reveal:not(.visible), .sr4d:not(.sr-visible), .sr4d-left:not(.sr-visible), .sr4d-right:not(.sr-visible), .sr4d-zoom:not(.sr-visible)"
+      );
+      if (unrevealed.length === 0) return;
+
       const toShow: HTMLElement[] = [];
-      targets.forEach((el) => {
-        if (el.classList.contains("visible") && el.classList.contains("sr-visible")) return;
+      unrevealed.forEach((el) => {
         const rect = el.getBoundingClientRect();
         if (rect.top < vh && rect.bottom > 0 && rect.height > 0) {
           toShow.push(el);
@@ -167,7 +148,7 @@ export default function ClientEffects() {
 
     const onScrollScheduleSweep = () => {
       window.clearTimeout(scrollSweepTimer);
-      scrollSweepTimer = window.setTimeout(runViewportSafetySweep, 160);
+      scrollSweepTimer = window.setTimeout(runViewportSafetySweep, 180);
     };
 
     const registerAndPlayFresh = (resetInViewport: boolean) => {
@@ -186,14 +167,14 @@ export default function ClientEffects() {
       const measured = targets.map((el) => ({ el, rect: el.getBoundingClientRect() }));
 
       for (const { el, rect } of measured) {
+        const alreadyShown = el.classList.contains("visible") && el.classList.contains("sr-visible");
         const isOnScreen = rect.top < vh * 0.98 && rect.bottom > 0 && rect.height > 0;
-        if (isOnScreen && (resetInViewport || !el.classList.contains("visible"))) {
+
+        if (isOnScreen && (resetInViewport || !alreadyShown)) {
           inViewNow.push(el);
-        }
-        if (!observedSet.has(el)) {
+        } else if (!alreadyShown && !observedSet.has(el)) {
           observedSet.add(el);
           enterObserver.observe(el);
-          exitResetObserver.observe(el);
         }
       }
 
@@ -228,123 +209,16 @@ export default function ClientEffects() {
       injectStars();
       registerAndPlayFresh(false);
       runViewportSafetySweep();
-    }, 280);
-
-    // ── 3. Event-Delegated 4D Card Tilt (Pointer-Only, Cached Rect, Zero Layout Thrashing) ──
-    let activeCard: HTMLElement | null = null;
-    let activeRect: DOMRect | null = null;
-    let tiltRaf = 0;
-    let clearTimer = 0;
-
-    const TILT_SELECTOR =
-      ".tilt-card, .glass-card, .project-card, .about-stat-card, .org-card-premium";
-
-    const resetCard = (card: HTMLElement) => {
-      card.style.transition = "transform 0.45s cubic-bezier(0.23, 1, 0.32, 1)";
-      card.style.transform = "";
-      card.style.zIndex = "";
-      const glareInner = card.querySelector<HTMLElement>(".glare-inner");
-      if (glareInner) glareInner.style.opacity = "0";
-      window.clearTimeout(clearTimer);
-      clearTimer = window.setTimeout(() => {
-        card.style.willChange = "";
-        card.style.transition = "";
-      }, 460);
-    };
-
-    const invalidateActiveRect = () => {
-      activeRect = null;
-    };
-
-    const onPointerMove = (e: MouseEvent) => {
-      const target = (e.target as HTMLElement | null)?.closest<HTMLElement>(TILT_SELECTOR) || null;
-
-      if (activeCard && activeCard !== target) {
-        resetCard(activeCard);
-        activeCard = null;
-        activeRect = null;
-      }
-      if (!target) return;
-
-      if (activeCard !== target) {
-        window.clearTimeout(clearTimer);
-        activeCard = target;
-        activeRect = target.getBoundingClientRect();
-        if (!target.querySelector(".glare-wrapper")) {
-          const gw = document.createElement("div");
-          gw.className = "glare-wrapper";
-          const gi = document.createElement("div");
-          gi.className = "glare-inner";
-          gw.appendChild(gi);
-          target.appendChild(gw);
-          if (window.getComputedStyle(target).position === "static") {
-            target.style.position = "relative";
-          }
-        }
-        target.style.transition = "transform 0.1s ease-out";
-        target.style.willChange = "transform";
-      }
-
-      const cxClient = e.clientX;
-      const cyClient = e.clientY;
-      const cardRef = target;
-
-      if (!tiltRaf) {
-        tiltRaf = requestAnimationFrame(() => {
-          tiltRaf = 0;
-          if (activeCard !== cardRef) return;
-          const rect = activeRect || (activeRect = cardRef.getBoundingClientRect());
-          if (!rect.width || !rect.height) return;
-          const x = cxClient - rect.left;
-          const y = cyClient - rect.top;
-          const cx = rect.width / 2;
-          const cy = rect.height / 2;
-          const rx = ((y - cy) / cy) * -4;
-          const ry = ((x - cx) / cx) * 4;
-          cardRef.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) scale3d(1.018, 1.018, 1.018)`;
-          cardRef.style.zIndex = "50";
-          const glareInner = cardRef.querySelector<HTMLElement>(".glare-inner");
-          if (glareInner) {
-            glareInner.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
-            glareInner.style.opacity = "0.55";
-          }
-        });
-      }
-    };
-
-    const onWindowBlur = () => {
-      if (activeCard) {
-        resetCard(activeCard);
-        activeCard = null;
-        activeRect = null;
-      }
-    };
-
-    if (!prefersReduced && supportsHover) {
-      document.addEventListener("mousemove", onPointerMove, { passive: true });
-      window.addEventListener("scroll", invalidateActiveRect, { passive: true });
-      window.addEventListener("resize", invalidateActiveRect, { passive: true });
-      window.addEventListener("blur", onWindowBlur);
-    }
+    }, 300);
 
     return () => {
       window.clearTimeout(safetyTimer);
-      window.clearTimeout(clearTimer);
       window.clearTimeout(scrollSweepTimer);
       cancelAnimationFrame(mountRaf1);
       cancelAnimationFrame(mountRaf2);
-      resetRafMap.forEach((id) => cancelAnimationFrame(id));
-      resetRafMap.clear();
       enterObserver.disconnect();
-      exitResetObserver.disconnect();
       window.removeEventListener("scroll", onScrollScheduleSweep);
       window.removeEventListener("portfolio:dom-updated", onDomUpdated);
-      if (tiltRaf) cancelAnimationFrame(tiltRaf);
-      if (activeCard) resetCard(activeCard);
-      document.removeEventListener("mousemove", onPointerMove);
-      window.removeEventListener("scroll", invalidateActiveRect);
-      window.removeEventListener("resize", invalidateActiveRect);
-      window.removeEventListener("blur", onWindowBlur);
     };
   }, [pathname, lang]);
 

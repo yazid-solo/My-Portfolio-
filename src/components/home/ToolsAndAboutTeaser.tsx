@@ -169,29 +169,15 @@ export function AboutTeaserSection() {
         if (entries[0]?.isIntersecting && !active) {
           active = true;
           runCount();
+          enterIo.disconnect();
         }
       },
       { threshold: 0.05 }
     );
-    const resetIo = new IntersectionObserver(
-      (entries) => {
-        if (!entries[0]?.isIntersecting && active) {
-          active = false;
-          if (rafId) {
-            cancelAnimationFrame(rafId);
-            rafId = 0;
-          }
-          writeCounts([0, 0, 0, 0, 0]);
-        }
-      },
-      { threshold: 0, rootMargin: "70px 0px 70px 0px" }
-    );
 
     enterIo.observe(el);
-    resetIo.observe(el);
     return () => {
       enterIo.disconnect();
-      resetIo.disconnect();
       if (rafId) cancelAnimationFrame(rafId);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
