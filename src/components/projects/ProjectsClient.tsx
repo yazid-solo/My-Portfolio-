@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
@@ -18,18 +18,46 @@ export default function ProjectsClient() {
   const [filter, setFilter] = useState<string>("all");
   const [search, setSearch] = useState<string>("");
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  const trimmedQuery = search.trim();
 
   const filteredProjects = useMemo(() => {
-    const q = search.toLowerCase().trim();
-    return PROJECTS.filter((p) => {
-      const matchCat = filter === "all" || p.category === filter;
-      const matchSearch =
-        !q ||
-        t(p.title).toLowerCase().includes(q) ||
-        p.tags.some((tag) => t(tag).toLowerCase().includes(q));
-      return matchCat && matchSearch;
-    });
-  }, [filter, search, t]);
+    const q = trimmedQuery.toLowerCase();
+    const byCategory = PROJECTS.filter((p) => filter === "all" || p.category === filter);
+    if (!q) return byCategory;
+
+    const scored = byCategory
+      .map((p) => {
+        const title = t(p.title).toLowerCase();
+        const titleWords = title.split(/[\s:/_-]+/).filter(Boolean);
+        const tags = p.tags.map((tag) => t(tag).toLowerCase());
+        const tagWords = tags.flatMap((tg) => tg.split(/[\s./_-]+/).filter(Boolean));
+        const categoryLabel = (CATEGORY_LABELS[p.category] || "").toLowerCase();
+        const year = String(p.year || "").toLowerCase();
+        const desc = t(p.desc).toLowerCase();
+
+        let score = 0;
+        if (q.length === 1) {
+          // Single-letter search: match word prefixes only so letters buried inside common tags (e.g. FastAPI/Supabase) don't flood the top row
+          if (title.startsWith(q)) score = 100;
+          else if (titleWords.some((w) => w.startsWith(q))) score = 80;
+          else if (tags.some((tg) => tg.startsWith(q)) || tagWords.some((w) => w.startsWith(q))) score = 45;
+        } else {
+          if (title.startsWith(q)) score = 100;
+          else if (titleWords.some((w) => w.startsWith(q))) score = 85;
+          else if (title.includes(q)) score = 70;
+          else if (tags.some((tg) => tg.startsWith(q)) || tagWords.some((w) => w.startsWith(q))) score = 55;
+          else if (tags.some((tg) => tg.includes(q)) || categoryLabel.includes(q) || year.includes(q)) score = 40;
+          else if (desc.includes(q)) score = 20;
+        }
+        return { project: p, score };
+      })
+      .filter((item) => item.score > 0);
+
+    scored.sort((a, b) => b.score - a.score);
+    return scored.map((item) => item.project);
+  }, [filter, trimmedQuery, t]);
 
   // Re-trigger fresh staggered entrance when category filter or search query changes
   useEffect(() => {
@@ -102,6 +130,7 @@ export default function ProjectsClient() {
 
               <div className="premium-search-wrapper" style={{ position: "relative", display: "flex", alignItems: "center", gap: "0.5rem", zIndex: 10 }}>
                 <input
+                  ref={searchInputRef}
                   id="project-search"
                   type="search"
                   value={search}
@@ -111,12 +140,18 @@ export default function ProjectsClient() {
                   aria-label="Cari project"
                   autoComplete="off"
                 />
-                <span className="premium-search-btn" aria-hidden="true">
+                <button
+                  type="button"
+                  className="premium-search-btn"
+                  aria-label={t({ id: "Fokus pencarian proyek", en: "Focus project search" })}
+                  onClick={() => searchInputRef.current?.focus()}
+                  style={{ cursor: "pointer" }}
+                >
                   <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2.2" style={{ transform: "rotate(-45deg)" }}>
                     <circle cx="11" cy="11" r="7" />
                     <line x1="20" y1="20" x2="16.3" y2="16.3" />
                   </svg>
-                </span>
+                </button>
               </div>
             </div>
           </div>
@@ -125,6 +160,52 @@ export default function ProjectsClient() {
         {/* ========== PROJECTS GRID ========== */}
         <section className="section-pad">
           <div className="container">
+            {trimmedQuery && (
+              <div
+                aria-live="polite"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  flexWrap: "wrap",
+                  gap: "0.75rem",
+                  marginBottom: "1.5rem",
+                  padding: "0.65rem 1rem",
+                  borderRadius: "12px",
+                  background: "rgba(var(--accent-rgb), 0.06)",
+                  border: "1px solid rgba(var(--accent-rgb), 0.18)",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.8rem",
+                  color: "var(--text-muted)",
+                }}
+              >
+                <span>
+                  {t({
+                    id: `Menampilkan ${filteredProjects.length} proyek untuk "${trimmedQuery}"`,
+                    en: `Showing ${filteredProjects.length} projects for "${trimmedQuery}"`,
+                  })}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    searchInputRef.current?.focus();
+                  }}
+                  style={{
+                    background: "transparent",
+                    border: "1px solid var(--border)",
+                    color: "var(--accent)",
+                    borderRadius: "99px",
+                    padding: "0.25rem 0.75rem",
+                    fontSize: "0.75rem",
+                    fontFamily: "var(--font-mono)",
+                    cursor: "pointer",
+                  }}
+                >
+                  {t({ id: "Reset", en: "Clear" })}
+                </button>
+              </div>
+            )}
             <div
               id="projects-grid"
               style={{
@@ -135,7 +216,21 @@ export default function ProjectsClient() {
             >
               {filteredProjects.length === 0 ? (
                 <div style={{ gridColumn: "1/-1", textAlign: "center", padding: "3rem", color: "var(--text-dim)" }}>
-                  {t({ id: "Tidak ada proyek yang ditemukan.", en: "No matching projects found." })}
+                  <p style={{ marginBottom: "1rem" }}>
+                    {t({ id: "Tidak ada proyek yang ditemukan.", en: "No matching projects found." })}
+                  </p>
+                  {trimmedQuery && (
+                    <button
+                      type="button"
+                      className="btn-ghost"
+                      onClick={() => {
+                        setSearch("");
+                        searchInputRef.current?.focus();
+                      }}
+                    >
+                      {t({ id: "Reset Pencarian", en: "Reset Search" })}
+                    </button>
+                  )}
                 </div>
               ) : (
                 filteredProjects.map((p) => {
