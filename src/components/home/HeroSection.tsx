@@ -26,9 +26,10 @@ export default function HeroSection() {
   const heroRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const statsRef = useRef<HTMLDivElement>(null);
-  const nameLine1Ref = useRef<HTMLDivElement>(null);
+  const nameLine1Ref = useRef<HTMLSpanElement>(null);
   const nameLine2Ref = useRef<HTMLSpanElement>(null);
-  const cursorRef = useRef<HTMLSpanElement>(null);
+  const cursor1Ref = useRef<HTMLSpanElement>(null);
+  const cursor2Ref = useRef<HTMLSpanElement>(null);
   const roleRowRef = useRef<HTMLDivElement>(null);
   const roleTextRef = useRef<HTMLSpanElement>(null);
   const statNumRefs = useRef<Array<HTMLDivElement | null>>([]);
@@ -57,7 +58,8 @@ export default function HeroSection() {
     if (!heroEl) return;
 
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const fullName = "Yazid Ardani";
+    const line1Text = "Muchamad";
+    const line2Text = "Yazid Ardani";
     let t2 = 0;
     let typeTimer = 0;
     let roleInterval = 0;
@@ -92,14 +94,13 @@ export default function HeroSection() {
 
     const playHeroEntrance = () => {
       stopAllTimers();
+      heroEl.classList.add("start-hero");
+
       if (prefersReduced) {
-        heroEl.classList.add("start-hero");
-        if (nameLine1Ref.current) {
-          nameLine1Ref.current.style.opacity = "1";
-          nameLine1Ref.current.style.transform = "none";
-        }
-        if (nameLine2Ref.current) nameLine2Ref.current.textContent = fullName;
-        if (cursorRef.current) cursorRef.current.style.display = "none";
+        if (nameLine1Ref.current) nameLine1Ref.current.textContent = line1Text;
+        if (nameLine2Ref.current) nameLine2Ref.current.textContent = line2Text;
+        if (cursor1Ref.current) cursor1Ref.current.style.display = "none";
+        if (cursor2Ref.current) cursor2Ref.current.style.display = "none";
         if (roleRowRef.current) {
           roleRowRef.current.style.opacity = "1";
           roleRowRef.current.style.transform = "none";
@@ -107,32 +108,44 @@ export default function HeroSection() {
         return;
       }
 
-      heroEl.classList.add("start-hero");
-      if (nameLine1Ref.current) {
-        nameLine1Ref.current.style.opacity = "1";
-        nameLine1Ref.current.style.transform = "none";
-      }
+      if (nameLine1Ref.current) nameLine1Ref.current.textContent = "";
+      if (nameLine2Ref.current) nameLine2Ref.current.textContent = "";
+      if (cursor1Ref.current) cursor1Ref.current.style.display = "inline-block";
+      if (cursor2Ref.current) cursor2Ref.current.style.display = "none";
       if (roleRowRef.current) {
         roleRowRef.current.style.opacity = "1";
         roleRowRef.current.style.transform = "none";
       }
-      if (cursorRef.current) cursorRef.current.style.display = "inline-block";
 
-      let idx = 0;
-      const step = () => {
-        if (idx < fullName.length) {
-          idx += 1;
-          if (nameLine2Ref.current) nameLine2Ref.current.textContent = fullName.slice(0, idx);
-          typeTimer = window.setTimeout(step, idx < 7 ? 52 : 40);
+      let idx1 = 0;
+      let idx2 = 0;
+
+      const stepLine2 = () => {
+        if (idx2 < line2Text.length) {
+          idx2 += 1;
+          if (nameLine2Ref.current) nameLine2Ref.current.textContent = line2Text.slice(0, idx2);
+          typeTimer = window.setTimeout(stepLine2, idx2 < 6 ? 55 : 46);
         } else {
           typeTimer = window.setTimeout(() => {
-            if (cursorRef.current) cursorRef.current.style.display = "none";
+            if (cursor2Ref.current) cursor2Ref.current.style.display = "none";
             startRoleCycle();
-          }, 220);
+          }, 260);
         }
       };
 
-      t2 = window.setTimeout(step, 120);
+      const stepLine1 = () => {
+        if (idx1 < line1Text.length) {
+          idx1 += 1;
+          if (nameLine1Ref.current) nameLine1Ref.current.textContent = line1Text.slice(0, idx1);
+          typeTimer = window.setTimeout(stepLine1, 58);
+        } else {
+          if (cursor1Ref.current) cursor1Ref.current.style.display = "none";
+          if (cursor2Ref.current) cursor2Ref.current.style.display = "inline-block";
+          typeTimer = window.setTimeout(stepLine2, 90);
+        }
+      };
+
+      t2 = window.setTimeout(stepLine1, 80);
     };
 
     playHeroEntrance();
@@ -404,38 +417,37 @@ export default function HeroSection() {
               />
             </div>
 
-            {/* Name with Typewriter */}
+            {/* Name with Typewriter from Character 0 (Zero Flash, Zero CLS, Full SEO/A11y Text) */}
             <h1 aria-label="Muchamad Yazid Ardani" style={{ margin: "0 0 1.25rem 0" }}>
-              <div style={{ overflow: "hidden" }}>
-                <div
-                  id="hero-name-line1"
-                  ref={nameLine1Ref}
+              <span
+                style={{
+                  position: "absolute",
+                  width: "1px",
+                  height: "1px",
+                  padding: 0,
+                  margin: "-1px",
+                  overflow: "hidden",
+                  clip: "rect(0, 0, 0, 0)",
+                  whiteSpace: "nowrap",
+                  border: 0,
+                }}
+              >
+                Muchamad Yazid Ardani
+              </span>
+              <span aria-hidden="true" style={{ display: "block", overflow: "hidden" }}>
+                <span
                   className="hero-name"
                   style={{
+                    display: "block",
                     marginBottom: 0,
                     color: "var(--text)",
+                    minHeight: "1.12em",
                   }}
                 >
-                  Muchamad
-                </div>
-              </div>
-              <div style={{ overflow: "hidden", position: "relative" }}>
-                <div className="hero-name" style={{ marginBottom: 0 }}>
+                  <span id="hero-name-line1" ref={nameLine1Ref} />
                   <span
-                    id="hero-name-line2"
-                    ref={nameLine2Ref}
-                    style={{
-                      background: "linear-gradient(125deg,#ffffff 10%,var(--accent) 50%,#8b5cf6 95%)",
-                      WebkitBackgroundClip: "text",
-                      WebkitTextFillColor: "transparent",
-                      backgroundClip: "text",
-                    }}
-                  >
-                    Yazid Ardani
-                  </span>
-                  <span
-                    id="hero-name-cursor"
-                    ref={cursorRef}
+                    id="hero-name-cursor1"
+                    ref={cursor1Ref}
                     style={{
                       display: "inline-block",
                       width: "4px",
@@ -448,8 +460,37 @@ export default function HeroSection() {
                       boxShadow: "0 0 10px var(--accent)",
                     }}
                   />
-                </div>
-              </div>
+                </span>
+              </span>
+              <span aria-hidden="true" style={{ display: "block", overflow: "hidden", position: "relative" }}>
+                <span className="hero-name" style={{ display: "block", marginBottom: 0, minHeight: "1.12em" }}>
+                  <span
+                    id="hero-name-line2"
+                    ref={nameLine2Ref}
+                    style={{
+                      background: "linear-gradient(125deg,#ffffff 10%,var(--accent) 50%,#8b5cf6 95%)",
+                      WebkitBackgroundClip: "text",
+                      WebkitTextFillColor: "transparent",
+                      backgroundClip: "text",
+                    }}
+                  />
+                  <span
+                    id="hero-name-cursor"
+                    ref={cursor2Ref}
+                    style={{
+                      display: "none",
+                      width: "4px",
+                      height: "0.85em",
+                      background: "var(--accent)",
+                      verticalAlign: "middle",
+                      marginLeft: "4px",
+                      borderRadius: "2px",
+                      animation: "cursorBlink 0.75s step-end infinite",
+                      boxShadow: "0 0 10px var(--accent)",
+                    }}
+                  />
+                </span>
+              </span>
             </h1>
 
             {/* Animated Role Under Name */}
