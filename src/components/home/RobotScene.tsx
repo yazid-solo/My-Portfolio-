@@ -18,6 +18,7 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
   const hlLRef = useRef<SVGCircleElement>(null);
   const hlRRef = useRef<SVGCircleElement>(null);
   const rippleRef = useRef<HTMLDivElement>(null);
+  const clickTimerRef = useRef<number>(0);
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -74,7 +75,6 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
       booted = false;
       if (prefersReduced) {
         svg.style.opacity = "1";
-        svg.style.filter = "drop-shadow(0 0 24px rgba(0,212,255,0.32))";
         booted = true;
         return;
       }
@@ -86,7 +86,6 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
       }, 90);
       t2 = window.setTimeout(() => {
         svg.style.animation = "robotAutoFloat 6s ease-in-out infinite";
-        svg.style.filter = "drop-shadow(0 0 24px rgba(0,212,255,0.32))";
         booted = true;
         updateCenter();
       }, 1550);
@@ -100,12 +99,12 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
         isVisible = entries[0]?.isIntersecting ?? false;
         if (!isVisible) {
           stopLoop();
-        } else if (wasOffScreen) {
+        } else if (wasOffScreen || svg.style.opacity === "0") {
           wasOffScreen = false;
           playEntrance();
         }
       },
-      { threshold: 0.05 }
+      { threshold: 0.01 }
     );
     const resetIo = new IntersectionObserver(
       (entries) => {
@@ -202,6 +201,7 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
+      clearTimeout(clickTimerRef.current);
       io.disconnect();
       resetIo.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
@@ -216,12 +216,13 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
     const svg = svgRef.current;
     const ripple = rippleRef.current;
     if (!svg) return;
-    svg.style.filter = "drop-shadow(0 0 48px rgba(0,212,255,0.85))";
-    setTimeout(() => {
+    clearTimeout(clickTimerRef.current);
+    svg.style.transform = "scale(1.04)";
+    clickTimerRef.current = window.setTimeout(() => {
       if (svgRef.current) {
-        svgRef.current.style.filter = "drop-shadow(0 0 24px rgba(0,212,255,0.32))";
+        svgRef.current.style.transform = "";
       }
-    }, 700);
+    }, 320);
     if (ripple) {
       ripple.style.transition = "none";
       ripple.style.opacity = "1";
@@ -297,19 +298,19 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
             <stop offset="0%" stopColor="#001a33" />
             <stop offset="100%" stopColor="#003366" />
           </linearGradient>
-          <filter id="glowFilter">
-            <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
+          <radialGradient id="robotAmbientGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="rgba(0,212,255,0.22)" />
+            <stop offset="55%" stopColor="rgba(0,212,255,0.06)" />
+            <stop offset="100%" stopColor="rgba(0,212,255,0)" />
+          </radialGradient>
           <radialGradient id="eyeGlow" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="#ffffff" />
             <stop offset="40%" stopColor="#00d4ff" />
             <stop offset="100%" stopColor="#0055aa" />
           </radialGradient>
         </defs>
+
+        <circle cx="210" cy="260" r="195" fill="url(#robotAmbientGlow)" pointerEvents="none" />
 
         <g id="particles" opacity="0.5">
           <circle cx="50" cy="80" r="3" fill="#00d4ff" opacity="0.6">

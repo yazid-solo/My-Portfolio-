@@ -25,8 +25,7 @@ export default function ImageLightbox() {
       style={{
         position: "fixed",
         inset: 0,
-        background: "rgba(0,0,0,0.85)",
-        backdropFilter: "blur(10px)",
+        background: "rgba(3,7,18,0.92)",
         zIndex: 99999,
         display: "flex",
         alignItems: "center",

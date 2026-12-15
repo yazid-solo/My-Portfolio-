@@ -53,6 +53,7 @@ export default function Navbar() {
   // Scroll progress bar (pure GPU scaleX) & threshold-only navbar state (zero continuous re-renders & zero scrollHeight thrashing)
   useEffect(() => {
     let ticking = false;
+    let rafId = 0;
 
     const measureMaxScroll = () => {
       maxScrollRef.current = Math.max(
@@ -62,6 +63,7 @@ export default function Navbar() {
     };
 
     const updateScroll = () => {
+      rafId = 0;
       const scrollY = window.scrollY;
       const nextScrolled = scrollY > 50;
       if (scrolledRef.current !== nextScrolled) {
@@ -78,7 +80,7 @@ export default function Navbar() {
 
     const onScroll = () => {
       if (!ticking) {
-        requestAnimationFrame(updateScroll);
+        rafId = requestAnimationFrame(updateScroll);
         ticking = true;
       }
     };
@@ -97,6 +99,7 @@ export default function Navbar() {
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
     return () => {
+      if (rafId) cancelAnimationFrame(rafId);
       ro.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);

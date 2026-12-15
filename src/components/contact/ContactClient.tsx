@@ -160,7 +160,7 @@ export default function ContactClient() {
         <div className="glow-blob" style={{ width: "400px", height: "400px", background: "radial-gradient(circle, rgba(139,92,246,0.05) 0%, transparent 60%)", bottom: "-100px", left: "-100px", animation: "floatStat 15s ease-in-out infinite reverse" }} />
 
         <div className="container" style={{ position: "relative", zIndex: 1, textAlign: "center" }}>
-          <div className="reveal" style={{ display: "inline-block", padding: "0.4rem 1rem", background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "99px", marginBottom: "1.5rem", backdropFilter: "blur(10px)" }}>
+          <div className="reveal" style={{ display: "inline-block", padding: "0.4rem 1rem", background: "rgba(15,23,42,0.85)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "99px", marginBottom: "1.5rem" }}>
             <span style={{ fontFamily: "var(--font-main)", fontSize: "0.75rem", color: "var(--text-muted)", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 600 }}>
               {d("abt_cta_btn", "Mari Berkolaborasi")}
             </span>
@@ -388,7 +388,7 @@ export default function ContactClient() {
       <section style={{ padding: "4rem 0 6rem", background: "var(--bg2)" }}>
         <div className="container reveal">
           <div className="glass-card tilt-card" style={{ padding: "1.5rem", overflow: "hidden", border: "1px solid rgba(255,255,255,0.05)", position: "relative" }}>
-            <div style={{ position: "absolute", top: "2.5rem", left: "2.5rem", background: "rgba(15,23,42,0.7)", backdropFilter: "blur(12px)", padding: "1rem 1.5rem", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.08)", display: "flex", alignItems: "center", gap: "1rem", pointerEvents: "none", zIndex: 10 }}>
+            <div style={{ position: "absolute", top: "2.5rem", left: "2.5rem", background: "rgba(15,23,42,0.92)", padding: "1rem 1.5rem", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.12)", display: "flex", alignItems: "center", gap: "1rem", pointerEvents: "none", zIndex: 10 }}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" /><circle cx="12" cy="10" r="3" /></svg>
               <div>
                 <div style={{ fontSize: "0.75rem", color: "var(--text-dim)", letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: "0.1rem" }}>

@@ -15,6 +15,8 @@ const STARS_HTML = `
 `;
 
 const REVEAL_SELECTOR = ".reveal, .sr4d, .sr4d-left, .sr4d-right, .sr4d-zoom";
+const NESTED_ITEM_SELECTOR =
+  ".reveal, .sr4d, .sr4d-left, .sr4d-right, .sr4d-zoom, .glass-card, .project-card, .about-stat-card, .about-hero-stat, .hl-card-new, .comp-card, .org-card-premium, .edu-card-3d, .resume-edu-card, .timeline-item";
 
 export default function ClientEffects() {
   const pathname = usePathname();
@@ -34,9 +36,9 @@ export default function ClientEffects() {
     };
     injectStars();
 
-    // ── 2. Dual-Observer Page-Open & Repeatable Scroll Entrance Engine (60-120 FPS GPU) ──
+    // ── 2. Leaf-Only Dual-Observer Page-Open & Repeatable Scroll Entrance Engine ──
+    // Never tags tall multi-card grid containers (prevents 390px mobile threshold opacity:0 traps!)
     const autoTagRules: Array<{ sel: string; cls: string }> = [
-      { sel: "section:not(#hero) > .container > *:not(.gallery-nav-wrapper)", cls: "sr4d" },
       { sel: ".glass-card:not(#hero .glass-card)", cls: "sr4d" },
       { sel: ".project-card", cls: "sr4d" },
       { sel: ".about-stat-card", cls: "sr4d" },
@@ -55,17 +57,22 @@ export default function ClientEffects() {
       for (const { sel, cls } of autoTagRules) {
         document.querySelectorAll<HTMLElement>(sel).forEach((el) => {
           if (el.closest("#hero")) return;
-          if (
-            !el.classList.contains("reveal") &&
-            !el.classList.contains("sr4d") &&
-            !el.classList.contains("sr4d-left") &&
-            !el.classList.contains("sr4d-right") &&
-            !el.classList.contains("sr4d-zoom")
-          ) {
+          if (!el.matches(REVEAL_SELECTOR)) {
             el.classList.add(cls);
           }
         });
       }
+
+      // Only tag standalone leaf blocks directly under section > .container (skip tall grids / parent wrappers)
+      const maxAutoHeight = window.innerHeight * 0.85;
+      document
+        .querySelectorAll<HTMLElement>("section:not(#hero) > .container > *:not(.gallery-nav-wrapper)")
+        .forEach((el) => {
+          if (el.matches(REVEAL_SELECTOR)) return;
+          if (el.querySelector(NESTED_ITEM_SELECTOR)) return;
+          if (el.offsetHeight > maxAutoHeight) return;
+          el.classList.add("sr4d");
+        });
 
       // Assign sibling stagger delays (1..6) inside grid/flex/section parents
       const seenParents = new Set<Element>();
@@ -87,42 +94,81 @@ export default function ClientEffects() {
 
     const observedSet = new WeakSet<Element>();
     const hasEnteredOnce = new WeakSet<Element>();
+    const resetRafMap = new Map<HTMLElement, number>();
     let mountRaf1 = 0;
     let mountRaf2 = 0;
-    let resetRaf = 0;
+    let scrollSweepTimer = 0;
 
-    // Observer A: Fires when element enters viewport (scrolling down OR scrolling back up)
+    const revealNow = (el: HTMLElement) => {
+      const pending = resetRafMap.get(el);
+      if (pending !== undefined) {
+        cancelAnimationFrame(pending);
+        resetRafMap.delete(el);
+      }
+      el.classList.remove("sr-resetting");
+      el.classList.add("visible", "sr-visible");
+      hasEnteredOnce.add(el);
+    };
+
+    // Observer A: threshold 0.01 ensures even tall cards on 390px screens ALWAYS trigger cleanly!
     const enterObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            const el = entry.target as HTMLElement;
-            el.classList.remove("sr-resetting");
-            el.classList.add("visible", "sr-visible");
-            hasEnteredOnce.add(el);
+            revealNow(entry.target as HTMLElement);
           }
         }
       },
-      { threshold: 0.06, rootMargin: "0px 0px -4% 0px" }
+      { threshold: 0.01, rootMargin: "0px 0px -2% 0px" }
     );
 
-    // Observer B: Hysteresis reset — ONLY resets when element is >= 65px completely outside viewport!
-    // Prevents any edge flicker while making every scroll re-entry animate in fresh ("seperti baru masuk").
+    // Observer B: Hysteresis reset — ONLY resets when element is >= 70px completely off-screen
     const exitResetObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting && hasEnteredOnce.has(entry.target)) {
             const el = entry.target as HTMLElement;
+            const prev = resetRafMap.get(el);
+            if (prev !== undefined) cancelAnimationFrame(prev);
             el.classList.add("sr-resetting");
             el.classList.remove("visible", "sr-visible");
-            resetRaf = requestAnimationFrame(() => {
+            const id = requestAnimationFrame(() => {
               el.classList.remove("sr-resetting");
+              resetRafMap.delete(el);
             });
+            resetRafMap.set(el, id);
           }
         }
       },
-      { threshold: 0, rootMargin: "65px 0px 65px 0px" }
+      { threshold: 0, rootMargin: "70px 0px 70px 0px" }
     );
+
+    // Failsafe post-scroll settle sweep: guarantees ZERO elements (including #hero) ever stay stuck at opacity:0 after rapid scroll
+    const runViewportSafetySweep = () => {
+      const vh = window.innerHeight;
+      const heroEl = document.getElementById("hero");
+      if (heroEl && !heroEl.classList.contains("start-hero")) {
+        const hRect = heroEl.getBoundingClientRect();
+        if (hRect.top < vh && hRect.bottom > 0) {
+          heroEl.classList.add("start-hero");
+        }
+      }
+      const targets = document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR);
+      const toShow: HTMLElement[] = [];
+      targets.forEach((el) => {
+        if (el.classList.contains("visible") && el.classList.contains("sr-visible")) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.top < vh && rect.bottom > 0 && rect.height > 0) {
+          toShow.push(el);
+        }
+      });
+      toShow.forEach(revealNow);
+    };
+
+    const onScrollScheduleSweep = () => {
+      window.clearTimeout(scrollSweepTimer);
+      scrollSweepTimer = window.setTimeout(runViewportSafetySweep, 160);
+    };
 
     const registerAndPlayFresh = (resetInViewport: boolean) => {
       tagElements();
@@ -136,11 +182,11 @@ export default function ClientEffects() {
       const vh = window.innerHeight;
       const inViewNow: HTMLElement[] = [];
 
-      // Single read pass first (zero read/write layout thrashing)
+      // Single read pass (zero read/write layout thrashing)
       const measured = targets.map((el) => ({ el, rect: el.getBoundingClientRect() }));
 
       for (const { el, rect } of measured) {
-        const isOnScreen = rect.top < vh * 0.96 && rect.bottom > 0;
+        const isOnScreen = rect.top < vh * 0.98 && rect.bottom > 0 && rect.height > 0;
         if (isOnScreen && (resetInViewport || !el.classList.contains("visible"))) {
           inViewNow.push(el);
         }
@@ -152,7 +198,6 @@ export default function ClientEffects() {
       }
 
       if (inViewNow.length > 0) {
-        // Put in-viewport elements cleanly in pre-entrance pose, then trigger smooth staggered entrance on next paint frame
         inViewNow.forEach((el) => {
           el.classList.add("sr-resetting");
           el.classList.remove("visible", "sr-visible");
@@ -163,19 +208,15 @@ export default function ClientEffects() {
         mountRaf1 = requestAnimationFrame(() => {
           inViewNow.forEach((el) => el.classList.remove("sr-resetting"));
           mountRaf2 = requestAnimationFrame(() => {
-            inViewNow.forEach((el) => {
-              el.classList.add("visible", "sr-visible");
-              hasEnteredOnce.add(el);
-            });
+            inViewNow.forEach(revealNow);
           });
         });
       }
     };
 
-    // Fresh entrance every time a route opens (initial open & every Navbar/Link page switch)
     registerAndPlayFresh(true);
+    window.addEventListener("scroll", onScrollScheduleSweep, { passive: true });
 
-    // Also handle dynamically added/filtered elements (e.g. Projects filter/search, Resume View All)
     const onDomUpdated = (e: Event) => {
       const resetAll = Boolean((e as CustomEvent<{ resetVisible?: boolean }>).detail?.resetVisible);
       injectStars();
@@ -186,7 +227,8 @@ export default function ClientEffects() {
     const safetyTimer = window.setTimeout(() => {
       injectStars();
       registerAndPlayFresh(false);
-    }, 260);
+      runViewportSafetySweep();
+    }, 280);
 
     // ── 3. Event-Delegated 4D Card Tilt (Pointer-Only, Cached Rect, Zero Layout Thrashing) ──
     let activeCard: HTMLElement | null = null;
@@ -288,11 +330,14 @@ export default function ClientEffects() {
     return () => {
       window.clearTimeout(safetyTimer);
       window.clearTimeout(clearTimer);
+      window.clearTimeout(scrollSweepTimer);
       cancelAnimationFrame(mountRaf1);
       cancelAnimationFrame(mountRaf2);
-      cancelAnimationFrame(resetRaf);
+      resetRafMap.forEach((id) => cancelAnimationFrame(id));
+      resetRafMap.clear();
       enterObserver.disconnect();
       exitResetObserver.disconnect();
+      window.removeEventListener("scroll", onScrollScheduleSweep);
       window.removeEventListener("portfolio:dom-updated", onDomUpdated);
       if (tiltRaf) cancelAnimationFrame(tiltRaf);
       if (activeCard) resetCard(activeCard);

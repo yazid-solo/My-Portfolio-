@@ -75,16 +75,16 @@ const CORE_VALUES = [
 export default function AboutClient() {
   const { d, t, lang, openImageModal } = usePortfolio();
   const bioHeadingWrapRef = useRef<HTMLDivElement>(null);
-  const [typedBioHeading, setTypedBioHeading] = useState("");
+  const bioHeadingTextRef = useRef<HTMLSpanElement>(null);
   const [bioTypingDone, setBioTypingDone] = useState(false);
 
   const targetGreeting = d("abt_hello_yazid", "Halo, saya Yazid ");
 
-  // Repeatable Typewriter effect for Bio heading (plays on page open & replays on scroll re-entry)
+  // Zero-re-render repeatable Typewriter for Bio heading (mutates textContent via ref, 0 per-char React re-renders!)
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReduced) {
-      setTypedBioHeading(targetGreeting);
+      if (bioHeadingTextRef.current) bioHeadingTextRef.current.textContent = targetGreeting;
       setBioTypingDone(true);
       return;
     }
@@ -98,18 +98,20 @@ export default function AboutClient() {
       active = true;
       clearTimeout(timer);
       setBioTypingDone(false);
-      setTypedBioHeading("");
+      if (bioHeadingTextRef.current) bioHeadingTextRef.current.textContent = "";
       let idx = 0;
       const step = () => {
         if (idx < targetGreeting.length) {
           idx += 1;
-          setTypedBioHeading(targetGreeting.slice(0, idx));
-          timer = window.setTimeout(step, idx > 15 ? 85 : 50);
+          if (bioHeadingTextRef.current) {
+            bioHeadingTextRef.current.textContent = targetGreeting.slice(0, idx);
+          }
+          timer = window.setTimeout(step, idx > 15 ? 80 : 48);
         } else {
-          timer = window.setTimeout(() => setBioTypingDone(true), 240);
+          timer = window.setTimeout(() => setBioTypingDone(true), 220);
         }
       };
-      timer = window.setTimeout(step, 160);
+      timer = window.setTimeout(step, 140);
     };
 
     if (!wrap) {
@@ -123,7 +125,7 @@ export default function AboutClient() {
           startTyping();
         }
       },
-      { threshold: 0.15 }
+      { threshold: 0.1 }
     );
 
     const resetIo = new IntersectionObserver(
@@ -132,10 +134,10 @@ export default function AboutClient() {
           active = false;
           clearTimeout(timer);
           setBioTypingDone(false);
-          setTypedBioHeading("");
+          if (bioHeadingTextRef.current) bioHeadingTextRef.current.textContent = "";
         }
       },
-      { threshold: 0, rootMargin: "65px 0px 65px 0px" }
+      { threshold: 0, rootMargin: "70px 0px 70px 0px" }
     );
 
     enterIo.observe(wrap);
@@ -195,7 +197,7 @@ export default function AboutClient() {
             <span style={{ color: "var(--accent)" }}>About</span>
           </div>
 
-          <div className="reveal" style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "0.35rem 1rem 0.35rem 0.6rem", border: "1px solid rgba(var(--accent-rgb),0.25)", borderRadius: "99px", background: "rgba(var(--accent-rgb),0.06)", marginBottom: "1.25rem", backdropFilter: "blur(8px)" }}>
+          <div className="reveal" style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "0.35rem 1rem 0.35rem 0.6rem", border: "1px solid rgba(var(--accent-rgb),0.25)", borderRadius: "99px", background: "rgba(10,16,32,0.88)", marginBottom: "1.25rem" }}>
             <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: "var(--accent)", display: "inline-block", animation: "pulse-dot 2s infinite", boxShadow: "0 0 6px var(--accent)" }} />
             <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.72rem", color: "var(--accent)", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 600 }}>
               {d("abt_badge", "mengenal saya")}
@@ -296,7 +298,7 @@ export default function AboutClient() {
               <div className="reveal" ref={bioHeadingWrapRef}>
                 <div style={{ marginBottom: "1.5rem" }}>
                   <h2 className="bio-heading-typewriter" style={{ fontSize: "1.75rem", fontWeight: 800, marginBottom: 0, letterSpacing: "-0.02em" }}>
-                    <span id="bio-heading">{typedBioHeading}</span>
+                    <span id="bio-heading" ref={bioHeadingTextRef}>{targetGreeting}</span>
                     {bioTypingDone && (
                       <span id="bio-emoji">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -589,7 +591,7 @@ export default function AboutClient() {
                 }}
               >
                 <div className="org-hover-glow" style={{ position: "absolute", inset: 0, background: "linear-gradient(135deg, rgba(var(--accent-rgb),0.25) 0%, transparent 70%)", opacity: 0, zIndex: 0, transition: "opacity 0.6s ease", pointerEvents: "none" }} />
-                <div className="org-bg-img" style={{ position: "absolute", inset: 0, backgroundImage: `url('${o.image}')`, backgroundSize: "cover", backgroundPosition: "center", opacity: 0.3, zIndex: 0, transition: "all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1)", filter: "grayscale(40%) blur(1px)", mixBlendMode: "screen" }} />
+                <div className="org-bg-img" style={{ position: "absolute", inset: 0, backgroundImage: `url('${o.image}')`, backgroundSize: "cover", backgroundPosition: "center", opacity: 0.3, zIndex: 0, transition: "transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease", filter: "grayscale(40%)", mixBlendMode: "screen" }} />
                 <div className="org-gradient-overlay" style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(8,13,26,0.98) 5%, rgba(15,22,41,0.85) 40%, rgba(15,23,42,0.4) 100%)", zIndex: 1, pointerEvents: "none" }} />
 
                 <div className="org-content-wrap" style={{ position: "relative", zIndex: 2, display: "flex", flexDirection: "column", gap: "1.4rem", alignItems: "flex-start" }}>

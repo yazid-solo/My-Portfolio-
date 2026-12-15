@@ -85,11 +85,12 @@ export default function HighlightsSection() {
                   background: "linear-gradient(145deg,rgba(15,22,41,0.96) 0%,rgba(8,13,26,0.99) 100%)",
                   border: "1px solid rgba(255,255,255,0.08)",
                   cursor: "default",
-                  transition: "transform 0.4s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.4s ease, border-color 0.35s ease",
-                  animationDelay: `${i * 130}ms`,
+                  transition: "opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, border-color 0.35s ease",
                   boxShadow: "0 8px 32px rgba(0,0,0,0.35)",
+                  contain: "layout style",
                 }}
                 onMouseEnter={(e) => {
+                  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
                   const card = e.currentTarget;
                   card.style.transform = "translateY(-10px) scale(1.025)";
                   card.style.boxShadow = `0 30px 60px rgba(0,0,0,0.55), 0 0 40px ${glowC.replace("0.3", "0.18")}`;
@@ -97,7 +98,7 @@ export default function HighlightsSection() {
                 }}
                 onMouseLeave={(e) => {
                   const card = e.currentTarget;
-                  card.style.transform = "translateY(0) scale(1)";
+                  card.style.transform = "";
                   card.style.boxShadow = "0 8px 32px rgba(0,0,0,0.35)";
                   card.style.borderColor = "rgba(255,255,255,0.08)";
                 }}
@@ -157,7 +158,7 @@ export default function HighlightsSection() {
                       <div style={{ position: "absolute", top: 0, left: "-100%", width: "50%", height: "100%", background: "linear-gradient(90deg,transparent,rgba(255,255,255,0.25),transparent)", transform: "skewX(-25deg)", animation: "hlIconSweep 4s infinite linear" }} />
                       {svgIcon ? (
                         <div
-                          style={{ transform: "translateZ(20px)", filter: "drop-shadow(0 8px 12px rgba(0,0,0,0.8))", animation: "hlAmbientFloat 3s infinite alternate ease-in-out" }}
+                          style={{ transform: "translateZ(20px)", animation: "hlAmbientFloat 3s infinite alternate ease-in-out" }}
                           dangerouslySetInnerHTML={{ __html: svgIcon }}
                         />
                       ) : (
@@ -166,7 +167,7 @@ export default function HighlightsSection() {
                     </div>
 
                     {h.level !== undefined && (
-                      <div style={{ display: "flex", alignItems: "center", gap: "6px", padding: "5px 11px", borderRadius: "99px", background: "rgba(0,0,0,0.4)", border: "1px solid rgba(255,255,255,0.1)", backdropFilter: "blur(8px)" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "6px", padding: "5px 11px", borderRadius: "99px", background: "rgba(8,13,26,0.86)", border: "1px solid rgba(255,255,255,0.1)" }}>
                         <div style={{ display: "flex", gap: "3px" }}>
                           {[1, 2, 3, 4, 5].map((n) => (
                             <div

@@ -296,7 +296,6 @@ export default function FeaturedProjectsCarousel() {
                   width: "320px",
                   height: "420px",
                   transformStyle: "preserve-3d",
-                  willChange: "transform",
                 }}
               >
                 {PROJECTS.map((p, i) => {
@@ -317,7 +316,6 @@ export default function FeaturedProjectsCarousel() {
                         width: "100%",
                         height: "100%",
                         transformOrigin: "center center",
-                        willChange: "transform, opacity",
                       }}
                     >
                       <div
@@ -339,6 +337,7 @@ export default function FeaturedProjectsCarousel() {
                           transition: "transform 0.4s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.4s ease, border-color 0.4s ease",
                         }}
                         onMouseEnter={(e) => {
+                          if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
                           e.currentTarget.style.transform = "translateY(-10px) scale(1.02)";
                           e.currentTarget.style.boxShadow = `0 28px 60px rgba(0,0,0,0.6), 0 0 30px ${glow.replace("0.6", "0.2")}`;
                           e.currentTarget.style.borderColor = border;

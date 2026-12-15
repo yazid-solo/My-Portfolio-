@@ -84,7 +84,7 @@ export default function ProjectsClient() {
         </section>
 
         {/* ========== FILTER & SEARCH ========== */}
-        <section style={{ padding: "2.5rem 0", borderBottom: "1px solid var(--border)", position: "sticky", top: "68px", zIndex: 50, background: "var(--bg)", backdropFilter: "blur(16px)" }}>
+        <section style={{ padding: "2.5rem 0", borderBottom: "1px solid var(--border)", position: "sticky", top: "68px", zIndex: 50, background: "var(--bg)" }}>
           <div className="container">
             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", alignItems: "center", justifyContent: "space-between" }}>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>

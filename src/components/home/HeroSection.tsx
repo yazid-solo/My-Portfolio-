@@ -26,16 +26,14 @@ export default function HeroSection() {
   const heroRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const statsRef = useRef<HTMLDivElement>(null);
+  const nameLine1Ref = useRef<HTMLDivElement>(null);
+  const nameLine2Ref = useRef<HTMLSpanElement>(null);
+  const cursorRef = useRef<HTMLSpanElement>(null);
+  const roleRowRef = useRef<HTMLDivElement>(null);
+  const roleTextRef = useRef<HTMLSpanElement>(null);
+  const statNumRefs = useRef<Array<HTMLDivElement | null>>([]);
 
-  const [heroStarted, setHeroStarted] = useState(false);
-  const [line1Visible, setLine1Visible] = useState(false);
-  const [typedName, setTypedName] = useState("Yazid Ardani");
-  const [typingDone, setTypingDone] = useState(false);
-  const [heroCycle, setHeroCycle] = useState(0);
-  const [roleIdx, setRoleIdx] = useState(0);
-  const [roleVisible, setRoleVisible] = useState(true);
   const [isMobileRobot, setIsMobileRobot] = useState(false);
-  const [statCounts, setStatCounts] = useState([0, 0, 0, 0]);
 
   const targetStats = [
     { label: t({ id: "Semester Aktif", en: "Active Semester" }), value: PROFILE.semester || 5 },
@@ -46,103 +44,154 @@ export default function HeroSection() {
 
   // Responsive robot placement (<= 900px)
   useEffect(() => {
-    const check = () => setIsMobileRobot(window.innerWidth <= 900);
-    check();
-    window.addEventListener("resize", check, { passive: true });
-    return () => window.removeEventListener("resize", check);
+    const mq = window.matchMedia("(max-width: 900px)");
+    const check = (e: MediaQueryList | MediaQueryListEvent) => setIsMobileRobot(e.matches);
+    check(mq);
+    mq.addEventListener("change", check);
+    return () => mq.removeEventListener("change", check);
   }, []);
 
-  // Observe #hero so scrolling completely past Hero and back up replays Hero entrance fresh
+  // Zero-re-render Hero entrance, typewriter, & role cycling via direct refs (replays on initial open, page visit, & scroll re-entry!)
   useEffect(() => {
     const heroEl = heroRef.current;
     if (!heroEl) return;
-    let wasVisible = true;
 
-    const resetObserver = new IntersectionObserver(
-      (entries) => {
-        const isNear = entries[0]?.isIntersecting ?? false;
-        if (!isNear && wasVisible) {
-          wasVisible = false;
-          setHeroStarted(false);
-          setLine1Visible(false);
-          setTypingDone(false);
-          setStatCounts([0, 0, 0, 0]);
-        } else if (isNear && !wasVisible) {
-          wasVisible = true;
-          setHeroCycle((c) => c + 1);
-        }
-      },
-      { threshold: 0, rootMargin: "60px 0px 60px 0px" }
-    );
-    resetObserver.observe(heroEl);
-    return () => resetObserver.disconnect();
-  }, []);
-
-  // Fresh Hero entrance & typewriter on initial open, every visit to /, & every scroll re-entry
-  useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) {
-      setHeroStarted(true);
-      setLine1Visible(true);
-      setTypedName("Yazid Ardani");
-      setTypingDone(true);
-      return;
-    }
-
-    setHeroStarted(false);
-    setLine1Visible(false);
-    setTypingDone(false);
-    setTypedName("");
-
-    const rafStart = requestAnimationFrame(() => {
-      setHeroStarted(true);
-    });
-    const t1 = window.setTimeout(() => setLine1Visible(true), 120);
-
     const fullName = "Yazid Ardani";
-    let idx = 0;
-    let typeTimer: number;
+    let rafStart = 0;
+    let t1 = 0;
+    let t2 = 0;
+    let typeTimer = 0;
+    let roleInterval = 0;
+    let roleFadeTimer = 0;
+    let roleIdx = 0;
+    let isHeroVisible = true;
 
-    const step = () => {
-      if (idx < fullName.length) {
-        idx += 1;
-        setTypedName(fullName.slice(0, idx));
-        typeTimer = window.setTimeout(step, idx < 7 ? 65 : 50);
-      } else {
-        typeTimer = window.setTimeout(() => setTypingDone(true), 320);
-      }
-    };
-
-    const t2 = window.setTimeout(step, 340);
-
-    return () => {
+    const stopAllTimers = () => {
       cancelAnimationFrame(rafStart);
       clearTimeout(t1);
       clearTimeout(t2);
       clearTimeout(typeTimer);
+      clearInterval(roleInterval);
+      clearTimeout(roleFadeTimer);
     };
-  }, [heroCycle]);
 
-  // Role cycling once typing finishes (auto-pauses when browser tab is hidden)
-  useEffect(() => {
-    if (!typingDone) return;
-    let fadeTimer: number;
-    const interval = window.setInterval(() => {
-      if (document.hidden) return;
-      setRoleVisible(false);
-      fadeTimer = window.setTimeout(() => {
-        setRoleIdx((prev) => (prev + 1) % ROLES.length);
-        setRoleVisible(true);
-      }, 250);
-    }, 2500);
+    const startRoleCycle = () => {
+      clearInterval(roleInterval);
+      roleInterval = window.setInterval(() => {
+        if (document.hidden || !isHeroVisible || !roleTextRef.current) return;
+        const rt = roleTextRef.current;
+        rt.style.opacity = "0";
+        rt.style.transform = "translate3d(0, -6px, 0)";
+        roleFadeTimer = window.setTimeout(() => {
+          roleIdx = (roleIdx + 1) % ROLES.length;
+          if (roleTextRef.current) {
+            roleTextRef.current.textContent = ROLES[roleIdx];
+            roleTextRef.current.style.opacity = "1";
+            roleTextRef.current.style.transform = "translate3d(0, 0, 0)";
+          }
+        }, 250);
+      }, 2500);
+    };
+
+    const playHeroEntrance = () => {
+      stopAllTimers();
+      if (prefersReduced) {
+        heroEl.classList.add("start-hero");
+        if (nameLine1Ref.current) {
+          nameLine1Ref.current.style.opacity = "1";
+          nameLine1Ref.current.style.transform = "none";
+        }
+        if (nameLine2Ref.current) nameLine2Ref.current.textContent = fullName;
+        if (cursorRef.current) cursorRef.current.style.display = "none";
+        if (roleRowRef.current) {
+          roleRowRef.current.style.opacity = "1";
+          roleRowRef.current.style.transform = "none";
+        }
+        return;
+      }
+
+      heroEl.classList.remove("start-hero");
+      if (nameLine1Ref.current) {
+        nameLine1Ref.current.style.opacity = "0";
+        nameLine1Ref.current.style.transform = "translate3d(0, 28px, 0)";
+      }
+      if (nameLine2Ref.current) nameLine2Ref.current.textContent = "";
+      if (cursorRef.current) cursorRef.current.style.display = "inline-block";
+      if (roleRowRef.current) {
+        roleRowRef.current.style.opacity = "0";
+        roleRowRef.current.style.transform = "translate3d(0, 8px, 0)";
+      }
+
+      rafStart = requestAnimationFrame(() => {
+        heroEl.classList.add("start-hero");
+      });
+
+      t1 = window.setTimeout(() => {
+        if (nameLine1Ref.current) {
+          nameLine1Ref.current.style.opacity = "1";
+          nameLine1Ref.current.style.transform = "translate3d(0, 0, 0)";
+        }
+      }, 100);
+
+      let idx = 0;
+      const step = () => {
+        if (idx < fullName.length) {
+          idx += 1;
+          if (nameLine2Ref.current) nameLine2Ref.current.textContent = fullName.slice(0, idx);
+          typeTimer = window.setTimeout(step, idx < 7 ? 65 : 50);
+        } else {
+          typeTimer = window.setTimeout(() => {
+            if (cursorRef.current) cursorRef.current.style.display = "none";
+            if (roleRowRef.current) {
+              roleRowRef.current.style.opacity = "1";
+              roleRowRef.current.style.transform = "translate3d(0, 0, 0)";
+            }
+            startRoleCycle();
+          }, 280);
+        }
+      };
+
+      t2 = window.setTimeout(step, 300);
+    };
+
+    playHeroEntrance();
+
+    let wasOffScreen = false;
+    const enterIo = new IntersectionObserver(
+      (entries) => {
+        isHeroVisible = entries[0]?.isIntersecting ?? false;
+        if (isHeroVisible && (wasOffScreen || !heroEl.classList.contains("start-hero"))) {
+          wasOffScreen = false;
+          playHeroEntrance();
+        }
+      },
+      { threshold: 0.01 }
+    );
+
+    const resetIo = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0]?.isIntersecting) {
+          wasOffScreen = true;
+          isHeroVisible = false;
+          stopAllTimers();
+          heroEl.classList.remove("start-hero");
+        }
+      },
+      { threshold: 0, rootMargin: "70px 0px 70px 0px" }
+    );
+
+    enterIo.observe(heroEl);
+    resetIo.observe(heroEl);
 
     return () => {
-      clearInterval(interval);
-      clearTimeout(fadeTimer);
+      stopAllTimers();
+      enterIo.disconnect();
+      resetIo.disconnect();
     };
-  }, [typingDone]);
+  }, []);
 
-  // Hero stats count-up animation on viewport entry & repeatable on scroll re-entry
+  // Zero-re-render Hero stats count-up via direct refs (0 React re-renders during RAF!)
   useEffect(() => {
     const el = statsRef.current;
     if (!el) return;
@@ -155,24 +204,32 @@ export default function HeroSection() {
       PROFILE.certificates.length,
     ];
 
+    const writeNumbers = (vals: number[]) => {
+      vals.forEach((v, i) => {
+        const node = statNumRefs.current[i];
+        if (node) node.textContent = String(v);
+      });
+    };
+
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReduced) {
-      setStatCounts(targets);
+      writeNumbers(targets);
       return;
     }
 
     const runCountUp = () => {
       if (rafId) cancelAnimationFrame(rafId);
       const start = performance.now();
-      const duration = 1800;
+      const duration = 1600;
       const step = (now: number) => {
         const progress = Math.min((now - start) / duration, 1);
         const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-        setStatCounts(targets.map((v) => Math.floor(v * ease)));
+        writeNumbers(targets.map((v) => Math.floor(v * ease)));
         if (progress < 1) {
           rafId = requestAnimationFrame(step);
         } else {
-          setStatCounts(targets);
+          writeNumbers(targets);
+          rafId = 0;
         }
       };
       rafId = requestAnimationFrame(step);
@@ -185,18 +242,21 @@ export default function HeroSection() {
           runCountUp();
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.05 }
     );
 
     const resetIo = new IntersectionObserver(
       (entries) => {
         if (!entries[0]?.isIntersecting && hasCounted) {
           hasCounted = false;
-          if (rafId) cancelAnimationFrame(rafId);
-          setStatCounts([0, 0, 0, 0]);
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+          writeNumbers([0, 0, 0, 0]);
         }
       },
-      { threshold: 0, rootMargin: "60px 0px 60px 0px" }
+      { threshold: 0, rootMargin: "70px 0px 70px 0px" }
     );
 
     enterIo.observe(el);
@@ -347,7 +407,7 @@ export default function HeroSection() {
     <section
       id="hero"
       ref={heroRef}
-      className={`grid-bg ${heroStarted ? "start-hero" : ""}`}
+      className="grid-bg"
       style={{ minHeight: "100svh", display: "flex", alignItems: "center", position: "relative", overflow: "hidden" }}
     >
       <canvas id="hero-canvas" ref={canvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 0 }} />
@@ -383,12 +443,13 @@ export default function HeroSection() {
               <div style={{ overflow: "hidden" }}>
                 <div
                   id="hero-name-line1"
+                  ref={nameLine1Ref}
                   className="hero-name"
                   style={{
                     marginBottom: 0,
                     color: "var(--text)",
-                    opacity: line1Visible ? 1 : 0,
-                    transform: line1Visible ? "translateY(0)" : "translateY(30px)",
+                    opacity: 0,
+                    transform: "translate3d(0, 28px, 0)",
                     transition: "opacity 0.5s ease, transform 0.5s ease",
                   }}
                 >
@@ -399,6 +460,7 @@ export default function HeroSection() {
                 <div className="hero-name" style={{ marginBottom: 0 }}>
                   <span
                     id="hero-name-line2"
+                    ref={nameLine2Ref}
                     style={{
                       background: "linear-gradient(125deg,#ffffff 10%,var(--accent) 50%,#8b5cf6 95%)",
                       WebkitBackgroundClip: "text",
@@ -406,24 +468,23 @@ export default function HeroSection() {
                       backgroundClip: "text",
                     }}
                   >
-                    {typedName}
+                    Yazid Ardani
                   </span>
-                  {!typingDone && (
-                    <span
-                      id="hero-name-cursor"
-                      style={{
-                        display: "inline-block",
-                        width: "4px",
-                        height: "0.85em",
-                        background: "var(--accent)",
-                        verticalAlign: "middle",
-                        marginLeft: "4px",
-                        borderRadius: "2px",
-                        animation: "cursorBlink 0.75s step-end infinite",
-                        boxShadow: "0 0 10px var(--accent)",
-                      }}
-                    />
-                  )}
+                  <span
+                    id="hero-name-cursor"
+                    ref={cursorRef}
+                    style={{
+                      display: "inline-block",
+                      width: "4px",
+                      height: "0.85em",
+                      background: "var(--accent)",
+                      verticalAlign: "middle",
+                      marginLeft: "4px",
+                      borderRadius: "2px",
+                      animation: "cursorBlink 0.75s step-end infinite",
+                      boxShadow: "0 0 10px var(--accent)",
+                    }}
+                  />
                 </div>
               </div>
             </h1>
@@ -431,19 +492,21 @@ export default function HeroSection() {
             {/* Animated Role Under Name */}
             <div
               id="hero-role-row"
+              ref={roleRowRef}
               style={{
                 marginBottom: "1.5rem",
                 display: "flex",
                 alignItems: "center",
                 gap: "0.6rem",
-                opacity: typingDone ? 1 : 0,
-                transform: typingDone ? "translateY(0)" : "translateY(8px)",
+                opacity: 0,
+                transform: "translate3d(0, 8px, 0)",
                 transition: "opacity 0.5s ease, transform 0.5s ease",
               }}
             >
               <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.78rem", color: "var(--text-dim)" }}>// currently:</span>
               <span
                 id="hero-role-text"
+                ref={roleTextRef}
                 style={{
                   fontFamily: "var(--font-mono)",
                   fontSize: "0.78rem",
@@ -451,12 +514,12 @@ export default function HeroSection() {
                   color: "var(--accent)",
                   borderBottom: "1px dashed rgba(var(--accent-rgb),0.4)",
                   paddingBottom: "1px",
-                  opacity: roleVisible ? 1 : 0,
-                  transform: roleVisible ? "translateY(0)" : "translateY(-6px)",
+                  opacity: 1,
+                  transform: "translate3d(0, 0, 0)",
                   transition: "opacity 0.25s ease, transform 0.25s ease",
                 }}
               >
-                {ROLES[roleIdx]}
+                {ROLES[0]}
               </span>
               <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.78rem", color: "var(--text-dim)", animation: "cursorBlink 1.2s step-end infinite" }}>
                 |
@@ -466,9 +529,7 @@ export default function HeroSection() {
             {/* Tagline Card */}
             <div
               style={{
-                background: "rgba(8,13,26,0.6)",
-                backdropFilter: "blur(16px)",
-                WebkitBackdropFilter: "blur(16px)",
+                background: "rgba(10,16,32,0.92)",
                 borderRadius: "18px",
                 border: "1px solid rgba(255,255,255,0.07)",
                 borderLeft: "3px solid var(--accent)",
@@ -532,9 +593,9 @@ export default function HeroSection() {
             <div className="hanging-container hero-hanging-container" style={{ position: "relative", width: "320px", display: "flex", justifyContent: "center", perspective: "1500px" }}>
               {/* Anchor Pin */}
               <div className="lanyard-anchor" style={{ position: "absolute", top: "-150px", left: "50%", transform: "translate(-50%, -50%)", zIndex: 10, pointerEvents: "none" }}>
-                <div style={{ position: "absolute", top: "4px", left: "4px", width: "20px", height: "20px", background: "rgba(0,0,0,0.6)", borderRadius: "50%", filter: "blur(4px)" }} />
+                <div style={{ position: "absolute", top: "4px", left: "4px", width: "20px", height: "20px", background: "radial-gradient(circle, rgba(0,0,0,0.45) 35%, transparent 72%)", borderRadius: "50%" }} />
                 <div style={{ width: "20px", height: "20px", background: "radial-gradient(circle at 35% 35%, #f8fafc, #cbd5e1, #64748b, #334155)", borderRadius: "50%", boxShadow: "inset 0 1px 2px rgba(255,255,255,0.9), 0 3px 6px rgba(0,0,0,0.5)", position: "relative", zIndex: 2 }}>
-                  <div style={{ position: "absolute", top: "5px", left: "5px", width: "4px", height: "4px", background: "rgba(255,255,255,0.8)", borderRadius: "50%", filter: "blur(1px)" }} />
+                  <div style={{ position: "absolute", top: "5px", left: "5px", width: "4px", height: "4px", background: "radial-gradient(circle, rgba(255,255,255,0.9) 0%, transparent 100%)", borderRadius: "50%" }} />
                 </div>
                 <div style={{ position: "absolute", top: "8px", left: "50%", transform: "translateX(-50%)", width: "24px", height: "14px", border: "4px solid #0284c7", borderBottom: "none", borderRadius: "12px 12px 0 0", zIndex: 1, boxShadow: "inset 0 2px 2px rgba(255,255,255,0.4), 0 -2px 4px rgba(0,0,0,0.4)" }} />
               </div>
@@ -555,7 +616,7 @@ export default function HeroSection() {
                       <div style={{ position: "absolute", inset: 0, boxShadow: "inset 0 2px 3px rgba(0,0,0,0.9)" }} />
                     </div>
                   </div>
-                  <div style={{ width: "24px", height: "24px", background: "linear-gradient(180deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0.2) 60%, rgba(255,255,255,0) 100%)", borderLeft: "1px solid rgba(255,255,255,0.5)", borderRight: "1px solid rgba(255,255,255,0.5)", borderRadius: "3px", marginTop: "-2px", position: "relative", zIndex: 6, backdropFilter: "blur(2px)", boxShadow: "0 4px 6px rgba(0,0,0,0.1)" }}>
+                  <div style={{ width: "24px", height: "24px", background: "linear-gradient(180deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0.2) 60%, rgba(255,255,255,0) 100%)", borderLeft: "1px solid rgba(255,255,255,0.5)", borderRight: "1px solid rgba(255,255,255,0.5)", borderRadius: "3px", marginTop: "-2px", position: "relative", zIndex: 6, boxShadow: "0 4px 6px rgba(0,0,0,0.1)" }}>
                     <div style={{ position: "absolute", top: "6px", left: "50%", transform: "translateX(-50%)", width: "10px", height: "10px", background: "radial-gradient(circle at 35% 35%, #ffffff, #64748b, #1e293b)", borderRadius: "50%", boxShadow: "0 2px 4px rgba(0,0,0,0.6), inset 0 1px 1px rgba(255,255,255,0.9)" }} />
                   </div>
                 </div>
@@ -580,7 +641,7 @@ export default function HeroSection() {
                     <div style={{ position: "absolute", inset: 0, border: "2px solid rgba(var(--accent-rgb),0.35)", borderRadius: "22px", pointerEvents: "none", zIndex: 2 }} />
                     <div style={{ position: "absolute", bottom: 0, left: 0, width: "100%", height: "60%", background: "linear-gradient(to top, var(--bg) 0%, transparent 100%)", pointerEvents: "none", zIndex: 1 }} />
                     <div style={{ position: "absolute", bottom: "18px", left: "18px", right: "18px", zIndex: 3 }}>
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "var(--surface)", backdropFilter: "blur(8px)", padding: "6px 12px", borderRadius: "99px", border: "1px solid var(--border-accent)", fontSize: "0.75rem", fontWeight: 700, color: "var(--text)", marginBottom: "0.6rem", letterSpacing: "0.02em", boxShadow: "0 4px 10px rgba(0,0,0,0.1)" }}>
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "rgba(10,16,32,0.9)", padding: "6px 12px", borderRadius: "99px", border: "1px solid var(--border-accent)", fontSize: "0.75rem", fontWeight: 700, color: "var(--text)", marginBottom: "0.6rem", letterSpacing: "0.02em", boxShadow: "0 4px 10px rgba(0,0,0,0.1)" }}>
                         <span style={{ display: "block", width: "8px", height: "8px", background: "#10b981", borderRadius: "50%", boxShadow: "0 0 10px #10b981", animation: "pulse-dot 2s infinite" }} />
                         Open to Work
                       </span>
@@ -603,6 +664,9 @@ export default function HeroSection() {
                 <div key={i} className="stat-item-premium">
                   {i > 0 && <div className="stat-item-divider" />}
                   <div
+                    ref={(el) => {
+                      statNumRefs.current[i] = el;
+                    }}
                     style={{
                       fontSize: "1.8rem",
                       fontWeight: 800,
@@ -613,7 +677,7 @@ export default function HeroSection() {
                       marginBottom: "0.3rem",
                     }}
                   >
-                    {statCounts[i]}
+                    {s.value}
                   </div>
                   <span style={{ fontSize: "0.65rem", fontFamily: "var(--font-mono)", color: "var(--text-dim)", textTransform: "uppercase", letterSpacing: "0.1em", textAlign: "center" }}>
                     {s.label}

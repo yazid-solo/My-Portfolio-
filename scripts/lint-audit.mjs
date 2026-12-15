@@ -164,11 +164,43 @@ const activeCssLines = globalsCss
 if (activeCssLines.some((l) => /scroll-behavior\s*:\s*smooth/i.test(l))) {
   errors.push("globals.css contains scroll-behavior: smooth which conflicts with Lenis.");
 }
+if (activeCssLines.some((l) => /backdrop-filter\s*:\s*blur\(/i.test(l))) {
+  errors.push("globals.css contains backdrop-filter: blur(...) which causes GPU scroll jank.");
+}
+// Verify zero non-GPU animated properties inside @keyframes
+const nonGpuKeyframeProp = /^\s*(width|height|top|left|right|bottom|margin|padding|background-position|box-shadow|filter)\s*:/i;
+let inKf = false;
+let kfDepth = 0;
+let kfName = "";
+globalsCss.split(/\r?\n/).forEach((line, idx) => {
+  const km = line.match(/@keyframes\s+([a-zA-Z0-9_-]+)/);
+  if (km) {
+    inKf = true;
+    kfName = km[1];
+    kfDepth = 0;
+  }
+  if (inKf) {
+    for (const ch of line) {
+      if (ch === "{") kfDepth++;
+      if (ch === "}") kfDepth--;
+    }
+    if (nonGpuKeyframeProp.test(line)) {
+      errors.push(`globals.css:${idx + 1}: Non-GPU property inside @keyframes ${kfName}: ${line.trim()}`);
+    }
+    if (kfDepth === 0 && line.includes("}")) inKf = false;
+  }
+});
 for (const file of tsFiles) {
   const rel = path.relative(ROOT, file).replace(/\\/g, "/");
   const txt = fs.readFileSync(file, "utf8");
   if (/behavior\s*:\s*["']smooth["']/.test(txt)) {
     errors.push(`${rel}: Native { behavior: "smooth" } detected; route through Lenis instead.`);
+  }
+  if (/backdropFilter\s*:\s*["'][^"']*blur\(/i.test(txt)) {
+    errors.push(`${rel}: Inline backdropFilter blur detected; use crisp translucent surfaces instead.`);
+  }
+  if (/\b(blur-2xl|blur-3xl|backdrop-blur(?:-[a-z0-9]+)?)\b/.test(txt)) {
+    errors.push(`${rel}: Heavy Tailwind blur/backdrop-blur utility detected.`);
   }
 }
 
