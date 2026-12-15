@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { usePortfolio } from "@/context/PortfolioContext";
 
 const STAR_SVG = `<svg viewBox="0 0 784.11 815.53"><path class="fil0" d="M392.05 0c-20.9,210.08 -184.06,378.41 -392.05,407.78 207.96,29.37 371.12,197.68 392.05,407.74 20.93,-210.06 184.09,-378.37 392.05,-407.74 -207.98,-29.38 -371.16,-197.69 -392.06,-407.78z"></path></svg>`;
@@ -19,8 +21,9 @@ export default function ClientEffects() {
   const { lang } = usePortfolio();
 
   useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    document.documentElement.classList.add("intro-finished");
+    const supportsHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
     // ── 1. Button Stars Injection ──
     const injectStars = () => {
@@ -32,7 +35,7 @@ export default function ClientEffects() {
     };
     injectStars();
 
-    // ── 3. Scroll Reveal (.reveal & .sr4d*) ──
+    // ── 2. ScrollTrigger.batch() Reveal inside gsap.context (Strict Mode Safe & Zero Stuck Opacity) ──
     const selectors = [
       { sel: "section > .container > *:not(.gallery-nav-wrapper)", cls: "sr4d" },
       { sel: ".glass-card", cls: "sr4d" },
@@ -43,7 +46,9 @@ export default function ClientEffects() {
 
     if (!prefersReduced) {
       selectors.forEach(({ sel, cls }) => {
-        document.querySelectorAll<HTMLElement>(sel).forEach((el, idx) => {
+        document.querySelectorAll<HTMLElement>(sel).forEach((el) => {
+          // Never hide above-the-fold hero children
+          if (el.closest("#hero")) return;
           if (
             el.classList.contains("reveal") ||
             el.classList.contains("sr4d") ||
@@ -54,74 +59,112 @@ export default function ClientEffects() {
             return;
           }
           el.classList.add(cls);
-          el.setAttribute("data-delay", String((idx % 5) + 1));
         });
       });
     }
 
-    const revealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("visible", "sr-visible");
-            revealObserver.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
-    );
+    const ctx = gsap.context(() => {
+      const allTargets = Array.from(
+        document.querySelectorAll<HTMLElement>(
+          ".reveal, .sr4d, .sr4d-left, .sr4d-right, .sr4d-zoom"
+        )
+      );
 
-    const observeTargets = () => {
-      document
-        .querySelectorAll<HTMLElement>(".reveal, .sr4d, .sr4d-left, .sr4d-right, .sr4d-zoom")
-        .forEach((el) => {
-          if (prefersReduced) {
-            el.classList.add("visible", "sr-visible");
-            return;
-          }
-          const rect = el.getBoundingClientRect();
-          if (rect.top < window.innerHeight && rect.bottom > 0) {
-            el.classList.add("visible", "sr-visible");
-          } else {
-            revealObserver.observe(el);
-          }
+      if (prefersReduced) {
+        allTargets.forEach((el) => {
+          el.classList.add("visible", "sr-visible");
+          gsap.set(el, { clearProps: "opacity,transform,willChange" });
         });
-    };
+        return;
+      }
 
-    observeTargets();
-    const safetyTimer = setTimeout(() => {
+      const foldCutoff = window.innerHeight * 0.94;
+      const belowFold: HTMLElement[] = [];
+
+      // Single read pass first (prevents read/write layout thrashing!)
+      const rects = allTargets.map((el) => ({ el, rect: el.getBoundingClientRect() }));
+
+      for (const { el, rect } of rects) {
+        if (el.classList.contains("visible") || el.classList.contains("sr-visible")) continue;
+        if (el.closest("#hero") || (rect.top < foldCutoff && rect.bottom > 0)) {
+          // Above-the-fold elements become visible immediately on frame 0 (protects LCP!)
+          el.classList.add("visible", "sr-visible");
+        } else {
+          belowFold.push(el);
+        }
+      }
+
+      if (belowFold.length > 0) {
+        ScrollTrigger.batch(belowFold, {
+          once: true,
+          start: "top 92%",
+          onEnter: (batch) => {
+            batch.forEach((node) =>
+              (node as HTMLElement).classList.add("visible", "sr-visible")
+            );
+            gsap.fromTo(
+              batch,
+              { opacity: 0, y: 18 },
+              {
+                opacity: 1,
+                y: 0,
+                duration: 0.5,
+                stagger: 0.05,
+                ease: "power3.out",
+                overwrite: "auto",
+                clearProps: "transform,willChange,opacity",
+              }
+            );
+          },
+        });
+      }
+    }, document.body);
+
+    const safetyTimer = window.setTimeout(() => {
       injectStars();
-      observeTargets();
-    }, 350);
+      ScrollTrigger.refresh();
+    }, 260);
 
-    // ── 4. Event-Delegated 4D Card Tilt & Glare (Zero Duplicate Listeners!) ──
-    const isTouch = window.matchMedia("(hover: none)").matches;
+    // ── 3. Event-Delegated 4D Card Tilt (Pointer-Only, Cached Rect, Zero Layout Thrashing) ──
     let activeCard: HTMLElement | null = null;
+    let activeRect: DOMRect | null = null;
     let tiltRaf = 0;
+    let clearTimer = 0;
 
-    const TILT_SELECTOR = ".tilt-card, .glass-card, .project-card, .about-stat-card, .org-card-premium";
+    const TILT_SELECTOR =
+      ".tilt-card, .glass-card, .project-card, .about-stat-card, .org-card-premium";
 
     const resetCard = (card: HTMLElement) => {
-      card.style.transition = "transform 0.5s ease-out";
+      card.style.transition = "transform 0.45s cubic-bezier(0.23, 1, 0.32, 1)";
       card.style.transform = "";
       card.style.zIndex = "";
-      card.style.willChange = "auto";
       const glareInner = card.querySelector<HTMLElement>(".glare-inner");
       if (glareInner) glareInner.style.opacity = "0";
+      window.clearTimeout(clearTimer);
+      clearTimer = window.setTimeout(() => {
+        card.style.willChange = "";
+        card.style.transition = "";
+      }, 460);
+    };
+
+    const invalidateActiveRect = () => {
+      activeRect = null;
     };
 
     const onPointerMove = (e: MouseEvent) => {
-      if (prefersReduced || isTouch) return;
       const target = (e.target as HTMLElement | null)?.closest<HTMLElement>(TILT_SELECTOR) || null;
 
       if (activeCard && activeCard !== target) {
         resetCard(activeCard);
         activeCard = null;
+        activeRect = null;
       }
       if (!target) return;
 
       if (activeCard !== target) {
+        window.clearTimeout(clearTimer);
         activeCard = target;
+        activeRect = target.getBoundingClientRect();
         if (!target.querySelector(".glare-wrapper")) {
           const gw = document.createElement("div");
           gw.className = "glare-wrapper";
@@ -145,7 +188,7 @@ export default function ClientEffects() {
         tiltRaf = requestAnimationFrame(() => {
           tiltRaf = 0;
           if (activeCard !== cardRef) return;
-          const rect = cardRef.getBoundingClientRect();
+          const rect = activeRect || (activeRect = cardRef.getBoundingClientRect());
           if (!rect.width || !rect.height) return;
           const x = cxClient - rect.left;
           const y = cyClient - rect.top;
@@ -153,12 +196,12 @@ export default function ClientEffects() {
           const cy = rect.height / 2;
           const rx = ((y - cy) / cy) * -4;
           const ry = ((x - cx) / cx) * 4;
-          cardRef.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) scale3d(1.02, 1.02, 1.02)`;
+          cardRef.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) scale3d(1.018, 1.018, 1.018)`;
           cardRef.style.zIndex = "50";
           const glareInner = cardRef.querySelector<HTMLElement>(".glare-inner");
           if (glareInner) {
-            glareInner.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
-            glareInner.style.opacity = "0.6";
+            glareInner.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+            glareInner.style.opacity = "0.55";
           }
         });
       }
@@ -168,24 +211,29 @@ export default function ClientEffects() {
       if (activeCard) {
         resetCard(activeCard);
         activeCard = null;
+        activeRect = null;
       }
     };
 
-    if (!prefersReduced && !isTouch) {
+    if (!prefersReduced && supportsHover) {
       document.addEventListener("mousemove", onPointerMove, { passive: true });
+      window.addEventListener("scroll", invalidateActiveRect, { passive: true });
+      window.addEventListener("resize", invalidateActiveRect, { passive: true });
       window.addEventListener("blur", onWindowBlur);
     }
 
     return () => {
-      clearTimeout(safetyTimer);
-      revealObserver.disconnect();
+      window.clearTimeout(safetyTimer);
+      window.clearTimeout(clearTimer);
+      ctx.revert();
       if (tiltRaf) cancelAnimationFrame(tiltRaf);
       if (activeCard) resetCard(activeCard);
       document.removeEventListener("mousemove", onPointerMove);
+      window.removeEventListener("scroll", invalidateActiveRect);
+      window.removeEventListener("resize", invalidateActiveRect);
       window.removeEventListener("blur", onWindowBlur);
     };
   }, [pathname, lang]);
 
   return null;
 }
-

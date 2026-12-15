@@ -29,6 +29,8 @@ export default function Navbar() {
   const [isMobileView, setIsMobileView] = useState(false);
   const progressRef = useRef<HTMLDivElement>(null);
   const dropdownWrapRef = useRef<HTMLDivElement>(null);
+  const scrolledRef = useRef(false);
+  const maxScrollRef = useRef(0);
 
   // Close menus on route change
   useEffect(() => {
@@ -48,16 +50,28 @@ export default function Navbar() {
     return () => mq.removeEventListener("change", handleChange);
   }, []);
 
-  // Scroll progress bar & navbar scrolled class (RAF throttled)
+  // Scroll progress bar (pure GPU scaleX) & threshold-only navbar state (zero continuous re-renders & zero scrollHeight thrashing)
   useEffect(() => {
     let ticking = false;
+
+    const measureMaxScroll = () => {
+      maxScrollRef.current = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+    };
+
     const updateScroll = () => {
       const scrollY = window.scrollY;
-      setScrolled(scrollY > 50);
+      const nextScrolled = scrollY > 50;
+      if (scrolledRef.current !== nextScrolled) {
+        scrolledRef.current = nextScrolled;
+        setScrolled(nextScrolled);
+      }
       if (progressRef.current) {
-        const total = document.documentElement.scrollHeight - window.innerHeight;
-        const pct = total > 0 ? Math.min(100, Math.max(0, (scrollY / total) * 100)) : 0;
-        progressRef.current.style.width = `${pct}%`;
+        const total = maxScrollRef.current;
+        const ratio = total > 0 ? Math.min(1, Math.max(0, scrollY / total)) : 0;
+        progressRef.current.style.transform = `scaleX(${ratio})`;
       }
       ticking = false;
     };
@@ -69,12 +83,23 @@ export default function Navbar() {
       }
     };
 
+    const onResize = () => {
+      measureMaxScroll();
+      onScroll();
+    };
+
+    measureMaxScroll();
     updateScroll();
+
+    const ro = new ResizeObserver(measureMaxScroll);
+    ro.observe(document.body);
+
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
     return () => {
+      ro.disconnect();
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", onResize);
     };
   }, [pathname]);
 

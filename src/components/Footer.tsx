@@ -3,10 +3,20 @@
 import Link from "next/link";
 import { PROFILE } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
+import { useLenisInstance } from "@/components/SmoothScrollProvider";
 
 export default function Footer() {
   const { d, t } = usePortfolio();
+  const lenisRef = useLenisInstance();
   const year = new Date().getFullYear();
+
+  const handleBackToTop = () => {
+    if (lenisRef?.current) {
+      lenisRef.current.scrollTo(0);
+    } else {
+      window.scrollTo(0, 0);
+    }
+  };
 
   return (
     <footer className="pro-footer">
@@ -119,7 +129,7 @@ export default function Footer() {
             <button
               type="button"
               className="btt-btn"
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              onClick={handleBackToTop}
               aria-label={d("footer_btt_aria", "Kembali ke atas")}
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="arr-2" viewBox="0 0 24 24">

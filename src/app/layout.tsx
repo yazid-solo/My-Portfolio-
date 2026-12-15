@@ -4,8 +4,9 @@ import "./globals.css";
 import { PortfolioProvider } from "@/context/PortfolioContext";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import ImageLightbox from "@/components/ImageLightbox";
+import LazyLightbox from "@/components/LazyLightbox";
 import ClientEffects from "@/components/ClientEffects";
+import SmoothScrollProvider from "@/components/SmoothScrollProvider";
 import { PROFILE, PROJECTS } from "@/data/profile";
 
 const sora = localFont({
@@ -144,11 +145,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <div id="global-4d-bg" />
         <PortfolioProvider>
-          <Navbar />
-          <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>{children}</div>
-          <Footer />
-          <ImageLightbox />
-          <ClientEffects />
+          <SmoothScrollProvider>
+            <Navbar />
+            <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>{children}</div>
+            <Footer />
+            <LazyLightbox />
+            <ClientEffects />
+          </SmoothScrollProvider>
         </PortfolioProvider>
       </body>
     </html>

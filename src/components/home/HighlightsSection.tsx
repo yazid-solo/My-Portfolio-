@@ -113,7 +113,6 @@ export default function HighlightsSection() {
                       top: p.top,
                       left: p.left,
                       background: p.color,
-                      filter: "blur(1px)",
                       animationDuration: p.dur,
                       animationDelay: p.delay,
                       opacity: 0.5,
@@ -121,7 +120,7 @@ export default function HighlightsSection() {
                   />
                 ))}
                 <div className="hl-top-bar" style={{ position: "absolute", top: 0, left: 0, right: 0, height: "2px", background: `linear-gradient(90deg,transparent 0%,${accent} 40%,${accent} 60%,transparent 100%)`, opacity: 0.6 }} />
-                <div className="hl-bg-glow-new" style={{ position: "absolute", top: "-50px", right: "-50px", width: "200px", height: "200px", borderRadius: "50%", background: `radial-gradient(circle,${glowC} 0%,transparent 70%)`, filter: "blur(30px)", opacity: 0.12, pointerEvents: "none" }} />
+                <div className="hl-bg-glow-new" style={{ position: "absolute", top: "-60px", right: "-60px", width: "240px", height: "240px", borderRadius: "50%", background: `radial-gradient(closest-side,${glowC} 0%,transparent 100%)`, opacity: 0.16, pointerEvents: "none" }} />
                 <div style={{ position: "absolute", inset: 0, backgroundImage: "linear-gradient(rgba(255,255,255,0.013) 1px,transparent 1px), linear-gradient(90deg,rgba(255,255,255,0.013) 1px,transparent 1px)", backgroundSize: "28px 28px", pointerEvents: "none", borderRadius: "24px" }} />
                 {h.image && (
                   <>

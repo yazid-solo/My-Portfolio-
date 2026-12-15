@@ -46,12 +46,15 @@ export default function FeaturedProjectsCarousel() {
     };
     let radius = getRadius();
 
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const items = Array.from(scroller.querySelectorAll<HTMLElement>(".gallery-item-3d"));
+    const itemAngles = items.map((_, idx) => idx * stepAngle);
+    const itemInteractive = items.map(() => true);
+
     const applyRadius = () => {
       radius = getRadius();
       items.forEach((item, idx) => {
-        const angle = idx * stepAngle;
-        item.setAttribute("data-angle", String(angle));
+        const angle = itemAngles[idx];
         item.style.transform = `rotateY(${angle}deg) translateZ(${radius}px)`;
       });
     };
@@ -63,48 +66,72 @@ export default function FeaturedProjectsCarousel() {
     let dragStartRot = 0;
     let paused = false;
     let isVisible = true;
+    let isTabVisible = !document.hidden;
     let resumeTimer = 0;
     let rafId: number | null = null;
 
     const updateCards = () => {
       scroller.style.transform = `translateZ(${-radius}px) rotateY(${currentRotRef.current}deg)`;
-      for (const item of items) {
-        const itemAngle = parseFloat(item.getAttribute("data-angle") || "0");
-        const rel = (itemAngle + currentRotRef.current + 3600000) % 360;
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        const rel = (itemAngles[i] + currentRotRef.current + 3600000) % 360;
         const norm = Math.abs(rel > 180 ? 360 - rel : rel);
         const opacity = Math.max(0.1, 1 - norm / 150);
-        item.style.opacity = String(opacity);
-        const ptr = opacity < 0.6 ? "none" : "auto";
-        if (item.style.pointerEvents !== ptr) item.style.pointerEvents = ptr;
+        item.style.opacity = opacity.toFixed(3);
+        const canInteract = opacity >= 0.6;
+        if (itemInteractive[i] !== canInteract) {
+          itemInteractive[i] = canInteract;
+          item.style.pointerEvents = canInteract ? "auto" : "none";
+        }
       }
     };
 
     const tick = () => {
-      if (!isVisible) {
+      if (!isVisible || !isTabVisible) {
         rafId = null;
         return;
       }
-      if (!paused && !dragging) {
+      if (!paused && !dragging && !prefersReduced) {
         targetRotRef.current -= 0.2;
       }
       const diff = targetRotRef.current - currentRotRef.current;
+      if (prefersReduced && !dragging && Math.abs(diff) < 0.02) {
+        currentRotRef.current = targetRotRef.current;
+        updateCards();
+        rafId = null;
+        return;
+      }
       currentRotRef.current += diff * 0.1;
       updateCards();
       rafId = requestAnimationFrame(tick);
     };
 
-    // Pause 3D loop when scrolled out of viewport (huge CPU/GPU win!)
+    const syncLoop = () => {
+      if (isVisible && isTabVisible) {
+        if (rafId === null) rafId = requestAnimationFrame(tick);
+      } else if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    const onVisibilityChange = () => {
+      isTabVisible = !document.hidden;
+      syncLoop();
+    };
+
+    // Pause 3D loop when scrolled out of viewport or when tab is hidden
     const io = new IntersectionObserver(
       (entries) => {
         isVisible = entries[0]?.isIntersecting ?? false;
-        if (isVisible && rafId === null) {
-          rafId = requestAnimationFrame(tick);
-        }
+        syncLoop();
       },
       { threshold: 0.02 }
     );
     io.observe(el);
-    rafId = requestAnimationFrame(tick);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    updateCards();
+    syncLoop();
 
     const pause = () => {
       paused = true;
@@ -130,6 +157,7 @@ export default function FeaturedProjectsCarousel() {
       const delta = e.clientX - dragStartX;
       if (Math.abs(delta) > 5) dragMoved = true;
       targetRotRef.current = dragStartRot + delta * 0.3;
+      syncLoop();
     };
     const onMouseUp = () => {
       if (!dragging) return;
@@ -163,6 +191,7 @@ export default function FeaturedProjectsCarousel() {
       if (isScrolling === false) {
         const delta = e.touches[0].clientX - touchStartX;
         targetRotRef.current = touchStartRot + delta * 0.4;
+        syncLoop();
       }
     };
 
@@ -180,6 +209,7 @@ export default function FeaturedProjectsCarousel() {
 
     return () => {
       io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       clearTimeout(resumeTimer);
       if (rafId !== null) cancelAnimationFrame(rafId);
       el.removeEventListener("mousedown", onMouseDown);

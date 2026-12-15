@@ -54,6 +54,7 @@ function MarqueeRow({ items, direction }: { items: ToolItem[]; direction: "left"
                 src={tool.icon}
                 alt={tool.name}
                 loading="lazy"
+                decoding="async"
                 width={26}
                 height={26}
                 style={parseInlineStyle(tool.style)}

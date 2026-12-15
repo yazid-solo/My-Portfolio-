@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
+import { useLenisInstance } from "@/components/SmoothScrollProvider";
 
 const COMPETENCIES = [
   {
@@ -88,6 +89,7 @@ const COMPETENCIES = [
 
 export default function ResumeClient() {
   const { d, t, openImageModal } = usePortfolio();
+  const lenisRef = useLenisInstance();
   const cvParticlesRef = useRef<HTMLDivElement>(null);
   const cvInnerRef = useRef<HTMLDivElement>(null);
   const trainingSectionRef = useRef<HTMLHeadingElement>(null);
@@ -96,12 +98,24 @@ export default function ResumeClient() {
   const [trainingExpanded, setTrainingExpanded] = useState(false);
   const [certsExpanded, setCertsExpanded] = useState(false);
 
-  // Spawn floating particles around CV card ONLY when hero is in viewport
+  const scrollToElement = (el: HTMLElement | null) => {
+    if (!el) return;
+    if (lenisRef?.current) {
+      lenisRef.current.scrollTo(el, { offset: -90 });
+    } else {
+      el.scrollIntoView({ block: "start" });
+    }
+  };
+
+  // Spawn floating particles around CV card ONLY when hero is in viewport, tab is visible, & reduced motion is off
   useEffect(() => {
     const container = cvParticlesRef.current;
     if (!container) return;
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
 
     let visible = true;
+    let tabVisible = !document.hidden;
     const io = new IntersectionObserver(
       (entries) => {
         visible = entries[0]?.isIntersecting ?? false;
@@ -110,9 +124,15 @@ export default function ResumeClient() {
     );
     io.observe(container);
 
+    const onVisibilityChange = () => {
+      tabVisible = !document.hidden;
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
     const colors = ["var(--accent)", "#ffffff", "rgba(var(--accent-rgb),0.6)"];
     const timer = window.setInterval(() => {
-      if (!visible || !cvParticlesRef.current) return;
+      if (!visible || !tabVisible || !cvParticlesRef.current) return;
+      if (cvParticlesRef.current.childElementCount >= 10) return;
       const p = document.createElement("div");
       p.className = "cv-particle";
       const size = Math.random() * 4 + 2;
@@ -126,10 +146,11 @@ export default function ResumeClient() {
       `;
       cvParticlesRef.current.appendChild(p);
       window.setTimeout(() => p.remove(), 4200);
-    }, 450);
+    }, 550);
 
     return () => {
       io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       clearInterval(timer);
     };
   }, []);
@@ -381,6 +402,10 @@ export default function ResumeClient() {
                         <img
                           src={s.icon}
                           alt={s.name}
+                          width={20}
+                          height={20}
+                          loading="lazy"
+                          decoding="async"
                           style={{
                             width: "20px",
                             height: "20px",
@@ -566,7 +591,7 @@ export default function ResumeClient() {
                 onClick={() => {
                   if (trainingExpanded) {
                     setTrainingExpanded(false);
-                    trainingSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    scrollToElement(trainingSectionRef.current);
                   } else {
                     setTrainingExpanded(true);
                   }
@@ -677,7 +702,7 @@ export default function ResumeClient() {
                 onClick={() => {
                   if (certsExpanded) {
                     setCertsExpanded(false);
-                    certsSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    scrollToElement(certsSectionRef.current);
                   } else {
                     setCertsExpanded(true);
                   }

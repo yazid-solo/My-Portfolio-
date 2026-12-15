@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PROFILE } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
 
@@ -15,7 +15,26 @@ export default function ContactClient() {
   const [honeypot, setHoneypot] = useState("");
   const [sendingEmail, setSendingEmail] = useState(false);
   const [feedback, setFeedback] = useState<{ text: string; type: "error" | "success" } | null>(null);
+  const [mapInView, setMapInView] = useState(false);
   const lastSubmittedAtRef = useRef<number>(0);
+  const mapWrapRef = useRef<HTMLDivElement>(null);
+
+  // Lazy-mount heavy Google Maps iframe only when approaching viewport (rootMargin: 250px, CLS = 0)
+  useEffect(() => {
+    const el = mapWrapRef.current;
+    if (!el || mapInView) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setMapInView(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "250px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [mapInView]);
 
   const showMsg = (text: string, type: "error" | "success") => {
     setFeedback({ text, type });
@@ -378,18 +397,20 @@ export default function ContactClient() {
                 <div style={{ fontSize: "0.95rem", fontWeight: 600, color: "#fff" }}>{PROFILE.location}</div>
               </div>
             </div>
-            <div style={{ borderRadius: "14px", overflow: "hidden", height: "350px", border: "1px solid rgba(255,255,255,0.03)", position: "relative", background: "var(--bg)" }}>
-              <iframe
-                id="gmap-iframe"
-                src={mapSrc}
-                width="100%"
-                height="350"
-                style={{ border: 0, filter: "invert(100%) hue-rotate(180deg) brightness(0.85) contrast(1.15) grayscale(20%)" }}
-                allowFullScreen
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                title="Lokasi: Banyuraden, Gamping, Sleman, Yogyakarta"
-              />
+            <div ref={mapWrapRef} style={{ borderRadius: "14px", overflow: "hidden", height: "350px", border: "1px solid rgba(255,255,255,0.03)", position: "relative", background: "var(--bg)" }}>
+              {mapInView && (
+                <iframe
+                  id="gmap-iframe"
+                  src={mapSrc}
+                  width="100%"
+                  height="350"
+                  style={{ border: 0, filter: "invert(100%) hue-rotate(180deg) brightness(0.85) contrast(1.15) grayscale(20%)" }}
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  title="Lokasi: Banyuraden, Gamping, Sleman, Yogyakarta"
+                />
+              )}
             </div>
           </div>
         </div>

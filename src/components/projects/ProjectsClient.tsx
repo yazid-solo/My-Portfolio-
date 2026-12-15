@@ -255,7 +255,7 @@ export default function ProjectsClient() {
               <>
                 <div className="modal-img-header">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.image} alt={t(p.title)} loading="lazy" />
+                  <img src={p.image} alt={t(p.title)} width={800} height={450} loading="lazy" decoding="async" />
                   <span className="modal-category-chip">{categoryLabel}</span>
                   <span className="modal-year-chip">{p.year}</span>
                   <button

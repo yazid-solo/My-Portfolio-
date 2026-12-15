@@ -285,6 +285,10 @@ export default function AboutClient() {
                         <img
                           src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Hand%20gestures/Waving%20Hand.png"
                           alt="Wave"
+                          width={34}
+                          height={34}
+                          loading="lazy"
+                          decoding="async"
                           className="wave-icon-3d"
                         />
                       </span>
@@ -559,7 +563,6 @@ export default function AboutClient() {
                   borderTop: "1px solid rgba(255,255,255,0.2)",
                   borderLeft: "1px solid rgba(255,255,255,0.15)",
                   boxShadow: "0 15px 35px rgba(0,0,0,0.5), inset 0 2px 5px rgba(255,255,255,0.05)",
-                  backdropFilter: "blur(20px)",
                   display: "flex",
                   flexDirection: "column",
                   justifyContent: "space-between",
@@ -575,9 +578,9 @@ export default function AboutClient() {
                   <div style={{ display: "flex", justifyContent: "flex-start", alignItems: "center", gap: "1.2rem", width: "100%" }}>
                     <div className="org-icon-container" style={{ flexShrink: 0 }}>
                       <div className="org-icon-wrap" style={{ width: "68px", height: "68px", borderRadius: "18px", background: "linear-gradient(135deg, rgba(30,41,59,0.9), rgba(10,15,25,0.95))", border: "1px solid rgba(255,255,255,0.1)", borderTopColor: "rgba(255,255,255,0.3)", borderLeftColor: "rgba(255,255,255,0.2)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 12px 25px rgba(0,0,0,0.6), 0 0 15px rgba(var(--accent-rgb),0.3)", position: "relative", overflow: "hidden" }}>
-                        <div style={{ position: "absolute", top: 0, left: "-100%", width: "50%", height: "100%", background: "linear-gradient(90deg,transparent,rgba(255,255,255,0.25),transparent)", transform: "skewX(-25deg)", animation: "orgIconSweep 3.5s infinite linear" }} />
+                        <div style={{ position: "absolute", top: 0, left: 0, width: "50%", height: "100%", background: "linear-gradient(90deg,transparent,rgba(255,255,255,0.25),transparent)", transform: "translateX(-200%) skewX(-25deg)", animation: "orgIconSweep 3.5s infinite linear" }} />
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={o.icon} alt={t(o.org)} style={{ width: "65%", height: "65%", objectFit: "contain", filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.8))" }} />
+                        <img src={o.icon} alt={t(o.org)} width={44} height={44} loading="lazy" decoding="async" style={{ width: "65%", height: "65%", objectFit: "contain", filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.8))" }} />
                       </div>
                     </div>
 

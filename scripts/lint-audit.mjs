@@ -156,7 +156,23 @@ for (const rt of routeEntryTargets) {
   }
 }
 
-// 7. Ensure no .env* file exists unignored in root
+// 7. Smooth Scroll & GPU Performance Invariants
+const globalsCss = fs.readFileSync(path.join(SRC, "app", "globals.css"), "utf8");
+const activeCssLines = globalsCss
+  .split(/\r?\n/)
+  .filter((l) => !l.trim().startsWith("/*") && !l.trim().startsWith("*"));
+if (activeCssLines.some((l) => /scroll-behavior\s*:\s*smooth/i.test(l))) {
+  errors.push("globals.css contains scroll-behavior: smooth which conflicts with Lenis.");
+}
+for (const file of tsFiles) {
+  const rel = path.relative(ROOT, file).replace(/\\/g, "/");
+  const txt = fs.readFileSync(file, "utf8");
+  if (/behavior\s*:\s*["']smooth["']/.test(txt)) {
+    errors.push(`${rel}: Native { behavior: "smooth" } detected; route through Lenis instead.`);
+  }
+}
+
+// 8. Ensure no .env* file exists unignored in root
 for (const entry of fs.readdirSync(ROOT)) {
   if (entry === ".env" || (entry.startsWith(".env.") && entry !== ".env.example")) {
     const gitChk = spawnSync("git", ["ls-files", "--error-unmatch", entry], {

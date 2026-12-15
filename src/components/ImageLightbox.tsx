@@ -53,6 +53,7 @@ export default function ImageLightbox() {
             id="global-image-modal-img"
             src={lightboxSrc}
             alt="Preview"
+            decoding="async"
             style={{
               maxWidth: "100%",
               maxHeight: "90vh",

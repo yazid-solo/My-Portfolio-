@@ -190,7 +190,7 @@ portfolio/
 | **Framework & Tipe** | Next.js 16 App Router, React 19, TypeScript Strict (`0 error`) | Pertahankan strictness penuh (`noUnusedLocals`, `noUnusedParameters`) |
 | **Konten & Kejujuran Data** | 100% terpusat di `src/data/profile.ts` (15 proyek asli, 27 PDF sertifikat terverifikasi) | Tambah studi kasus baru cukup lewat `src/data/profile.ts` |
 | **Halaman Studi Kasus** | Katalog `/projects` + filter + pencarian + modal detail & embed Figma/Canva | Halaman rute dinamis `/projects/[slug]` dengan narasi 5 tahap studi kasus |
-| **Motion & Scroll** | RAF + `IntersectionObserver` off-screen pause + event-delegated tilt + `data-lenis-prevent` | Integrasi opsional `GSAP` + `ScrollTrigger` + `Lenis` (`SmoothScrollProvider`, `SplitWords`) |
+| **Motion & Scroll** | Single-loop `Lenis` (`autoRaf: false`, `syncTouch: false`) + `GSAP` (`gsap.ticker`, `gsap.context`, `ScrollTrigger.batch`, `clearProps`) + `IntersectionObserver` & `visibilitychange` pause | Tambah komponen `SplitWords` per halaman detail `/projects/[slug]` |
 | **SEO & Shareability** | Metadata unik + Canonical + OpenGraph/Twitter + `robots.ts` + `sitemap.ts` + JSON-LD `Person` | Tambah JSON-LD per halaman `/projects/[slug]` & OG Image dinamis (`opengraph-image.tsx`) |
 | **Keamanan & A11y** | HTTP Security Headers, Skip Link, 1 `<h1>`/rute, `Escape` close, Honeypot + Cooldown form | Endpoint server `/api/contact` dengan validasi Zod & *server-side rate limiting* berbasis IP |
 

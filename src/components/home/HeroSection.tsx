@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import Image from "next/image";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
-import RobotScene from "./RobotScene";
+
+const RobotScene = dynamic(() => import("./RobotScene"), { ssr: false });
 
 const ROLES = [
   "Aspiring Web Developer",
@@ -24,9 +26,9 @@ export default function HeroSection() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const statsRef = useRef<HTMLDivElement>(null);
 
-  const [heroStarted, setHeroStarted] = useState(false);
-  const [line1Visible, setLine1Visible] = useState(false);
-  const [typedName, setTypedName] = useState("");
+  const [heroStarted] = useState(true);
+  const [line1Visible] = useState(true);
+  const [typedName, setTypedName] = useState("Yazid Ardani");
   const [typingDone, setTypingDone] = useState(false);
   const [roleIdx, setRoleIdx] = useState(0);
   const [roleVisible, setRoleVisible] = useState(true);
@@ -48,45 +50,46 @@ export default function HeroSection() {
     return () => window.removeEventListener("resize", check);
   }, []);
 
-  // Start hero entrance & typewriter
+  // Start hero entrance & typewriter without hiding above-the-fold LCP text on SSR
   useEffect(() => {
-    setHeroStarted(true);
     document.body.classList.add("start-hero");
-
-    const t1 = window.setTimeout(() => setLine1Visible(true), 200);
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      setTypedName("Yazid Ardani");
+      setTypingDone(true);
+      return () => document.body.classList.remove("start-hero");
+    }
 
     const fullName = "Yazid Ardani";
     let idx = 0;
     let typeTimer: number;
+    setTypedName("");
 
-    const startTyping = () => {
-      const step = () => {
-        if (idx < fullName.length) {
-          idx += 1;
-          setTypedName(fullName.slice(0, idx));
-          typeTimer = window.setTimeout(step, idx < 7 ? 80 : 60);
-        } else {
-          typeTimer = window.setTimeout(() => setTypingDone(true), 500);
-        }
-      };
-      step();
+    const step = () => {
+      if (idx < fullName.length) {
+        idx += 1;
+        setTypedName(fullName.slice(0, idx));
+        typeTimer = window.setTimeout(step, idx < 7 ? 65 : 50);
+      } else {
+        typeTimer = window.setTimeout(() => setTypingDone(true), 350);
+      }
     };
 
-    const t2 = window.setTimeout(startTyping, 600);
+    const t2 = window.setTimeout(step, 180);
 
     return () => {
-      clearTimeout(t1);
       clearTimeout(t2);
       clearTimeout(typeTimer);
       document.body.classList.remove("start-hero");
     };
   }, []);
 
-  // Role cycling once typing finishes
+  // Role cycling once typing finishes (auto-pauses when browser tab is hidden)
   useEffect(() => {
     if (!typingDone) return;
     let fadeTimer: number;
     const interval = window.setInterval(() => {
+      if (document.hidden) return;
       setRoleVisible(false);
       fadeTimer = window.setTimeout(() => {
         setRoleIdx((prev) => (prev + 1) % ROLES.length);
@@ -141,56 +144,70 @@ export default function HeroSection() {
     };
   }, []);
 
-  // Hero particle constellation canvas (pauses when scrolled away)
+  // Hero particle constellation canvas (DPR capped <= 1.5, cached accent color, pauses off-screen & on hidden tab)
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let cssW = window.innerWidth;
+    let cssH = window.innerHeight;
+
     const resize = () => {
-      canvas.width = canvas.offsetWidth || window.innerWidth;
-      canvas.height = canvas.offsetHeight || window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      cssW = canvas.clientWidth || window.innerWidth;
+      cssH = canvas.clientHeight || window.innerHeight;
+      canvas.width = Math.floor(cssW * dpr);
+      canvas.height = Math.floor(cssH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
     window.addEventListener("resize", resize, { passive: true });
 
-    const getAccentColor = () =>
+    const readAccent = () =>
       getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#00d4ff";
+    let accent = readAccent();
+    const mo = new MutationObserver(() => {
+      accent = readAccent();
+    });
+    mo.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-accent", "class"],
+    });
 
-    const particles = Array.from({ length: 40 }, () => ({
-      x: Math.random() * (canvas.width || window.innerWidth),
-      y: Math.random() * (canvas.height || window.innerHeight),
+    const particleCount = cssW < 768 ? 24 : 38;
+    const particles = Array.from({ length: particleCount }, () => ({
+      x: Math.random() * cssW,
+      y: Math.random() * cssH,
       r: Math.random() * 1.5 + 0.5,
       vx: (Math.random() - 0.5) * 0.3,
       vy: (Math.random() - 0.5) * 0.3,
-      opacity: Math.random() * 0.4 + 0.1,
+      opacity: Math.random() * 0.4 + 0.12,
     }));
 
-    let visible = true;
+    let inViewport = true;
+    let tabVisible = !document.hidden;
     let rafId: number | null = null;
 
-    const draw = () => {
-      if (!visible) {
-        rafId = null;
-        return;
-      }
-      const W = canvas.width;
-      const H = canvas.height;
-      ctx.clearRect(0, 0, W, H);
-      const accent = getAccentColor();
+    const renderFrame = (advance: boolean) => {
+      ctx.clearRect(0, 0, cssW, cssH);
+      ctx.fillStyle = accent;
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 0.6;
 
       for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x < 0) p.x = W;
-        if (p.x > W) p.x = 0;
-        if (p.y < 0) p.y = H;
-        if (p.y > H) p.y = 0;
-
+        if (advance) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0) p.x = cssW;
+          else if (p.x > cssW) p.x = 0;
+          if (p.y < 0) p.y = cssH;
+          else if (p.y > cssH) p.y = 0;
+        }
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = accent;
         ctx.globalAlpha = p.opacity;
         ctx.fill();
       }
@@ -199,36 +216,63 @@ export default function HeroSection() {
         for (let j = i + 1; j < particles.length; j++) {
           const dx = particles[i].x - particles[j].x;
           const dy = particles[i].y - particles[j].y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 100) {
+          const distSq = dx * dx + dy * dy;
+          if (distSq < 10000) {
+            const dist = Math.sqrt(distSq);
             ctx.beginPath();
             ctx.moveTo(particles[i].x, particles[i].y);
             ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.strokeStyle = accent;
             ctx.globalAlpha = (1 - dist / 100) * 0.1;
-            ctx.lineWidth = 0.6;
             ctx.stroke();
           }
         }
       }
       ctx.globalAlpha = 1;
+    };
+
+    const draw = () => {
+      if (!inViewport || !tabVisible || prefersReduced) {
+        rafId = null;
+        return;
+      }
+      renderFrame(true);
       rafId = requestAnimationFrame(draw);
+    };
+
+    const syncLoop = () => {
+      if (inViewport && tabVisible && !prefersReduced) {
+        if (rafId === null) rafId = requestAnimationFrame(draw);
+      } else if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    const onVisibilityChange = () => {
+      tabVisible = !document.hidden;
+      syncLoop();
     };
 
     const io = new IntersectionObserver(
       (entries) => {
-        visible = entries[0]?.isIntersecting ?? false;
-        if (visible && rafId === null) {
-          rafId = requestAnimationFrame(draw);
-        }
+        inViewport = entries[0]?.isIntersecting ?? false;
+        syncLoop();
       },
       { threshold: 0 }
     );
     io.observe(canvas);
-    rafId = requestAnimationFrame(draw);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    if (prefersReduced) {
+      renderFrame(false);
+    } else {
+      syncLoop();
+    }
 
     return () => {
       io.disconnect();
+      mo.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("resize", resize);
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
@@ -463,6 +507,7 @@ export default function HeroSection() {
                       alt="Muchamad Yazid Ardani"
                       fill
                       priority
+                      fetchPriority="high"
                       sizes="320px"
                       style={{ objectFit: "cover", filter: "contrast(1.05) saturate(1.1)", transition: "transform 0.6s var(--ease)" }}
                     />
@@ -484,7 +529,7 @@ export default function HeroSection() {
               </div>
             </div>
 
-            <div style={{ position: "absolute", top: "15%", left: "10%", right: "10%", bottom: "10%", background: "var(--accent)", filter: "blur(60px)", opacity: 0.18, borderRadius: "50%", zIndex: -1, animation: "pulseGlow 4s ease-in-out infinite alternate", pointerEvents: "none" }} />
+            <div style={{ position: "absolute", top: "10%", left: "5%", right: "5%", bottom: "5%", background: "radial-gradient(closest-side, var(--accent) 0%, transparent 100%)", opacity: 0.22, borderRadius: "50%", zIndex: -1, animation: "pulseGlow 4s ease-in-out infinite alternate", pointerEvents: "none" }} />
 
             {/* Quick Stats */}
             <div id="hero-stats" ref={statsRef}>

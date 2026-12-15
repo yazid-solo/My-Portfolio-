@@ -24,67 +24,112 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
     const scene = sceneRef.current;
     if (!svg || !scene) return;
 
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const supportsHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
     let mx = window.innerWidth / 2;
     let my = window.innerHeight / 2;
+    let centerX = window.innerWidth / 2;
+    let centerY = window.innerHeight / 2;
+    let centerDirty = true;
     let headRX = 0;
     let headRY = 0;
     let bodyRY = 0;
     let booted = false;
     let isVisible = true;
+    let isTabVisible = !document.hidden;
     let rafId: number | null = null;
 
-    const t1 = window.setTimeout(() => {
-      svg.style.animation = "robotMaterialize 1.8s cubic-bezier(0.25,0.46,0.45,0.94) both";
-      svg.style.opacity = "1";
-    }, 300);
-
-    const startLoop = () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(tick);
+    const updateCenter = () => {
+      if (!svg) return;
+      const rect = svg.getBoundingClientRect();
+      centerX = rect.left + rect.width / 2;
+      centerY = rect.top + rect.height / 2;
+      centerDirty = false;
+    };
+    const markCenterDirty = () => {
+      centerDirty = true;
     };
 
+    const startLoop = () => {
+      if (prefersReduced || !supportsHover || !booted || !isVisible || !isTabVisible) return;
+      if (rafId === null) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const stopLoop = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    const t1 = window.setTimeout(() => {
+      if (prefersReduced) {
+        svg.style.opacity = "1";
+      } else {
+        svg.style.animation = "robotMaterialize 1.6s cubic-bezier(0.25,0.46,0.45,0.94) both";
+        svg.style.opacity = "1";
+      }
+    }, 150);
+
     const t2 = window.setTimeout(() => {
-      svg.style.animation = "robotAutoFloat 6s ease-in-out infinite";
-      svg.style.filter = "drop-shadow(0 0 40px rgba(0,212,255,0.35)) drop-shadow(0 0 80px rgba(0,212,255,0.15))";
+      if (!prefersReduced) {
+        svg.style.animation = "robotAutoFloat 6s ease-in-out infinite";
+      }
+      svg.style.filter = "drop-shadow(0 0 24px rgba(0,212,255,0.32))";
       booted = true;
-      startLoop();
-    }, 2100);
+      updateCenter();
+    }, 1800);
 
     const io = new IntersectionObserver(
       (entries) => {
         isVisible = entries[0]?.isIntersecting ?? false;
-        if (isVisible && booted && rafId === null) {
-          startLoop();
-        }
+        if (!isVisible) stopLoop();
       },
       { threshold: 0.05 }
     );
     io.observe(scene);
 
+    const onVisibilityChange = () => {
+      isTabVisible = !document.hidden;
+      if (!isTabVisible) stopLoop();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
     const onMouseMove = (e: MouseEvent) => {
       mx = e.clientX;
       my = e.clientY;
+      startLoop();
     };
-    document.addEventListener("mousemove", onMouseMove, { passive: true });
+
+    if (!prefersReduced && supportsHover) {
+      document.addEventListener("mousemove", onMouseMove, { passive: true });
+      window.addEventListener("scroll", markCenterDirty, { passive: true });
+      window.addEventListener("resize", markCenterDirty, { passive: true });
+    }
 
     function tick() {
-      if (!isVisible || !svg) {
+      if (!isVisible || !isTabVisible || !svg) {
         rafId = null;
         return;
       }
+      if (centerDirty) updateCenter();
 
-      const rect = svg.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const dx = mx - cx;
-      const dy = my - cy;
+      const dx = mx - centerX;
+      const dy = my - centerY;
       const dist = Math.sqrt(dx * dx + dy * dy) || 1;
       const normX = dx / dist;
       const normY = dy / dist;
 
-      headRX += (normY * 12 - headRX) * 0.08;
-      headRY += (normX * 15 - headRY) * 0.08;
-      bodyRY += (normX * 5 - bodyRY) * 0.04;
+      const targetRX = normY * 12;
+      const targetRY = normX * 15;
+      const targetBodyRY = normX * 5;
+
+      headRX += (targetRX - headRX) * 0.1;
+      headRY += (targetRY - headRY) * 0.1;
+      bodyRY += (targetBodyRY - bodyRY) * 0.06;
 
       if (headRef.current) headRef.current.style.transform = `rotateX(${headRX}deg) rotateY(${headRY}deg)`;
       if (bodyRef.current) bodyRef.current.style.transform = `rotateY(${bodyRY}deg)`;
@@ -111,6 +156,16 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
         hlRRef.current.setAttribute("cy", String(144 + pyL));
       }
 
+      // Auto-sleep RAF once converged (0% idle CPU/GPU until next mousemove!)
+      if (
+        Math.abs(targetRX - headRX) < 0.03 &&
+        Math.abs(targetRY - headRY) < 0.03 &&
+        Math.abs(targetBodyRY - bodyRY) < 0.03
+      ) {
+        rafId = null;
+        return;
+      }
+
       rafId = requestAnimationFrame(tick);
     }
 
@@ -118,8 +173,11 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
       clearTimeout(t1);
       clearTimeout(t2);
       io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       document.removeEventListener("mousemove", onMouseMove);
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", markCenterDirty);
+      window.removeEventListener("resize", markCenterDirty);
+      stopLoop();
     };
   }, []);
 
@@ -127,11 +185,10 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
     const svg = svgRef.current;
     const ripple = rippleRef.current;
     if (!svg) return;
-    svg.style.filter = "drop-shadow(0 0 100px rgba(0,212,255,1)) drop-shadow(0 0 40px rgba(255,255,255,0.5))";
+    svg.style.filter = "drop-shadow(0 0 48px rgba(0,212,255,0.85))";
     setTimeout(() => {
       if (svgRef.current) {
-        svgRef.current.style.filter =
-          "drop-shadow(0 0 40px rgba(0,212,255,0.35)) drop-shadow(0 0 80px rgba(0,212,255,0.15))";
+        svgRef.current.style.filter = "drop-shadow(0 0 24px rgba(0,212,255,0.32))";
       }
     }, 700);
     if (ripple) {
