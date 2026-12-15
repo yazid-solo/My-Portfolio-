@@ -185,11 +185,10 @@ body {
   transition: background 0.4s var(--ease), color 0.3s var(--ease);
 }
 
-/* Marquee, robot animations: isolated GPU layer */
-.marquee-track-left,
-.marquee-track-right {
+/* Marquee groups: lightweight (~2,880px max) isolated GPU layer */
+.marquee-group-left,
+.marquee-group-right {
   will-change: transform;
-  transform: translateZ(0);
 }
 
 /* Touch active press feedback & pointer-only hover discipline */
@@ -1341,33 +1340,42 @@ html.light .glass-card {
   display: none;
 }
 
-/* === MARQUEE SCROLLER === */
+/* === MARQUEE SCROLLER (Dual-Group Seamless GPU Track — zero Windows GPU texture overflow) === */
 .marquee-wrapper {
   position: relative;
   width: 100vw;
   margin-left: calc(-50vw + 50%);
   overflow: hidden;
   padding: 2.5rem 0;
-  mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
-  cursor: grab;
+  mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+  cursor: default;
   user-select: none;
   -webkit-user-select: none;
   touch-action: pan-y;
 }
 
-.marquee-wrapper:active {
-  cursor: grabbing;
-}
-
-.marquee-content {
+.marquee-row {
   display: flex;
-  gap: 1rem;
-  width: max-content;
-  overflow: visible;
+  flex-wrap: nowrap;
+  width: 100%;
+  overflow: hidden;
+  padding: 0.75rem 0;
 }
 
-/* === TOOL CARD (Premium Marquee Style) === */
+.marquee-group {
+  display: flex;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  gap: 1rem;
+  padding-right: 1rem;
+}
+
+.marquee-row.marquee-paused .marquee-group {
+  animation-play-state: paused;
+}
+
+/* === TOOL CARD (Clean Marquee Style — no per-card GPU layer bloat) === */
 .tool-item {
   display: flex;
   flex-direction: column;
@@ -1380,12 +1388,10 @@ html.light .glass-card {
   border-radius: 20px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: linear-gradient(160deg, rgba(22, 32, 64, 0.95) 0%, rgba(8, 13, 26, 0.98) 100%);
-  cursor: pointer;
+  cursor: default;
   position: relative;
   overflow: hidden;
-  contain: layout style;
-  transform: translateZ(0);
-  transition: transform 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
+  transition: transform 0.3s var(--ease), border-color 0.3s var(--ease);
 }
 
 .tool-item::before {
@@ -1398,13 +1404,11 @@ html.light .glass-card {
   z-index: 1;
 }
 
-.tool-item:hover {
-  transform: translateY(-6px) scale(1.04);
-  border-color: var(--tool-color, var(--border-accent));
-  box-shadow:
-    0 20px 40px rgba(0, 0, 0, 0.4),
-    0 0 20px color-mix(in srgb, var(--tool-color, var(--accent)) 25%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+@media (hover: hover) and (pointer: fine) {
+  .tool-item:hover {
+    transform: translateY(-4px);
+    border-color: var(--tool-color, var(--border-accent));
+  }
 }
 
 .tool-item .tool-glow {
@@ -3691,13 +3695,13 @@ body {
   }
 
   to {
-    transform: translate3d(-50%, 0, 0);
+    transform: translate3d(-100%, 0, 0);
   }
 }
 
 @keyframes marquee-right {
   from {
-    transform: translate3d(-50%, 0, 0);
+    transform: translate3d(-100%, 0, 0);
   }
 
   to {
@@ -3705,12 +3709,12 @@ body {
   }
 }
 
-.marquee-track-left {
-  animation: marquee-left 80s linear infinite;
+.marquee-group-left {
+  animation: marquee-left 45s linear infinite;
 }
 
-.marquee-track-right {
-  animation: marquee-right 80s linear infinite;
+.marquee-group-right {
+  animation: marquee-right 45s linear infinite;
 }
 
 .edu-card-3d {

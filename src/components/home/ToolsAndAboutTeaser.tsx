@@ -34,15 +34,50 @@ function parseInlineStyle(styleStr?: string): React.CSSProperties | undefined {
 }
 
 function MarqueeRow({ items, direction }: { items: ToolItem[]; direction: "left" | "right" }) {
-  const repeated = [...items, ...items, ...items, ...items];
-  return (
-    <div
-      className={`marquee-content ${direction === "left" ? "marquee-track-left" : "marquee-track-right"}`}
-      style={direction === "right" ? { marginLeft: "-60px" } : undefined}
-    >
-      {repeated.map((tool, idx) => (
+  const rowRef = useRef<HTMLDivElement>(null);
+
+  // Build one base group (~22 items, ~2,880px CSS width — well below 8,192px/16,384px GPU texture caps even at 2x DPI)
+  const baseGroup = items.length < 16 ? [...items, ...items] : items;
+
+  // Auto-pause marquee animation when off-screen or tab is hidden (0% idle GPU usage)
+  useEffect(() => {
+    const el = rowRef.current;
+    if (!el) return;
+    let inView = true;
+    let tabVisible = !document.hidden;
+
+    const syncState = () => {
+      el.classList.toggle("marquee-paused", !inView || !tabVisible);
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        inView = entries[0]?.isIntersecting ?? false;
+        syncState();
+      },
+      { threshold: 0 }
+    );
+    io.observe(el);
+
+    const onVisibility = () => {
+      tabVisible = !document.hidden;
+      syncState();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
+
+  const trackClass = direction === "left" ? "marquee-group-left" : "marquee-group-right";
+
+  const renderGroup = (suffix: string, hidden: boolean) => (
+    <div className={`marquee-group ${trackClass}`} aria-hidden={hidden || undefined}>
+      {baseGroup.map((tool, idx) => (
         <div
-          key={`${tool.name}-${idx}`}
+          key={`${suffix}-${tool.name}-${idx}`}
           className="tool-item"
           style={{ "--tool-color": tool.color || "var(--accent)" } as React.CSSProperties}
         >
@@ -52,7 +87,7 @@ function MarqueeRow({ items, direction }: { items: ToolItem[]; direction: "left"
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={tool.icon}
-                alt={tool.name}
+                alt={hidden ? "" : tool.name}
                 loading="lazy"
                 decoding="async"
                 width={26}
@@ -64,6 +99,13 @@ function MarqueeRow({ items, direction }: { items: ToolItem[]; direction: "left"
           <span className="tool-name">{tool.name}</span>
         </div>
       ))}
+    </div>
+  );
+
+  return (
+    <div ref={rowRef} className="marquee-row">
+      {renderGroup("a", false)}
+      {renderGroup("b", true)}
     </div>
   );
 }
