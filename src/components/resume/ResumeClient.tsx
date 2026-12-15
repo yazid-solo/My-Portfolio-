@@ -98,6 +98,13 @@ export default function ResumeClient() {
   const [trainingExpanded, setTrainingExpanded] = useState(false);
   const [certsExpanded, setCertsExpanded] = useState(false);
 
+  // Trigger fresh staggered reveal on newly expanded training or certificate cards
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent("portfolio:dom-updated", { detail: { resetVisible: false } })
+    );
+  }, [trainingExpanded, certsExpanded]);
+
   const scrollToElement = (el: HTMLElement | null) => {
     if (!el) return;
     if (lenisRef?.current) {

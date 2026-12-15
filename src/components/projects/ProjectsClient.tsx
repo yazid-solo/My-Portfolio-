@@ -31,6 +31,13 @@ export default function ProjectsClient() {
     });
   }, [filter, search, t]);
 
+  // Re-trigger fresh staggered entrance when category filter or search query changes
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent("portfolio:dom-updated", { detail: { resetVisible: false } })
+    );
+  }, [filter, search]);
+
   // Lock body scroll & handle Escape when project modal is open
   useEffect(() => {
     if (!selectedProject) {
@@ -137,7 +144,7 @@ export default function ProjectsClient() {
 
                   return (
                     <div
-                      key={p.id}
+                      key={`${filter}-${p.id}`}
                       className="project-card tilt-card"
                       onClick={() => setSelectedProject(p)}
                       onKeyDown={(e) => {

@@ -80,31 +80,36 @@ export default function AboutClient() {
 
   const targetGreeting = d("abt_hello_yazid", "Halo, saya Yazid ");
 
-  // Typewriter effect for Bio heading
+  // Repeatable Typewriter effect for Bio heading (plays on page open & replays on scroll re-entry)
   useEffect(() => {
-    if (bioTypingDone) {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
       setTypedBioHeading(targetGreeting);
+      setBioTypingDone(true);
       return;
     }
 
     const wrap = bioHeadingWrapRef.current;
-    let started = false;
-    let timer: number;
+    let active = false;
+    let timer = 0;
 
     const startTyping = () => {
-      if (started) return;
-      started = true;
+      if (active) return;
+      active = true;
+      clearTimeout(timer);
+      setBioTypingDone(false);
+      setTypedBioHeading("");
       let idx = 0;
       const step = () => {
         if (idx < targetGreeting.length) {
           idx += 1;
           setTypedBioHeading(targetGreeting.slice(0, idx));
-          timer = window.setTimeout(step, idx > 15 ? 100 : 60);
+          timer = window.setTimeout(step, idx > 15 ? 85 : 50);
         } else {
-          timer = window.setTimeout(() => setBioTypingDone(true), 300);
+          timer = window.setTimeout(() => setBioTypingDone(true), 240);
         }
       };
-      timer = window.setTimeout(step, 300);
+      timer = window.setTimeout(step, 160);
     };
 
     if (!wrap) {
@@ -112,23 +117,36 @@ export default function AboutClient() {
       return () => clearTimeout(timer);
     }
 
-    const io = new IntersectionObserver(
+    const enterIo = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting) {
-          io.disconnect();
+        if (entries[0]?.isIntersecting && !active) {
           startTyping();
         }
       },
-      { threshold: 0.2 }
+      { threshold: 0.15 }
     );
-    io.observe(wrap);
+
+    const resetIo = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0]?.isIntersecting && active) {
+          active = false;
+          clearTimeout(timer);
+          setBioTypingDone(false);
+          setTypedBioHeading("");
+        }
+      },
+      { threshold: 0, rootMargin: "65px 0px 65px 0px" }
+    );
+
+    enterIo.observe(wrap);
+    resetIo.observe(wrap);
 
     return () => {
-      io.disconnect();
+      enterIo.disconnect();
+      resetIo.disconnect();
       clearTimeout(timer);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lang]);
+  }, [lang, targetGreeting]);
 
   const sortedOrg = useMemo(() => {
     return [...PROFILE.organization].sort((a, b) => {

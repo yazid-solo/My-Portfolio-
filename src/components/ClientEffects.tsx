@@ -2,8 +2,6 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { usePortfolio } from "@/context/PortfolioContext";
 
 const STAR_SVG = `<svg viewBox="0 0 784.11 815.53"><path class="fil0" d="M392.05 0c-20.9,210.08 -184.06,378.41 -392.05,407.78 207.96,29.37 371.12,197.68 392.05,407.74 20.93,-210.06 184.09,-378.37 392.05,-407.74 -207.98,-29.38 -371.16,-197.69 -392.06,-407.78z"></path></svg>`;
@@ -16,12 +14,13 @@ const STARS_HTML = `
   <div class="btn-star star-6">${STAR_SVG}</div>
 `;
 
+const REVEAL_SELECTOR = ".reveal, .sr4d, .sr4d-left, .sr4d-right, .sr4d-zoom";
+
 export default function ClientEffects() {
   const pathname = usePathname();
   const { lang } = usePortfolio();
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const supportsHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
@@ -35,94 +34,158 @@ export default function ClientEffects() {
     };
     injectStars();
 
-    // ── 2. ScrollTrigger.batch() Reveal inside gsap.context (Strict Mode Safe & Zero Stuck Opacity) ──
-    const selectors = [
-      { sel: "section > .container > *:not(.gallery-nav-wrapper)", cls: "sr4d" },
-      { sel: ".glass-card", cls: "sr4d" },
+    // ── 2. Dual-Observer Page-Open & Repeatable Scroll Entrance Engine (60-120 FPS GPU) ──
+    const autoTagRules: Array<{ sel: string; cls: string }> = [
+      { sel: "section:not(#hero) > .container > *:not(.gallery-nav-wrapper)", cls: "sr4d" },
+      { sel: ".glass-card:not(#hero .glass-card)", cls: "sr4d" },
+      { sel: ".project-card", cls: "sr4d" },
       { sel: ".about-stat-card", cls: "sr4d" },
+      { sel: ".about-hero-stat", cls: "sr4d" },
+      { sel: ".hl-card-new", cls: "sr4d" },
+      { sel: ".comp-card", cls: "sr4d" },
+      { sel: ".cv-deco-zone", cls: "sr4d-right" },
       { sel: ".org-card-premium", cls: "sr4d-left" },
+      { sel: ".edu-card-3d", cls: "sr4d-left" },
+      { sel: ".resume-edu-card", cls: "sr4d-left" },
       { sel: ".timeline-item", cls: "sr4d-left" },
     ];
 
-    if (!prefersReduced) {
-      selectors.forEach(({ sel, cls }) => {
+    const tagElements = () => {
+      if (prefersReduced) return;
+      for (const { sel, cls } of autoTagRules) {
         document.querySelectorAll<HTMLElement>(sel).forEach((el) => {
-          // Never hide above-the-fold hero children
           if (el.closest("#hero")) return;
           if (
-            el.classList.contains("reveal") ||
-            el.classList.contains("sr4d") ||
-            el.classList.contains("sr4d-left") ||
-            el.classList.contains("sr4d-right") ||
-            el.classList.contains("sr4d-zoom")
+            !el.classList.contains("reveal") &&
+            !el.classList.contains("sr4d") &&
+            !el.classList.contains("sr4d-left") &&
+            !el.classList.contains("sr4d-right") &&
+            !el.classList.contains("sr4d-zoom")
           ) {
-            return;
+            el.classList.add(cls);
           }
-          el.classList.add(cls);
+        });
+      }
+
+      // Assign sibling stagger delays (1..6) inside grid/flex/section parents
+      const seenParents = new Set<Element>();
+      document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR).forEach((el) => {
+        const parent = el.parentElement;
+        if (!parent || seenParents.has(parent)) return;
+        seenParents.add(parent);
+        let idx = 0;
+        Array.from(parent.children).forEach((child) => {
+          if (child instanceof HTMLElement && child.matches(REVEAL_SELECTOR)) {
+            if (!child.hasAttribute("data-delay")) {
+              child.setAttribute("data-delay", String((idx % 6) + 1));
+            }
+            idx += 1;
+          }
         });
       });
-    }
+    };
 
-    const ctx = gsap.context(() => {
-      const allTargets = Array.from(
-        document.querySelectorAll<HTMLElement>(
-          ".reveal, .sr4d, .sr4d-left, .sr4d-right, .sr4d-zoom"
-        )
-      );
+    const observedSet = new WeakSet<Element>();
+    const hasEnteredOnce = new WeakSet<Element>();
+    let mountRaf1 = 0;
+    let mountRaf2 = 0;
+    let resetRaf = 0;
+
+    // Observer A: Fires when element enters viewport (scrolling down OR scrolling back up)
+    const enterObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const el = entry.target as HTMLElement;
+            el.classList.remove("sr-resetting");
+            el.classList.add("visible", "sr-visible");
+            hasEnteredOnce.add(el);
+          }
+        }
+      },
+      { threshold: 0.06, rootMargin: "0px 0px -4% 0px" }
+    );
+
+    // Observer B: Hysteresis reset — ONLY resets when element is >= 65px completely outside viewport!
+    // Prevents any edge flicker while making every scroll re-entry animate in fresh ("seperti baru masuk").
+    const exitResetObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting && hasEnteredOnce.has(entry.target)) {
+            const el = entry.target as HTMLElement;
+            el.classList.add("sr-resetting");
+            el.classList.remove("visible", "sr-visible");
+            resetRaf = requestAnimationFrame(() => {
+              el.classList.remove("sr-resetting");
+            });
+          }
+        }
+      },
+      { threshold: 0, rootMargin: "65px 0px 65px 0px" }
+    );
+
+    const registerAndPlayFresh = (resetInViewport: boolean) => {
+      tagElements();
+      const targets = Array.from(document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR));
 
       if (prefersReduced) {
-        allTargets.forEach((el) => {
-          el.classList.add("visible", "sr-visible");
-          gsap.set(el, { clearProps: "opacity,transform,willChange" });
-        });
+        targets.forEach((el) => el.classList.add("visible", "sr-visible"));
         return;
       }
 
-      const foldCutoff = window.innerHeight * 0.94;
-      const belowFold: HTMLElement[] = [];
+      const vh = window.innerHeight;
+      const inViewNow: HTMLElement[] = [];
 
-      // Single read pass first (prevents read/write layout thrashing!)
-      const rects = allTargets.map((el) => ({ el, rect: el.getBoundingClientRect() }));
+      // Single read pass first (zero read/write layout thrashing)
+      const measured = targets.map((el) => ({ el, rect: el.getBoundingClientRect() }));
 
-      for (const { el, rect } of rects) {
-        if (el.classList.contains("visible") || el.classList.contains("sr-visible")) continue;
-        if (el.closest("#hero") || (rect.top < foldCutoff && rect.bottom > 0)) {
-          // Above-the-fold elements become visible immediately on frame 0 (protects LCP!)
-          el.classList.add("visible", "sr-visible");
-        } else {
-          belowFold.push(el);
+      for (const { el, rect } of measured) {
+        const isOnScreen = rect.top < vh * 0.96 && rect.bottom > 0;
+        if (isOnScreen && (resetInViewport || !el.classList.contains("visible"))) {
+          inViewNow.push(el);
+        }
+        if (!observedSet.has(el)) {
+          observedSet.add(el);
+          enterObserver.observe(el);
+          exitResetObserver.observe(el);
         }
       }
 
-      if (belowFold.length > 0) {
-        ScrollTrigger.batch(belowFold, {
-          once: true,
-          start: "top 92%",
-          onEnter: (batch) => {
-            batch.forEach((node) =>
-              (node as HTMLElement).classList.add("visible", "sr-visible")
-            );
-            gsap.fromTo(
-              batch,
-              { opacity: 0, y: 18 },
-              {
-                opacity: 1,
-                y: 0,
-                duration: 0.5,
-                stagger: 0.05,
-                ease: "power3.out",
-                overwrite: "auto",
-                clearProps: "transform,willChange,opacity",
-              }
-            );
-          },
+      if (inViewNow.length > 0) {
+        // Put in-viewport elements cleanly in pre-entrance pose, then trigger smooth staggered entrance on next paint frame
+        inViewNow.forEach((el) => {
+          el.classList.add("sr-resetting");
+          el.classList.remove("visible", "sr-visible");
+        });
+
+        cancelAnimationFrame(mountRaf1);
+        cancelAnimationFrame(mountRaf2);
+        mountRaf1 = requestAnimationFrame(() => {
+          inViewNow.forEach((el) => el.classList.remove("sr-resetting"));
+          mountRaf2 = requestAnimationFrame(() => {
+            inViewNow.forEach((el) => {
+              el.classList.add("visible", "sr-visible");
+              hasEnteredOnce.add(el);
+            });
+          });
         });
       }
-    }, document.body);
+    };
+
+    // Fresh entrance every time a route opens (initial open & every Navbar/Link page switch)
+    registerAndPlayFresh(true);
+
+    // Also handle dynamically added/filtered elements (e.g. Projects filter/search, Resume View All)
+    const onDomUpdated = (e: Event) => {
+      const resetAll = Boolean((e as CustomEvent<{ resetVisible?: boolean }>).detail?.resetVisible);
+      injectStars();
+      registerAndPlayFresh(resetAll);
+    };
+    window.addEventListener("portfolio:dom-updated", onDomUpdated);
 
     const safetyTimer = window.setTimeout(() => {
       injectStars();
-      ScrollTrigger.refresh();
+      registerAndPlayFresh(false);
     }, 260);
 
     // ── 3. Event-Delegated 4D Card Tilt (Pointer-Only, Cached Rect, Zero Layout Thrashing) ──
@@ -225,7 +288,12 @@ export default function ClientEffects() {
     return () => {
       window.clearTimeout(safetyTimer);
       window.clearTimeout(clearTimer);
-      ctx.revert();
+      cancelAnimationFrame(mountRaf1);
+      cancelAnimationFrame(mountRaf2);
+      cancelAnimationFrame(resetRaf);
+      enterObserver.disconnect();
+      exitResetObserver.disconnect();
+      window.removeEventListener("portfolio:dom-updated", onDomUpdated);
       if (tiltRaf) cancelAnimationFrame(tiltRaf);
       if (activeCard) resetCard(activeCard);
       document.removeEventListener("mousemove", onPointerMove);

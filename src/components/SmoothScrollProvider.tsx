@@ -126,3 +126,4 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
 
   return <LenisContext.Provider value={lenisRef}>{children}</LenisContext.Provider>;
 }
+

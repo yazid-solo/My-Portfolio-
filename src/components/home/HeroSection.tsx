@@ -23,13 +23,15 @@ const ROLES = [
 
 export default function HeroSection() {
   const { d, t } = usePortfolio();
+  const heroRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const statsRef = useRef<HTMLDivElement>(null);
 
-  const [heroStarted] = useState(true);
-  const [line1Visible] = useState(true);
+  const [heroStarted, setHeroStarted] = useState(false);
+  const [line1Visible, setLine1Visible] = useState(false);
   const [typedName, setTypedName] = useState("Yazid Ardani");
   const [typingDone, setTypingDone] = useState(false);
+  const [heroCycle, setHeroCycle] = useState(0);
   const [roleIdx, setRoleIdx] = useState(0);
   const [roleVisible, setRoleVisible] = useState(true);
   const [isMobileRobot, setIsMobileRobot] = useState(false);
@@ -50,20 +52,56 @@ export default function HeroSection() {
     return () => window.removeEventListener("resize", check);
   }, []);
 
-  // Start hero entrance & typewriter without hiding above-the-fold LCP text on SSR
+  // Observe #hero so scrolling completely past Hero and back up replays Hero entrance fresh
   useEffect(() => {
-    document.body.classList.add("start-hero");
+    const heroEl = heroRef.current;
+    if (!heroEl) return;
+    let wasVisible = true;
+
+    const resetObserver = new IntersectionObserver(
+      (entries) => {
+        const isNear = entries[0]?.isIntersecting ?? false;
+        if (!isNear && wasVisible) {
+          wasVisible = false;
+          setHeroStarted(false);
+          setLine1Visible(false);
+          setTypingDone(false);
+          setStatCounts([0, 0, 0, 0]);
+        } else if (isNear && !wasVisible) {
+          wasVisible = true;
+          setHeroCycle((c) => c + 1);
+        }
+      },
+      { threshold: 0, rootMargin: "60px 0px 60px 0px" }
+    );
+    resetObserver.observe(heroEl);
+    return () => resetObserver.disconnect();
+  }, []);
+
+  // Fresh Hero entrance & typewriter on initial open, every visit to /, & every scroll re-entry
+  useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReduced) {
+      setHeroStarted(true);
+      setLine1Visible(true);
       setTypedName("Yazid Ardani");
       setTypingDone(true);
-      return () => document.body.classList.remove("start-hero");
+      return;
     }
+
+    setHeroStarted(false);
+    setLine1Visible(false);
+    setTypingDone(false);
+    setTypedName("");
+
+    const rafStart = requestAnimationFrame(() => {
+      setHeroStarted(true);
+    });
+    const t1 = window.setTimeout(() => setLine1Visible(true), 120);
 
     const fullName = "Yazid Ardani";
     let idx = 0;
     let typeTimer: number;
-    setTypedName("");
 
     const step = () => {
       if (idx < fullName.length) {
@@ -71,18 +109,19 @@ export default function HeroSection() {
         setTypedName(fullName.slice(0, idx));
         typeTimer = window.setTimeout(step, idx < 7 ? 65 : 50);
       } else {
-        typeTimer = window.setTimeout(() => setTypingDone(true), 350);
+        typeTimer = window.setTimeout(() => setTypingDone(true), 320);
       }
     };
 
-    const t2 = window.setTimeout(step, 180);
+    const t2 = window.setTimeout(step, 340);
 
     return () => {
+      cancelAnimationFrame(rafStart);
+      clearTimeout(t1);
       clearTimeout(t2);
       clearTimeout(typeTimer);
-      document.body.classList.remove("start-hero");
     };
-  }, []);
+  }, [heroCycle]);
 
   // Role cycling once typing finishes (auto-pauses when browser tab is hidden)
   useEffect(() => {
@@ -103,11 +142,12 @@ export default function HeroSection() {
     };
   }, [typingDone]);
 
-  // Hero stats count-up animation on viewport entry
+  // Hero stats count-up animation on viewport entry & repeatable on scroll re-entry
   useEffect(() => {
     const el = statsRef.current;
     if (!el) return;
     let rafId = 0;
+    let hasCounted = false;
     const targets = [
       PROFILE.semester || 5,
       PROJECTS.length,
@@ -115,31 +155,56 @@ export default function HeroSection() {
       PROFILE.certificates.length,
     ];
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          io.disconnect();
-          const start = performance.now();
-          const duration = 2200;
-          const step = (now: number) => {
-            const progress = Math.min((now - start) / duration, 1);
-            const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-            setStatCounts(targets.map((v) => Math.floor(v * ease)));
-            if (progress < 1) {
-              rafId = requestAnimationFrame(step);
-            } else {
-              setStatCounts(targets);
-            }
-          };
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      setStatCounts(targets);
+      return;
+    }
+
+    const runCountUp = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      const start = performance.now();
+      const duration = 1800;
+      const step = (now: number) => {
+        const progress = Math.min((now - start) / duration, 1);
+        const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+        setStatCounts(targets.map((v) => Math.floor(v * ease)));
+        if (progress < 1) {
           rafId = requestAnimationFrame(step);
+        } else {
+          setStatCounts(targets);
+        }
+      };
+      rafId = requestAnimationFrame(step);
+    };
+
+    const enterIo = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !hasCounted) {
+          hasCounted = true;
+          runCountUp();
         }
       },
       { threshold: 0.1 }
     );
-    io.observe(el);
+
+    const resetIo = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0]?.isIntersecting && hasCounted) {
+          hasCounted = false;
+          if (rafId) cancelAnimationFrame(rafId);
+          setStatCounts([0, 0, 0, 0]);
+        }
+      },
+      { threshold: 0, rootMargin: "60px 0px 60px 0px" }
+    );
+
+    enterIo.observe(el);
+    resetIo.observe(el);
 
     return () => {
-      io.disconnect();
+      enterIo.disconnect();
+      resetIo.disconnect();
       if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);
@@ -281,6 +346,7 @@ export default function HeroSection() {
   return (
     <section
       id="hero"
+      ref={heroRef}
       className={`grid-bg ${heroStarted ? "start-hero" : ""}`}
       style={{ minHeight: "100svh", display: "flex", alignItems: "center", position: "relative", overflow: "hidden" }}
     >

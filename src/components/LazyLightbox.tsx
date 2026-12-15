@@ -9,3 +9,4 @@ const ImageLightbox = dynamic(() => import("@/components/ImageLightbox"), {
 export default function LazyLightbox() {
   return <ImageLightbox />;
 }
+

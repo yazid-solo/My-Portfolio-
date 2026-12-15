@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
@@ -116,6 +116,70 @@ export function ToolsMarqueeSection() {
 
 export function AboutTeaserSection() {
   const { d } = usePortfolio();
+  const statsWrapRef = useRef<HTMLDivElement>(null);
+  const targets = [
+    PROFILE.semester || 5,
+    PROJECTS.length,
+    PROFILE.certificates.length,
+    PROFILE.organization.length,
+    PROFILE.training.length,
+  ];
+  const [counts, setCounts] = useState<number[]>(targets);
+
+  useEffect(() => {
+    const el = statsWrapRef.current;
+    if (!el) return;
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      setCounts(targets);
+      return;
+    }
+
+    let rafId = 0;
+    let active = false;
+
+    const runCount = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      const start = performance.now();
+      const duration = 1400;
+      const tick = (now: number) => {
+        const p = Math.min((now - start) / duration, 1);
+        const ease = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
+        setCounts(targets.map((v) => Math.round(v * ease)));
+        if (p < 1) rafId = requestAnimationFrame(tick);
+      };
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const enterIo = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !active) {
+          active = true;
+          runCount();
+        }
+      },
+      { threshold: 0.12 }
+    );
+    const resetIo = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0]?.isIntersecting && active) {
+          active = false;
+          if (rafId) cancelAnimationFrame(rafId);
+          setCounts([0, 0, 0, 0, 0]);
+        }
+      },
+      { threshold: 0, rootMargin: "65px 0px 65px 0px" }
+    );
+
+    enterIo.observe(el);
+    resetIo.observe(el);
+    return () => {
+      enterIo.disconnect();
+      resetIo.disconnect();
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <section className="section-pad about-teaser-section" style={{ position: "relative", overflow: "hidden", background: "var(--bg2)" }}>
@@ -169,11 +233,11 @@ export function AboutTeaserSection() {
           </div>
 
           {/* Right: Stat Cards */}
-          <div className="reveal reveal-delay-2">
+          <div className="reveal reveal-delay-2" ref={statsWrapRef}>
             <div className="about-teaser-stats" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
               <div className="about-stat-card glass-card" style={{ "--c": "var(--accent)" } as React.CSSProperties}>
                 <div className="about-stat-bg-glow" style={{ background: "var(--accent)" }} />
-                <div className="stat-number about-count" id="stat-semester">{PROFILE.semester || 5}</div>
+                <div className="stat-number about-count" id="stat-semester">{counts[0]}</div>
                 <div className="about-stat-label">{d("idx_stat_sem", "Semester Aktif")}</div>
                 <div style={{ marginTop: "0.75rem", fontSize: "0.75rem", fontWeight: 600, color: "#06b6d4", background: "rgba(6,182,212,0.1)", border: "1px solid rgba(6,182,212,0.2)", padding: "4px 8px", borderRadius: "99px", display: "inline-block" }}>
                   {d("idx_stat_sem_sub", "Mahasiswa Aktif")}
@@ -182,7 +246,7 @@ export function AboutTeaserSection() {
 
               <div className="about-stat-card glass-card" style={{ "--c": "#f59e0b" } as React.CSSProperties}>
                 <div className="about-stat-bg-glow" style={{ background: "#f59e0b" }} />
-                <div className="stat-number about-count" id="stat-project">{`${PROJECTS.length}+`}</div>
+                <div className="stat-number about-count" id="stat-project">{`${counts[1]}+`}</div>
                 <div className="about-stat-label">{d("idx_stat_proj", "Proyek Latihan")}</div>
                 <div style={{ marginTop: "0.75rem", fontSize: "0.75rem", fontWeight: 600, color: "#f59e0b", background: "rgba(245,158,11,0.1)", border: "1px solid rgba(245,158,11,0.2)", padding: "4px 8px", borderRadius: "99px", display: "inline-block" }}>
                   {d("idx_stat_proj_sub", "Terus Bertambah")}
@@ -191,7 +255,7 @@ export function AboutTeaserSection() {
 
               <div className="about-stat-card glass-card" style={{ "--c": "#10b981" } as React.CSSProperties}>
                 <div className="about-stat-bg-glow" style={{ background: "#10b981" }} />
-                <div className="stat-number about-count" id="stat-cert">{PROFILE.certificates.length}</div>
+                <div className="stat-number about-count" id="stat-cert">{counts[2]}</div>
                 <div className="about-stat-label">{d("idx_stat_cert", "Sertifikat")}</div>
                 <div style={{ marginTop: "0.75rem", fontSize: "0.75rem", fontWeight: 600, color: "#10b981", background: "rgba(16,185,129,0.1)", border: "1px solid rgba(16,185,129,0.2)", padding: "4px 8px", borderRadius: "99px", display: "inline-block" }}>
                   {d("idx_stat_cert_sub", "Tervalidasi Resmi")}
@@ -200,7 +264,7 @@ export function AboutTeaserSection() {
 
               <div className="about-stat-card glass-card" style={{ "--c": "#8b5cf6" } as React.CSSProperties}>
                 <div className="about-stat-bg-glow" style={{ background: "#8b5cf6" }} />
-                <div className="stat-number about-count" id="stat-org">{PROFILE.organization.length}</div>
+                <div className="stat-number about-count" id="stat-org">{counts[3]}</div>
                 <div className="about-stat-label">{d("idx_stat_org", "Organisasi")}</div>
                 <div style={{ marginTop: "0.75rem", fontSize: "0.75rem", fontWeight: 600, color: "#8b5cf6", background: "rgba(139,92,246,0.1)", border: "1px solid rgba(139,92,246,0.2)", padding: "4px 8px", borderRadius: "99px", display: "inline-block" }}>
                   {d("idx_stat_org_sub", "Aktif Berpartisipasi")}
@@ -215,7 +279,7 @@ export function AboutTeaserSection() {
                 <div className="about-stat-bg-glow" style={{ background: "#ef4444" }} />
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                   <div>
-                    <div className="stat-number about-count" id="stat-training">{PROFILE.training.length}</div>
+                    <div className="stat-number about-count" id="stat-training">{counts[4]}</div>
                     <div className="about-stat-label">{d("idx_stat_train", "Pelatihan yang Diikuti")}</div>
                   </div>
                   <div style={{ background: "rgba(239, 68, 68, 0.1)", border: "1px solid rgba(239, 68, 68, 0.2)", borderRadius: "99px", padding: "4px 12px", fontSize: "0.75rem", fontWeight: 700, color: "#fca5a5", display: "flex", alignItems: "center", gap: "4px", marginTop: "0.5rem", position: "relative", zIndex: 2 }}>

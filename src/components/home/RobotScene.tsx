@@ -65,32 +65,62 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
       }
     };
 
-    const t1 = window.setTimeout(() => {
+    let t1 = 0;
+    let t2 = 0;
+
+    const playEntrance = () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      booted = false;
       if (prefersReduced) {
         svg.style.opacity = "1";
-      } else {
-        svg.style.animation = "robotMaterialize 1.6s cubic-bezier(0.25,0.46,0.45,0.94) both";
+        svg.style.filter = "drop-shadow(0 0 24px rgba(0,212,255,0.32))";
+        booted = true;
+        return;
+      }
+      svg.style.animation = "none";
+      svg.style.opacity = "0";
+      t1 = window.setTimeout(() => {
+        svg.style.animation = "robotMaterialize 1.45s cubic-bezier(0.25,0.46,0.45,0.94) both";
         svg.style.opacity = "1";
-      }
-    }, 150);
-
-    const t2 = window.setTimeout(() => {
-      if (!prefersReduced) {
+      }, 90);
+      t2 = window.setTimeout(() => {
         svg.style.animation = "robotAutoFloat 6s ease-in-out infinite";
-      }
-      svg.style.filter = "drop-shadow(0 0 24px rgba(0,212,255,0.32))";
-      booted = true;
-      updateCenter();
-    }, 1800);
+        svg.style.filter = "drop-shadow(0 0 24px rgba(0,212,255,0.32))";
+        booted = true;
+        updateCenter();
+      }, 1550);
+    };
 
+    playEntrance();
+
+    let wasOffScreen = false;
     const io = new IntersectionObserver(
       (entries) => {
         isVisible = entries[0]?.isIntersecting ?? false;
-        if (!isVisible) stopLoop();
+        if (!isVisible) {
+          stopLoop();
+        } else if (wasOffScreen) {
+          wasOffScreen = false;
+          playEntrance();
+        }
       },
       { threshold: 0.05 }
     );
+    const resetIo = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0]?.isIntersecting) {
+          wasOffScreen = true;
+          clearTimeout(t1);
+          clearTimeout(t2);
+          svg.style.animation = "none";
+          svg.style.opacity = "0";
+        }
+      },
+      { threshold: 0, rootMargin: "65px 0px 65px 0px" }
+    );
     io.observe(scene);
+    resetIo.observe(scene);
 
     const onVisibilityChange = () => {
       isTabVisible = !document.hidden;
@@ -173,6 +203,7 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
       clearTimeout(t1);
       clearTimeout(t2);
       io.disconnect();
+      resetIo.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
       document.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("scroll", markCenterDirty);
