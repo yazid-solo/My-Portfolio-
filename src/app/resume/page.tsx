@@ -8,10 +8,19 @@ export const metadata: Metadata = {
     canonical: "/resume",
   },
   openGraph: {
+    type: "website",
     title: "Resume · Muchamad Yazid Ardani",
     description:
       "Resume profesional Yazid Ardani, seorang web developer dengan keahlian Web Development, API & Database, UI/UX, serta 27+ sertifikat.",
     url: "https://portfolio-yazid-ardani.vercel.app/resume",
+    images: ["/assets/Foto_Profil/foto-profile.png"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Resume · Muchamad Yazid Ardani",
+    description:
+      "Resume profesional Yazid Ardani, seorang web developer dengan keahlian Web Development, API & Database, UI/UX, serta 27+ sertifikat.",
+    images: ["/assets/Foto_Profil/foto-profile.png"],
   },
 };
 

@@ -641,11 +641,20 @@ export default function ResumeClient() {
               <div
                 key={`${t(c.name)}-${i}`}
                 className="project-card tilt-card cert-card-item"
-                style={{ display: "flex", background: "var(--surface2)", flexDirection: "column", height: "100%" }}
+                style={{ display: "flex", background: "var(--surface2)", flexDirection: "column", height: "100%", cursor: "default" }}
               >
                 <div
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Perbesar sertifikat ${t(c.name)}`}
                   style={{ flex: "0 0 auto", overflow: "hidden", height: "180px", position: "relative", background: "var(--bg3)", cursor: "pointer" }}
                   onClick={() => openImageModal(c.image)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      openImageModal(c.image);
+                    }
+                  }}
                   title="Klik untuk perbesar sertifikat"
                 >
                   <Image
@@ -653,7 +662,7 @@ export default function ResumeClient() {
                     alt={t(c.name)}
                     fill
                     quality={65}
-                    loading={certsExpanded || i < 6 ? "eager" : "lazy"}
+                    loading={i < 3 ? "eager" : "lazy"}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 320px"
                     style={{ objectFit: "cover", opacity: 0.92 }}
                   />
@@ -663,9 +672,9 @@ export default function ResumeClient() {
                 </div>
 
                 <div style={{ flex: "1 1 auto", padding: "1.25rem", display: "flex", flexDirection: "column" }}>
-                  <h4 style={{ fontSize: "0.95rem", fontWeight: 700, marginBottom: "0.35rem", lineHeight: 1.4 }}>
+                  <h3 style={{ fontSize: "0.95rem", fontWeight: 700, marginBottom: "0.35rem", lineHeight: 1.4 }}>
                     {t(c.name)}
-                  </h4>
+                  </h3>
                   <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", fontFamily: "var(--font-mono)", display: "flex", alignItems: "center", gap: "6px", marginBottom: "1rem", flex: "1 1 auto" }}>
                     <span style={{ color: "var(--accent)" }}>🏛</span> {c.issuer}
                   </p>
@@ -751,8 +760,17 @@ export default function ResumeClient() {
                   <div className="glass-card tilt-card resume-edu-card" style={{ display: "flex", flexWrap: "wrap", overflow: "hidden", background: "var(--surface2)", padding: 0, border: "1px solid rgba(255,255,255,0.08)", boxShadow: "0 15px 40px rgba(0,0,0,0.5)" }}>
                     <div
                       className="resume-edu-img"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Perbesar foto ${t(edu.institution)}`}
                       style={{ flex: "0 0 auto", width: "100%", maxWidth: "240px", position: "relative", background: "var(--bg3)", minHeight: "180px", cursor: "pointer" }}
                       onClick={() => openImageModal(edu.image)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          openImageModal(edu.image);
+                        }
+                      }}
                       title="Klik untuk perbesar"
                     >
                       <Image

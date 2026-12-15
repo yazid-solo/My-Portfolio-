@@ -680,7 +680,7 @@ export default function HeroSection() {
                   >
                     {s.value}
                   </div>
-                  <span style={{ fontSize: "0.65rem", fontFamily: "var(--font-mono)", color: "var(--text-dim)", textTransform: "uppercase", letterSpacing: "0.1em", textAlign: "center" }}>
+                  <span style={{ fontSize: "0.72rem", fontFamily: "var(--font-mono)", color: "var(--text-dim)", textTransform: "uppercase", letterSpacing: "0.08em", textAlign: "center" }}>
                     {s.label}
                   </span>
                 </div>

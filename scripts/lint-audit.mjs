@@ -103,8 +103,10 @@ for (const file of tsFiles) {
 
 // 5. Case-sensitive verification for every /assets/... reference in src/
 function verifyExactCaseAsset(assetUrl) {
-  const clean = decodeURIComponent(assetUrl.split("?")[0].split("#")[0]).replace(/^\/+/, "");
-  const parts = clean.split("/");
+  const raw = decodeURIComponent(assetUrl.split("?")[0].split("#")[0]);
+  const isDirPrefix = raw.endsWith("/");
+  const clean = raw.replace(/^\/+|\/+$/g, "");
+  const parts = clean.split("/").filter(Boolean);
   let curr = PUBLIC;
   for (const part of parts) {
     if (!fs.existsSync(curr)) return `Directory missing: ${curr}`;
@@ -118,6 +120,10 @@ function verifyExactCaseAsset(assetUrl) {
     curr = path.join(curr, part);
   }
   const st = fs.statSync(curr);
+  if (isDirPrefix) {
+    if (!st.isDirectory()) return `Expected directory: ${curr}`;
+    return null;
+  }
   if (!st.isFile() || st.size === 0) return `Empty or non-file asset: ${curr}`;
   return null;
 }
@@ -207,7 +213,32 @@ for (const file of tsFiles) {
   }
 }
 
-// 8. Ensure no .env* file exists unignored in root
+// 8. Security Headers & Subpage OpenGraph Invariants
+const nextCfgTxt = fs.readFileSync(path.join(ROOT, "next.config.ts"), "utf8");
+for (const requiredToken of [
+  "poweredByHeader: false",
+  "Content-Security-Policy",
+  "Strict-Transport-Security",
+  "X-Content-Type-Options",
+  "X-Frame-Options",
+]) {
+  if (!nextCfgTxt.includes(requiredToken)) {
+    errors.push(`next.config.ts missing required security config/header: ${requiredToken}`);
+  }
+}
+for (const subPage of [
+  "src/app/about/page.tsx",
+  "src/app/projects/page.tsx",
+  "src/app/resume/page.tsx",
+  "src/app/contact/page.tsx",
+]) {
+  const subTxt = fs.readFileSync(path.join(ROOT, subPage), "utf8");
+  if (!subTxt.includes("images:")) {
+    errors.push(`${subPage} missing openGraph.images metadata`);
+  }
+}
+
+// 9. Ensure no .env* file exists unignored in root
 for (const entry of fs.readdirSync(ROOT)) {
   if (entry === ".env" || (entry.startsWith(".env.") && entry !== ".env.example")) {
     const gitChk = spawnSync("git", ["ls-files", "--error-unmatch", entry], {

@@ -25,10 +25,10 @@
   --border: rgba(255, 255, 255, 0.08);
   --border-accent: rgba(var(--accent-rgb), 0.3);
 
-  /* Text */
+  /* Text (WCAG 2.1 AA >= 4.5:1 against --bg / --bg2) */
   --text: #e8edf5;
-  --text-muted: #8899b4;
-  --text-dim: #4a5a78;
+  --text-muted: #94a6c2;
+  --text-dim: #8496b4;
 
   /* Fonts */
   --font-display: var(--font-sora), 'Sora', sans-serif;
@@ -177,6 +177,7 @@ body {
   color: var(--text);
   line-height: 1.6;
   min-height: 100vh;
+  min-height: 100svh;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -372,18 +373,29 @@ body::before {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 10px;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
   border-radius: 8px;
   cursor: pointer;
   font-size: 0.8rem;
   color: var(--text-muted);
-  transition: background 0.15s;
+  transition: background 0.15s, color 0.15s;
   white-space: nowrap;
 }
 
-.accent-opt:hover {
+.accent-opt:hover,
+.accent-opt:focus-visible {
   background: var(--accent-dim);
   color: var(--text);
+  outline: none;
+}
+
+.nav-hamburger-btn {
+  display: none;
 }
 
 .accent-swatch {
@@ -1447,7 +1459,9 @@ html.light .glass-card {
 }
 
 .tool-item:hover .tool-icon-ring {
+  border-color: var(--border-accent);
   border-color: color-mix(in srgb, var(--tool-color, var(--accent)) 50%, transparent);
+  background: var(--accent-dim);
   background: color-mix(in srgb, var(--tool-color, var(--accent)) 8%, transparent);
 }
 
@@ -1515,6 +1529,7 @@ html.light .glass-card {
 @media (hover: hover) and (pointer: fine) {
   .about-stat-card:hover {
     transform: translateY(-4px);
+    border-color: var(--border-accent);
     border-color: color-mix(in srgb, var(--c, var(--accent)) 60%, transparent);
     z-index: 5;
   }
@@ -1618,6 +1633,7 @@ html.light .glass-card {
 .about-stat-bar-fill {
   height: 100%;
   border-radius: 99px;
+  background: var(--c, var(--accent));
   background: linear-gradient(90deg, var(--c, var(--accent)), color-mix(in srgb, var(--c, var(--accent)) 40%, white));
   width: 0%;
   transition: width 1.5s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -2165,8 +2181,14 @@ body {
   word-break: break-word;
 }
 
-/* ─── Navbar ─────────────────────────────────────────────── */
-@media (max-width: 768px) {
+/* ─── Navbar (Tablet & Mobile Zero-Collision Breakpoints) ── */
+@media (max-width: 1080px) {
+  .nav-status-badge {
+    display: none !important;
+  }
+}
+
+@media (max-width: 900px) {
   #navbar {
     top: 0.75rem;
     width: calc(100% - 1.5rem);
@@ -2176,12 +2198,70 @@ body {
     padding: 0 1rem;
   }
 
+  #navbar .nav-desktop-links,
+  #navbar .hide-mobile,
   #navbar .nav-links {
     display: none !important;
   }
 
-  #nav-hamburger {
+  #hamburger.nav-hamburger-btn {
     display: flex !important;
+  }
+}
+
+/* ─── Mobile Touch Targets (WCAG 2.1 AA >= 44×44px) ─────── */
+@media (max-width: 768px) {
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .logo-link-hover {
+    min-height: 44px;
+  }
+
+  .gallery-nav-btn,
+  #btn-prev-projects,
+  #btn-next-projects {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .premium-search-input,
+  .premium-search-btn {
+    min-height: 44px;
+  }
+
+  .premium-search-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .btt-btn {
+    min-height: 44px;
+  }
+
+  .footer-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  #about-hero a,
+  #experience-list a,
+  .edu-card-3d a,
+  .training-card-btns a,
+  .training-card-btns button,
+  .cert-card-item a,
+  .resume-edu-card a {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 }
 
@@ -3169,12 +3249,13 @@ body {
   content: '';
   position: absolute;
   inset: 0;
-  background: url('https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=2000&auto=format&fit=crop') center/cover no-repeat;
-  opacity: 0.15;
+  background-image:
+    linear-gradient(rgba(var(--accent-rgb), 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--accent-rgb), 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  opacity: 0.5;
   z-index: 0;
   pointer-events: none;
-  mix-blend-mode: luminosity;
-  filter: contrast(1.2) brightness(0.8);
 }
 
 .pro-footer::before {
@@ -4398,6 +4479,7 @@ body {
   font-weight: 900;
   line-height: 1;
   letter-spacing: -0.02em;
+  text-shadow: 0 0 12px rgba(var(--accent-rgb), 0.35);
   text-shadow: 0 0 15px color-mix(in srgb, var(--sc) 40%, transparent);
 }
 

@@ -58,24 +58,27 @@ export const metadata: Metadata = {
     title: "Portfolio Yazid · Muchamad Yazid Ardani",
     description:
       "Mahasiswa Informatika UNU Yogyakarta yang aktif membangun aplikasi web production-ready. Web Developer & UI/UX Enthusiast.",
-    images: ["/assets/Foto_Profil/foto yazid.jpeg"],
+    images: ["/assets/Foto_Profil/foto-profile.png"],
   },
   twitter: {
     card: "summary_large_image",
     title: "Portfolio Yazid · Muchamad Yazid Ardani",
     description:
       "Mahasiswa Informatika UNU Yogyakarta yang aktif membangun aplikasi web production-ready.",
-    images: ["/assets/Foto_Profil/foto yazid.jpeg"],
+    images: ["/assets/Foto_Profil/foto-profile.png"],
   },
 };
 
 const THEME_INIT_SCRIPT = `
 (function() {
   try {
-    var t = localStorage.getItem('pf-theme') || 'dark';
-    var a = localStorage.getItem('pf-accent') || 'cyan';
-    var l = localStorage.getItem('portfolio_lang') || 'id';
-    if (t === 'light') document.documentElement.classList.add('light');
+    var allowedAccents = { cyan: 1, violet: 1, emerald: 1 };
+    var allowedLangs = { id: 1, en: 1 };
+    var rawA = localStorage.getItem('pf-accent');
+    var rawL = localStorage.getItem('portfolio_lang');
+    var a = allowedAccents[rawA] ? rawA : 'cyan';
+    var l = allowedLangs[rawL] ? rawL : 'id';
+    document.documentElement.classList.remove('light');
     document.documentElement.setAttribute('data-accent', a);
     document.documentElement.lang = l;
   } catch (e) {}
@@ -90,7 +93,7 @@ const STRUCTURED_DATA_JSON = JSON.stringify({
       "@id": `${SITE_URL}/#person`,
       name: PROFILE.name,
       url: SITE_URL,
-      image: `${SITE_URL}/assets/Foto_Profil/${encodeURIComponent("foto yazid.jpeg")}`,
+      image: `${SITE_URL}/assets/Foto_Profil/foto-profile.png`,
       jobTitle: "Web Developer & UI/UX Enthusiast",
       alumniOf: {
         "@type": "CollegeOrUniversity",
@@ -139,7 +142,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA_JSON }}
         />
       </head>
-      <body style={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
+      <body style={{ display: "flex", flexDirection: "column", minHeight: "100svh" }}>
         <a href="#main-content" className="skip-to-content">
           Lewati ke konten utama
         </a>

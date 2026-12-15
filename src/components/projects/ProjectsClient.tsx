@@ -4,7 +4,20 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
+import { useLenisInstance } from "@/components/SmoothScrollProvider";
 import type { ProjectItem } from "@/types/portfolio";
+
+const ALLOWED_EMBED_HOSTS = new Set(["embed.figma.com", "www.canva.com"]);
+
+function isSafeEmbedUrl(raw?: string): boolean {
+  if (!raw) return false;
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === "https:" && ALLOWED_EMBED_HOSTS.has(parsed.hostname);
+  } catch {
+    return false;
+  }
+}
 
 const CATEGORY_LABELS: Record<string, string> = {
   web: "Web Dev",
@@ -15,10 +28,13 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 export default function ProjectsClient() {
   const { d, t } = usePortfolio();
+  const lenisRef = useLenisInstance();
   const [filter, setFilter] = useState<string>("all");
   const [search, setSearch] = useState<string>("");
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const modalBoxRef = useRef<HTMLDivElement>(null);
+  const prevFocusRef = useRef<HTMLElement | null>(null);
 
   const trimmedQuery = search.trim();
 
@@ -66,22 +82,50 @@ export default function ProjectsClient() {
     );
   }, [filter, search]);
 
-  // Lock body scroll & handle Escape when project modal is open
+  // Lock body & Lenis scroll, trap Tab focus, & handle Escape when project modal is open
   useEffect(() => {
     if (!selectedProject) {
       document.body.style.overflow = "";
       return;
     }
+    prevFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     document.body.style.overflow = "hidden";
+    lenisRef?.current?.stop();
+
+    const closeBtn = modalBoxRef.current?.querySelector<HTMLElement>(".modal-close-btn");
+    closeBtn?.focus();
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedProject(null);
+      if (e.key === "Escape") {
+        setSelectedProject(null);
+        return;
+      }
+      if (e.key === "Tab" && modalBoxRef.current) {
+        const focusables = Array.from(
+          modalBoxRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = "";
+      lenisRef?.current?.start();
       document.removeEventListener("keydown", onKeyDown);
+      prevFocusRef.current?.focus();
     };
-  }, [selectedProject]);
+  }, [selectedProject, lenisRef]);
 
   const pills = [
     { id: "all", key: "prj_filter_all", fallback: "Semua" },
@@ -160,6 +204,21 @@ export default function ProjectsClient() {
         {/* ========== PROJECTS GRID ========== */}
         <section className="section-pad">
           <div className="container">
+            <h2
+              style={{
+                position: "absolute",
+                width: "1px",
+                height: "1px",
+                padding: 0,
+                margin: "-1px",
+                overflow: "hidden",
+                clip: "rect(0, 0, 0, 0)",
+                whiteSpace: "nowrap",
+                border: 0,
+              }}
+            >
+              {t({ id: "Daftar Proyek", en: "Project Catalog" })}
+            </h2>
             {trimmedQuery && (
               <div
                 aria-live="polite"
@@ -314,7 +373,7 @@ export default function ProjectsClient() {
                   </div>
                 </div>
 
-                <h3 className="cs-title">{d("prj_coming_soon", "Lebih Banyak Project Coming Soon")}</h3>
+                <h2 className="cs-title">{d("prj_coming_soon", "Lebih Banyak Project Coming Soon")}</h2>
                 <p className="cs-desc">
                   {d(
                     "prj_hero_repo",
@@ -339,14 +398,15 @@ export default function ProjectsClient() {
         id="project-modal"
         data-lenis-prevent
         className={selectedProject ? "open" : ""}
-        role="dialog"
-        aria-modal="true"
+        role={selectedProject ? "dialog" : undefined}
+        aria-modal={selectedProject ? true : undefined}
+        aria-hidden={!selectedProject}
         aria-label="Detail project"
         onClick={(e) => {
           if (e.target === e.currentTarget) setSelectedProject(null);
         }}
       >
-        <div id="modal-box">
+        <div id="modal-box" ref={modalBoxRef}>
           {selectedProject && (() => {
             const p = selectedProject;
             const hasDemo = Boolean(p.demo && p.demo !== "#");
@@ -384,7 +444,7 @@ export default function ProjectsClient() {
                   </div>
                   <p className="modal-stagger modal-desc">{t(p.desc)}</p>
 
-                  {p.embed && (
+                  {isSafeEmbedUrl(p.embed) && (
                     <div className="modal-stagger" style={{ marginBottom: "1.4rem" }}>
                       <div className="modal-section-label">Interactive Preview</div>
                       <div style={{ position: "relative", width: "100%", paddingBottom: "56.25%", height: 0, overflow: "hidden", borderRadius: "14px", border: "1px solid rgba(255,255,255,0.1)", background: "#070b13", boxShadow: "0 12px 40px rgba(0,0,0,0.55)" }}>
@@ -392,6 +452,8 @@ export default function ProjectsClient() {
                           src={p.embed}
                           title={`Preview ${t(p.title)}`}
                           style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", border: 0 }}
+                          sandbox="allow-scripts allow-same-origin allow-popups allow-presentation"
+                          referrerPolicy="no-referrer"
                           allowFullScreen
                           loading="lazy"
                         />

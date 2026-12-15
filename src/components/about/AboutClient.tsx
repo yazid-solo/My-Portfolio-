@@ -287,17 +287,14 @@ export default function AboutClient() {
                   <h2 className="bio-heading-typewriter" style={{ fontSize: "1.75rem", fontWeight: 800, marginBottom: 0, letterSpacing: "-0.02em" }}>
                     <span id="bio-heading" ref={bioHeadingTextRef}>{targetGreeting}</span>
                     {bioTypingDone && (
-                      <span id="bio-emoji">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Hand%20gestures/Waving%20Hand.png"
-                          alt="Wave"
-                          width={34}
-                          height={34}
-                          loading="lazy"
-                          decoding="async"
-                          className="wave-icon-3d"
-                        />
+                      <span
+                        id="bio-emoji"
+                        role="img"
+                        aria-label="Wave"
+                        className="wave-icon-3d"
+                        style={{ display: "inline-block", marginLeft: "0.4rem", fontSize: "1.6rem", lineHeight: 1 }}
+                      >
+                        👋
                       </span>
                     )}
                   </h2>
@@ -321,9 +318,8 @@ export default function AboutClient() {
                 <div
                   id="bio-paragraphs"
                   style={{
-                    opacity: bioTypingDone ? 1 : 0,
-                    transform: bioTypingDone ? "translateY(0)" : "translateY(16px)",
-                    transition: "opacity 0.7s ease, transform 0.7s ease",
+                    opacity: 1,
+                    transform: "none",
                   }}
                 >
                   {[
@@ -482,8 +478,17 @@ export default function AboutClient() {
                     <div className="edu-card-3d">
                       <div
                         className="edu-image-wrap"
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`Perbesar foto ${t(edu.institution)}`}
                         style={{ flex: "0 0 auto", width: "100%", maxWidth: "270px", minHeight: "220px", cursor: "pointer" }}
                         onClick={() => openImageModal(edu.image)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            openImageModal(edu.image);
+                          }
+                        }}
                         title="Klik untuk perbesar"
                       >
                         <Image

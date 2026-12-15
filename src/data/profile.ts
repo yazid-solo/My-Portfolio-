@@ -955,7 +955,7 @@ export const PROFILE: ProfileData = {
         "id": "Desember 2023 - Maret 2024",
         "en": "December 2023 - March 2024"
       },
-      "image": "https://png.pngtree.com/background/20230912/original/pngtree-mechanics-in-auto-repair-shop-apprentice-honest-uniform-photo-picture-image_5052771.jpg",
+      "image": "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=800&q=80",
       "mapUrl": "https://maps.app.goo.gl/eyYpXecH4JVaXpVh8",
       "tasks": [
         {

@@ -67,7 +67,7 @@ export default function Footer() {
 
           {/* Column 2: Quick Links */}
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <h4 className="footer-heading">Navigasi Sistem</h4>
+            <h2 className="footer-heading">Navigasi Sistem</h2>
             <ul className="footer-links">
               <li>
                 <Link href="/">{d("nav_home", "Beranda Utama")}</Link>
@@ -86,9 +86,9 @@ export default function Footer() {
 
           {/* Column 3: Collaboration Bento CTA */}
           <div className="footer-bento">
-            <h4 className="footer-heading" style={{ marginBottom: "1rem", fontSize: "1.25rem" }}>
+            <h2 className="footer-heading" style={{ marginBottom: "1rem", fontSize: "1.25rem" }}>
               {d("footer_collab_title", "Mulai Eksekusi Proyek")}
-            </h4>
+            </h2>
             <p style={{ color: "rgba(255,255,255,0.7)", fontSize: "0.95rem", lineHeight: 1.7, marginBottom: "1.8rem", maxWidth: "300px" }}>
               {d(
                 "footer_collab_desc",

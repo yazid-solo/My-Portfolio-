@@ -26,18 +26,14 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
   const [accent, setAccentState] = useState<AccentColor>("cyan");
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
 
-  // Hydrate saved preferences once on client mount
+  // Hydrate saved preferences once on client mount (lock to Signature Dark Mode so legacy pf-theme="light" never traps users)
   useEffect(() => {
     try {
+      document.documentElement.classList.remove("light");
       const savedLang = localStorage.getItem("portfolio_lang") as Lang | null;
       if (savedLang === "id" || savedLang === "en") {
         setLang(savedLang);
         document.documentElement.lang = savedLang;
-      }
-      const savedTheme = localStorage.getItem("pf-theme") as ThemeMode | null;
-      if (savedTheme === "dark" || savedTheme === "light") {
-        setTheme(savedTheme);
-        document.documentElement.classList.toggle("light", savedTheme === "light");
       }
       const savedAccent = localStorage.getItem("pf-accent") as AccentColor | null;
       if (savedAccent === "cyan" || savedAccent === "violet" || savedAccent === "emerald") {
@@ -61,14 +57,8 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setTheme((prev) => {
-      const next: ThemeMode = prev === "dark" ? "light" : "dark";
-      try {
-        localStorage.setItem("pf-theme", next);
-      } catch {}
-      document.documentElement.classList.toggle("light", next === "light");
-      return next;
-    });
+    setTheme("dark");
+    document.documentElement.classList.remove("light");
   }, []);
 
   const setAccent = useCallback((next: AccentColor) => {
@@ -82,6 +72,8 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
   const openImageModal = useCallback((src: string) => {
     if (!src) return;
     const normalized = src.startsWith("assets/") ? `/${src}` : src;
+    // Allow only safe local relative paths or https:// URLs
+    if (!normalized.startsWith("/") && !normalized.startsWith("https://")) return;
     setLightboxSrc(normalized);
   }, []);
 

@@ -3,17 +3,6 @@
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-let pluginRegistered = false;
-function ensureScrollTrigger() {
-  if (!pluginRegistered && typeof window !== "undefined") {
-    gsap.registerPlugin(ScrollTrigger);
-    ScrollTrigger.config({ ignoreMobileResize: true });
-    pluginRegistered = true;
-  }
-}
 
 const LenisContext = createContext<React.RefObject<Lenis | null> | null>(null);
 
@@ -30,19 +19,7 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
   const firstMountRef = useRef(true);
 
   useEffect(() => {
-    ensureScrollTrigger();
-
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let refreshTimer = 0;
-    const scheduleRefresh = () => {
-      if (ScrollTrigger.getAll().length === 0) return;
-      window.clearTimeout(refreshTimer);
-      refreshTimer = window.setTimeout(() => {
-        if (ScrollTrigger.getAll().length > 0) {
-          ScrollTrigger.refresh();
-        }
-      }, 240);
-    };
 
     const syncProgressBar = (ratio: number) => {
       const bar = document.getElementById("scroll-progress");
@@ -52,7 +29,7 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
     };
 
     let lenis: Lenis | null = null;
-    let onTick: ((time: number) => void) | null = null;
+    let rafId = 0;
     let onLenisScroll: ((e: Lenis) => void) | null = null;
 
     if (!prefersReduced) {
@@ -67,28 +44,23 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
       lenisRef.current = lenis;
 
       onLenisScroll = (instance: Lenis) => {
-        if (ScrollTrigger.getAll().length > 0) {
-          ScrollTrigger.update();
-        }
         syncProgressBar(instance.progress || 0);
       };
-      lenis.on("scroll", ScrollTrigger.update);
       lenis.on("scroll", onLenisScroll);
 
-      onTick = (time: number) => {
-        lenis?.raf(time * 1000);
+      const onRaf = (time: number) => {
+        lenis?.raf(time);
+        rafId = requestAnimationFrame(onRaf);
       };
-      gsap.ticker.add(onTick);
-      gsap.ticker.lagSmoothing(0);
+      rafId = requestAnimationFrame(onRaf);
     }
 
-    // Refresh ScrollTrigger only if active triggers exist after fonts load
+    // Re-sync scroll bounds once fonts finish loading
     let cancelled = false;
     if (document.fonts?.ready) {
       document.fonts.ready.then(() => {
         if (!cancelled) {
           lenis?.resize();
-          scheduleRefresh();
         }
       });
     }
@@ -100,20 +72,17 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
       if (Math.abs(nextH - lastBodyHeight) > 8) {
         lastBodyHeight = nextH;
         lenis?.resize();
-        scheduleRefresh();
       }
     });
     ro.observe(document.body);
 
     return () => {
       cancelled = true;
-      window.clearTimeout(refreshTimer);
       ro.disconnect();
-      if (onTick) {
-        gsap.ticker.remove(onTick);
+      if (rafId) {
+        cancelAnimationFrame(rafId);
       }
       if (lenis) {
-        lenis.off("scroll", ScrollTrigger.update);
         if (onLenisScroll) lenis.off("scroll", onLenisScroll);
         lenis.destroy();
       }
@@ -123,7 +92,6 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
 
   // Pre-paint scroll reset on route navigation (stops Lenis momentum so it NEVER yanks new route back to old scrollY!)
   useIsomorphicLayoutEffect(() => {
-    ensureScrollTrigger();
     if (firstMountRef.current) {
       firstMountRef.current = false;
       return;
@@ -160,9 +128,6 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
 
     const timer = window.setTimeout(() => {
       lenisRef.current?.resize();
-      if (ScrollTrigger.getAll().length > 0) {
-        ScrollTrigger.refresh();
-      }
     }, 160);
 
     return () => {

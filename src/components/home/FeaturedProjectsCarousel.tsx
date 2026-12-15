@@ -284,7 +284,7 @@ export default function FeaturedProjectsCarousel() {
                 {d("idx_proj_title2", "Pilihan")}
               </span>
             </h2>
-            <p style={{ color: "#5a7090", fontSize: "0.875rem", fontFamily: "var(--font-mono)" }}>
+            <p style={{ color: "#8da3c4", fontSize: "0.875rem", fontFamily: "var(--font-mono)" }}>
               {d("idx_proj_desc", "// karya nyata dari proses belajar mandiri")}
             </p>
           </div>
@@ -359,9 +359,18 @@ export default function FeaturedProjectsCarousel() {
                     >
                       <div
                         className="proj-card-4d"
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`Lihat proyek ${t(p.title)}`}
                         onClick={() => {
                           const wasDragged = (containerRef.current as (HTMLDivElement & { __wasDragged?: () => boolean }) | null)?.__wasDragged?.();
                           if (!wasDragged) router.push("/projects");
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            router.push("/projects");
+                          }
                         }}
                         style={{
                           width: "100%",
@@ -417,7 +426,7 @@ export default function FeaturedProjectsCarousel() {
                           <h3 style={{ fontSize: "1.1rem", fontWeight: 800, lineHeight: 1.3, color: "#fff", marginBottom: "0.5rem", letterSpacing: "-0.01em" }}>
                             {t(p.title)}
                           </h3>
-                          <p style={{ fontSize: "0.8rem", color: "#5a7090", lineHeight: 1.7, marginBottom: "0.9rem" }}>
+                          <p style={{ fontSize: "0.8rem", color: "#8da3c4", lineHeight: 1.7, marginBottom: "0.9rem" }}>
                             {t(p.desc).substring(0, 90)}...
                           </p>
                           <div style={{ display: "flex", flexWrap: "wrap", gap: "5px", alignItems: "center" }}>
@@ -426,13 +435,13 @@ export default function FeaturedProjectsCarousel() {
                                 key={ti}
                                 style={{
                                   fontFamily: "var(--font-mono)",
-                                  fontSize: "0.62rem",
+                                  fontSize: "0.68rem",
                                   fontWeight: 600,
                                   padding: "3px 8px",
                                   borderRadius: "6px",
-                                  background: "rgba(255,255,255,0.04)",
-                                  border: "1px solid rgba(255,255,255,0.08)",
-                                  color: "rgba(255,255,255,0.4)",
+                                  background: "rgba(255,255,255,0.05)",
+                                  border: "1px solid rgba(255,255,255,0.1)",
+                                  color: "#cbd5e1",
                                   letterSpacing: "0.04em",
                                   textTransform: "uppercase",
                                 }}
@@ -440,7 +449,7 @@ export default function FeaturedProjectsCarousel() {
                                 {t(tag)}
                               </span>
                             ))}
-                            <span style={{ marginLeft: "auto", fontSize: "0.75rem", color: "rgba(255,255,255,0.2)", fontWeight: 700 }}>
+                            <span style={{ marginLeft: "auto", fontSize: "0.75rem", color: "#94a3b8", fontWeight: 700 }}>
                               {p.year}
                             </span>
                           </div>

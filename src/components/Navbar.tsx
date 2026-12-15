@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { usePortfolio } from "@/context/PortfolioContext";
+import { useLenisInstance } from "@/components/SmoothScrollProvider";
 import type { AccentColor } from "@/types/portfolio";
 
 const NAV_LINKS = [
@@ -23,12 +24,14 @@ const ACCENT_OPTIONS: { id: AccentColor; label: string; color: string }[] = [
 export default function Navbar() {
   const pathname = usePathname();
   const { lang, toggleLang, setAccent, d } = usePortfolio();
+  const lenisRef = useLenisInstance();
   const [scrolled, setScrolled] = useState(false);
   const [accentOpen, setAccentOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [isMobileView, setIsMobileView] = useState(false);
   const progressRef = useRef<HTMLDivElement>(null);
   const dropdownWrapRef = useRef<HTMLDivElement>(null);
+  const hamburgerRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
   const scrolledRef = useRef(false);
 
   // Close menus on route change
@@ -37,11 +40,10 @@ export default function Navbar() {
     setAccentOpen(false);
   }, [pathname]);
 
-  // Responsive hamburger visibility (<= 768px)
+  // Auto-close mobile drawer when resizing up to desktop (> 900px)
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 768px)");
+    const mq = window.matchMedia("(max-width: 900px)");
     const handleChange = (e: MediaQueryListEvent | MediaQueryList) => {
-      setIsMobileView(e.matches);
       if (!e.matches) setMobileOpen(false);
     };
     handleChange(mq);
@@ -50,7 +52,6 @@ export default function Navbar() {
   }, []);
 
   // Threshold-only navbar scrolled state (zero continuous re-renders, zero double-RAF, zero scrollHeight thrashing)
-  // Note: #scroll-progress is synced directly inside SmoothScrollProvider's Lenis callback (with fallback for reduced-motion)
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -75,27 +76,51 @@ export default function Navbar() {
     };
   }, [pathname]);
 
-  // Close accent dropdown or mobile menu via Escape key, and lock body scroll on mobile drawer
+  // Close accent dropdown or mobile menu via Escape key & trap Tab focus inside open mobile drawer
   useEffect(() => {
     if (!mobileOpen && !accentOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        const wasMobile = mobileOpen;
         setMobileOpen(false);
         setAccentOpen(false);
+        if (wasMobile) hamburgerRef.current?.focus();
+        return;
+      }
+      if (mobileOpen && e.key === "Tab" && mobileMenuRef.current) {
+        const focusables = [
+          ...(hamburgerRef.current ? [hamburgerRef.current] : []),
+          ...Array.from(mobileMenuRef.current.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")),
+        ];
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [mobileOpen, accentOpen]);
 
+  // Lock body & Lenis scroll while mobile drawer is open, and move initial focus into menu
   useEffect(() => {
     if (!mobileOpen) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    lenisRef?.current?.stop();
+    const firstLink = mobileMenuRef.current?.querySelector<HTMLElement>("a[href]");
+    firstLink?.focus();
     return () => {
       document.body.style.overflow = prev;
+      lenisRef?.current?.start();
     };
-  }, [mobileOpen]);
+  }, [mobileOpen, lenisRef]);
 
   // Close accent dropdown on outside click
   useEffect(() => {
@@ -115,10 +140,10 @@ export default function Navbar() {
   };
 
   return (
-    <>
+    <header>
       <div id="scroll-progress" ref={progressRef} />
 
-      <nav id="navbar" className={scrolled ? "scrolled" : ""}>
+      <nav id="navbar" aria-label="Navigasi utama" className={scrolled ? "scrolled" : ""}>
         <div className="nav-wrapper">
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: "64px", gap: "1rem" }}>
             {/* Logo */}
@@ -136,9 +161,9 @@ export default function Navbar() {
               <span className="logo-text-gahar">&lt;Yazid /&gt;</span>
             </Link>
 
-            {/* Desktop Nav (pill group) */}
+            {/* Desktop Nav (pill group — hidden <= 900px via CSS so tablets never clip!) */}
             <div
-              className="hide-mobile"
+              className="hide-mobile nav-desktop-links"
               style={{
                 display: "flex",
                 alignItems: "center",
@@ -153,6 +178,7 @@ export default function Navbar() {
                 <Link
                   key={link.href}
                   href={link.href}
+                  aria-current={isActive(link.href) ? "page" : undefined}
                   className={`nav-link ${isActive(link.href) ? "active" : ""}`}
                   style={{
                     borderRadius: "99px",
@@ -169,9 +195,9 @@ export default function Navbar() {
 
             {/* Right Controls */}
             <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
-              {/* Status badge */}
+              {/* Status badge (hidden <= 1080px via CSS so tablet landscape never squeezes) */}
               <div
-                className="hide-mobile"
+                className="hide-mobile nav-status-badge"
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -182,8 +208,9 @@ export default function Navbar() {
                   padding: "5px 12px",
                   fontSize: "0.72rem",
                   fontWeight: 600,
-                  color: "#10b981",
+                  color: "#34d399",
                   letterSpacing: "0.04em",
+                  whiteSpace: "nowrap",
                 }}
               >
                 <span
@@ -191,7 +218,7 @@ export default function Navbar() {
                     display: "block",
                     width: "6px",
                     height: "6px",
-                    background: "#10b981",
+                    background: "#34d399",
                     borderRadius: "50%",
                     boxShadow: "0 0 8px #10b981",
                     animation: "pulse-dot 2s infinite",
@@ -227,6 +254,9 @@ export default function Navbar() {
                   className="icon-btn"
                   title="Ganti warna aksen"
                   aria-label="Change accent color"
+                  aria-expanded={accentOpen}
+                  aria-haspopup="menu"
+                  aria-controls="accent-dropdown"
                 >
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" fill="none" stroke="currentColor" strokeWidth="1.8" />
@@ -236,10 +266,19 @@ export default function Navbar() {
                     <circle cx="19.07" cy="4.93" r="1.5" fill="#8b5cf6" />
                   </svg>
                 </button>
-                <div id="accent-dropdown" data-lenis-prevent className={accentOpen ? "open" : ""}>
+                <div
+                  id="accent-dropdown"
+                  role="menu"
+                  aria-hidden={!accentOpen}
+                  data-lenis-prevent
+                  className={accentOpen ? "open" : ""}
+                >
                   {ACCENT_OPTIONS.map((opt) => (
-                    <div
+                    <button
                       key={opt.id}
+                      type="button"
+                      role="menuitem"
+                      tabIndex={accentOpen ? 0 : -1}
                       className="accent-opt"
                       data-accent={opt.id}
                       onClick={() => {
@@ -248,19 +287,20 @@ export default function Navbar() {
                       }}
                     >
                       <span className="accent-swatch" style={{ background: opt.color }} /> {opt.label}
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>
 
-              {/* Mobile Hamburger */}
+              {/* Mobile / Tablet Hamburger (controlled by pure CSS @media <= 900px so it works immediately from SSR!) */}
               <button
+                ref={hamburgerRef}
                 id="hamburger"
                 type="button"
-                className="icon-btn"
-                style={{ display: isMobileView ? "flex" : "none" }}
-                aria-label="Open menu"
+                className="icon-btn nav-hamburger-btn"
+                aria-label={mobileOpen ? "Close menu" : "Open menu"}
                 aria-expanded={mobileOpen}
+                aria-controls="mobile-menu"
                 onClick={() => setMobileOpen((o) => !o)}
               >
                 {mobileOpen ? (
@@ -281,11 +321,22 @@ export default function Navbar() {
       </nav>
 
       {/* Mobile Menu */}
-      <div id="mobile-menu" data-lenis-prevent className={mobileOpen ? "open" : ""} role="dialog" aria-modal="true" aria-label="Navigation menu">
+      <div
+        ref={mobileMenuRef}
+        id="mobile-menu"
+        data-lenis-prevent
+        className={mobileOpen ? "open" : ""}
+        role={mobileOpen ? "dialog" : undefined}
+        aria-modal={mobileOpen ? true : undefined}
+        aria-hidden={!mobileOpen}
+        aria-label="Navigation menu"
+      >
         {NAV_LINKS.map((l) => (
           <Link
             key={l.href}
             href={l.href}
+            tabIndex={mobileOpen ? 0 : -1}
+            aria-current={isActive(l.href) ? "page" : undefined}
             onClick={() => setMobileOpen(false)}
             className={`mobile-nav-link ${isActive(l.href) ? "active" : ""}`}
           >
@@ -293,7 +344,7 @@ export default function Navbar() {
           </Link>
         ))}
       </div>
-    </>
+    </header>
   );
 }
 

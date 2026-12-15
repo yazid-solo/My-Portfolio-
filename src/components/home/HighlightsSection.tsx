@@ -165,7 +165,7 @@ export default function HighlightsSection() {
                             />
                           ))}
                         </div>
-                        <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.6rem", fontWeight: 700, color: accent, letterSpacing: "0.1em" }}>
+                        <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.68rem", fontWeight: 700, color: accent, letterSpacing: "0.08em" }}>
                           {levelLabels[h.level] || ""}
                         </span>
                       </div>
@@ -182,10 +182,10 @@ export default function HighlightsSection() {
                   {h.level !== undefined && (
                     <div style={{ marginBottom: "1rem" }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
-                        <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.6rem", color: "rgba(255,255,255,0.35)", letterSpacing: "0.08em" }}>
+                        <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.68rem", color: "var(--text-dim)", letterSpacing: "0.08em" }}>
                           {t({ id: "PROGRES", en: "PROGRESS" })}
                         </span>
-                        <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.6rem", fontWeight: 700, color: accent }}>
+                        <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.68rem", fontWeight: 700, color: accent }}>
                           {pct}%
                         </span>
                       </div>
@@ -202,14 +202,14 @@ export default function HighlightsSection() {
                           key={ti}
                           style={{
                             fontFamily: "var(--font-mono)",
-                            fontSize: "0.6rem",
+                            fontSize: "0.68rem",
                             fontWeight: 700,
                             padding: "4px 10px",
                             borderRadius: "8px",
                             background: "rgba(255,255,255,0.04)",
                             border: "1px solid rgba(255,255,255,0.1)",
-                            color: "rgba(255,255,255,0.7)",
-                            letterSpacing: "0.07em",
+                            color: "rgba(255,255,255,0.8)",
+                            letterSpacing: "0.06em",
                             textTransform: "uppercase",
                           }}
                         >

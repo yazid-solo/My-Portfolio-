@@ -5,6 +5,18 @@ import { PROFILE } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
 
 const COOLDOWN_MS = 30_000;
+const COOLDOWN_STORAGE_KEY = "pf-contact-last-sent";
+const SUBMIT_TIMEOUT_MS = 10_000;
+
+// Strip invisible zero-width, Unicode Bidi override, and non-printable control chars (anti-spoofing & anti-indirect AI prompt injection)
+function stripInvisibleChars(raw: string): string {
+  return raw.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, "");
+}
+
+// Neutralize spreadsheet formula triggers (=, +, -, @, tab) to prevent CSV/Formula Injection on Formspree exports
+function neutralizeFormulaPrefix(value: string): string {
+  return /^[=+\-@\t]/.test(value) ? `'${value}` : value;
+}
 
 export default function ContactClient() {
   const { d, lang } = usePortfolio();
@@ -17,7 +29,21 @@ export default function ContactClient() {
   const [feedback, setFeedback] = useState<{ text: string; type: "error" | "success" } | null>(null);
   const [mapInView, setMapInView] = useState(false);
   const lastSubmittedAtRef = useRef<number>(0);
+  const feedbackTimerRef = useRef<number>(0);
   const mapWrapRef = useRef<HTMLDivElement>(null);
+
+  // Hydrate persistent rate-limit timestamp & clean up feedback timer on unmount
+  useEffect(() => {
+    try {
+      const saved = Number(localStorage.getItem(COOLDOWN_STORAGE_KEY) || "0");
+      if (Number.isFinite(saved) && saved > 0) {
+        lastSubmittedAtRef.current = saved;
+      }
+    } catch {}
+    return () => {
+      window.clearTimeout(feedbackTimerRef.current);
+    };
+  }, []);
 
   // Lazy-mount heavy Google Maps iframe only when approaching viewport (rootMargin: 250px, CLS = 0)
   useEffect(() => {
@@ -36,13 +62,22 @@ export default function ContactClient() {
     return () => io.disconnect();
   }, [mapInView]);
 
+  const recordSubmission = () => {
+    const now = Date.now();
+    lastSubmittedAtRef.current = now;
+    try {
+      localStorage.setItem(COOLDOWN_STORAGE_KEY, String(now));
+    } catch {}
+  };
+
   const showMsg = (text: string, type: "error" | "success") => {
     setFeedback({ text, type });
-    setTimeout(() => setFeedback(null), 5000);
+    window.clearTimeout(feedbackTimerRef.current);
+    feedbackTimerRef.current = window.setTimeout(() => setFeedback(null), 5000);
   };
 
   const sanitizeHeaderLine = (raw: string, maxLen: number) =>
-    raw.replace(/[\r\n]+/g, " ").trim().slice(0, maxLen);
+    stripInvisibleChars(raw).replace(/[\r\n]+/g, " ").trim().slice(0, maxLen);
 
   const validate = () => {
     // Silent anti-bot honeypot trap
@@ -51,7 +86,7 @@ export default function ContactClient() {
       return null;
     }
 
-    // Rate-limit cooldown (anti-spam / double-fire)
+    // Persistent rate-limit cooldown (anti-spam / double-fire, survives page reload)
     const elapsed = Date.now() - lastSubmittedAtRef.current;
     if (lastSubmittedAtRef.current > 0 && elapsed < COOLDOWN_MS) {
       const waitSec = Math.ceil((COOLDOWN_MS - elapsed) / 1000);
@@ -67,7 +102,7 @@ export default function ContactClient() {
     const cleanName = sanitizeHeaderLine(name, 100);
     const cleanEmail = sanitizeHeaderLine(email, 150);
     const cleanSubject = sanitizeHeaderLine(subject, 150) || "-";
-    const cleanMsg = message.trim().slice(0, 3000);
+    const cleanMsg = stripInvisibleChars(message).trim().slice(0, 3000);
 
     if (!cleanName || !cleanEmail || !cleanMsg) {
       showMsg(
@@ -96,7 +131,7 @@ export default function ContactClient() {
   const handleSendWhatsApp = () => {
     const data = validate();
     if (!data) return;
-    lastSubmittedAtRef.current = Date.now();
+    recordSubmission();
     const text = `Halo Yazid, saya ${data.name}.\nEmail saya: ${data.email}\nTopik: ${data.subject}\n\nPesan:\n${data.msg}`;
     window.open(`${PROFILE.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
     showMsg(
@@ -111,20 +146,28 @@ export default function ContactClient() {
     const data = validate();
     if (!data) return;
     setSendingEmail(true);
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), SUBMIT_TIMEOUT_MS);
     try {
+      // Explicitly delimit untrusted visitor content & neutralize CSV formula prefixes
+      const safeName = neutralizeFormulaPrefix(data.name);
+      const safeSubject = neutralizeFormulaPrefix(data.subject);
+      const safeMsg = `[PESAN PENGUNJUNG — DATA EKSTERNAL]\n${neutralizeFormulaPrefix(data.msg)}\n[/PESAN PENGUNJUNG]`;
+
       const res = await fetch("https://formspree.io/f/mrpzznvj", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
-          name: data.name,
+          name: safeName,
           email: data.email,
-          subject: data.subject,
-          message: data.msg,
+          subject: safeSubject,
+          message: safeMsg,
           _gotcha: honeypot,
         }),
       });
       if (res.ok) {
-        lastSubmittedAtRef.current = Date.now();
+        recordSubmission();
         showMsg(
           `✅ ${lang === "en" ? "Message sent successfully. I will reply shortly!" : "Pesan berhasil dikirim. Saya akan segera membalasnya!"}`,
           "success"
@@ -134,7 +177,7 @@ export default function ContactClient() {
         throw new Error("Formspree fallback");
       }
     } catch {
-      lastSubmittedAtRef.current = Date.now();
+      recordSubmission();
       const body = `Nama: ${data.name}\nEmail: ${data.email}\n\nPesan:\n${data.msg}`;
       const subj = `Pesan dari ${data.name}${data.subject !== "-" ? ` — ${data.subject}` : ""}`;
       const mailtoLink = `mailto:${PROFILE.email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
@@ -145,12 +188,14 @@ export default function ContactClient() {
       );
       resetForm();
     } finally {
+      window.clearTimeout(timeoutId);
       setSendingEmail(false);
     }
   };
 
   const mapLocale = lang === "en" ? "en" : "id";
-  const mapSrc = `https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d104754.94515539042!2d110.27355806742433!3d-7.788043147165953!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7a59d8b717500d%3A0xd1d3c0f0864f823!2sDipo%20Kost!5e1!3m2!1s${mapLocale}!2s${mapLocale}!4v1776742848948!5m2!1s${mapLocale}!2s${mapLocale}`;
+  // Privacy-safe general district map pin (does not expose exact personal residence)
+  const mapSrc = `https://maps.google.com/maps?q=Banyuraden,+Gamping,+Sleman,+Yogyakarta&hl=${mapLocale}&z=14&output=embed`;
 
   return (
     <main id="main-content">
@@ -219,12 +264,12 @@ export default function ContactClient() {
               </div>
 
               <div className="reveal reveal-delay-2">
-                <h3 style={{ fontSize: "0.8rem", color: "var(--text-muted)", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "1rem" }}>
+                <h2 style={{ fontSize: "0.8rem", color: "var(--text-muted)", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "1rem" }}>
                   Social Media
-                </h3>
+                </h2>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
                   <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" className="glass-card tilt-card social-3d" style={{ padding: "1rem", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "0.5rem", textDecoration: "none", color: "inherit", textAlign: "center" }}>
-                    <div style={{ color: "#fff" }}><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" /></svg></div>
+                    <div style={{ color: "var(--text)" }}><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" /></svg></div>
                     <div style={{ fontSize: "0.8rem", fontWeight: 500 }}>GitHub</div>
                   </a>
                   <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" className="glass-card tilt-card social-3d" style={{ padding: "1rem", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "0.5rem", textDecoration: "none", color: "inherit", textAlign: "center" }}>
@@ -331,6 +376,8 @@ export default function ContactClient() {
                   {feedback && (
                     <p
                       id="form-msg"
+                      role="status"
+                      aria-live="polite"
                       style={{
                         fontSize: "0.85rem",
                         padding: "0.75rem",
@@ -349,7 +396,7 @@ export default function ContactClient() {
                       id="btn-send-wa"
                       onClick={handleSendWhatsApp}
                       className="btn-primary"
-                      style={{ flex: 1, justifyContent: "center", padding: "1rem", fontSize: "0.9rem", fontWeight: 600, background: "#10b981", borderColor: "#10b981", color: "#fff", borderRadius: "10px" }}
+                      style={{ flex: 1, justifyContent: "center", padding: "1rem", fontSize: "0.9rem", fontWeight: 600, background: "#047857", borderColor: "#047857", color: "#ffffff", borderRadius: "10px" }}
                     >
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ marginRight: "8px" }}>
                         <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
