@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <main style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
+    <main id="main-content" style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
       <section className="section-pad" style={{ width: "100%", textAlign: "center", paddingTop: "calc(5rem + 68px)" }}>
         <div className="container" style={{ maxWidth: "600px" }}>
           <div

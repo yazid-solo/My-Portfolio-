@@ -78,6 +78,28 @@ export default function Navbar() {
     };
   }, [pathname]);
 
+  // Close accent dropdown or mobile menu via Escape key, and lock body scroll on mobile drawer
+  useEffect(() => {
+    if (!mobileOpen && !accentOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileOpen(false);
+        setAccentOpen(false);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen, accentOpen]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobileOpen]);
+
   // Close accent dropdown on outside click
   useEffect(() => {
     if (!accentOpen) return;
@@ -217,7 +239,7 @@ export default function Navbar() {
                     <circle cx="19.07" cy="4.93" r="1.5" fill="#8b5cf6" />
                   </svg>
                 </button>
-                <div id="accent-dropdown" className={accentOpen ? "open" : ""}>
+                <div id="accent-dropdown" data-lenis-prevent className={accentOpen ? "open" : ""}>
                   {ACCENT_OPTIONS.map((opt) => (
                     <div
                       key={opt.id}
@@ -262,7 +284,7 @@ export default function Navbar() {
       </nav>
 
       {/* Mobile Menu */}
-      <div id="mobile-menu" className={mobileOpen ? "open" : ""} role="dialog" aria-label="Navigation menu">
+      <div id="mobile-menu" data-lenis-prevent className={mobileOpen ? "open" : ""} role="dialog" aria-modal="true" aria-label="Navigation menu">
         {NAV_LINKS.map((l) => (
           <Link
             key={l.href}

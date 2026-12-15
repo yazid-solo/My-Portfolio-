@@ -18,6 +18,7 @@ export default function ImageLightbox() {
   return (
     <div
       id="global-image-modal"
+      data-lenis-prevent
       onClick={(e) => {
         if (e.target === e.currentTarget) closeImageModal();
       }}

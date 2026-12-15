@@ -143,7 +143,7 @@ export default function AboutClient() {
   }, []);
 
   return (
-    <main>
+    <main id="main-content">
       {/* ========== PAGE HERO ========== */}
       <section
         id="about-hero"

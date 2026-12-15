@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { PROFILE } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
+
+const COOLDOWN_MS = 30_000;
 
 export default function ContactClient() {
   const { d, lang } = usePortfolio();
@@ -10,19 +12,43 @@ export default function ContactClient() {
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
+  const [honeypot, setHoneypot] = useState("");
   const [sendingEmail, setSendingEmail] = useState(false);
   const [feedback, setFeedback] = useState<{ text: string; type: "error" | "success" } | null>(null);
+  const lastSubmittedAtRef = useRef<number>(0);
 
   const showMsg = (text: string, type: "error" | "success") => {
     setFeedback({ text, type });
     setTimeout(() => setFeedback(null), 5000);
   };
 
+  const sanitizeHeaderLine = (raw: string, maxLen: number) =>
+    raw.replace(/[\r\n]+/g, " ").trim().slice(0, maxLen);
+
   const validate = () => {
-    const cleanName = name.trim();
-    const cleanEmail = email.trim();
-    const cleanSubject = subject.trim() || "-";
-    const cleanMsg = message.trim();
+    // Silent anti-bot honeypot trap
+    if (honeypot.trim().length > 0) {
+      resetForm();
+      return null;
+    }
+
+    // Rate-limit cooldown (anti-spam / double-fire)
+    const elapsed = Date.now() - lastSubmittedAtRef.current;
+    if (lastSubmittedAtRef.current > 0 && elapsed < COOLDOWN_MS) {
+      const waitSec = Math.ceil((COOLDOWN_MS - elapsed) / 1000);
+      showMsg(
+        lang === "en"
+          ? `Please wait ${waitSec}s before sending another message.`
+          : `Mohon tunggu ${waitSec} detik sebelum mengirim pesan berikutnya.`,
+        "error"
+      );
+      return null;
+    }
+
+    const cleanName = sanitizeHeaderLine(name, 100);
+    const cleanEmail = sanitizeHeaderLine(email, 150);
+    const cleanSubject = sanitizeHeaderLine(subject, 150) || "-";
+    const cleanMsg = message.trim().slice(0, 3000);
 
     if (!cleanName || !cleanEmail || !cleanMsg) {
       showMsg(
@@ -45,11 +71,13 @@ export default function ContactClient() {
     setEmail("");
     setSubject("");
     setMessage("");
+    setHoneypot("");
   };
 
   const handleSendWhatsApp = () => {
     const data = validate();
     if (!data) return;
+    lastSubmittedAtRef.current = Date.now();
     const text = `Halo Yazid, saya ${data.name}.\nEmail saya: ${data.email}\nTopik: ${data.subject}\n\nPesan:\n${data.msg}`;
     window.open(`${PROFILE.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
     showMsg(
@@ -60,21 +88,24 @@ export default function ContactClient() {
   };
 
   const handleSendEmail = async () => {
+    if (sendingEmail) return;
     const data = validate();
     if (!data) return;
     setSendingEmail(true);
     try {
       const res = await fetch("https://formspree.io/f/mrpzznvj", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
           name: data.name,
           email: data.email,
           subject: data.subject,
           message: data.msg,
+          _gotcha: honeypot,
         }),
       });
       if (res.ok) {
+        lastSubmittedAtRef.current = Date.now();
         showMsg(
           `✅ ${lang === "en" ? "Message sent successfully. I will reply shortly!" : "Pesan berhasil dikirim. Saya akan segera membalasnya!"}`,
           "success"
@@ -84,10 +115,11 @@ export default function ContactClient() {
         throw new Error("Formspree fallback");
       }
     } catch {
+      lastSubmittedAtRef.current = Date.now();
       const body = `Nama: ${data.name}\nEmail: ${data.email}\n\nPesan:\n${data.msg}`;
       const subj = `Pesan dari ${data.name}${data.subject !== "-" ? ` — ${data.subject}` : ""}`;
       const mailtoLink = `mailto:${PROFILE.email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
-      window.open(mailtoLink, "_blank");
+      window.location.href = mailtoLink;
       showMsg(
         `✅ ${lang === "en" ? "Opening your email client (Fallback)." : "Membuka klien email Anda (Fallback)."}`,
         "success"
@@ -102,7 +134,7 @@ export default function ContactClient() {
   const mapSrc = `https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d104754.94515539042!2d110.27355806742433!3d-7.788043147165953!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7a59d8b717500d%3A0xd1d3c0f0864f823!2sDipo%20Kost!5e1!3m2!1s${mapLocale}!2s${mapLocale}!4v1776742848948!5m2!1s${mapLocale}!2s${mapLocale}`;
 
   return (
-    <main>
+    <main id="main-content">
       {/* ========== PAGE HERO ========== */}
       <section style={{ padding: "calc(6rem + 68px) 0 4rem", background: "var(--bg)", position: "relative", overflow: "hidden", borderBottom: "1px solid rgba(255,255,255,0.03)" }}>
         <div className="glow-blob" style={{ width: "600px", height: "600px", background: "radial-gradient(circle, rgba(var(--accent-rgb),0.07) 0%, transparent 60%)", top: "-200px", right: "-200px", animation: "floatStat 12s ease-in-out infinite" }} />
@@ -198,6 +230,30 @@ export default function ContactClient() {
                 </p>
 
                 <form id="contact-form" onSubmit={(e) => e.preventDefault()} noValidate style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+                  {/* Anti-bot Honeypot (hidden from humans & assistive tech) */}
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      position: "absolute",
+                      left: "-9999px",
+                      width: "1px",
+                      height: "1px",
+                      overflow: "hidden",
+                      opacity: 0,
+                      pointerEvents: "none",
+                    }}
+                  >
+                    <label htmlFor="f-website">Website</label>
+                    <input
+                      type="text"
+                      id="f-website"
+                      name="_gotcha"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={honeypot}
+                      onChange={(e) => setHoneypot(e.target.value)}
+                    />
+                  </div>
                   <div className="form-row-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.5rem" }}>
                     <div className="modern-input-group">
                       <input

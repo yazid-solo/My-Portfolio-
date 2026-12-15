@@ -4,6 +4,9 @@ import ProjectsClient from "@/components/projects/ProjectsClient";
 export const metadata: Metadata = {
   title: "Projects",
   description: "Proyek-proyek Muchamad Yazid Ardani di bidang web development, UI design, dan mini apps.",
+  alternates: {
+    canonical: "/projects",
+  },
   openGraph: {
     title: "Projects · Muchamad Yazid Ardani",
     description:

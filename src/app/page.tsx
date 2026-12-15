@@ -5,7 +5,7 @@ import { ToolsMarqueeSection, AboutTeaserSection } from "@/components/home/Tools
 
 export default function HomePage() {
   return (
-    <main>
+    <main id="main-content">
       <HeroSection />
       <HighlightsSection />
       <FeaturedProjectsCarousel />

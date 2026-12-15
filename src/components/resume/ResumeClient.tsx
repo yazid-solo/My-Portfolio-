@@ -138,7 +138,7 @@ export default function ResumeClient() {
   const visibleCerts = certsExpanded ? PROFILE.certificates : PROFILE.certificates.slice(0, 6);
 
   return (
-    <main>
+    <main id="main-content">
       {/* ========== PAGE HERO ========== */}
       <section style={{ padding: "calc(5rem + 68px) 0 3rem", background: "var(--bg2)", position: "relative", overflow: "hidden" }}>
         <div className="glow-blob" style={{ width: "450px", height: "450px", background: "rgba(var(--accent-rgb),0.07)", bottom: "-100px", right: "-100px" }} />

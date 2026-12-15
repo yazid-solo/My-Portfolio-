@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: "About",
   description:
     "Tentang Muchamad Yazid Ardani: latar belakang, pendidikan, organisasi, dan nilai-nilai yang saya pegang.",
+  alternates: {
+    canonical: "/about",
+  },
   openGraph: {
     title: "Tentang Yazid · Muchamad Yazid Ardani",
     description:

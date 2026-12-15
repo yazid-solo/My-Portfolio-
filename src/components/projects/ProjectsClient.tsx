@@ -57,7 +57,7 @@ export default function ProjectsClient() {
 
   return (
     <>
-      <main>
+      <main id="main-content">
         {/* ========== PAGE HERO ========== */}
         <section style={{ padding: "calc(5rem + 68px) 0 3rem", background: "var(--bg2)", position: "relative", overflow: "hidden" }}>
           <div className="glow-blob" style={{ width: "500px", height: "500px", background: "rgba(var(--accent-rgb),0.07)", top: "-150px", left: "-100px" }} />
@@ -233,6 +233,7 @@ export default function ProjectsClient() {
       {/* ========== PROJECT MODAL ========== */}
       <div
         id="project-modal"
+        data-lenis-prevent
         className={selectedProject ? "open" : ""}
         role="dialog"
         aria-modal="true"

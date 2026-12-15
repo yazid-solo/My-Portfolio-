@@ -1,0 +1,180 @@
+#!/usr/bin/env node
+/**
+ * scripts/lint-audit.mjs
+ * Deterministic, zero-dependency architectural, security, asset, & a11y lint gate.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "..");
+const SRC = path.join(ROOT, "src");
+const PUBLIC = path.join(ROOT, "public");
+const require = createRequire(import.meta.url);
+
+const errors = [];
+
+function walk(dir, list = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) walk(full, list);
+    else list.push(full);
+  }
+  return list;
+}
+
+// 1. Strict TypeScript check including unused locals & parameters (ignoring auto-generated .next/ types)
+const tscBin = path.join(ROOT, "node_modules", "typescript", "bin", "tsc");
+const tscRes = spawnSync(
+  process.execPath,
+  [tscBin, "--noEmit", "--pretty", "false", "--noUnusedLocals", "--noUnusedParameters"],
+  { cwd: ROOT, encoding: "utf8" }
+);
+if (tscRes.status !== 0) {
+  const rawOut = `${tscRes.stdout || ""}\n${tscRes.stderr || ""}`;
+  const projectLines = rawOut
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0 && !l.startsWith(".next/") && !l.startsWith(".next\\"));
+  if (projectLines.length > 0) {
+    errors.push(`TypeScript strict/unused check failed:\n${projectLines.join("\n")}`);
+  }
+}
+
+// 2. Verify Next.js 16 AGENTS.md managed markers remain intact
+try {
+  const genAgents = require(path.join(
+    ROOT,
+    "node_modules",
+    "next",
+    "dist",
+    "server",
+    "lib",
+    "generate-agent-files.js"
+  ));
+  if (!genAgents.hasCurrentAgentRules(ROOT)) {
+    errors.push("AGENTS.md is missing or has modified the managed <!-- BEGIN:nextjs-agent-rules --> block.");
+  }
+  if (!genAgents.hasCurrentAgentUpgrade(ROOT)) {
+    errors.push("AGENTS.md is missing or has modified the managed <!-- BEGIN:nextjs-agent-upgrade --> block.");
+  }
+} catch (err) {
+  errors.push(`Could not verify AGENTS.md Next.js blocks: ${err.message}`);
+}
+
+const srcFiles = walk(SRC).filter((f) => /\.(ts|tsx|css)$/.test(f));
+const tsFiles = srcFiles.filter((f) => /\.(ts|tsx)$/.test(f));
+
+// 3. No console.log / eval / new Function in src/
+for (const file of tsFiles) {
+  const rel = path.relative(ROOT, file).replace(/\\/g, "/");
+  const lines = fs.readFileSync(file, "utf8").split(/\r?\n/);
+  lines.forEach((line, idx) => {
+    const trimmed = line.trim();
+    if (trimmed.startsWith("//") || trimmed.startsWith("*")) return;
+    if (/\bconsole\.log\s*\(/.test(line)) {
+      errors.push(`${rel}:${idx + 1}: Forbidden console.log found`);
+    }
+    if (/\beval\s*\(/.test(line) || /\bnew\s+Function\s*\(/.test(line)) {
+      errors.push(`${rel}:${idx + 1}: Forbidden eval/new Function found`);
+    }
+  });
+}
+
+// 4. External links with target="_blank" must include rel="noopener noreferrer"
+for (const file of tsFiles) {
+  if (!file.endsWith(".tsx")) continue;
+  const rel = path.relative(ROOT, file).replace(/\\/g, "/");
+  const lines = fs.readFileSync(file, "utf8").split(/\r?\n/);
+  lines.forEach((line, idx) => {
+    if (line.includes('target="_blank"')) {
+      const windowChunk = lines
+        .slice(Math.max(0, idx - 3), Math.min(lines.length, idx + 6))
+        .join(" ");
+      if (!windowChunk.includes("noopener") || !windowChunk.includes("noreferrer")) {
+        errors.push(`${rel}:${idx + 1}: target="_blank" missing rel="noopener noreferrer"`);
+      }
+    }
+  });
+}
+
+// 5. Case-sensitive verification for every /assets/... reference in src/
+function verifyExactCaseAsset(assetUrl) {
+  const clean = decodeURIComponent(assetUrl.split("?")[0].split("#")[0]).replace(/^\/+/, "");
+  const parts = clean.split("/");
+  let curr = PUBLIC;
+  for (const part of parts) {
+    if (!fs.existsSync(curr)) return `Directory missing: ${curr}`;
+    const entries = fs.readdirSync(curr);
+    if (!entries.includes(part)) {
+      const ci = entries.find((e) => e.toLowerCase() === part.toLowerCase());
+      return ci
+        ? `Case mismatch: expected "${part}", actual "${ci}"`
+        : `Missing file/folder: "${part}"`;
+    }
+    curr = path.join(curr, part);
+  }
+  const st = fs.statSync(curr);
+  if (!st.isFile() || st.size === 0) return `Empty or non-file asset: ${curr}`;
+  return null;
+}
+
+const assetRx = /["'`](\/assets\/[^"'`$]+?)["'`]/g;
+let assetCount = 0;
+for (const file of srcFiles) {
+  const rel = path.relative(ROOT, file).replace(/\\/g, "/");
+  const content = fs.readFileSync(file, "utf8");
+  let m;
+  while ((m = assetRx.exec(content)) !== null) {
+    assetCount++;
+    const err = verifyExactCaseAsset(m[1]);
+    if (err) errors.push(`${rel} -> ${m[1]}: ${err}`);
+  }
+}
+
+// 6. Semantic landmarks (<main id="main-content"> & <h1>) across all public route components
+const routeEntryTargets = [
+  { route: "/", files: ["src/app/page.tsx", "src/components/home/HeroSection.tsx"] },
+  { route: "/about", files: ["src/components/about/AboutClient.tsx"] },
+  { route: "/projects", files: ["src/components/projects/ProjectsClient.tsx"] },
+  { route: "/resume", files: ["src/components/resume/ResumeClient.tsx"] },
+  { route: "/contact", files: ["src/components/contact/ContactClient.tsx"] },
+  { route: "/_not-found", files: ["src/app/not-found.tsx"] },
+];
+
+for (const rt of routeEntryTargets) {
+  const combined = rt.files.map((f) => fs.readFileSync(path.join(ROOT, f), "utf8")).join("\n");
+  if (!/<main[^>]*id=["']main-content["']/.test(combined)) {
+    errors.push(`Route ${rt.route}: missing <main id="main-content"> landmark`);
+  }
+  const h1Matches = combined.match(/<h1[\s>]/g) || [];
+  if (h1Matches.length !== 1) {
+    errors.push(`Route ${rt.route}: expected exactly 1 <h1>, found ${h1Matches.length}`);
+  }
+}
+
+// 7. Ensure no .env* file exists unignored in root
+for (const entry of fs.readdirSync(ROOT)) {
+  if (entry === ".env" || (entry.startsWith(".env.") && entry !== ".env.example")) {
+    const gitChk = spawnSync("git", ["ls-files", "--error-unmatch", entry], {
+      cwd: ROOT,
+      encoding: "utf8",
+    });
+    if (gitChk.status === 0) {
+      errors.push(`Tracked secret environment file detected in Git: ${entry}`);
+    }
+  }
+}
+
+if (errors.length > 0) {
+  console.error(`\n[LINT AUDIT FAILED] ${errors.length} issue(s) detected:`);
+  for (const e of errors) console.error(`  ✗ ${e}`);
+  process.exit(1);
+}
+
+console.log(
+  `✓ Lint audit passed: TypeScript strict+unused clean, AGENTS.md valid, ${assetCount} asset refs verified (case-sensitive), external links safe, and all 6 route landmarks/<h1> verified.`
+);

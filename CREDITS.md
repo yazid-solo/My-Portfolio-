@@ -1,77 +1,64 @@
-# CREDITS — Portofolio Muchamad Yazid Ardani v5
+# CREDITS & ATRIBUSI LISENSI — Portofolio Muchamad Yazid Ardani (v2.0 Next.js)
 
-Daftar semua aset eksternal yang digunakan beserta sumber dan lisensinya.
-
----
-
-## 🖼️ Gambar (Unsplash)
-
-Semua gambar dari Unsplash dilisensikan di bawah **Unsplash License** (gratis untuk penggunaan komersial & personal, tidak perlu atribusi):
-- https://unsplash.com/license
-
-| Digunakan untuk | URL Gambar |
-|---|---|
-| Project Card 1 (Portofolio) | https://images.unsplash.com/photo-1517694712202-14dd9538aa97 |
-| Project Card 2 (Warmindo UI) | https://images.unsplash.com/photo-1555396273-367ea4eb4db5 |
-| Project Card 3 (Landing Page) | https://images.unsplash.com/photo-1467232004584-a241de8bcf5d |
-| Project Card 4 (Kalkulator) | https://images.unsplash.com/photo-1587145820266-a5951ee6f620 |
-| Project Card 5 (Mobile UI) | https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c |
-| Project Card 6 (Python Data) | https://images.unsplash.com/photo-1551288049-bebda4e38f71 |
-| Avatar placeholder | https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d |
+Dokumen ini mencatat secara transparan seluruh kerangka kerja, font, pustaka ikon, media ilustrasi latar, dan layanan pihak ketiga yang benar-benar digunakan dalam proyek ini beserta lisensinya.
 
 ---
 
-## 🎨 Ikon & Logo
+## 1. Aset Orisinal Pemilik
 
-### Simple Icons CDN
-- **URL:** https://cdn.simpleicons.org/
-- **Lisensi:** CC0 1.0 Universal (Public Domain) — https://simpleicons.org/
-
-Ikon yang digunakan: HTML5, CSS3, JavaScript, Python, Figma, Git, GitHub, Vercel, Postman, MySQL, PostgreSQL, Canva.
-
-### Heroicons (SVG inline)
-- **Sumber:** https://heroicons.com/
-- **Lisensi:** MIT License — https://github.com/tailwindlabs/heroicons/blob/master/LICENSE
+Seluruh aset utama portofolio merupakan dokumentasi asli milik **Muchamad Yazid Ardani**:
+- Foto profil resmi (`public/assets/Foto_Profil/`)
+- Tangkapan layar proyek aplikasi web, desain UI/UX, dan karya grafis (`public/assets/Foto_Project/`)
+- Dokumen CV resmi (`public/assets/CV/`)
+- Gambar preview dan 27 dokumen PDF sertifikat pelatihan, kompetisi, serta kepengurusan organisasi (`public/assets/Foto-Sertifikat/` & `public/assets/Sertifikat/`)
+- Foto dan logo institusi pendidikan/organisasi terkait (`public/assets/Foto_Instansi/` & `public/assets/Foto_Logo/`)
 
 ---
 
-## 🔤 Font
+## 2. Kerangka Kerja & Pustaka Perangkat Lunak
 
-### Google Fonts
-- **URL:** https://fonts.google.com/
-- **Lisensi:** SIL Open Font License (OFL) — bebas digunakan untuk proyek apapun
-
-Font yang digunakan:
-- **Sora** — https://fonts.google.com/specimen/Sora (OFL)
-- **DM Sans** — https://fonts.google.com/specimen/DM+Sans (OFL)
-- **JetBrains Mono** — https://fonts.google.com/specimen/JetBrains+Mono (OFL)
-
----
-
-## 📦 Library JavaScript
-
-| Library | Versi | Lisensi | URL |
+| Pustaka | Versi | Lisensi | Kegunaan Utama |
 |---|---|---|---|
-| Tailwind CSS | CDN (latest) | MIT | https://tailwindcss.com |
-| Three.js | r128 | MIT | https://threejs.org |
+| [Next.js](https://nextjs.org/) | `^16.0.0` | MIT License | App Router, Static Prerendering, Image & Font Optimization, Metadata/Sitemap |
+| [React](https://react.dev/) & `react-dom` | `^19.0.0` | MIT License | Arsitektur komponen antarmuka pengguna |
+| [TypeScript](https://www.typescriptlang.org/) | `^5.7.0` | Apache-2.0 | Validasi tipe statis ketat (*strict mode*) |
+| [Tailwind CSS](https://tailwindcss.com/) & `@tailwindcss/postcss` | `^4.0.0` | MIT License | Sistem *theme* & *utility classes* terkompilasi via PostCSS |
+| [PostCSS](https://postcss.org/) | `^8.4.49` | MIT License | Pemrosesan stylesheet produksi |
 
 ---
 
-## 🗺️ Peta
+## 3. Tipografi (Self-Hosted Variable WOFF2)
 
-### Google Maps Embed
-- Digunakan untuk tampilan lokasi di halaman Contact.
-- Sesuai dengan Google Maps Platform Terms of Service.
-- URL: https://developers.google.com/maps/terms-20180207
+Seluruh font di-*host* secara lokal di `src/fonts/` melalui `next/font/local` dan berlisensi **SIL Open Font License 1.1 (OFL)** — bebas untuk penggunaan personal maupun komersial:
 
----
-
-## 📝 Catatan
-
-- Semua aset yang digunakan adalah gratis dan bebas lisensi untuk penggunaan personal/komersial.
-- Foto profil menggunakan placeholder dari Unsplash — ganti dengan foto asli untuk produksi.
-- Tidak ada aset berbayar atau berlisensi ketat yang digunakan.
+- **Sora** — https://fonts.google.com/specimen/Sora (SIL OFL 1.1)
+- **DM Sans** — https://fonts.google.com/specimen/DM+Sans (SIL OFL 1.1)
+- **JetBrains Mono** — https://fonts.google.com/specimen/JetBrains+Mono (SIL OFL 1.1)
 
 ---
 
-*Terakhir diperbarui: 2025*
+## 4. Ikon Teknologi & Antarmuka
+
+- **Devicon (via jsDelivr CDN):** https://devicon.dev/ — Lisensi **MIT** (ikon bahasa pemrograman, framework, dan database).
+- **Simple Icons:** https://simpleicons.org/ — Lisensi **CC0 1.0 Universal** / pedoman merek masing-masing teknologi.
+- **VectorLogoZone & Wikimedia Commons:** Logo resmi produk perangkat lunak sesuai ketentuan atribusi masing-masing pemegang merek.
+- **SVG Ikon Antarmuka Inline (Feather / Heroicons style):** Lisensi **MIT** — https://heroicons.com/.
+- **Animated Fluent Emojis (Microsoft):** Lisensi **MIT** — digunakan untuk aksen ikon *waving hand* pada bagian perkenalan halaman Tentang.
+
+---
+
+## 5. Ilustrasi Tekstur Latar (Unsplash)
+
+Beberapa kartu kategori *skill* dan latar atmosferik seksi menggunakan foto tekstur teknologi/abstrak dari **Unsplash** (`images.unsplash.com`) di bawah [**Unsplash License**](https://unsplash.com/license) (bebas digunakan untuk proyek personal maupun komersial). Tidak ada foto Unsplash yang digunakan untuk memalsukan hasil proyek atau foto profil.
+
+---
+
+## 6. Layanan Eksternal Terintegrasi
+
+- **Formspree (`formspree.io`):** Pengiriman pesan formulir kontak via HTTPS POST (dengan fallback otomatis ke klien `mailto:` pengguna).
+- **Google Maps Embed (`google.com/maps/embed`):** Penampil peta lokasi domisili di Sleman, DI Yogyakarta sesuai [Google Maps Platform Terms of Service](https://cloud.google.com/maps-platform/terms).
+- **Figma & Canva Embed:** Penampil prototipe interaktif asli pada modal detail proyek kategori UI/UX & Desain.
+
+---
+
+*Diperbarui untuk arsitektur Next.js v2.0*

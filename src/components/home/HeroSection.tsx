@@ -269,7 +269,7 @@ export default function HeroSection() {
             </div>
 
             {/* Name with Typewriter */}
-            <div style={{ marginBottom: "1.25rem" }}>
+            <h1 aria-label="Muchamad Yazid Ardani" style={{ margin: "0 0 1.25rem 0" }}>
               <div style={{ overflow: "hidden" }}>
                 <div
                   id="hero-name-line1"
@@ -316,7 +316,7 @@ export default function HeroSection() {
                   )}
                 </div>
               </div>
-            </div>
+            </h1>
 
             {/* Animated Role Under Name */}
             <div
