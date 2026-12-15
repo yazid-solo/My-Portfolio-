@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { usePortfolio } from "@/context/PortfolioContext";
-import { useLenisInstance } from "@/components/SmoothScrollProvider";
+import { useModalA11y } from "@/hooks/useModalA11y";
 import type { AccentColor } from "@/types/portfolio";
 
 const NAV_LINKS = [
@@ -24,7 +24,6 @@ const ACCENT_OPTIONS: { id: AccentColor; label: string; color: string }[] = [
 export default function Navbar() {
   const pathname = usePathname();
   const { lang, toggleLang, setAccent, d } = usePortfolio();
-  const lenisRef = useLenisInstance();
   const [scrolled, setScrolled] = useState(false);
   const [accentOpen, setAccentOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -76,51 +75,25 @@ export default function Navbar() {
     };
   }, [pathname]);
 
-  // Close accent dropdown or mobile menu via Escape key & trap Tab focus inside open mobile drawer
+  // Unified mobile drawer Escape, focus trap, scroll lock, and focus restoration
+  useModalA11y({
+    isOpen: mobileOpen,
+    onClose: () => setMobileOpen(false),
+    containerRef: mobileMenuRef,
+    initialFocusSelector: "a[href]",
+    extraFocusables: [hamburgerRef],
+    restoreFocusRef: hamburgerRef,
+  });
+
+  // Close accent dropdown via Escape key
   useEffect(() => {
-    if (!mobileOpen && !accentOpen) return;
+    if (!accentOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        const wasMobile = mobileOpen;
-        setMobileOpen(false);
-        setAccentOpen(false);
-        if (wasMobile) hamburgerRef.current?.focus();
-        return;
-      }
-      if (mobileOpen && e.key === "Tab" && mobileMenuRef.current) {
-        const focusables = [
-          ...(hamburgerRef.current ? [hamburgerRef.current] : []),
-          ...Array.from(mobileMenuRef.current.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")),
-        ];
-        if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
+      if (e.key === "Escape") setAccentOpen(false);
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [mobileOpen, accentOpen]);
-
-  // Lock body & Lenis scroll while mobile drawer is open, and move initial focus into menu
-  useEffect(() => {
-    if (!mobileOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    lenisRef?.current?.stop();
-    const firstLink = mobileMenuRef.current?.querySelector<HTMLElement>("a[href]");
-    firstLink?.focus();
-    return () => {
-      document.body.style.overflow = prev;
-      lenisRef?.current?.start();
-    };
-  }, [mobileOpen, lenisRef]);
+  }, [accentOpen]);
 
   // Close accent dropdown on outside click
   useEffect(() => {

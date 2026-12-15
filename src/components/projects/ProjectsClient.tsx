@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
-import { useLenisInstance } from "@/components/SmoothScrollProvider";
+import { useModalA11y } from "@/hooks/useModalA11y";
+import { GitHubIcon } from "@/components/Icons";
 import type { ProjectItem } from "@/types/portfolio";
 
 const ALLOWED_EMBED_HOSTS = new Set(["embed.figma.com", "www.canva.com"]);
@@ -28,13 +29,11 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 export default function ProjectsClient() {
   const { d, t } = usePortfolio();
-  const lenisRef = useLenisInstance();
   const [filter, setFilter] = useState<string>("all");
   const [search, setSearch] = useState<string>("");
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const modalBoxRef = useRef<HTMLDivElement>(null);
-  const prevFocusRef = useRef<HTMLElement | null>(null);
 
   const trimmedQuery = search.trim();
 
@@ -82,50 +81,13 @@ export default function ProjectsClient() {
     );
   }, [filter, search]);
 
-  // Lock body & Lenis scroll, trap Tab focus, & handle Escape when project modal is open
-  useEffect(() => {
-    if (!selectedProject) {
-      document.body.style.overflow = "";
-      return;
-    }
-    prevFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    document.body.style.overflow = "hidden";
-    lenisRef?.current?.stop();
-
-    const closeBtn = modalBoxRef.current?.querySelector<HTMLElement>(".modal-close-btn");
-    closeBtn?.focus();
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setSelectedProject(null);
-        return;
-      }
-      if (e.key === "Tab" && modalBoxRef.current) {
-        const focusables = Array.from(
-          modalBoxRef.current.querySelectorAll<HTMLElement>(
-            'a[href], button:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])'
-          )
-        );
-        if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = "";
-      lenisRef?.current?.start();
-      document.removeEventListener("keydown", onKeyDown);
-      prevFocusRef.current?.focus();
-    };
-  }, [selectedProject, lenisRef]);
+  // Unified modal Escape, focus trap, scroll lock, and focus restoration
+  useModalA11y({
+    isOpen: Boolean(selectedProject),
+    onClose: () => setSelectedProject(null),
+    containerRef: modalBoxRef,
+    initialFocusSelector: ".modal-close-btn",
+  });
 
   const pills = [
     { id: "all", key: "prj_filter_all", fallback: "Semua" },
@@ -204,19 +166,7 @@ export default function ProjectsClient() {
         {/* ========== PROJECTS GRID ========== */}
         <section className="section-pad">
           <div className="container">
-            <h2
-              style={{
-                position: "absolute",
-                width: "1px",
-                height: "1px",
-                padding: 0,
-                margin: "-1px",
-                overflow: "hidden",
-                clip: "rect(0, 0, 0, 0)",
-                whiteSpace: "nowrap",
-                border: 0,
-              }}
-            >
+            <h2 className="sr-only">
               {t({ id: "Daftar Proyek", en: "Project Catalog" })}
             </h2>
             {trimmedQuery && (
@@ -382,9 +332,7 @@ export default function ProjectsClient() {
                 </p>
 
                 <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" className="cs-btn-github">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
-                  </svg>
+                  <GitHubIcon size={20} />
                   <span>{d("prj_view_github", "Lihat GitHub Repository")}</span>
                 </a>
               </div>
@@ -506,13 +454,13 @@ export default function ProjectsClient() {
 
                     {hasGithub ? (
                       <a href={p.github} target="_blank" rel="noopener noreferrer" className="btn-ghost" style={{ flex: 1, justifyContent: "center" }}>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                          {isGitLab ? (
+                        {isGitLab ? (
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                             <path d="M23.955 13.587l-1.342-4.135-2.664-8.189c-.135-.423-.73-.423-.867 0L16.418 9.45H7.582L4.918 1.263c-.137-.423-.73-.423-.867 0L1.387 9.452.045 13.587c-.121.38.016.795.344 1.033l11.611 8.442 11.611-8.442c.328-.238.465-.653.344-1.033z" />
-                          ) : (
-                            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
-                          )}
-                        </svg>
+                          </svg>
+                        ) : (
+                          <GitHubIcon size={14} />
+                        )}
                         {isGitLab ? t({ id: "Lihat GitLab", en: "View GitLab" }) : t({ id: "Lihat GitHub", en: "View GitHub" })}
                       </a>
                     ) : !(p.category === "ui" || p.embed) ? (

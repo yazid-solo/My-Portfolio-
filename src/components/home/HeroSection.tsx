@@ -419,21 +419,7 @@ export default function HeroSection() {
 
             {/* Name with Typewriter from Character 0 (Zero Flash, Zero CLS, Full SEO/A11y Text) */}
             <h1 aria-label="Muchamad Yazid Ardani" style={{ margin: "0 0 1.25rem 0" }}>
-              <span
-                style={{
-                  position: "absolute",
-                  width: "1px",
-                  height: "1px",
-                  padding: 0,
-                  margin: "-1px",
-                  overflow: "hidden",
-                  clip: "rect(0, 0, 0, 0)",
-                  whiteSpace: "nowrap",
-                  border: 0,
-                }}
-              >
-                Muchamad Yazid Ardani
-              </span>
+              <span className="sr-only">Muchamad Yazid Ardani</span>
               <span aria-hidden="true" style={{ display: "block", overflow: "hidden" }}>
                 <span
                   className="hero-name"

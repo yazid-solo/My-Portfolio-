@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { PROFILE } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
+import { MailIcon, MapPinIcon } from "@/components/Icons";
 
 const CORE_VALUES = [
   {
@@ -260,7 +261,7 @@ export default function AboutClient() {
 
                 <div style={{ display: "flex", flexDirection: "column", gap: "0.7rem" }}>
                   <div style={{ display: "flex", gap: "0.85rem", alignItems: "center", fontSize: "0.85rem", color: "var(--text-muted)", background: "rgba(255,255,255,0.03)", padding: "0.75rem 1rem", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.06)" }}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" style={{ flexShrink: 0 }}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" /><circle cx="12" cy="10" r="3" /></svg>
+                    <MapPinIcon size={18} style={{ color: "var(--accent)", flexShrink: 0 }} />
                     <span style={{ fontWeight: 500 }}>{PROFILE.location}</span>
                   </div>
                   <div style={{ display: "flex", gap: "0.85rem", alignItems: "center", fontSize: "0.85rem", color: "var(--text-muted)", background: "rgba(255,255,255,0.03)", padding: "0.75rem 1rem", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.06)" }}>
@@ -268,7 +269,7 @@ export default function AboutClient() {
                     <span style={{ fontWeight: 500 }}>{PROFILE.phone}</span>
                   </div>
                   <div style={{ display: "flex", gap: "0.85rem", alignItems: "center", fontSize: "0.85rem", color: "var(--text-muted)", background: "rgba(255,255,255,0.03)", padding: "0.75rem 1rem", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.06)" }}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" style={{ flexShrink: 0 }}><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" /><polyline points="22,6 12,13 2,6" /></svg>
+                    <MailIcon size={18} style={{ color: "var(--accent)", flexShrink: 0 }} />
                     <span style={{ fontWeight: 500 }}>{PROFILE.email}</span>
                   </div>
                 </div>
@@ -532,7 +533,7 @@ export default function AboutClient() {
                             )}
                             {edu.mapUrl && (
                               <a href={edu.mapUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "0.85rem", color: "var(--accent)", border: "1px solid rgba(var(--accent-rgb),0.5)", background: "rgba(var(--accent-rgb),0.1)", padding: "10px 20px", borderRadius: "99px", textDecoration: "none", fontWeight: 800 }}>
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" /><circle cx="12" cy="10" r="3" /></svg>
+                                <MapPinIcon size={18} strokeWidth={2.5} />
                                 {d("lbl_view_location", "Lihat Lokasi")}
                               </a>
                             )}

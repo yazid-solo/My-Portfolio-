@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { PROFILE } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
+import { GitHubIcon, MailIcon, MapPinIcon } from "@/components/Icons";
 
 const COOLDOWN_MS = 30_000;
 const COOLDOWN_STORAGE_KEY = "pf-contact-last-sent";
@@ -243,8 +244,8 @@ export default function ContactClient() {
 
               <div className="reveal reveal-delay-1" style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
                 <a href={`mailto:${PROFILE.email}`} className="glass-card contact-item" style={{ padding: "1.25rem 1.5rem", display: "flex", alignItems: "center", gap: "1rem", textDecoration: "none", color: "inherit", border: "1px solid rgba(255,255,255,0.06)" }}>
-                  <div style={{ width: "45px", height: "45px", borderRadius: "12px", background: "rgba(var(--accent-rgb),0.08)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" /><polyline points="22,6 12,13 2,6" /></svg>
+                  <div style={{ width: "45px", height: "45px", borderRadius: "12px", background: "rgba(var(--accent-rgb),0.08)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: "var(--accent)" }}>
+                    <MailIcon size={18} />
                   </div>
                   <div>
                     <div style={{ fontSize: "0.75rem", color: "var(--text-dim)", fontFamily: "var(--font-mono)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.15rem" }}>Email</div>
@@ -269,7 +270,7 @@ export default function ContactClient() {
                 </h2>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
                   <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" className="glass-card tilt-card social-3d" style={{ padding: "1rem", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "0.5rem", textDecoration: "none", color: "inherit", textAlign: "center" }}>
-                    <div style={{ color: "var(--text)" }}><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" /></svg></div>
+                    <div style={{ color: "var(--text)" }}><GitHubIcon size={24} /></div>
                     <div style={{ fontSize: "0.8rem", fontWeight: 500 }}>GitHub</div>
                   </a>
                   <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" className="glass-card tilt-card social-3d" style={{ padding: "1rem", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "0.5rem", textDecoration: "none", color: "inherit", textAlign: "center" }}>
@@ -411,10 +412,7 @@ export default function ContactClient() {
                       className="btn-ghost"
                       style={{ flex: 1, justifyContent: "center", padding: "1rem", fontSize: "0.9rem", fontWeight: 600, border: "1px solid rgba(255,255,255,0.1)", borderRadius: "10px", background: "rgba(255,255,255,0.03)" }}
                     >
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ marginRight: "8px" }}>
-                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-                        <polyline points="22,6 12,13 2,6" />
-                      </svg>
+                      <MailIcon size={18} style={{ marginRight: "8px" }} />
                       <span>
                         {sendingEmail
                           ? lang === "en"
@@ -436,7 +434,7 @@ export default function ContactClient() {
         <div className="container reveal">
           <div className="glass-card tilt-card" style={{ padding: "1.5rem", overflow: "hidden", border: "1px solid rgba(255,255,255,0.05)", position: "relative" }}>
             <div style={{ position: "absolute", top: "2.5rem", left: "2.5rem", background: "rgba(15,23,42,0.92)", padding: "1rem 1.5rem", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.12)", display: "flex", alignItems: "center", gap: "1rem", pointerEvents: "none", zIndex: 10 }}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" /><circle cx="12" cy="10" r="3" /></svg>
+              <MapPinIcon size={20} style={{ color: "var(--accent)", flexShrink: 0 }} />
               <div>
                 <div style={{ fontSize: "0.75rem", color: "var(--text-dim)", letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: "0.1rem" }}>
                   {d("con_card_loc", "Lokasi")}

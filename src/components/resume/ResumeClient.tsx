@@ -137,6 +137,7 @@ export default function ResumeClient() {
     document.addEventListener("visibilitychange", onVisibilityChange);
 
     const colors = ["var(--accent)", "#ffffff", "rgba(var(--accent-rgb),0.6)"];
+    const particleTimers = new Set<number>();
     const timer = window.setInterval(() => {
       if (!visible || !tabVisible || !cvParticlesRef.current) return;
       if (cvParticlesRef.current.childElementCount >= 10) return;
@@ -152,13 +153,20 @@ export default function ResumeClient() {
         animation-delay:${Math.random() * 2}s;
       `;
       cvParticlesRef.current.appendChild(p);
-      window.setTimeout(() => p.remove(), 4200);
+      const tid = window.setTimeout(() => {
+        p.remove();
+        particleTimers.delete(tid);
+      }, 4200);
+      particleTimers.add(tid);
     }, 550);
 
     return () => {
       io.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
       clearInterval(timer);
+      particleTimers.forEach((tid) => window.clearTimeout(tid));
+      particleTimers.clear();
+      container.replaceChildren();
     };
   }, []);
 

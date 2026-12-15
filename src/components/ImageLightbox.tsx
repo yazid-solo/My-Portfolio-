@@ -2,43 +2,23 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePortfolio } from "@/context/PortfolioContext";
-import { useLenisInstance } from "@/components/SmoothScrollProvider";
+import { useModalA11y } from "@/hooks/useModalA11y";
 
 export default function ImageLightbox() {
   const { lightboxSrc, closeImageModal } = usePortfolio();
-  const lenisRef = useLenisInstance();
-  const closeBtnRef = useRef<HTMLButtonElement>(null);
-  const prevFocusRef = useRef<HTMLElement | null>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
   const [fallbackRaw, setFallbackRaw] = useState(false);
 
   useEffect(() => {
     setFallbackRaw(false);
   }, [lightboxSrc]);
 
-  useEffect(() => {
-    if (!lightboxSrc) return;
-    prevFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    lenisRef?.current?.stop();
-    closeBtnRef.current?.focus();
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        closeImageModal();
-      } else if (e.key === "Tab") {
-        e.preventDefault();
-        closeBtnRef.current?.focus();
-      }
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = prevOverflow;
-      lenisRef?.current?.start();
-      prevFocusRef.current?.focus();
-    };
-  }, [lightboxSrc, closeImageModal, lenisRef]);
+  useModalA11y({
+    isOpen: Boolean(lightboxSrc),
+    onClose: closeImageModal,
+    containerRef: modalRef,
+    initialFocusSelector: "button",
+  });
 
   const optimizedSrc =
     lightboxSrc && !fallbackRaw && lightboxSrc.startsWith("/assets/")
@@ -47,6 +27,7 @@ export default function ImageLightbox() {
 
   return (
     <div
+      ref={modalRef}
       id="global-image-modal"
       data-lenis-prevent
       role={lightboxSrc ? "dialog" : undefined}
@@ -100,7 +81,6 @@ export default function ImageLightbox() {
             }}
           />
           <button
-            ref={closeBtnRef}
             type="button"
             onClick={closeImageModal}
             aria-label="Tutup preview"
