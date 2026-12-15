@@ -50,6 +50,11 @@ export default function FeaturedProjectsCarousel() {
     const items = Array.from(scroller.querySelectorAll<HTMLElement>(".gallery-item-3d"));
     const itemAngles = items.map((_, idx) => idx * stepAngle);
     const itemInteractive = items.map(() => true);
+    const itemVisible = items.map((_, idx) => {
+      const a = idx * stepAngle;
+      return Math.min(a, 360 - a) <= 95;
+    });
+    const itemLastOpacity = items.map(() => -1);
 
     const applyRadius = () => {
       radius = getRadius();
@@ -65,9 +70,11 @@ export default function FeaturedProjectsCarousel() {
     let dragStartX = 0;
     let dragStartRot = 0;
     let paused = false;
+    let isScrollingPage = false;
     let isVisible = true;
     let isTabVisible = !document.hidden;
     let resumeTimer = 0;
+    let scrollResumeTimer = 0;
     let rafId: number | null = null;
 
     const updateCards = () => {
@@ -76,9 +83,18 @@ export default function FeaturedProjectsCarousel() {
         const item = items[i];
         const rel = (itemAngles[i] + currentRotRef.current + 3600000) % 360;
         const norm = Math.abs(rel > 180 ? 360 - rel : rel);
-        const opacity = Math.max(0.1, 1 - norm / 150);
-        item.style.opacity = opacity.toFixed(3);
-        const canInteract = opacity >= 0.6;
+        // Hide rear-facing cards (> 95deg) so mirrored back text never bleeds through and GPU overdraw is halved
+        const isFront = norm <= 95;
+        if (itemVisible[i] !== isFront) {
+          itemVisible[i] = isFront;
+          item.style.visibility = isFront ? "visible" : "hidden";
+        }
+        const opacity = isFront ? Math.max(0.18, 1 - norm / 115) : 0;
+        if (Math.abs(itemLastOpacity[i] - opacity) >= 0.015) {
+          itemLastOpacity[i] = opacity;
+          item.style.opacity = opacity.toFixed(2);
+        }
+        const canInteract = isFront && opacity >= 0.55;
         if (itemInteractive[i] !== canInteract) {
           itemInteractive[i] = canInteract;
           item.style.pointerEvents = canInteract ? "auto" : "none";
@@ -87,12 +103,12 @@ export default function FeaturedProjectsCarousel() {
     };
 
     const tick = () => {
-      if (!isVisible || !isTabVisible) {
+      if (!isVisible || !isTabVisible || isScrollingPage) {
         rafId = null;
         return;
       }
       if (!paused && !dragging && !prefersReduced) {
-        targetRotRef.current -= 0.2;
+        targetRotRef.current -= 0.18;
       }
       const diff = targetRotRef.current - currentRotRef.current;
       if (prefersReduced && !dragging && Math.abs(diff) < 0.02) {
@@ -107,7 +123,7 @@ export default function FeaturedProjectsCarousel() {
     };
 
     const syncLoop = () => {
-      if (isVisible && isTabVisible) {
+      if (isVisible && isTabVisible && !isScrollingPage) {
         if (rafId === null) rafId = requestAnimationFrame(tick);
       } else if (rafId !== null) {
         cancelAnimationFrame(rafId);
@@ -115,12 +131,24 @@ export default function FeaturedProjectsCarousel() {
       }
     };
 
+    const onPageScroll = () => {
+      if (!isScrollingPage) {
+        isScrollingPage = true;
+        syncLoop();
+      }
+      window.clearTimeout(scrollResumeTimer);
+      scrollResumeTimer = window.setTimeout(() => {
+        isScrollingPage = false;
+        syncLoop();
+      }, 140);
+    };
+
     const onVisibilityChange = () => {
       isTabVisible = !document.hidden;
       syncLoop();
     };
 
-    // Pause 3D loop when scrolled out of viewport or when tab is hidden
+    // Pause 3D loop when scrolled out of viewport, while actively scrolling page, or when tab is hidden
     const io = new IntersectionObserver(
       (entries) => {
         isVisible = entries[0]?.isIntersecting ?? false;
@@ -130,6 +158,7 @@ export default function FeaturedProjectsCarousel() {
     );
     io.observe(el);
     document.addEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener("scroll", onPageScroll, { passive: true });
     updateCards();
     syncLoop();
 
@@ -210,7 +239,9 @@ export default function FeaturedProjectsCarousel() {
     return () => {
       io.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("scroll", onPageScroll);
       clearTimeout(resumeTimer);
+      clearTimeout(scrollResumeTimer);
       if (rafId !== null) cancelAnimationFrame(rafId);
       el.removeEventListener("mousedown", onMouseDown);
       document.removeEventListener("mousemove", onMouseMove);
@@ -304,11 +335,15 @@ export default function FeaturedProjectsCarousel() {
                   const num = String(i + 1).padStart(2, "0");
                   const isDone = (typeof p.status === "object" ? p.status.id : p.status) === "Selesai";
 
+                  const initAngle = i * anglePerItem;
+                  const initNorm = Math.min(initAngle, 360 - initAngle);
+                  const initFront = initNorm <= 95;
+
                   return (
                     <div
                       key={p.id}
                       className="gallery-item-3d"
-                      data-angle={i * anglePerItem}
+                      data-angle={initAngle}
                       style={{
                         position: "absolute",
                         top: 0,
@@ -316,6 +351,10 @@ export default function FeaturedProjectsCarousel() {
                         width: "100%",
                         height: "100%",
                         transformOrigin: "center center",
+                        backfaceVisibility: "hidden",
+                        WebkitBackfaceVisibility: "hidden",
+                        visibility: initFront ? "visible" : "hidden",
+                        opacity: initFront ? Math.max(0.18, 1 - initNorm / 115) : 0,
                       }}
                     >
                       <div
@@ -354,6 +393,7 @@ export default function FeaturedProjectsCarousel() {
                             src={p.image}
                             alt={t(p.title)}
                             fill
+                            quality={70}
                             sizes="320px"
                             style={{ objectFit: "cover" }}
                           />

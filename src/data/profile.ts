@@ -1128,7 +1128,7 @@ export const PROFILE: ProfileData = {
         "id": "Pelatihan dasar untuk calon web developer. Memperkenalkan cara kerja internet dan web, instalasi tools pengembangan (VS Code, browser DevTools, Node.js), serta konfigurasi lingkungan kerja yang profesional sebelum mulai coding.",
         "en": "Basic training for aspiring web developers. Introduces how the internet and web work, installation of development tools (VS Code, browser DevTools, Node.js), and professional work environment configuration before starting to code."
       },
-      "image": "/assets/Foto-Sertifikat/Sertifikat Pengenalan Web & Persiapan Lingkungan Kerja.png",
+      "image": "/assets/Foto-Sertifikat/Sertifikat Pengenalan Web dan Persiapan Lingkungan Kerja.png",
       "url": "/assets/Sertifikat/Pengenalan Web & Persiapan Lingkungan Kerja.pdf"
     },
     {
@@ -1150,7 +1150,7 @@ export const PROFILE: ProfileData = {
         "id": "Pelatihan dasar sistem version control menggunakan Git. Meliputi konsep repository, commit, branching, merge, serta konfigurasi awal Git dan koneksi ke GitHub sebagai platform kolaborasi kode.",
         "en": "Basic training on version control systems using Git. Covers repository concepts, commits, branching, merging, as well as initial Git configuration and connection to GitHub as a code collaboration platform."
       },
-      "image": "/assets/Foto-Sertifikat/Sertifikat Introduction to Version Control & Git Installation.png",
+      "image": "/assets/Foto-Sertifikat/Sertifikat Introduction to Version Control and Git Installation.png",
       "url": "/assets/Sertifikat/Sertifikat Introduction to Version Control & Git Installation.pdf"
     }
   ],
@@ -1328,7 +1328,7 @@ export const PROFILE: ProfileData = {
       "name": "IT Audit Fundamentals & Professional Standards",
       "issuer": "Codelamp Indonesia",
       "year": "2026",
-      "image": "/assets/Foto-Sertifikat/Sertifikat IT Audit Fundamentals & Professional Standards.png",
+      "image": "/assets/Foto-Sertifikat/Sertifikat IT Audit Fundamentals and Professional Standards.png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat IT Audit Fundamentals & Professional Standards.pdf"
     },
     {
@@ -1349,14 +1349,14 @@ export const PROFILE: ProfileData = {
       "name": "Introduction to Version Control & Git Installation",
       "issuer": "Codelamp Indonesia",
       "year": "2026",
-      "image": "/assets/Foto-Sertifikat/Sertifikat Introduction to Version Control & Git Installation.png",
+      "image": "/assets/Foto-Sertifikat/Sertifikat Introduction to Version Control and Git Installation.png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat Introduction to Version Control & Git Installation.pdf"
     },
     {
       "name": "Pengenalan Web & Persiapan Lingkungan Kerja",
       "issuer": "Codelamp Indonesia",
       "year": "2026",
-      "image": "/assets/Foto-Sertifikat/Sertifikat Pengenalan Web & Persiapan Lingkungan Kerja.png",
+      "image": "/assets/Foto-Sertifikat/Sertifikat Pengenalan Web dan Persiapan Lingkungan Kerja.png",
       "pdfUrl": "/assets/Sertifikat/Pengenalan Web & Persiapan Lingkungan Kerja.pdf"
     },
     {

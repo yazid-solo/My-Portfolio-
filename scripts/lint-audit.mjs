@@ -132,6 +132,9 @@ for (const file of srcFiles) {
     assetCount++;
     const err = verifyExactCaseAsset(m[1]);
     if (err) errors.push(`${rel} -> ${m[1]}: ${err}`);
+    if (/\.(png|jpe?g|webp|avif)$/i.test(m[1]) && /[&#%?]/.test(m[1])) {
+      errors.push(`${rel} -> ${m[1]}: Special URL character (&, #, %, ?) breaks Next.js Image optimizer`);
+    }
   }
 }
 

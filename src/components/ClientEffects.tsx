@@ -35,10 +35,10 @@ export default function ClientEffects() {
     };
     injectStars();
 
-    // ── 2. Calm, Natural Once-Per-Page-Visit Editorial Reveal Engine ──
-    // - Plays smoothly on initial page open, route switch, and filter/expand updates.
-    // - Never tears down or re-resets visible cards while scrolling up/down (zero lag/snap!).
-    // - Never double-tags cards inside an already-tagged reveal parent (zero nested transform conflict!).
+    // ── 2. Pre-Viewport Smooth Editorial Reveal Engine ──
+    // - Above-the-fold cards show immediately alongside template.tsx's silky page entrance (zero blank flash!).
+    // - Below-the-fold cards trigger 140px AHEAD of viewport entry so scrolling never shows blank dark voids!
+    // - Once revealed (once: true), cards stay 100% calm and solid during up/down scrolling.
     const autoTagRules: Array<{ sel: string; cls: string }> = [
       { sel: ".glass-card:not(#hero .glass-card)", cls: "sr4d" },
       { sel: ".project-card", cls: "sr4d" },
@@ -69,7 +69,6 @@ export default function ClientEffects() {
         });
       }
 
-      // Only tag standalone leaf blocks directly under section > .container (skip tall grids / parent wrappers)
       const maxAutoHeight = window.innerHeight * 0.85;
       document
         .querySelectorAll<HTMLElement>("section:not(#hero) > .container > *:not(.gallery-nav-wrapper)")
@@ -80,7 +79,7 @@ export default function ClientEffects() {
           el.classList.add("sr4d");
         });
 
-      // Gentle sibling stagger (1..4 max -> at most 0.15s)
+      // Minimal sibling stagger (1..4 max -> at most 0.08s so scrolling always feels snappy & natural)
       const seenParents = new Set<Element>();
       document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR).forEach((el) => {
         const parent = el.parentElement;
@@ -109,7 +108,7 @@ export default function ClientEffects() {
       enterObserver.unobserve(el);
     };
 
-    // Single lightweight once:true observer (zero exit churn, zero up-scroll jank)
+    // Pre-trigger 140px ahead of bottom edge so cards glide in BEFORE the user's eye reaches empty space
     const enterObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -118,10 +117,9 @@ export default function ClientEffects() {
           }
         }
       },
-      { threshold: 0.01, rootMargin: "0px 0px -16px 0px" }
+      { threshold: 0, rootMargin: "120px 0px 140px 0px" }
     );
 
-    // Lightweight failsafe sweep ONLY checking unrevealed nodes (0 work once revealed)
     const runViewportSafetySweep = () => {
       const vh = window.innerHeight;
       const heroEl = document.getElementById("hero");
@@ -139,7 +137,7 @@ export default function ClientEffects() {
       const toShow: HTMLElement[] = [];
       unrevealed.forEach((el) => {
         const rect = el.getBoundingClientRect();
-        if (rect.top < vh && rect.bottom > 0 && rect.height > 0) {
+        if (rect.top < vh + 120 && rect.bottom > -80 && rect.height > 0) {
           toShow.push(el);
         }
       });
@@ -148,10 +146,10 @@ export default function ClientEffects() {
 
     const onScrollScheduleSweep = () => {
       window.clearTimeout(scrollSweepTimer);
-      scrollSweepTimer = window.setTimeout(runViewportSafetySweep, 180);
+      scrollSweepTimer = window.setTimeout(runViewportSafetySweep, 120);
     };
 
-    const registerAndPlayFresh = (resetInViewport: boolean) => {
+    const registerAndPlay = (replayVisible: boolean) => {
       tagElements();
       const targets = Array.from(document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR));
 
@@ -163,15 +161,20 @@ export default function ClientEffects() {
       const vh = window.innerHeight;
       const inViewNow: HTMLElement[] = [];
 
-      // Single read pass (zero read/write layout thrashing)
+      // Single read pass (zero layout thrashing)
       const measured = targets.map((el) => ({ el, rect: el.getBoundingClientRect() }));
 
       for (const { el, rect } of measured) {
         const alreadyShown = el.classList.contains("visible") && el.classList.contains("sr-visible");
-        const isOnScreen = rect.top < vh * 0.98 && rect.bottom > 0 && rect.height > 0;
+        const isOnScreen = rect.top < vh + 120 && rect.bottom > -60 && rect.height > 0;
 
-        if (isOnScreen && (resetInViewport || !alreadyShown)) {
-          inViewNow.push(el);
+        if (isOnScreen) {
+          if (replayVisible) {
+            inViewNow.push(el);
+          } else if (!alreadyShown) {
+            // Instant reveal on page mount (paired with template.tsx's unified silky transition -> zero blank grid!)
+            revealNow(el);
+          }
         } else if (!alreadyShown && !observedSet.has(el)) {
           observedSet.add(el);
           enterObserver.observe(el);
@@ -183,7 +186,6 @@ export default function ClientEffects() {
           el.classList.add("sr-resetting");
           el.classList.remove("visible", "sr-visible");
         });
-
         cancelAnimationFrame(mountRaf1);
         cancelAnimationFrame(mountRaf2);
         mountRaf1 = requestAnimationFrame(() => {
@@ -195,21 +197,22 @@ export default function ClientEffects() {
       }
     };
 
-    registerAndPlayFresh(true);
+    // On initial mount / route arrival: immediately show visible viewport cards (template.tsx handles page glide!)
+    registerAndPlay(false);
     window.addEventListener("scroll", onScrollScheduleSweep, { passive: true });
 
     const onDomUpdated = (e: Event) => {
       const resetAll = Boolean((e as CustomEvent<{ resetVisible?: boolean }>).detail?.resetVisible);
       injectStars();
-      registerAndPlayFresh(resetAll);
+      registerAndPlay(resetAll);
     };
     window.addEventListener("portfolio:dom-updated", onDomUpdated);
 
     const safetyTimer = window.setTimeout(() => {
       injectStars();
-      registerAndPlayFresh(false);
+      registerAndPlay(false);
       runViewportSafetySweep();
-    }, 300);
+    }, 220);
 
     return () => {
       window.clearTimeout(safetyTimer);

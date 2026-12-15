@@ -58,8 +58,6 @@ export default function HeroSection() {
 
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const fullName = "Yazid Ardani";
-    let rafStart = 0;
-    let t1 = 0;
     let t2 = 0;
     let typeTimer = 0;
     let roleInterval = 0;
@@ -68,8 +66,6 @@ export default function HeroSection() {
     let isHeroVisible = true;
 
     const stopAllTimers = () => {
-      cancelAnimationFrame(rafStart);
-      clearTimeout(t1);
       clearTimeout(t2);
       clearTimeout(typeTimer);
       clearInterval(roleInterval);
@@ -111,48 +107,32 @@ export default function HeroSection() {
         return;
       }
 
-      heroEl.classList.remove("start-hero");
+      heroEl.classList.add("start-hero");
       if (nameLine1Ref.current) {
-        nameLine1Ref.current.style.opacity = "0";
-        nameLine1Ref.current.style.transform = "translate3d(0, 28px, 0)";
+        nameLine1Ref.current.style.opacity = "1";
+        nameLine1Ref.current.style.transform = "none";
       }
-      if (nameLine2Ref.current) nameLine2Ref.current.textContent = "";
-      if (cursorRef.current) cursorRef.current.style.display = "inline-block";
       if (roleRowRef.current) {
-        roleRowRef.current.style.opacity = "0";
-        roleRowRef.current.style.transform = "translate3d(0, 8px, 0)";
+        roleRowRef.current.style.opacity = "1";
+        roleRowRef.current.style.transform = "none";
       }
-
-      rafStart = requestAnimationFrame(() => {
-        heroEl.classList.add("start-hero");
-      });
-
-      t1 = window.setTimeout(() => {
-        if (nameLine1Ref.current) {
-          nameLine1Ref.current.style.opacity = "1";
-          nameLine1Ref.current.style.transform = "translate3d(0, 0, 0)";
-        }
-      }, 100);
+      if (cursorRef.current) cursorRef.current.style.display = "inline-block";
 
       let idx = 0;
       const step = () => {
         if (idx < fullName.length) {
           idx += 1;
           if (nameLine2Ref.current) nameLine2Ref.current.textContent = fullName.slice(0, idx);
-          typeTimer = window.setTimeout(step, idx < 7 ? 65 : 50);
+          typeTimer = window.setTimeout(step, idx < 7 ? 52 : 40);
         } else {
           typeTimer = window.setTimeout(() => {
             if (cursorRef.current) cursorRef.current.style.display = "none";
-            if (roleRowRef.current) {
-              roleRowRef.current.style.opacity = "1";
-              roleRowRef.current.style.transform = "translate3d(0, 0, 0)";
-            }
             startRoleCycle();
-          }, 280);
+          }, 220);
         }
       };
 
-      t2 = window.setTimeout(step, 300);
+      t2 = window.setTimeout(step, 120);
     };
 
     playHeroEntrance();
@@ -268,18 +248,21 @@ export default function HeroSection() {
       attributeFilter: ["data-accent", "class"],
     });
 
-    const particleCount = cssW < 768 ? 24 : 38;
+    const particleCount = cssW < 768 ? 18 : 26;
     const particles = Array.from({ length: particleCount }, () => ({
       x: Math.random() * cssW,
       y: Math.random() * cssH,
       r: Math.random() * 1.5 + 0.5,
-      vx: (Math.random() - 0.5) * 0.3,
-      vy: (Math.random() - 0.5) * 0.3,
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: (Math.random() - 0.5) * 0.35,
       opacity: Math.random() * 0.4 + 0.12,
     }));
 
     let inViewport = true;
     let tabVisible = !document.hidden;
+    let isScrolling = false;
+    let scrollTimer = 0;
+    let lastDraw = 0;
     let rafId: number | null = null;
 
     const renderFrame = (advance: boolean) => {
@@ -321,22 +304,37 @@ export default function HeroSection() {
       ctx.globalAlpha = 1;
     };
 
-    const draw = () => {
-      if (!inViewport || !tabVisible || prefersReduced) {
+    const draw = (now: number) => {
+      if (!inViewport || !tabVisible || isScrolling || prefersReduced) {
         rafId = null;
         return;
       }
-      renderFrame(true);
+      if (now - lastDraw >= 32) {
+        lastDraw = now;
+        renderFrame(true);
+      }
       rafId = requestAnimationFrame(draw);
     };
 
     const syncLoop = () => {
-      if (inViewport && tabVisible && !prefersReduced) {
+      if (inViewport && tabVisible && !isScrolling && !prefersReduced) {
         if (rafId === null) rafId = requestAnimationFrame(draw);
       } else if (rafId !== null) {
         cancelAnimationFrame(rafId);
         rafId = null;
       }
+    };
+
+    const onPageScroll = () => {
+      if (!isScrolling) {
+        isScrolling = true;
+        syncLoop();
+      }
+      window.clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(() => {
+        isScrolling = false;
+        syncLoop();
+      }, 150);
     };
 
     const onVisibilityChange = () => {
@@ -353,17 +351,19 @@ export default function HeroSection() {
     );
     io.observe(canvas);
     document.addEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener("scroll", onPageScroll, { passive: true });
 
-    if (prefersReduced) {
-      renderFrame(false);
-    } else {
+    renderFrame(false);
+    if (!prefersReduced) {
       syncLoop();
     }
 
     return () => {
       io.disconnect();
       mo.disconnect();
+      window.clearTimeout(scrollTimer);
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("scroll", onPageScroll);
       window.removeEventListener("resize", resize);
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
@@ -373,7 +373,7 @@ export default function HeroSection() {
     <section
       id="hero"
       ref={heroRef}
-      className="grid-bg"
+      className="grid-bg start-hero"
       style={{ minHeight: "100svh", display: "flex", alignItems: "center", position: "relative", overflow: "hidden" }}
     >
       <canvas id="hero-canvas" ref={canvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 0 }} />
@@ -414,9 +414,6 @@ export default function HeroSection() {
                   style={{
                     marginBottom: 0,
                     color: "var(--text)",
-                    opacity: 0,
-                    transform: "translate3d(0, 28px, 0)",
-                    transition: "opacity 0.5s ease, transform 0.5s ease",
                   }}
                 >
                   Muchamad
@@ -464,9 +461,6 @@ export default function HeroSection() {
                 display: "flex",
                 alignItems: "center",
                 gap: "0.6rem",
-                opacity: 0,
-                transform: "translate3d(0, 8px, 0)",
-                transition: "opacity 0.5s ease, transform 0.5s ease",
               }}
             >
               <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.78rem", color: "var(--text-dim)" }}>// currently:</span>

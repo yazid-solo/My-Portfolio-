@@ -162,6 +162,8 @@ export default function ProjectsClient() {
                           src={p.image}
                           alt={t(p.title)}
                           fill
+                          quality={72}
+                          loading="eager"
                           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 360px"
                           style={{ objectFit: "cover" }}
                         />

@@ -652,8 +652,10 @@ export default function ResumeClient() {
                     src={c.image}
                     alt={t(c.name)}
                     fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 350px"
-                    style={{ objectFit: "cover", opacity: 0.9 }}
+                    quality={65}
+                    loading={certsExpanded || i < 6 ? "eager" : "lazy"}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 320px"
+                    style={{ objectFit: "cover", opacity: 0.92 }}
                   />
                   <div style={{ position: "absolute", top: "12px", right: "12px", background: "rgba(8,13,26,0.88)", padding: "4px 10px", borderRadius: "99px", fontSize: "0.7rem", color: "#fff", border: "1px solid rgba(255,255,255,0.14)", display: "flex", alignItems: "center", gap: "4px", pointerEvents: "none" }}>
                     <span style={{ color: "var(--accent)" }}>★</span> {c.year}

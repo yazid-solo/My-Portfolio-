@@ -30,7 +30,6 @@ export default function Navbar() {
   const progressRef = useRef<HTMLDivElement>(null);
   const dropdownWrapRef = useRef<HTMLDivElement>(null);
   const scrolledRef = useRef(false);
-  const maxScrollRef = useRef(0);
 
   // Close menus on route change
   useEffect(() => {
@@ -50,59 +49,29 @@ export default function Navbar() {
     return () => mq.removeEventListener("change", handleChange);
   }, []);
 
-  // Scroll progress bar (pure GPU scaleX) & threshold-only navbar state (zero continuous re-renders & zero scrollHeight thrashing)
+  // Threshold-only navbar scrolled state (zero continuous re-renders, zero double-RAF, zero scrollHeight thrashing)
+  // Note: #scroll-progress is synced directly inside SmoothScrollProvider's Lenis callback (with fallback for reduced-motion)
   useEffect(() => {
-    let ticking = false;
-    let rafId = 0;
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const measureMaxScroll = () => {
-      maxScrollRef.current = Math.max(
-        0,
-        document.documentElement.scrollHeight - window.innerHeight
-      );
-    };
-
-    const updateScroll = () => {
-      rafId = 0;
+    const onScroll = () => {
       const scrollY = window.scrollY;
       const nextScrolled = scrollY > 50;
       if (scrolledRef.current !== nextScrolled) {
         scrolledRef.current = nextScrolled;
         setScrolled(nextScrolled);
       }
-      if (progressRef.current) {
-        const total = maxScrollRef.current;
+      if (prefersReduced && progressRef.current) {
+        const total = document.documentElement.scrollHeight - window.innerHeight;
         const ratio = total > 0 ? Math.min(1, Math.max(0, scrollY / total)) : 0;
         progressRef.current.style.transform = `scaleX(${ratio})`;
       }
-      ticking = false;
     };
 
-    const onScroll = () => {
-      if (!ticking) {
-        rafId = requestAnimationFrame(updateScroll);
-        ticking = true;
-      }
-    };
-
-    const onResize = () => {
-      measureMaxScroll();
-      onScroll();
-    };
-
-    measureMaxScroll();
-    updateScroll();
-
-    const ro = new ResizeObserver(measureMaxScroll);
-    ro.observe(document.body);
-
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onResize, { passive: true });
     return () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      ro.disconnect();
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onResize);
     };
   }, [pathname]);
 
