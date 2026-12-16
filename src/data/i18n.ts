@@ -124,6 +124,14 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "id": "Teknologi & Tools",
     "en": "Technologies & Tools"
   },
+  "idx_skills_stack": {
+    "id": "— Tech Stack —",
+    "en": "— Tech Stack —"
+  },
+  "idx_skills_soft": {
+    "id": "— Perangkat Lunak & Tools —",
+    "en": "— Software & Tools —"
+  },
   "idx_about_label": {
     "id": "Tentang Saya",
     "en": "About Me"

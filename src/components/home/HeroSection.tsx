@@ -620,7 +620,7 @@ export default function HeroSection() {
                       src="/assets/Foto_Profil/foto-profile.png"
                       alt="Muchamad Yazid Ardani"
                       fill
-                      priority
+                      preload
                       fetchPriority="high"
                       sizes="320px"
                       style={{ objectFit: "cover", filter: "contrast(1.05) saturate(1.1)", transition: "transform 0.6s var(--ease)" }}

@@ -242,7 +242,8 @@ export default function AboutClient() {
                     alt="Foto profil Muchamad Yazid Ardani"
                     width={240}
                     height={240}
-                    priority
+                    preload
+                    fetchPriority="high"
                     style={{ width: "100%", height: "100%", objectFit: "cover", filter: "contrast(1.05) saturate(1.1)", borderRadius: "50%" }}
                   />
                 </div>

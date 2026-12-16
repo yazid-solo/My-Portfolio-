@@ -238,6 +238,28 @@ for (const subPage of [
   }
 }
 
+// 8b. Anti-Hallucination Guards: valid i18n keys for all literal d("...") calls & no deprecated Next.js 16 <Image priority />
+const i18nContent = fs.readFileSync(path.join(SRC, "data", "i18n.ts"), "utf8");
+const validI18nKeys = new Set([...i18nContent.matchAll(/^\s*"([a-zA-Z0-9_]+)":\s*\{/gm)].map((m) => m[1]));
+for (const file of tsFiles) {
+  if (file.endsWith("i18n.ts")) continue;
+  const rel = path.relative(ROOT, file).replace(/\\/g, "/");
+  const txt = fs.readFileSync(file, "utf8");
+  const lines = txt.split(/\r?\n/);
+  lines.forEach((line, idx) => {
+    for (const m of line.matchAll(/\bd\(\s*["']([a-zA-Z0-9_]+)["']/g)) {
+      if (!validI18nKeys.has(m[1])) {
+        errors.push(`${rel}:${idx + 1}: Missing/hallucinated i18n key "${m[1]}" not found in src/data/i18n.ts`);
+      }
+    }
+  });
+  for (const tag of txt.match(/<Image[\s\S]*?\/>/g) || []) {
+    if (/\bpriority\b/.test(tag)) {
+      errors.push(`${rel}: Deprecated Next.js 16 <Image priority /> prop detected (use preload + fetchPriority="high")`);
+    }
+  }
+}
+
 // 9. Ensure no .env* file exists unignored in root
 for (const entry of fs.readdirSync(ROOT)) {
   if (entry === ".env" || (entry.startsWith(".env.") && entry !== ".env.example")) {
