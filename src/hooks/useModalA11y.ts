@@ -15,9 +15,11 @@ interface UseModalA11yOptions {
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])';
 
+let activeScrollLocks = 0;
+
 /**
  * Unified modal/drawer accessibility lifecycle:
- * - Locks body scroll & pauses Lenis while open
+ * - Ref-counted body scroll lock & Lenis pause while open (never leaks overflow:hidden)
  * - Closes on Escape
  * - Traps Tab / Shift+Tab focus inside container (+ optional extra trigger)
  * - Restores focus on close & cleans up 100% on unmount
@@ -41,9 +43,11 @@ export function useModalA11y({
     prevFocusRef.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    lenisRef?.current?.stop();
+    activeScrollLocks += 1;
+    if (activeScrollLocks === 1) {
+      document.body.style.overflow = "hidden";
+      lenisRef?.current?.stop();
+    }
 
     const container = containerRef.current;
     if (container) {
@@ -86,8 +90,12 @@ export function useModalA11y({
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = prevOverflow;
-      lenisRef?.current?.start();
+      activeScrollLocks = Math.max(0, activeScrollLocks - 1);
+      if (activeScrollLocks === 0) {
+        document.body.style.removeProperty("overflow");
+        document.documentElement.style.removeProperty("overflow");
+        lenisRef?.current?.start();
+      }
       const target = restoreFocusRef?.current || prevFocusRef.current;
       target?.focus();
     };

@@ -19,7 +19,13 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
   const firstMountRef = useRef(true);
 
   useEffect(() => {
+    // Safety sweep: clear any stale inline overflow lock on <html>
+    document.documentElement.style.removeProperty("overflow");
+
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isTouchDevice =
+      window.matchMedia("(pointer: coarse)").matches ||
+      window.matchMedia("(hover: none)").matches;
 
     const syncProgressBar = (ratio: number) => {
       const bar = document.getElementById("scroll-progress");
@@ -28,55 +34,67 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
       }
     };
 
+    const syncNativeProgress = () => {
+      const total = document.documentElement.scrollHeight - window.innerHeight;
+      syncProgressBar(total > 0 ? window.scrollY / total : 0);
+    };
+
+    // On touch-primary mobile/tablet devices (phones, iPads, Android browsers), preserve 100% native OS touch scroll
+    if (prefersReduced || isTouchDevice) {
+      syncNativeProgress();
+      window.addEventListener("scroll", syncNativeProgress, { passive: true });
+      return () => {
+        window.removeEventListener("scroll", syncNativeProgress);
+      };
+    }
+
     let lenis: Lenis | null = null;
     let rafId = 0;
     let onLenisScroll: ((e: Lenis) => void) | null = null;
     let onVisibilityChange: (() => void) | null = null;
 
-    if (!prefersReduced) {
-      lenis = new Lenis({
-        autoRaf: false,
-        smoothWheel: true,
-        syncTouch: false,
-        autoToggle: true,
-        lerp: 0.16,
-        wheelMultiplier: 1,
-      });
-      lenisRef.current = lenis;
+    lenis = new Lenis({
+      autoRaf: false,
+      smoothWheel: true,
+      syncTouch: false,
+      autoToggle: false,
+      lerp: 0.16,
+      wheelMultiplier: 1,
+    });
+    lenisRef.current = lenis;
 
-      onLenisScroll = (instance: Lenis) => {
-        syncProgressBar(instance.progress || 0);
-      };
-      lenis.on("scroll", onLenisScroll);
+    onLenisScroll = (instance: Lenis) => {
+      syncProgressBar(instance.progress || 0);
+    };
+    lenis.on("scroll", onLenisScroll);
 
-      const onRaf = (time: number) => {
-        if (document.hidden) {
-          rafId = 0;
-          return;
-        }
-        lenis?.raf(time);
+    const onRaf = (time: number) => {
+      if (document.hidden) {
+        rafId = 0;
+        return;
+      }
+      lenis?.raf(time);
+      rafId = requestAnimationFrame(onRaf);
+    };
+
+    const startRaf = () => {
+      if (!document.hidden && !rafId) {
         rafId = requestAnimationFrame(onRaf);
-      };
+      }
+    };
 
-      const startRaf = () => {
-        if (!document.hidden && !rafId) {
-          rafId = requestAnimationFrame(onRaf);
+    onVisibilityChange = () => {
+      if (document.hidden) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
         }
-      };
-
-      onVisibilityChange = () => {
-        if (document.hidden) {
-          if (rafId) {
-            cancelAnimationFrame(rafId);
-            rafId = 0;
-          }
-        } else {
-          startRaf();
-        }
-      };
-      document.addEventListener("visibilitychange", onVisibilityChange);
-      startRaf();
-    }
+      } else {
+        startRaf();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    startRaf();
 
     // Re-sync scroll bounds once fonts finish loading
     let cancelled = false;
@@ -117,6 +135,7 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
         lenis.destroy();
       }
       lenisRef.current = null;
+      document.documentElement.style.removeProperty("overflow");
     };
   }, []);
 
@@ -168,6 +187,7 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
     return () => {
       cancelAnimationFrame(rafReset);
       window.clearTimeout(timer);
+      lenisRef.current?.start();
     };
   }, [pathname]);
 
