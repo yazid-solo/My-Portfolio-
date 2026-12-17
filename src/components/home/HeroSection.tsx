@@ -8,15 +8,11 @@ import { usePortfolio } from "@/context/PortfolioContext";
 import RobotScene from "./RobotScene";
 
 const ROLES = [
-  "Aspiring Web Developer",
+  "Web Developer",
   "Informatics Student",
-  "Problem Solver",
-  "Data Administration",
-  "Ms. Office & Workspace",
-  "API & Infrastructure",
+  "Frontend & API Builder",
   "UI/UX Enthusiast",
-  "Tech Explorer",
-  "AI Workflow Adopter",
+  "Problem Solver",
 ];
 
 export default function HeroSection() {
@@ -701,7 +697,7 @@ export default function HeroSection() {
                       <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "1.3rem", color: "var(--text)", lineHeight: 1.2, textShadow: "0 2px 4px rgba(0,0,0,0.2)" }}>
                         Informatics
                         <br />
-                        <span style={{ color: "var(--accent)" }}>Learner</span>
+                        <span style={{ color: "var(--accent)" }}>Web Dev</span>
                       </div>
                     </div>
                   </div>

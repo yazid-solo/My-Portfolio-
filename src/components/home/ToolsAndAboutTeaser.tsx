@@ -12,9 +12,12 @@ const TECH_STACK_NAMES = new Set([
   "javascript",
   "typescript",
   "python",
+  "next.js",
   "react",
+  "tailwind css",
+  "fastapi",
   "vite",
-  "nodejs",
+  "node.js",
   "mysql",
   "postgresql",
   "supabase",
@@ -177,7 +180,7 @@ export function AboutTeaserSection() {
     const writeCounts = (vals: number[]) => {
       vals.forEach((v, i) => {
         const node = statRefs.current[i];
-        if (node) node.textContent = i === 1 ? `${v}+` : String(v);
+        if (node) node.textContent = String(v);
       });
     };
 
@@ -256,15 +259,60 @@ export function AboutTeaserSection() {
 
             <div style={{ display: "flex", flexDirection: "column", gap: "0.65rem", marginBottom: "2rem" }}>
               {[
-                { key: "idx_hero_li1", color: "rgba(234,179,8,0.8)", icon: "⚡" },
-                { key: "idx_hero_li2", color: "rgba(239,68,68,0.8)", icon: "🎯" },
-                { key: "idx_hero_li3", color: "rgba(59,130,246,0.8)", icon: "📁" },
-                { key: "idx_hero_li4", color: "rgba(16,185,129,0.8)", icon: "🤝" },
+                {
+                  key: "idx_hero_li1",
+                  color: "rgba(234,179,8,0.85)",
+                  stroke: "#fbbf24",
+                  svg: (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <polyline points="16 18 22 12 16 6" />
+                      <polyline points="8 6 2 12 8 18" />
+                    </svg>
+                  ),
+                },
+                {
+                  key: "idx_hero_li2",
+                  color: "rgba(0,212,255,0.85)",
+                  stroke: "#22d3ee",
+                  svg: (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect x="2" y="3" width="20" height="14" rx="2" />
+                      <line x1="8" y1="21" x2="16" y2="21" />
+                      <line x1="12" y1="17" x2="12" y2="21" />
+                    </svg>
+                  ),
+                },
+                {
+                  key: "idx_hero_li3",
+                  color: "rgba(59,130,246,0.85)",
+                  stroke: "#60a5fa",
+                  svg: (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                      <line x1="16" y1="13" x2="8" y2="13" />
+                      <line x1="16" y1="17" x2="8" y2="17" />
+                    </svg>
+                  ),
+                },
+                {
+                  key: "idx_hero_li4",
+                  color: "rgba(16,185,129,0.85)",
+                  stroke: "#34d399",
+                  svg: (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                      <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                  ),
+                },
               ].map((item) => (
                 <div key={item.key} style={{ display: "flex", alignItems: "center", gap: "0.75rem", fontSize: "0.85rem", color: "var(--text-muted)" }}>
-                  <span style={{ width: "36px", height: "36px", borderRadius: "10px", background: "linear-gradient(145deg, rgba(30,41,59,0.8), rgba(15,23,42,0.9))", border: "1px solid rgba(255,255,255,0.08)", borderTopColor: "rgba(255,255,255,0.2)", boxShadow: "0 4px 12px rgba(0,0,0,0.5), inset 0 2px 4px rgba(255,255,255,0.05)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, position: "relative", overflow: "hidden" }}>
+                  <span style={{ width: "36px", height: "36px", borderRadius: "10px", background: "linear-gradient(145deg, rgba(30,41,59,0.8), rgba(15,23,42,0.9))", border: "1px solid rgba(255,255,255,0.08)", borderTopColor: "rgba(255,255,255,0.2)", boxShadow: "0 4px 12px rgba(0,0,0,0.5), inset 0 2px 4px rgba(255,255,255,0.05)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, position: "relative", overflow: "hidden", color: item.stroke }}>
                     <span style={{ position: "absolute", top: 0, left: "20%", width: "60%", height: "2px", background: `radial-gradient(circle, ${item.color} 0%, transparent 100%)` }} />
-                    <span>{item.icon}</span>
+                    {item.svg}
                   </span>
                   <span>{d(item.key)}</span>
                 </div>
@@ -294,10 +342,10 @@ export function AboutTeaserSection() {
 
               <div className="about-stat-card glass-card" style={{ "--c": "#f59e0b" } as React.CSSProperties}>
                 <div className="about-stat-bg-glow" style={{ background: "#f59e0b" }} />
-                <div className="stat-number about-count" id="stat-project" ref={(el) => { statRefs.current[1] = el; }}>{`${targets[1]}+`}</div>
-                <div className="about-stat-label">{d("idx_stat_proj", "Proyek Latihan")}</div>
+                <div className="stat-number about-count" id="stat-project" ref={(el) => { statRefs.current[1] = el; }}>{targets[1]}</div>
+                <div className="about-stat-label">{d("idx_stat_proj", "Proyek Portofolio")}</div>
                 <div style={{ marginTop: "0.75rem", fontSize: "0.75rem", fontWeight: 600, color: "#f59e0b", background: "rgba(245,158,11,0.1)", border: "1px solid rgba(245,158,11,0.2)", padding: "4px 8px", borderRadius: "99px", display: "inline-block" }}>
-                  {d("idx_stat_proj_sub", "Terus Bertambah")}
+                  {d("idx_stat_proj_sub", "Web, UI & Mini Apps")}
                 </div>
               </div>
 

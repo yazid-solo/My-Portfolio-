@@ -17,20 +17,20 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "View Location"
   },
   "idx_hero_li1": {
-    "id": "Solusi Berbasis Logika & Kode",
-    "en": "Logic & Code Driven Solutions"
+    "id": "Membangun aplikasi web dari kebutuhan nyata & kode terstruktur",
+    "en": "Building web applications from real needs & clean code"
   },
   "idx_hero_li2": {
-    "id": "Fokus pada Pengembangan Web, API, & Docker",
-    "en": "Focus on Web Development, API, & Docker"
+    "id": "Fokus pada Web Development, REST API, Database, & Docker",
+    "en": "Focused on Web Development, REST APIs, Databases, & Docker"
   },
   "idx_hero_li3": {
-    "id": "kemampuan administratif menggunakan Microsoft Office (Word, Excel) & Google Workspace",
-    "en": "Administrative skills using Microsoft Office (Word, Excel) & Google Workspace"
+    "id": "Administrasi data & dokumen (Microsoft Office & Google Workspace)",
+    "en": "Data & document administration (Microsoft Office & Google Workspace)"
   },
   "idx_hero_li4": {
-    "id": "Open to Work & Kolaborasi",
-    "en": "Open to Work & Collaboration"
+    "id": "Terbuka untuk Magang, Junior Role, & Kolaborasi Proyek",
+    "en": "Open to Internships, Junior Roles, & Project Collaboration"
   },
   "idx_hero_btn": {
     "id": "Baca Selengkapnya",
@@ -65,44 +65,44 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "OPEN TO WORK"
   },
   "footer_bio": {
-    "id": "Mahasiswa Informatika Semester 5 dengan fokus pada Web Development dan UI/UX. Aktif membangun keahlian melalui proyek nyata dan memanfaatkan AI (ChatGPT, Claude, Copilot) untuk mengakselerasi produktivitas, riset, serta problem-solving.",
-    "en": "5th-semester Informatics student focusing on Web Development and UI/UX. Actively building skills through real projects and leveraging AI (ChatGPT, Claude, Copilot) to accelerate productivity, research, and problem-solving."
+    "id": "Mahasiswa Semester 5 Teknik Informatika di UNU Yogyakarta dengan fokus pada Web Development, API & Database, dan UI/UX. Membangun kemampuan melalui proyek nyata, kolaborasi tim, dan dokumentasi yang rapi.",
+    "en": "5th-semester Informatics student at UNU Yogyakarta focused on Web Development, APIs & Databases, and UI/UX. Growing through real projects, teamwork, and clear documentation."
   },
   "footer_nav_title": {
-    "id": "Navigasi Sistem",
-    "en": "System Navigation"
+    "id": "Navigasi",
+    "en": "Navigation"
   },
   "footer_collab_title": {
-    "id": "Mulai Eksekusi Proyek",
-    "en": "Let's Start a Project"
+    "id": "Mari Berdiskusi",
+    "en": "Let's Talk"
   },
   "footer_collab_desc": {
-    "id": "Memiliki ide visi tingkat tinggi atau sekadar mencari talenta rekayasa lunak elit? Mari rakit mahakarya bersama.",
-    "en": "Have a high-level vision or just looking for elite software engineering talent? Let's build a masterpiece together."
+    "id": "Terbuka untuk peluang magang, posisi junior, maupun kolaborasi proyek web. Silakan hubungi saya untuk berdiskusi lebih lanjut.",
+    "en": "Open to internships, junior roles, and web project collaborations. Feel free to reach out and discuss further."
   },
   "footer_collab_btn": {
-    "id": "Mulai Diskusi",
-    "en": "Start a Discussion"
+    "id": "Hubungi Saya",
+    "en": "Get in Touch"
   },
   "footer_status": {
-    "id": "TERSEDIA UNTUK KERJA SAMA",
-    "en": "AVAILABLE FOR WORK"
+    "id": "TERBUKA UNTUK MAGANG & KOLABORASI",
+    "en": "OPEN TO INTERNSHIPS & COLLABORATION"
   },
   "footer_copyright": {
-    "id": "Hak Cipta & Kekayaan Intelektual Dilindungi.",
+    "id": "Hak Cipta Dilindungi.",
     "en": "All Rights Reserved."
   },
   "hero_status_pill": {
-    "id": "Tersedia untuk Kolaborasi &amp; Belajar",
-    "en": "Available for Collaboration &amp; Learning"
+    "id": "Terbuka untuk Magang &amp; Kolaborasi",
+    "en": "Open to Internships &amp; Collaboration"
   },
   "hero_tagline": {
-    "id": "Mahasiswa Informatika <strong style=\"color:#fff;font-weight:700;\">Semester 5</strong> di <strong style=\"color:var(--accent);font-weight:600;\">UNU Yogyakarta</strong> yang sedang fokus mendalami dunia <em>Software Engineering</em>. Sejauh ini, saya banyak mengulik seputar pengembangan <em>Web</em>, merancang <span style=\"color:var(--accent);font-weight:700;\">API & Database</span>, eksplorasi <span style=\"color:var(--accent);font-weight:700;\">UI/UX</span>, sampai mencoba kontainerisasi dengan <em>Docker</em>. Walaupun masih berproses, saya terbiasa belajar mandiri maupun kolaborasi tim. Selain menulis kode, saya juga cukup luwes mengoperasikan tools <span style=\"color:var(--accent);font-weight:700;\">Office & Manajemen Data</span>. Untuk mengakselerasi proses belajar dan pengerjaan tugas, saya rutin tandem dengan <strong style=\"color:var(--accent);font-weight:600;\">AI Assistants</strong>—baik itu untuk riset ide, membaca dokumentasi, atau sekadar <em>debugging</em> error.",
-    "en": "A <strong style=\"color:#fff;font-weight:700;\">5th Semester</strong> Informatics Student at <strong style=\"color:var(--accent);font-weight:600;\">UNU Yogyakarta</strong> focusing deeply on the world of <em>Software Engineering</em>. So far, I have extensively explored <em>Web</em> development, designing <span style=\"color:var(--accent);font-weight:700;\">APIs & Databases</span>, exploring <span style=\"color:var(--accent);font-weight:700;\">UI/UX</span>, and trying containerization with <em>Docker</em>. Although still a work in progress, I am used to independent learning as well as team collaboration. Beyond writing code, I am also quite fluent in operating <span style=\"color:var(--accent);font-weight:700;\">Office & Data Management</span> tools. To accelerate learning and task completion, I routinely pair with <strong style=\"color:var(--accent);font-weight:600;\">AI Assistants</strong>—whether for idea research, reading documentation, or simply <em>debugging</em> errors."
+    "id": "Mahasiswa <strong style=\"color:#fff;font-weight:700;\">Semester 5 Teknik Informatika</strong> di <strong style=\"color:var(--accent);font-weight:600;\">UNU Yogyakarta</strong> yang berfokus pada pengembangan aplikasi <em>Web</em>, perancangan <span style=\"color:var(--accent);font-weight:700;\">API &amp; Database</span>, serta desain <span style=\"color:var(--accent);font-weight:700;\">UI/UX</span>. Terbiasa membangun proyek nyata secara mandiri maupun kolaborasi tim menggunakan <em>Git</em>, mulai dari antarmuka React/Next.js hingga layanan backend FastAPI, Node.js, dan dasar <em>Docker</em>. Saya juga terampil dalam pengolahan dokumen serta administrasi data dengan <span style=\"color:var(--accent);font-weight:700;\">Microsoft Office</span>.",
+    "en": "A <strong style=\"color:#fff;font-weight:700;\">5th-Semester Informatics</strong> student at <strong style=\"color:var(--accent);font-weight:600;\">UNU Yogyakarta</strong> focused on <em>Web</em> application development, <span style=\"color:var(--accent);font-weight:700;\">API &amp; Database</span> design, and <span style=\"color:var(--accent);font-weight:700;\">UI/UX</span>. Experienced building real projects both independently and in teams using <em>Git</em>—from React/Next.js interfaces to FastAPI, Node.js, and <em>Docker</em> fundamentals—alongside structured data work in <span style=\"color:var(--accent);font-weight:700;\">Microsoft Office</span>."
   },
   "idx_focus_desc": {
-    "id": "Masih dalam proses belajar secara intensif — inilah area yang saya tekuni sungguh-sungguh untuk memecahkan masalah lewat barisan kode.",
-    "en": "Still in an intensive learning process — this is the area I seriously pursue to solve problems through lines of code."
+    "id": "Bidang utama yang saya tekuni dan terapkan secara konsisten melalui proyek web, desain antarmuka, dan kerja tim.",
+    "en": "Core areas I consistently practice and apply across web applications, interface design, and team projects."
   },
   "idx_proj_title1": {
     "id": "Proyek ",
@@ -113,8 +113,8 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Projects"
   },
   "idx_proj_desc": {
-    "id": "// karya nyata dari proses belajar mandiri",
-    "en": "// real work from self-taught learning process"
+    "id": "// beberapa karya terpilih dari proyek individu, kolaborasi tim, dan kompetisi",
+    "en": "// selected work from solo builds, team collaborations, and competitions"
   },
   "idx_proj_btn": {
     "id": "Lihat Semua",
@@ -145,8 +145,8 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "One Journey,<br><span style=\"background:linear-gradient(135deg,var(--accent),rgba(var(--accent-rgb),0.5));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;\">Many Lessons</span>"
   },
   "idx_about_desc": {
-    "id": "Sebagai mahasiswa Informatika yang berdedikasi pada rekayasa perangkat lunak, saya fokus membangun solusi digital yang tangguh, efisien, dan berpusat pada pengguna. Spesialisasi saya berakar pada ekosistem <strong style=\"color:#fff;\">Web Development</strong>, arsitektur <strong style=\"color:#fff;\">API & Database</strong>, hingga eksplorasi <strong style=\"color:#fff;\">UI/UX Design</strong>. Saya mengombinasikan keahlian teknis ini dengan manajemen data yang rapi, kontrol versi via <strong style=\"color:#fff;\">Git</strong>, dan dasar <em>deployment</em> (<strong style=\"color:#fff;\">Docker</strong>). Di keseharian, saya memanfaatkan <strong>Kecerdasan Buatan (AI)</strong> untuk melipatgandakan produktivitas, riset mendalam, serta pemecahan masalah teknis.",
-    "en": "As an Informatics student dedicated to software engineering, I focus on building resilient, efficient, and user-centric digital solutions. My specialization is rooted in the <strong style=\"color:#fff;\">Web Development</strong> ecosystem, <strong style=\"color:#fff;\">API & Database</strong> architecture, and <strong style=\"color:#fff;\">UI/UX Design</strong> exploration. I combine these technical skills with organized data management, version control via <strong style=\"color:#fff;\">Git</strong>, and deployment fundamentals (<strong style=\"color:#fff;\">Docker</strong>). In my daily routine, I leverage <strong>Artificial Intelligence (AI)</strong> to multiply productivity, conduct deep research, and solve complex technical challenges."
+    "id": "Sebagai mahasiswa Teknik Informatika, saya terbiasa membangun aplikasi web yang rapi dan fungsional—mulai dari antarmuka <strong style=\"color:#fff;\">Web Development</strong>, integrasi <strong style=\"color:#fff;\">API &amp; Database</strong>, hingga rancangan <strong style=\"color:#fff;\">UI/UX</strong>. Saya memadukan pengembangan kode dengan kontrol versi <strong style=\"color:#fff;\">Git</strong>, dasar <em>deployment</em> (<strong style=\"color:#fff;\">Docker</strong>), serta pencatatan data yang terstruktur agar proyek mudah dirawat bersama tim.",
+    "en": "As an Informatics student, I focus on building clean, functional web applications—spanning <strong style=\"color:#fff;\">Web Development</strong> interfaces, <strong style=\"color:#fff;\">API &amp; Database</strong> integration, and <strong style=\"color:#fff;\">UI/UX</strong> design. I pair code development with <strong style=\"color:#fff;\">Git</strong> version control, <em>deployment</em> basics (<strong style=\"color:#fff;\">Docker</strong>), and structured documentation so projects stay maintainable in team settings."
   },
   "idx_stat_sem": {
     "id": "Semester Aktif",
@@ -157,12 +157,12 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Active Student"
   },
   "idx_stat_proj": {
-    "id": "Proyek Latihan",
-    "en": "Practice Projects"
+    "id": "Proyek Portofolio",
+    "en": "Portfolio Projects"
   },
   "idx_stat_proj_sub": {
-    "id": "Terus Bertambah",
-    "en": "Keep Growing"
+    "id": "Web, UI & Mini Apps",
+    "en": "Web, UI & Mini Apps"
   },
   "idx_stat_cert": {
     "id": "Sertifikat",
@@ -197,36 +197,36 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Hello, I am Yazid "
   },
   "abt_hero_p": {
-    "id": "Mahasiswa Informatika yang tengah membangun spesialisasi di ranah <strong style=\"color:#fff;font-weight:600;\">Web Development</strong> dan <strong style=\"color:var(--accent);font-weight:600;\">Software Engineering</strong>. Memadukan daya analisis sistematis dengan kebiasaan eksekusi yang terstruktur, saya berkembang menjadi <strong style=\"color:var(--accent);font-weight:600;\">problem solver</strong> adaptif yang berorientasi pada hasil nyata.",
-    "en": "Informatics student currently building a specialization in <strong style=\"color:#fff;font-weight:600;\">Web Development</strong> and <strong style=\"color:var(--accent);font-weight:600;\">Software Engineering</strong>. Combining systematic analytical strength with structured execution, I am evolving into an adaptive <strong style=\"color:var(--accent);font-weight:600;\">problem solver</strong> focused on tangible results."
+    "id": "Mahasiswa Teknik Informatika yang menaruh perhatian pada <strong style=\"color:#fff;font-weight:600;\">Web Development</strong> dan <strong style=\"color:var(--accent);font-weight:600;\">Software Engineering</strong>. Saya terbiasa mengurai kebutuhan menjadi langkah kerja yang jelas, menulis kode yang rapi, dan menyelesaikannya secara konsisten baik mandiri maupun bersama tim.",
+    "en": "An Informatics student focused on <strong style=\"color:#fff;font-weight:600;\">Web Development</strong> and <strong style=\"color:var(--accent);font-weight:600;\">Software Engineering</strong>. I break requirements into clear steps, write maintainable code, and follow through consistently both solo and in team projects."
   },
   "abt_stat1_lbl": {
     "id": "Informatika",
     "en": "Informatics"
   },
   "abt_stat2_lbl": {
-    "id": "Bidang Keahlian",
-    "en": "Areas of Expertise"
+    "id": "Proyek Portofolio",
+    "en": "Portfolio Projects"
   },
   "abt_stat3_lbl": {
-    "id": "Tahun Belajar",
-    "en": "Years of Study"
+    "id": "Sertifikat Terverifikasi",
+    "en": "Verified Certificates"
   },
   "abt_new_p1": {
-    "id": "Halo! Saya Muchamad Yazid Ardani, biasa dipanggil Yazid. Saat ini saya adalah mahasiswa <strong style=\"color:#fff;font-weight:700;\">Semester 5 Teknik Informatika</strong> di <strong style=\"color:var(--accent);font-weight:600;\">Universitas Nahdlatul Ulama Yogyakarta</strong>. Sejak awal mendalami dunia informatika, saya tertarik pada bagaimana barisan kode dan logika algoritma dapat saling terhubung untuk memecahkan kendala nyata dalam kehidupan sehari-hari.",
-    "en": "Hello! I am Muchamad Yazid Ardani, usually called Yazid. Currently, I am a <strong style=\"color:#fff;font-weight:700;\">5th Semester Informatics Engineering</strong> student at <strong style=\"color:var(--accent);font-weight:600;\">Universitas Nahdlatul Ulama Yogyakarta</strong>. Since immersing myself in informatics, I have been captivated by how lines of code and algorithmic logic connect to solve real-world problems."
+    "id": "Halo, saya Muchamad Yazid Ardani, akrab disapa Yazid. Saat ini saya menempuh <strong style=\"color:#fff;font-weight:700;\">Semester 5 Teknik Informatika</strong> di <strong style=\"color:var(--accent);font-weight:600;\">Universitas Nahdlatul Ulama Yogyakarta</strong>. Ketertarikan saya pada dunia informatika berawal dari rasa ingin tahu bagaimana logika program dan struktur data dapat mempermudah pekerjaan sehari-hari.",
+    "en": "Hello, I am Muchamad Yazid Ardani, usually called Yazid. I am currently a <strong style=\"color:#fff;font-weight:700;\">5th-Semester Informatics Engineering</strong> student at <strong style=\"color:var(--accent);font-weight:600;\">Universitas Nahdlatul Ulama Yogyakarta</strong>. My interest in informatics grew from seeing how clear program logic and data structures can simplify everyday workflows."
   },
   "abt_new_p2": {
-    "id": "Berbagai pengalaman eksplorasi teknis dan keterlibatan di bidang <strong style=\"color:#fff;font-weight:600;\">digital marketing</strong> serta organisasi telah mengajari saya satu hal penting: <strong style=\"color:#a78bfa;font-weight:700;\">kemampuan adaptasi dan konsistensi adalah kunci utama</strong>. Mentalitas pemecah masalah yang pantang menyerah ini saya terapkan secara konsisten saat merancang arsitektur sistem, membedah <em>bug</em> kode, dan menavigasi perkembangan ekosistem teknologi yang dinamis.",
-    "en": "Various experiences in technical exploration, <strong style=\"color:#fff;font-weight:600;\">digital marketing</strong>, and organizational leadership have taught me one crucial lesson: <strong style=\"color:#a78bfa;font-weight:700;\">adaptability and consistency are key</strong>. I apply this unyielding problem-solving mentality consistently when architecting systems, debugging code, and navigating the dynamic tech ecosystem."
+    "id": "Pengalaman praktik lapangan, pemasaran digital, serta memimpin organisasi kampus dan komunitas membentuk kebiasaan kerja saya: <strong style=\"color:#a78bfa;font-weight:700;\">komunikasi yang jelas, disiplin jadwal, dan mau belajar cepat</strong>. Kebiasaan ini sangat membantu ketika saya merancang alur aplikasi, menelusuri <em>bug</em>, dan berkoordinasi dalam proyek tim.",
+    "en": "Hands-on internships, digital marketing work, and leading campus and community organizations shaped my work habits: <strong style=\"color:#a78bfa;font-weight:700;\">clear communication, schedule discipline, and quick adaptation</strong>. These habits directly support how I map application flows, trace <em>bugs</em>, and coordinate across team projects."
   },
   "abt_new_p3": {
-    "id": "Sekarang, fokus saya adalah memperkuat dasar-dasar <em>Software Engineering</em>. Saya sedang asyik mendalami <strong style=\"color:#10b981;font-weight:700;\">Web Development</strong>, menghubungkan <strong style=\"color:#fff;font-weight:600;\">API ke Database</strong>, dan bereksperimen merancang antarmuka lewat <strong style=\"color:#fff;font-weight:600;\">UI/UX Design</strong>. Saya sadar kalau kerja di industri pasti butuh kolaborasi, makanya saya biasakan pakai <em>version control</em> (<strong style=\"color:#fff;font-weight:600;\">Git/GitHub</strong>) dari sekarang, plus pelan-pelan berkenalan dengan <strong style=\"color:#10b981;font-weight:700;\">Docker</strong> untuk paham konsep <em>deployment</em>.",
-    "en": "Now, my focus is on strengthening the fundamentals of <em>Software Engineering</em>. I am immersed in <strong style=\"color:#10b981;font-weight:700;\">Web Development</strong>, connecting <strong style=\"color:#fff;font-weight:600;\">APIs to Databases</strong>, and experimenting with interface design through <strong style=\"color:#fff;font-weight:600;\">UI/UX Design</strong>. I realize that working in the industry requires collaboration, which is why I am accustomed to using <em>version control</em> (<strong style=\"color:#fff;font-weight:600;\">Git/GitHub</strong>) from now on, plus slowly getting familiar with <strong style=\"color:#10b981;font-weight:700;\">Docker</strong> to understand <em>deployment</em> concepts."
+    "id": "Saat ini, saya memfokuskan pembelajaran pada fondasi <em>Software Engineering</em>—membangun aplikasi <strong style=\"color:#10b981;font-weight:700;\">Web</strong> dengan React dan Next.js, merancang <strong style=\"color:#fff;font-weight:600;\">REST API &amp; Database</strong> (FastAPI, Node.js, PostgreSQL/Supabase), serta menyusun prototipe <strong style=\"color:#fff;font-weight:600;\">UI/UX</strong> di Figma. Untuk mendukung kerja tim yang rapi, saya membiasakan alur kerja <strong style=\"color:#fff;font-weight:600;\">Git/GitHub</strong> dan mempelajari dasar <strong style=\"color:#10b981;font-weight:700;\">Docker</strong> untuk kebutuhan <em>deployment</em>.",
+    "en": "Currently, I focus on strengthening <em>Software Engineering</em> fundamentals—building <strong style=\"color:#10b981;font-weight:700;\">Web</strong> apps with React and Next.js, designing <strong style=\"color:#fff;font-weight:600;\">REST APIs &amp; Databases</strong> (FastAPI, Node.js, PostgreSQL/Supabase), and prototyping <strong style=\"color:#fff;font-weight:600;\">UI/UX</strong> in Figma. For clean teamwork, I practice <strong style=\"color:#fff;font-weight:600;\">Git/GitHub</strong> workflows and study <strong style=\"color:#10b981;font-weight:700;\">Docker</strong> basics for consistent <em>deployment</em>."
   },
   "abt_new_p4": {
-    "id": "Selain ngoding, saya juga terbiasa dengan urusan administrasi dan data pakai <strong style=\"color:#fb923c;font-weight:700;\">Microsoft Office</strong>. Buat saya, efisiensi kerja itu nomor satu. Oleh karena itu, saya sering tandem bareng <strong style=\"color:#fb923c;font-weight:700;\">AI Assistants</strong>. Teknologi ini sangat membantu untuk menaikkan produktivitas harian—mulai dari mencari ide, membaca referensi kode, sampai beresin tugas-tugas repetitif agar saya bisa fokus ke logika utamanya.",
-    "en": "Besides coding, I am also accustomed to administrative and data tasks using <strong style=\"color:#fb923c;font-weight:700;\">Microsoft Office</strong>. For me, work efficiency is number one. Therefore, I often pair up with <strong style=\"color:#fb923c;font-weight:700;\">AI Assistants</strong>. This technology is incredibly helpful for boosting daily productivity—from brainstorming ideas and reading code references to completing repetitive tasks so I can focus on the core logic."
+    "id": "Di luar pengembangan web, saya juga terbiasa menangani administrasi dan pengolahan data menggunakan <strong style=\"color:#fb923c;font-weight:700;\">Microsoft Office</strong> (tersertifikasi predikat Expert dari KarirNex). Dalam keseharian teknis, saya memanfaatkan <strong style=\"color:#fb923c;font-weight:700;\">AI Assistants</strong> secara terukur sebagai alat bantu riset dokumentasi, review kode, dan pemecahan error—tetap dengan pemahaman logika dan arsitektur yang terkendali.",
+    "en": "Outside web development, I am also comfortable handling administration and structured reporting with <strong style=\"color:#fb923c;font-weight:700;\">Microsoft Office</strong> (certified Expert predicate via KarirNex). In day-to-day engineering, I use <strong style=\"color:#fb923c;font-weight:700;\">AI Assistants</strong> selectively for documentation research, code review, and troubleshooting while keeping full understanding of the underlying logic."
   },
   "abt_lang_h3": {
     "id": "Bahasa",
@@ -237,72 +237,72 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Continuous Learning"
   },
   "abt_val1_desc": {
-    "id": "Dunia teknologi berkembang cepat — saya berkomitmen untuk selalu update skill dan pengetahuan tanpa henti.",
-    "en": "The tech world evolves rapidly — I am committed to continuously updating my skills and knowledge."
+    "id": "Membiasakan diri belajar dari dokumentasi resmi, studi kasus proyek, dan evaluasi kode secara rutin.",
+    "en": "Regularly learning from official documentation, project case studies, and iterative code reviews."
   },
   "abt_val2_title": {
     "id": "Kerja Tim",
     "en": "Teamwork"
   },
   "abt_val2_desc": {
-    "id": "Pernah memimpin organisasi, saya memahami pentingnya kolaborasi, empati, dan komunikasi efektif.",
-    "en": "Having led organizations, I understand the importance of collaboration, empathy, and effective communication."
+    "id": "Pengalaman memimpin organisasi melatih saya menjaga komunikasi yang jelas, saling menghargai, dan berbagi tanggung jawab.",
+    "en": "Leading student and community organizations taught me clear communication, empathy, and shared accountability."
   },
   "abt_val3_title": {
     "id": "Adaptif",
     "en": "Adaptive"
   },
   "abt_val3_desc": {
-    "id": "Terbiasa menghadapi tantangan baru dan cepat menguasai ekosistem teknologi yang dinamis melalui ketekunan dan kemauan belajar tinggi.",
-    "en": "Accustomed to facing new challenges and rapidly adapting to dynamic technology ecosystems through diligence and continuous learning."
+    "id": "Terbiasa menyesuaikan diri dengan kebutuhan proyek dan perangkat baru melalui latihan langsung dan ketekunan.",
+    "en": "Comfortable adjusting to new project requirements and tools through hands-on practice and persistence."
   },
   "abt_val4_title": {
     "id": "Sistematis & Terstruktur",
     "en": "Systematic & Structured"
   },
   "abt_val4_desc": {
-    "id": "Berbekal kecakapan administratif dan manajerial, saya memastikan setiap kode, dokumentasi, dan pelaporan data terkelola secara rapi dan profesional.",
-    "en": "Equipped with administrative and managerial skills, I ensure every code, documentation, and data reporting is managed neatly and professionally."
+    "id": "Menjaga kerapian struktur kode, penamaan file, catatan kerja, dan pelaporan data agar mudah ditelusuri kembali.",
+    "en": "Keeping code organization, file naming, work logs, and data reporting clean and easy to maintain."
   },
   "abt_val5_title": {
-    "id": "Problem Solver",
-    "en": "Problem Solver"
+    "id": "Pemecahan Masalah",
+    "en": "Problem Solving"
   },
   "abt_val5_desc": {
-    "id": "Berorientasi pada solusi. Saya melihat error sebagai tantangan menarik, bukan hambatan yang menghentikan.",
-    "en": "Solution-oriented. I view errors as interesting challenges, not stopping hurdles."
+    "id": "Mencari akar kendala secara tenang saat menghadapi error, menguji hipotesis, lalu mendokumentasikan solusinya.",
+    "en": "Tracing root causes calmly when errors occur, testing hypotheses, and documenting verified fixes."
   },
   "abt_val6_title": {
-    "id": "Pemikiran Analitis",
+    "id": "Berpikir Analitis",
     "en": "Analytical Thinking"
   },
   "abt_val6_desc": {
-    "id": "Membongkar masalah sistem kompleks menjadi bagian kecil yang dapat dikelola, dan dieksekusi secara terstruktur.",
-    "en": "Breaking down complex system problems into manageable small parts, and executing them in a structured manner."
+    "id": "Memecah kebutuhan fitur yang besar menjadi bagian kecil yang terukur sehingga lebih mudah dikerjakan dan diuji.",
+    "en": "Breaking larger feature requirements into small, testable parts that are straightforward to build and verify."
   },
   "abt_val7_title": {
-    "id": "Integrasi Efisien (AI)",
-    "en": "Efficient Integration (AI)"
+    "id": "Alur Kerja Terukur",
+    "en": "Structured Workflow"
   },
   "abt_val7_desc": {
-    "id": "Memanfaatkan kapabilitas AI (Kecerdasan Buatan) secara komprehensif ke dalam alur kerja untuk memangkas waktu riset dan mengoptimalkan penulisan kode.",
-    "en": "Utilizing AI (Artificial Intelligence) capabilities comprehensively in the workflow to cut research time and optimize code writing."
+    "id": "Menggunakan alat bantu pengembangan modern—termasuk AI secara selektif—untuk riset dokumentasi dan pengecekan bug tanpa melewatkan pemahaman kode.",
+    "en": "Using modern developer tools—including AI selectively—for documentation research and debugging while staying grounded in code fundamentals."
   },
   "abt_val8_title": {
     "id": "Fokus Pengguna (UI/UX)",
     "en": "User Focus (UI/UX)"
   },
   "abt_val8_desc": {
-    "id": "Tidak sekadar berfungsi. Saya memastikan setiap antarmuka yang dibangun intuitif, responsif, dan memberikan pengalaman visual yang memanjakan mata.",
-    "en": "Not just functional. I ensure every interface built is intuitive, responsive, and provides a visually pleasing experience."
+    "id": "Mengutamakan antarmuka yang mudah dipahami, responsif di berbagai ukuran layar, dan nyaman digunakan sehari-hari.",
+    "en": "Prioritizing interfaces that are straightforward to navigate, responsive across screen sizes, and comfortable for everyday use."
   },
   "abt_val9_title": {
     "id": "Administrasi Office",
     "en": "Office Administration"
   },
   "abt_val9_desc": {
-    "id": "Terampil mengoperasikan Microsoft Office (Word, Excel, PowerPoint) untuk menyusun dokumentasi, pelaporan, dan pengelolaan data administratif secara efisien.",
-    "en": "Skilled in operating Microsoft Office (Word, Excel, PowerPoint) to prepare documentation, reporting, and efficiently manage administrative data."
+    "id": "Terbiasa menyusun dokumen kerja, pengolahan data spreadsheet, dan presentasi dengan Microsoft Office (Word, Excel, PowerPoint).",
+    "en": "Experienced preparing structured documents, spreadsheet analysis, and presentations using Microsoft Office (Word, Excel, PowerPoint)."
   },
   "abt_prin_lbl": {
     "id": "Prinsip Saya",
@@ -333,8 +333,8 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Interested in Collaborating?"
   },
   "abt_cta_p": {
-    "id": "Saya terbuka untuk proyek pengembangan perangkat lunak, eksplorasi teknologi masa depan, diskusi ide inovatif, serta peluang profesional tingkat lanjut.",
-    "en": "I am open to software development projects, exploring future technologies, discussing innovative ideas, and advanced professional opportunities."
+    "id": "Saya terbuka untuk peluang magang (internship), posisi junior web developer, maupun kolaborasi pengembangan proyek web dan desain antarmuka.",
+    "en": "I am open to internship opportunities, junior web developer roles, and collaborative web or interface design projects."
   },
   "abt_cta_btn2": {
     "id": "Lihat Resume Resmi",
@@ -385,16 +385,16 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Profile Summary"
   },
   "res_prof_p1": {
-    "id": "Mahasiswa Informatika Semester 5 di Universitas Nahdlatul Ulama Yogyakarta yang berfokus mendalam pada ekosistem <strong style=\"color:var(--accent);font-weight:600;\">Web Development</strong>, perancangan <strong style=\"color:var(--accent);font-weight:600;\">API & Database</strong>, hingga desain <strong style=\"color:var(--accent);font-weight:600;\">UI/UX</strong>. Terbiasa memperluas wawasan ke ranah <em>DevOps</em> dasar melalui penggunaan <strong>Docker</strong> dan mengelola administrasi data secara rapi dan sistematis. Memiliki daya adaptasi tinggi dan pemikiran <em>problem-solving</em> analitis, serta rutin memanfaatkan asisten <strong style=\"color:var(--accent);font-weight:600;\">Kecerdasan Buatan (AI)</strong> untuk melipatgandakan produktivitas kerja, riset ide, dan <em>debugging</em> sistem secara efisien.",
-    "en": "5th-semester Informatics student at Universitas Nahdlatul Ulama Yogyakarta with a deep focus on the <strong style=\"color:var(--accent);font-weight:600;\">Web Development</strong> ecosystem, <strong style=\"color:var(--accent);font-weight:600;\">API & Database</strong> design, and <strong style=\"color:var(--accent);font-weight:600;\">UI/UX</strong> design. Proficient in exploring fundamental <em>DevOps</em> practices using <strong>Docker</strong> and managing data administration with precision. Possesses high adaptability and analytical <em>problem-solving</em> skills, routinely utilizing <strong style=\"color:var(--accent);font-weight:600;\">Artificial Intelligence (AI)</strong> assistants to accelerate daily productivity, research ideas, and perform efficient system <em>debugging</em>."
+    "id": "Mahasiswa Semester 5 Teknik Informatika di Universitas Nahdlatul Ulama Yogyakarta dengan fokus pada <strong style=\"color:var(--accent);font-weight:600;\">Web Development</strong> (Next.js, React, TypeScript), integrasi <strong style=\"color:var(--accent);font-weight:600;\">API &amp; Database</strong> (FastAPI, Node.js, PostgreSQL/Supabase), serta perancangan <strong style=\"color:var(--accent);font-weight:600;\">UI/UX</strong> di Figma. Memiliki pemahaman dasar <strong>Docker</strong> dan kontrol versi <strong>Git</strong>, serta berpengalaman dalam pengolahan data administratif dengan Microsoft Office.",
+    "en": "5th-semester Informatics student at Universitas Nahdlatul Ulama Yogyakarta focused on <strong style=\"color:var(--accent);font-weight:600;\">Web Development</strong> (Next.js, React, TypeScript), <strong style=\"color:var(--accent);font-weight:600;\">API &amp; Database</strong> integration (FastAPI, Node.js, PostgreSQL/Supabase), and <strong style=\"color:var(--accent);font-weight:600;\">UI/UX</strong> design in Figma. Familiar with <strong>Docker</strong> basics and <strong>Git</strong> version control, alongside structured data administration in Microsoft Office."
   },
   "res_prof_p2": {
-    "id": "Saya siap menghadapi tantangan teknis, berkolaborasi dalam tim pengembangan yang dinamis (<em>Agile</em>), dan berdedikasi penuh terhadap kualitas sistem. Fokus utama saya adalah <strong style=\"color:var(--text);font-weight:700;\">memberikan solusi digital yang komprehensif</strong> bagi perusahaan, sembari terus bertumbuh menjadi talenta teknologi andal melalui praktik industri nyata.",
-    "en": "I am ready to face technical challenges, collaborate in dynamic development teams (<em>Agile</em>), and am fully dedicated to system quality. My main focus is to <strong style=\"color:var(--text);font-weight:700;\">provide comprehensive digital solutions</strong> for companies, while continuing to grow into a reliable tech talent through real industry practices."
+    "id": "Terbiasa bekerja mandiri maupun berkolaborasi dalam tim proyek kuliah, bootcamp industri, dan kompetisi hackathon. Saat ini siap berkontribusi pada peluang <strong style=\"color:var(--text);font-weight:700;\">magang (internship) maupun posisi junior</strong> untuk menerapkan keterampilan teknis dan terus berkembang di lingkungan kerja profesional.",
+    "en": "Experienced working independently and collaborating across academic projects, industry bootcamps, and hackathon teams. Ready to contribute to <strong style=\"color:var(--text);font-weight:700;\">internship or junior developer roles</strong> while applying technical skills and continuing to grow in a professional engineering environment."
   },
   "res_prof_stat1": {
-    "id": "Proyek Selesai",
-    "en": "Completed Projects"
+    "id": "Total Proyek",
+    "en": "Total Projects"
   },
   "res_prof_stat2": {
     "id": "Sertifikat",
@@ -461,8 +461,8 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Always Sharpening Skills"
   },
   "prj_hero_desc": {
-    "id": "Kumpulan studi kasus, proyek personal, dan eksplorasi teknologi. Dibangun untuk memecahkan masalah nyata melalui desain dan barisan kode.",
-    "en": "A collection of case studies, personal projects, and tech explorations. Built to solve real problems through design and code."
+    "id": "Kumpulan proyek web, desain antarmuka, dan mini app yang saya kerjakan—baik secara mandiri, bersama tim, maupun dalam kompetisi.",
+    "en": "A collection of web projects, interface designs, and mini apps I have built—independently, with teams, and in competitions."
   },
   "prj_hero_repo": {
     "id": "Saya terus belajar dan mengeksplorasi tantangan pengembangan perangkat lunak baru. Follow GitHub saya untuk update kode dan teknologi terbaru.",
@@ -521,16 +521,16 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Back to top"
   },
   "res_cv_label": {
-    "id": "📄 File CV",
-    "en": "📄 CV File"
+    "id": "File CV (PDF)",
+    "en": "CV File (PDF)"
   },
   "res_cv_update": {
-    "id": "🗓️ Diperbarui 2026",
-    "en": "🗓️ Updated 2026"
+    "id": "Diperbarui 2026",
+    "en": "Updated 2026"
   },
   "res_cv_click": {
-    "id": "👁️ Klik untuk Lihat",
-    "en": "👁️ Click to View"
+    "id": "Klik untuk Pratinjau",
+    "en": "Click to Preview"
   },
   "res_cv_download": {
     "id": "Download CV",
@@ -541,8 +541,8 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Skills & Tools"
   },
   "res_chart_sub": {
-    "id": "// Level jujur berdasarkan pemahaman aktual, bukan klaim berlebihan.",
-    "en": "// Honest levels based on actual understanding, not exaggerated claims."
+    "id": "// Teknologi dan perangkat yang digunakan dalam proyek nyata.",
+    "en": "// Technologies and tools actively used in real projects."
   },
   "res_core_competencies": {
     "id": "Kompetensi Inti & Profesionalisme",

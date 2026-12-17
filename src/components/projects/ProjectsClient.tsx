@@ -127,7 +127,7 @@ export default function ProjectsClient() {
             <p className="reveal" style={{ color: "var(--text-muted)", maxWidth: "520px", lineHeight: 1.8, fontSize: "0.925rem" }}>
               {d(
                 "prj_hero_desc",
-                "Kumpulan studi kasus, proyek personal, dan eksplorasi teknologi. Dibangun untuk memecahkan masalah nyata melalui desain dan barisan kode."
+                "Kumpulan proyek web, desain antarmuka, dan mini app yang saya kerjakan—baik secara mandiri, bersama tim, maupun dalam kompetisi."
               )}
             </p>
           </div>

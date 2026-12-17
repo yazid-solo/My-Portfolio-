@@ -9,12 +9,12 @@ export const PROFILE: ProfileData = {
   "name": "Muchamad Yazid Ardani",
   "nickname": "Yazid",
   "tagline": {
-    "id": "Mahasiswa Informatika • Junior Web Developer • AI-Assisted Programmer",
-    "en": "Informatics Student • Junior Web Developer • AI-Assisted Programmer"
+    "id": "Mahasiswa Teknik Informatika · Web Developer · UI/UX",
+    "en": "Informatics Student · Web Developer · UI/UX"
   },
   "taglineSub": {
-    "id": "Mahasiswa Semester 5 Teknik Informatika yang aktif membangun proyek nyata di bidang Web Development dan UI/UX, bukan sekadar belajar dari tutorial.",
-    "en": "5th Semester Informatics student actively building real projects in Web Development and UI/UX, not just learning from tutorials."
+    "id": "Mahasiswa Semester 5 Teknik Informatika UNU Yogyakarta yang fokus membangun aplikasi web fungsional, REST API, dan antarmuka yang rapi melalui proyek nyata.",
+    "en": "5th-semester Informatics student at UNU Yogyakarta focused on building functional web applications, REST APIs, and clean interfaces through real projects."
   },
   "email": "muhzee16@gmail.com",
   "phone": "+62819 1568 0315",
@@ -28,29 +28,28 @@ export const PROFILE: ProfileData = {
   "faculty": "Fakultas Teknologi Informasi",
   "major": "Teknik Informatika",
   "bio": {
-    "id": "Mahasiswa Informatika Semester 5 dengan spesialisasi di Web Development, UI/UX, dan Desain Grafis. Berpengalaman membangun aplikasi web secara mandiri. Menguasai alur kerja modern dengan mengintegrasikan AI sebagai rekan pemrograman (Pair-Programming) untuk mempercepat siklus development, analisis bug, dan penulisan kode yang terstruktur.",
-    "en": "5th-semester Informatics student specializing in Web Development, UI/UX, and Graphic Design. Experienced in building web applications independently. Mastering modern workflows by integrating AI as a pair-programming partner to accelerate development cycles, bug analysis, and structured code writing."
+    "id": "Mahasiswa Semester 5 Teknik Informatika di UNU Yogyakarta dengan fokus pada pengembangan web, integrasi API & database, serta desain antarmuka. Terbiasa bekerja mandiri maupun kolaborasi tim untuk mengubah kebutuhan pengguna menjadi aplikasi yang jelas alurnya dan nyaman digunakan.",
+    "en": "5th-semester Informatics student at UNU Yogyakarta focused on web development, API & database integration, and interface design. Experienced working independently and in teams to turn user needs into clear, usable web applications."
   },
   "about": {
-    "id": "Sebagai mahasiswa Teknik Informatika dengan fokus mendalam pada rekayasa perangkat lunak dan arsitektur web modern, saya memiliki komitmen kuat dalam membangun solusi digital yang tangguh, aman, dan mudah digunakan. Pendekatan analitis dan pemecahan masalah teknis melatih cara berpikir sistematis saya saat merancang struktur data, membangun RESTful API, dan melakukan debugging kode secara mendalam.\n\nSelain aspek teknis, pengalaman di bidang manajemen digital dan administrasi data memperkaya pemahaman saya tentang pengalaman pengguna (UX) serta alur kerja yang efisien. Saat ini, saya aktif mengembangkan aplikasi web modern, merancang antarmuka interaktif yang elegan, serta memanfaatkan asisten kecerdasan buatan (AI) untuk mengakselerasi iterasi pengembangan, review kode, dan optimasi performa.",
-    "en": "As an Informatics Engineering student deeply focused on software engineering and modern web architecture, I have a strong commitment to building robust, secure, and user-friendly digital solutions. An analytical problem-solving approach has trained my systematic thinking when designing data structures, building RESTful APIs, and conducting rigorous code debugging.\n\nBeyond technical code, my background in digital management and data administration enriches my understanding of user experience (UX) and efficient operational workflows. Currently, I am actively developing modern web applications, designing elegant interactive interfaces, and leveraging AI assistants to accelerate development iteration, code reviews, and performance optimization."
+    "id": "Saya adalah mahasiswa Semester 5 Teknik Informatika di Universitas Nahdlatul Ulama Yogyakarta yang berfokus pada pengembangan web modern, perancangan REST API dan basis data, serta desain antarmuka (UI/UX). Melalui proyek kuliah, bootcamp industri, dan kompetisi hackathon, saya terbiasa menulis kode yang terstruktur, menggunakan kontrol versi Git, dan menelusuri bug secara sistematis.\n\nDi samping pengembangan perangkat lunak, pengalaman praktik kerja lapangan, organisasi kampus, dan sertifikasi Microsoft Office melatih saya menjaga kerapian dokumentasi, disiplin jadwal, serta komunikasi kerja yang jelas.",
+    "en": "I am a 5th-semester Informatics student at Universitas Nahdlatul Ulama Yogyakarta focused on modern web development, REST API and database design, and UI/UX prototyping. Across university projects, an industry bootcamp, and hackathon builds, I practice writing structured code, working with Git, and debugging systematically.\n\nAlongside software development, field internships, campus leadership, and Microsoft Office certification trained me to keep documentation tidy, meet schedules reliably, and communicate clearly."
   },
   "highlights": [
     {
-      "icon": "🎯",
+      "icon": "learning",
       "title": {
         "id": "Fokus Belajar",
-        "en": "Focus on Learning"
+        "en": "Structured Learning"
       },
       "desc": {
-        "id": "Belajar konsisten tiap hari, mulai dari dokumentasi resmi, video tutorial, hingga proyek latihan mandiri yang nyata.",
-        "en": "Learning consistently every day, starting from official docs and video tutorials to real independent practice projects."
+        "id": "Membiasakan belajar rutin dari dokumentasi resmi, studi kasus proyek, dan evaluasi kode untuk terus memperkuat dasar rekayasa perangkat lunak.",
+        "en": "Building steady habits through official documentation, project case studies, and code reviews to strengthen software engineering fundamentals."
       },
       "color": "rgba(99,102,241,0.2)",
       "accentColor": "#818cf8",
       "glowColor": "rgba(99,102,241,0.3)",
       "borderHover": "rgba(99,102,241,0.4)",
-      "level": 3,
       "tags": [
         {
           "id": "Self-learning",
@@ -68,51 +67,53 @@ export const PROFILE: ProfileData = {
       "image": "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=400&q=80"
     },
     {
-      "icon": "💻",
+      "icon": "web",
       "title": {
-        "id": "Full-Stack Web Dev",
-        "en": "Full-Stack Web Dev"
+        "id": "Pengembangan Web",
+        "en": "Web Development"
       },
       "desc": {
-        "id": "Membangun aplikasi web end-to-end, mulai dari antarmuka React di sisi frontend hingga REST API Node.js/FastAPI dan manajemen database PostgreSQL/Supabase di sisi backend.",
-        "en": "Building end-to-end web applications, starting from React interfaces on the frontend to Node.js/FastAPI REST APIs and PostgreSQL/Supabase database management on the backend."
+        "id": "Membangun aplikasi web dari sisi antarmuka React/Next.js hingga integrasi REST API (FastAPI, Node.js) dan database PostgreSQL/Supabase.",
+        "en": "Building web applications from React/Next.js interfaces through REST API integration (FastAPI, Node.js) and PostgreSQL/Supabase databases."
       },
       "color": "rgba(20,184,166,0.2)",
       "accentColor": "#2dd4bf",
       "glowColor": "rgba(20,184,166,0.3)",
       "borderHover": "rgba(20,184,166,0.4)",
-      "level": 3,
       "tags": [
+        {
+          "id": "Next.js",
+          "en": "Next.js"
+        },
         {
           "id": "React",
           "en": "React"
         },
         {
-          "id": "Node.js",
-          "en": "Node.js"
-        },
-        {
           "id": "FastAPI",
           "en": "FastAPI"
+        },
+        {
+          "id": "Node.js",
+          "en": "Node.js"
         }
       ],
       "image": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=400&q=80"
     },
     {
-      "icon": "🎨",
+      "icon": "design",
       "title": {
         "id": "UI & Graphic Design",
         "en": "UI & Graphic Design"
       },
       "desc": {
-        "id": "Merancang antarmuka dan aset visual grafis yang bersih dan intuitif menggunakan Figma dan Canva, mulai dari wireframe, prototype interaktif, hingga materi komunikasi visual.",
-        "en": "Designing clean, intuitive interfaces and visual graphic assets using Figma and Canva, starting from wireframes and interactive prototypes to visual communication materials."
+        "id": "Merancang antarmuka dan materi visual yang rapi menggunakan Figma dan Canva, mulai dari wireframe, prototipe interaktif, hingga poster dan infografis acara.",
+        "en": "Designing clean interfaces and visual assets in Figma and Canva, covering wireframes, interactive prototypes, event posters, and infographics."
       },
       "color": "rgba(244,63,94,0.2)",
       "accentColor": "#fb7185",
       "glowColor": "rgba(244,63,94,0.3)",
       "borderHover": "rgba(244,63,94,0.4)",
-      "level": 3,
       "tags": [
         {
           "id": "Figma",
@@ -127,93 +128,90 @@ export const PROFILE: ProfileData = {
           "en": "UI Design"
         },
         {
-          "id": "Graphic Design",
-          "en": "Graphic Design"
+          "id": "Canva",
+          "en": "Canva"
         }
       ],
       "image": "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=400&q=80"
     },
     {
-      "icon": "🧩",
+      "icon": "problem",
       "title": {
         "id": "Problem Solving",
         "en": "Problem Solving"
       },
       "desc": {
-        "id": "Senang memecah masalah kompleks menjadi langkah-langkah kecil yang terstruktur dan dapat diselesaikan satu per satu.",
-        "en": "Enjoy breaking down complex problems into small, structured steps that can be solved one by one."
+        "id": "Mengurai kendala teknis menjadi langkah kecil yang terukur, menelusuri akar error secara tenang, dan memverifikasi solusi sebelum diterapkan.",
+        "en": "Breaking technical issues into manageable steps, tracing root causes calmly, and verifying fixes before shipping."
       },
       "color": "rgba(245,158,11,0.2)",
       "accentColor": "#fbbf24",
       "glowColor": "rgba(245,158,11,0.3)",
       "borderHover": "rgba(245,158,11,0.4)",
-      "level": 3,
       "tags": [
         {
           "id": "Analitis",
           "en": "Analytical"
         },
         {
-          "id": "Logika",
-          "en": "Logical"
+          "id": "Debugging",
+          "en": "Debugging"
         },
         {
-          "id": "Adaptif",
-          "en": "Adaptive"
+          "id": "Logika",
+          "en": "Logic"
         }
       ],
       "image": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&q=80"
     },
     {
-      "icon": "📄",
+      "icon": "office",
       "title": {
         "id": "Office & Produktivitas",
         "en": "Office & Productivity"
       },
       "desc": {
-        "id": "Mahir menggunakan Microsoft Office (Word, Excel, PowerPoint) & Google Workspace yang diasah intensif lewat tugas akademik dan pelaporan data profesional.",
-        "en": "Proficient in using Microsoft Office (Word, Excel, PowerPoint) & Google Workspace, intensively honed through academic assignments and professional data reporting."
+        "id": "Terampil mengoperasikan Microsoft Office (Word, Excel, PowerPoint — tersertifikasi predikat Expert 25 JP) dan Google Workspace untuk administrasi dan pengolahan data.",
+        "en": "Skilled in Microsoft Office (Word, Excel, PowerPoint—certified Expert predicate, 25 training hours) and Google Workspace for structured reporting and administration."
       },
       "color": "rgba(16,185,129,0.2)",
       "accentColor": "#34d399",
       "glowColor": "rgba(16,185,129,0.3)",
       "borderHover": "rgba(16,185,129,0.4)",
-      "level": 3,
       "tags": [
-        {
-          "id": "Ms. Word",
-          "en": "Ms. Word"
-        },
         {
           "id": "Ms. Excel",
           "en": "Ms. Excel"
         },
         {
-          "id": "Google Docs",
-          "en": "Google Docs"
+          "id": "Ms. Word",
+          "en": "Ms. Word"
         },
         {
-          "id": "Sheets",
-          "en": "Sheets"
+          "id": "PowerPoint",
+          "en": "PowerPoint"
+        },
+        {
+          "id": "Workspace",
+          "en": "Workspace"
         }
       ],
       "image": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=600&q=80"
     },
     {
-      "icon": "⚙️",
+      "icon": "backend",
       "title": {
         "id": "Backend & Database",
         "en": "Backend & Database"
       },
       "desc": {
-        "id": "Membangun sistem backend dan RESTful API menggunakan Node.js dan FastAPI, serta manajemen basis data dengan PostgreSQL dan Supabase.",
-        "en": "Building backend systems and RESTful APIs using Node.js and FastAPI, along with database management using PostgreSQL and Supabase."
+        "id": "Merancang endpoint RESTful API dengan FastAPI dan Node.js (Express), autentikasi JWT, serta skema relasional di PostgreSQL, MySQL, dan Supabase.",
+        "en": "Designing RESTful APIs with FastAPI and Node.js (Express), JWT authentication, and relational schemas across PostgreSQL, MySQL, and Supabase."
       },
       "color": "rgba(59,130,246,0.2)",
       "accentColor": "#3b82f6",
       "glowColor": "rgba(59,130,246,0.3)",
       "borderHover": "rgba(59,130,246,0.4)",
-      "level": 3,
       "tags": [
         "FastAPI",
         "Node.js",
@@ -223,76 +221,75 @@ export const PROFILE: ProfileData = {
       "image": "https://images.unsplash.com/photo-1555099962-4199c345e5dd?w=400&q=80"
     },
     {
-      "icon": "🚀",
+      "icon": "frontend",
       "title": {
         "id": "Modern Frontend",
         "en": "Modern Frontend"
       },
       "desc": {
-        "id": "Mengembangkan antarmuka web dinamis berskala menengah menggunakan framework modern seperti React dan Vite, dipadukan dengan Tailwind CSS.",
-        "en": "Developing medium-scale dynamic web interfaces using modern frameworks like React and Vite, combined with Tailwind CSS."
+        "id": "Membangun antarmuka responsif dan terstruktur dengan Next.js, React, TypeScript, Vite, dan Tailwind CSS untuk desktop maupun perangkat mobile.",
+        "en": "Building responsive, maintainable interfaces with Next.js, React, TypeScript, Vite, and Tailwind CSS for both desktop and mobile devices."
       },
       "color": "rgba(168,85,247,0.2)",
       "accentColor": "#a855f7",
       "glowColor": "rgba(168,85,247,0.3)",
       "borderHover": "rgba(168,85,247,0.4)",
-      "level": 3,
       "tags": [
+        "Next.js",
         "React",
-        "Vite",
+        "TypeScript",
         "Tailwind CSS"
       ],
       "image": "https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=400&q=80"
     },
     {
-      "icon": "🐳",
+      "icon": "devops",
       "title": {
         "id": "Eksplorasi DevOps",
-        "en": "DevOps Exploration"
+        "en": "Deployment & Docker"
       },
       "desc": {
-        "id": "Mempelajari dan mempraktikkan kontainerisasi menggunakan Docker untuk menciptakan lingkungan pengembangan yang konsisten dan terisolasi.",
-        "en": "Learning and practicing containerization using Docker to create consistent and isolated development environments."
+        "id": "Mengelola alur rilis aplikasi web di Vercel dan Netlify, kontrol versi Git/GitHub, serta mempraktikkan dasar kontainerisasi dengan Docker.",
+        "en": "Managing web deployments on Vercel and Netlify, Git/GitHub version control, and practicing containerization fundamentals with Docker."
       },
       "color": "rgba(14,165,233,0.2)",
       "accentColor": "#0ea5e9",
       "glowColor": "rgba(14,165,233,0.3)",
       "borderHover": "rgba(14,165,233,0.4)",
-      "level": 3,
       "tags": [
+        "Git",
         "Docker",
-        "Container",
-        "Learning"
+        "Vercel",
+        "Netlify"
       ],
       "image": "https://images.unsplash.com/photo-1605745341112-85968b19335b?w=400&q=80"
     },
     {
-      "icon": "🤖",
+      "icon": "workflow",
       "title": {
-        "id": "AI Assistants",
-        "en": "AI Assistants"
+        "id": "Integrasi AI",
+        "en": "AI-Assisted Workflow"
       },
       "desc": {
-        "id": "Memposisikan AI sebagai rekan kolaborasi (pair-programming) untuk riset, men-debug kode, dan menulis dokumentasi lebih cepat.",
-        "en": "Positioning AI as a collaborative partner (pair-programming) for faster research, debugging, and documentation writing."
+        "id": "Menggunakan alat bantu AI secara terukur untuk riset dokumentasi, penelusuran bug, serta integrasi API (seperti Gemini AI pada proyek CatatResik).",
+        "en": "Applying AI tools selectively for documentation research, debugging, and API integration (such as Gemini AI in the CatatResik project)."
       },
       "color": "rgba(217,70,239,0.2)",
       "accentColor": "#e879f9",
       "glowColor": "rgba(217,70,239,0.3)",
       "borderHover": "rgba(217,70,239,0.4)",
-      "level": 3,
       "tags": [
         {
-          "id": "ChatGPT",
-          "en": "ChatGPT"
+          "id": "Gemini API",
+          "en": "Gemini API"
         },
         {
-          "id": "Claude",
-          "en": "Claude"
+          "id": "Code Review",
+          "en": "Code Review"
         },
         {
-          "id": "Copilot",
-          "en": "Copilot"
+          "id": "Riset Teknis",
+          "en": "Tech Research"
         }
       ],
       "image": "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=400&q=80"
@@ -300,143 +297,185 @@ export const PROFILE: ProfileData = {
   ],
   "stats": [
     {
-      "label": "Semester Aktif",
+      "label": {
+        "id": "Semester Aktif",
+        "en": "Active Semester"
+      },
       "value": "5"
     },
     {
-      "label": "Proyek Personal",
-      "value": "10+"
+      "label": {
+        "id": "Proyek Portofolio",
+        "en": "Portfolio Projects"
+      },
+      "value": "15"
     },
     {
-      "label": "Sertifikat",
-      "value": "27+"
+      "label": {
+        "id": "Sertifikat",
+        "en": "Certificates"
+      },
+      "value": "27"
     },
     {
-      "label": "Organisasi",
-      "value": "3"
+      "label": {
+        "id": "Organisasi",
+        "en": "Organizations"
+      },
+      "value": "5"
     }
   ],
   "tools": [
     {
-      "name": "html5",
+      "name": "HTML5",
       "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg",
       "color": "#e34f26"
     },
     {
-      "name": "css3",
+      "name": "CSS3",
       "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg",
       "color": "#1572b6"
     },
     {
-      "name": "javascript",
+      "name": "JavaScript",
       "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg",
       "color": "#f7df1e"
     },
     {
-      "name": "typescript",
+      "name": "TypeScript",
       "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg",
       "color": "#3178c6"
     },
     {
-      "name": "python",
+      "name": "Python",
       "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg",
       "color": "#3776ab"
     },
     {
-      "name": "react",
+      "name": "Next.js",
+      "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nextjs/nextjs-original.svg",
+      "style": "filter: invert(1);",
+      "color": "#ffffff"
+    },
+    {
+      "name": "React",
       "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg",
       "color": "#61dafb"
     },
     {
-      "name": "vite",
+      "name": "Tailwind CSS",
+      "icon": "/assets/Foto_Logo/tailwindcss.svg",
+      "color": "#38bdf8"
+    },
+    {
+      "name": "FastAPI",
+      "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/fastapi/fastapi-original.svg",
+      "color": "#009688"
+    },
+    {
+      "name": "Vite",
       "icon": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Vitejs-logo.svg",
       "color": "#646CFF"
     },
     {
-      "name": "nodejs",
+      "name": "Node.js",
       "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg",
       "color": "#339933"
     },
     {
-      "name": "figma",
+      "name": "Figma",
       "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/figma/figma-original.svg",
       "color": "#f24e1e"
     },
     {
-      "name": "git",
+      "name": "Git",
       "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg",
       "color": "#f05032"
     },
     {
-      "name": "github",
+      "name": "GitHub",
       "icon": "https://cdn.simpleicons.org/github/white",
       "color": "#ffffff"
     },
     {
-      "name": "vercel",
+      "name": "Vercel",
       "icon": "https://cdn.simpleicons.org/vercel/white",
       "style": "width: 20px; height: 20px;",
       "color": "#ffffff"
     },
     {
-      "name": "netlify",
+      "name": "Netlify",
       "icon": "/assets/Foto_Logo/netlify.svg",
       "style": "width: 22px; height: 22px;",
       "color": "#00C7B7"
     },
     {
-      "name": "postman",
+      "name": "Postman",
       "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postman/postman-original.svg",
       "color": "#ff6c37"
     },
     {
-      "name": "mysql",
+      "name": "MySQL",
       "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg",
       "color": "#4479a1"
     },
     {
-      "name": "postgresql",
+      "name": "PostgreSQL",
       "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg",
       "color": "#336791"
     },
     {
-      "name": "supabase",
+      "name": "Supabase",
       "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/supabase/supabase-original.svg",
       "color": "#3ecf8e"
     },
     {
-      "name": "canva",
+      "name": "Canva",
       "icon": "https://www.vectorlogo.zone/logos/canva/canva-icon.svg",
       "style": "width: 28px; height: 28px;",
       "color": "#00c4cc"
     },
     {
-      "name": "photoshop",
+      "name": "Photoshop",
       "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/photoshop/photoshop-original.svg",
       "color": "#31a8ff"
     },
     {
-      "name": "ms excel",
+      "name": "MS Excel",
       "icon": "/assets/Foto_Logo/excel.svg",
       "style": "width: 24px; height: 24px;",
       "color": "#107c41"
     },
     {
-      "name": "ms word",
+      "name": "MS Word",
       "icon": "/assets/Foto_Logo/word.svg",
       "style": "width: 24px; height: 24px;",
       "color": "#2b579a"
     },
     {
-      "name": "docker",
+      "name": "Docker",
       "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg",
       "color": "#2496ed"
     },
     {
-      "name": "stitch",
-      "icon": "/assets/Foto_Logo/stitch.svg",
-      "style": "width: 28px; height: 28px;",
-      "color": "#FFA1E0"
+      "name": "Swagger",
+      "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/swagger/swagger-original.svg",
+      "color": "#85ea2d"
+    },
+    {
+      "name": "phpMyAdmin",
+      "icon": "https://upload.wikimedia.org/wikipedia/commons/4/4f/PhpMyAdmin_logo.svg",
+      "color": "#6c78af"
+    },
+    {
+      "name": "Google Colab",
+      "icon": "/assets/Foto_Logo/googlecolab.svg",
+      "color": "#F9AB00"
+    },
+    {
+      "name": "CapCut",
+      "icon": "/assets/Foto_Logo/capcut.svg",
+      "color": "#ffffff"
     },
     {
       "name": "ChatGPT",
@@ -449,7 +488,7 @@ export const PROFILE: ProfileData = {
       "color": "#ffffff"
     },
     {
-      "name": "Claude AI",
+      "name": "Claude",
       "icon": "/assets/Foto_Logo/claude.svg",
       "color": "#d97757"
     },
@@ -469,229 +508,192 @@ export const PROFILE: ProfileData = {
       "color": "#ffff00"
     },
     {
-      "name": "CapCut",
-      "icon": "/assets/Foto_Logo/capcut.svg",
-      "color": "#ffffff"
-    },
-    {
-      "name": "Swagger",
-      "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/swagger/swagger-original.svg",
-      "color": "#85ea2d"
-    },
-    {
-      "name": "phpMyAdmin",
-      "icon": "https://upload.wikimedia.org/wikipedia/commons/4/4f/PhpMyAdmin_logo.svg",
-      "color": "#6c78af"
-    },
-    {
-      "name": "Google Colab",
-      "icon": "/assets/Foto_Logo/googlecolab.svg",
-      "color": "#F9AB00"
+      "name": "Stitch",
+      "icon": "/assets/Foto_Logo/stitch.svg",
+      "style": "width: 28px; height: 28px;",
+      "color": "#FFA1E0"
     }
   ],
   "skills": [
     {
-      "category": "Programming",
+      "category": {
+        "id": "Pemrograman & Framework",
+        "en": "Programming & Frameworks"
+      },
       "image": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&q=80",
       "items": [
         {
-          "name": "HTML",
-          "level": {
-            "id": "Dasar",
-            "en": "Basic"
-          },
-          "pct": 60,
+          "name": "HTML5",
           "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg"
         },
         {
-          "name": "CSS",
-          "level": {
-            "id": "Dasar",
-            "en": "Basic"
-          },
-          "pct": 55,
+          "name": "CSS3",
           "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg"
         },
         {
           "name": "JavaScript",
-          "level": {
-            "id": "Dasar",
-            "en": "Basic"
-          },
-          "pct": 40,
           "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg"
         },
         {
           "name": "TypeScript",
-          "level": {
-            "id": "Mempelajari",
-            "en": "Learning"
-          },
-          "pct": 25,
           "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg"
         },
         {
           "name": "Python",
-          "level": {
-            "id": "Dasar",
-            "en": "Basic"
-          },
-          "pct": 40,
           "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg"
         },
         {
+          "name": "Next.js",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nextjs/nextjs-original.svg",
+          "filter": "invert(1)"
+        },
+        {
           "name": "React",
-          "level": {
-            "id": "Mempelajari",
-            "en": "Learning"
-          },
-          "pct": 30,
           "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg"
         },
         {
           "name": "Vite",
-          "level": {
-            "id": "Mempelajari",
-            "en": "Learning"
-          },
-          "pct": 25,
           "icon": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Vitejs-logo.svg"
         },
         {
           "name": "Node.js",
-          "level": {
-            "id": "Mempelajari",
-            "en": "Learning"
-          },
-          "pct": 30,
           "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg"
         },
         {
           "name": "FastAPI",
-          "level": {
-            "id": "Mempelajari",
-            "en": "Learning"
-          },
-          "pct": 30,
           "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/fastapi/fastapi-original.svg"
         }
       ]
     },
     {
-      "category": "Tools & Design",
+      "category": {
+        "id": "Desain, Styling & Deployment",
+        "en": "Design, Styling & Deployment"
+      },
       "image": "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=600&q=80",
       "items": [
         {
           "name": "Figma UI/UX",
-          "level": {
-            "id": "Dasar",
-            "en": "Basic"
-          },
-          "pct": 50,
           "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/figma/figma-original.svg"
         },
         {
           "name": "Tailwind CSS",
-          "level": {
-            "id": "Dasar",
-            "en": "Basic"
-          },
-          "pct": 45,
           "icon": "/assets/Foto_Logo/tailwindcss.svg"
         },
         {
           "name": "Bootstrap",
-          "level": {
-            "id": "Dasar",
-            "en": "Basic"
-          },
-          "pct": 40,
           "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/bootstrap/bootstrap-original.svg"
         },
         {
           "name": "Canva",
-          "level": {
-            "id": "Dasar-Menengah",
-            "en": "Basic-Intermediate"
-          },
-          "pct": 65,
           "icon": "https://www.vectorlogo.zone/logos/canva/canva-icon.svg"
         },
         {
           "name": "Adobe Photoshop",
-          "level": {
-            "id": "Dasar",
-            "en": "Basic"
-          },
-          "pct": 35,
           "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/photoshop/photoshop-original.svg"
         },
         {
           "name": "Git / GitHub",
-          "level": {
-            "id": "Dasar",
-            "en": "Basic"
-          },
-          "pct": 45,
           "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg"
         },
         {
           "name": "Vercel",
-          "level": {
-            "id": "Dasar",
-            "en": "Basic"
-          },
-          "pct": 50,
           "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNTYiIHI9IjI1NiIgZmlsbD0iYmxhY2siLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMjgsIDEyOCkgc2NhbGUoLjUpIj48cG9seWdvbiBmaWxsPSJ3aGl0ZSIgcG9pbnRzPSIyNTYsNDggNDk2LDQ2NCAxNiw0NjQiLz48L2c+PC9zdmc+"
         },
         {
           "name": "Netlify",
-          "level": {
-            "id": "Dasar",
-            "en": "Basic"
-          },
-          "pct": 45,
           "icon": "/assets/Foto_Logo/netlify.svg"
         },
         {
           "name": "Docker",
-          "level": {
-            "id": "Mempelajari",
-            "en": "Learning"
-          },
-          "pct": 25,
           "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg"
         },
         {
           "name": "CapCut",
-          "level": {
-            "id": "Dasar-Menengah",
-            "en": "Basic-Intermediate"
-          },
-          "pct": 60,
           "icon": "/assets/Foto_Logo/capcut.svg"
         }
       ]
     },
     {
-      "category": "AI Assistants",
+      "category": {
+        "id": "Database & API",
+        "en": "Database & API"
+      },
+      "image": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&q=80",
+      "items": [
+        {
+          "name": "PostgreSQL",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg"
+        },
+        {
+          "name": "MySQL",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg"
+        },
+        {
+          "name": "Supabase",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/supabase/supabase-original.svg"
+        },
+        {
+          "name": "Postman",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postman/postman-original.svg"
+        },
+        {
+          "name": "Swagger",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/swagger/swagger-original.svg"
+        },
+        {
+          "name": "phpMyAdmin",
+          "icon": "https://upload.wikimedia.org/wikipedia/commons/4/4f/PhpMyAdmin_logo.svg"
+        }
+      ]
+    },
+    {
+      "category": {
+        "id": "Produktivitas & Office",
+        "en": "Productivity & Office"
+      },
+      "image": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80",
+      "items": [
+        {
+          "name": "MS Excel / Sheets",
+          "icon": "/assets/Foto_Logo/excel.svg"
+        },
+        {
+          "name": "MS Word / Docs",
+          "icon": "/assets/Foto_Logo/word.svg"
+        },
+        {
+          "name": "MS PowerPoint",
+          "icon": "/assets/Foto_Logo/powerpoint.svg"
+        },
+        {
+          "name": "Google Colab",
+          "icon": "/assets/Foto_Logo/googlecolab.svg"
+        }
+      ]
+    },
+    {
+      "category": {
+        "id": "Alat Bantu AI (Pendukung)",
+        "en": "AI Tools (Workflow Support)"
+      },
       "image": "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=600&q=80",
       "items": [
         {
-          "name": "ChatGPT",
-          "icon": "/assets/Foto_Logo/chatgpt.svg"
+          "name": "Google Gemini",
+          "icon": "/assets/Foto_Logo/gemini.svg"
         },
         {
           "name": "GitHub Copilot",
           "icon": "/assets/Foto_Logo/copilot.svg"
         },
         {
-          "name": "Claude AI",
+          "name": "Claude",
           "icon": "/assets/Foto_Logo/claude.svg"
         },
         {
-          "name": "Google Gemini",
-          "icon": "/assets/Foto_Logo/gemini.svg"
+          "name": "ChatGPT",
+          "icon": "/assets/Foto_Logo/chatgpt.svg"
         },
         {
           "name": "Antigravity IDE",
@@ -706,124 +708,25 @@ export const PROFILE: ProfileData = {
           "icon": "/assets/Foto_Logo/stitch.svg"
         }
       ]
-    },
-    {
-      "category": "Database & API",
-      "image": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&q=80",
-      "items": [
-        {
-          "name": "MySQL",
-          "level": {
-            "id": "Dasar",
-            "en": "Basic"
-          },
-          "pct": 40,
-          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg"
-        },
-        {
-          "name": "PostgreSQL",
-          "level": {
-            "id": "Dasar",
-            "en": "Basic"
-          },
-          "pct": 35,
-          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg"
-        },
-        {
-          "name": "Supabase",
-          "level": {
-            "id": "Dasar",
-            "en": "Basic"
-          },
-          "pct": 30,
-          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/supabase/supabase-original.svg"
-        },
-        {
-          "name": "Postman",
-          "level": {
-            "id": "Dasar",
-            "en": "Basic"
-          },
-          "pct": 35,
-          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postman/postman-original.svg"
-        },
-        {
-          "name": "Swagger",
-          "level": {
-            "id": "Dasar",
-            "en": "Basic"
-          },
-          "pct": 30,
-          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/swagger/swagger-original.svg"
-        },
-        {
-          "name": "phpMyAdmin",
-          "level": {
-            "id": "Dasar",
-            "en": "Basic"
-          },
-          "pct": 40,
-          "icon": "https://upload.wikimedia.org/wikipedia/commons/4/4f/PhpMyAdmin_logo.svg"
-        }
-      ]
-    },
-    {
-      "category": "Produktivitas & Office",
-      "image": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80",
-      "items": [
-        {
-          "name": "Ms. Excel / Sheets",
-          "level": {
-            "id": "Dasar-Menengah",
-            "en": "Basic-Intermediate"
-          },
-          "pct": 60,
-          "icon": "/assets/Foto_Logo/excel.svg"
-        },
-        {
-          "name": "Ms. Word / Docs",
-          "level": {
-            "id": "Menengah",
-            "en": "Intermediate"
-          },
-          "pct": 75,
-          "icon": "/assets/Foto_Logo/word.svg"
-        },
-        {
-          "name": "Ms. PowerPoint",
-          "level": {
-            "id": "Menengah",
-            "en": "Intermediate"
-          },
-          "pct": 70,
-          "icon": "/assets/Foto_Logo/powerpoint.svg"
-        },
-        {
-          "name": "Google Colab",
-          "level": {
-            "id": "Dasar",
-            "en": "Basic"
-          },
-          "pct": 40,
-          "icon": "/assets/Foto_Logo/googlecolab.svg"
-        }
-      ]
     }
   ],
   "education": [
     {
       "institution": {
         "id": "Universitas Nahdlatul Ulama Yogyakarta",
-        "en": "Nahdlatul Ulama University of Yogyakarta"
+        "en": "Universitas Nahdlatul Ulama Yogyakarta"
       },
       "degree": {
         "id": "S1 Teknik Informatika",
-        "en": "Bachelor's Degree in Informatics"
+        "en": "B.Sc. in Informatics Engineering"
       },
-      "period": "2024 – Sekarang",
+      "period": {
+        "id": "2024 – Sekarang",
+        "en": "2024 – Present"
+      },
       "desc": {
-        "id": "Berfokus pada pengembangan perangkat lunak, struktur data, dan sistem informasi. Aktif bereksplorasi dengan teknologi web masa kini melalui proyek latihan mandiri.",
-        "en": "Focusing on software development, data structures, and information systems. Actively exploring modern web technologies through self-taught practice projects."
+        "id": "Berfokus pada rekayasa perangkat lunak, struktur data, dan sistem informasi. Aktif membangun aplikasi web nyata melalui proyek kuliah, bootcamp industri, dan kompetisi hackathon.",
+        "en": "Focusing on software engineering, data structures, and information systems. Actively building real web applications through coursework, industry bootcamps, and hackathons."
       },
       "current": true,
       "image": "/assets/Foto_Instansi/UNU JOGJA.png",
@@ -832,8 +735,8 @@ export const PROFILE: ProfileData = {
     },
     {
       "institution": {
-        "id": "SMK Al-Munawwir Yogyakarta",
-        "en": "Al-Munawwir Vocational High School Yogyakarta"
+        "id": "SMK Ma'arif Al-Munawwir Yogyakarta",
+        "en": "SMK Ma'arif Al-Munawwir Yogyakarta"
       },
       "degree": {
         "id": "Teknik Kendaraan Ringan Otomotif (TKRO)",
@@ -841,8 +744,8 @@ export const PROFILE: ProfileData = {
       },
       "period": "2021 – 2024",
       "desc": {
-        "id": "Menyelesaikan pendidikan vokasi teknis dan praktik lapangan, ditunjang dengan pembentukan karakter kedisiplinan dan integritas di lingkungan pesantren terpadu.",
-        "en": "Completed technical vocational education and field practice, supported by character building in discipline and integrity within an integrated boarding school environment."
+        "id": "Menyelesaikan pendidikan vokasi teknis dan dua program praktik kerja lapangan (PKL), ditunjang pembentukan disiplin kerja di lingkungan pesantren.",
+        "en": "Completed vocational technical education and two field internships (PKL), supported by structured discipline in a boarding school environment."
       },
       "current": false,
       "image": "/assets/Foto_Instansi/SMK Almunawwir.png",
@@ -851,8 +754,8 @@ export const PROFILE: ProfileData = {
     },
     {
       "institution": {
-        "id": "MTS Riyadlus Sholihin, Probolinggo",
-        "en": "MTS Riyadlus Sholihin, Probolinggo"
+        "id": "MTs Riyadlus Sholihin, Probolinggo",
+        "en": "MTs Riyadlus Sholihin, Probolinggo"
       },
       "degree": {
         "id": "Madrasah Tsanawiyah",
@@ -860,8 +763,8 @@ export const PROFILE: ProfileData = {
       },
       "period": "2016 – 2019",
       "desc": {
-        "id": "Membangun fondasi karakter, wawasan kebangsaan, dan tata krama yang kuat melalui pendidikan menengah berbasis nilai-nilai luhur pesantren.",
-        "en": "Building a strong foundation of character, national insight, and good manners through secondary education based on noble Islamic boarding school values."
+        "id": "Menempuh pendidikan menengah pertama berbasis lingkungan pesantren yang menanamkan kemandirian, disiplin, dan kerja sama.",
+        "en": "Completed junior secondary education in a boarding school environment emphasizing independence, discipline, and teamwork."
       },
       "current": false,
       "image": "/assets/Foto_Instansi/MTS Riyadlus Sholihin.png",
@@ -880,8 +783,8 @@ export const PROFILE: ProfileData = {
         "en": "Binco Ran Nusantara"
       },
       "period": {
-        "id": "Mei - Agustus 2024",
-        "en": "May - August 2024"
+        "id": "Mei – Agustus 2024",
+        "en": "May – August 2024"
       },
       "type": {
         "id": "Pekerja Lepas (Freelance)",
@@ -892,15 +795,15 @@ export const PROFILE: ProfileData = {
       "tasks": [
         {
           "id": "Memasarkan produk secara langsung ke konsumen melalui pameran UMKM dan pasar lokal.",
-          "en": "Marketed products directly to consumers through MSME exhibitions and local markets."
+          "en": "Marketed products directly to customers at MSME exhibitions and local markets."
         },
         {
-          "id": "Membangun relasi dan mengedukasi calon konsumen mengenai keunggulan produk ramah lingkungan.",
-          "en": "Built relationships and educated prospective consumers on the benefits of eco-friendly products."
+          "id": "Menjelaskan keunggulan produk ramah lingkungan serta melayani pertanyaan calon pembeli.",
+          "en": "Communicated eco-friendly product benefits and assisted prospective buyers."
         },
         {
-          "id": "Mengelola promosi digital melalui media sosial (Instagram, TikTok, WhatsApp) untuk memperluas jangkauan.",
-          "en": "Managed digital promotions via social media (Instagram, TikTok, WhatsApp) to expand reach."
+          "id": "Mengelola konten promosi digital melalui Instagram, TikTok, dan WhatsApp untuk memperluas jangkauan.",
+          "en": "Managed digital promotional content across Instagram, TikTok, and WhatsApp to broaden reach."
         }
       ]
     },
@@ -914,27 +817,27 @@ export const PROFILE: ProfileData = {
         "en": "JASATEC Yogyakarta"
       },
       "period": {
-        "id": "April - Juni 2024",
-        "en": "April - June 2024"
+        "id": "April – Juni 2024",
+        "en": "April – June 2024"
       },
       "type": {
         "id": "Praktik Kerja Lapangan (PKL)",
-        "en": "Field Work Practice (Internship)"
+        "en": "Field Work Internship (PKL)"
       },
       "image": "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?w=800&q=80",
       "mapUrl": "https://maps.app.goo.gl/TATmJDyaN5MEzLCB6",
       "tasks": [
         {
-          "id": "Melakukan inspeksi teknis dan pemeliharaan sistem di bawah supervisi langsung teknisi senior.",
-          "en": "Performed technical inspection and system maintenance under direct senior technician supervision."
+          "id": "Membantu inspeksi dan pemeliharaan teknis rutin di bawah supervisi teknisi senior.",
+          "en": "Assisted with routine technical inspections and maintenance under senior technician supervision."
         },
         {
-          "id": "Mendiagnosis dan melakukan troubleshooting sistematis untuk mengidentifikasi serta menyelesaikan akar kendala teknis.",
-          "en": "Diagnosed and performed systematic troubleshooting to identify and resolve root causes of technical issues."
+          "id": "Melakukan pengecekan dan troubleshooting terstruktur untuk menemukan sumber kendala teknis.",
+          "en": "Conducted structured diagnostics and troubleshooting to identify root technical issues."
         },
         {
-          "id": "Menerapkan standar operasional prosedur (SOP), kepatuhan keselamatan kerja, dan pencatatan log harian yang terstruktur.",
-          "en": "Applied standard operating procedures (SOP), safety compliance, and structured daily logging."
+          "id": "Menerapkan prosedur operasional standar (SOP), keselamatan kerja, dan pencatatan log harian secara tertib.",
+          "en": "Followed standard operating procedures (SOP), workplace safety rules, and daily work logging."
         }
       ]
     },
@@ -949,104 +852,132 @@ export const PROFILE: ProfileData = {
       },
       "type": {
         "id": "Praktik Kerja Lapangan (PKL)",
-        "en": "Field Work Practice (Internship)"
+        "en": "Field Work Internship (PKL)"
       },
       "period": {
-        "id": "Desember 2023 - Maret 2024",
-        "en": "December 2023 - March 2024"
+        "id": "Desember 2022 – Maret 2023",
+        "en": "December 2022 – March 2023"
       },
       "image": "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=800&q=80",
       "mapUrl": "https://maps.app.goo.gl/eyYpXecH4JVaXpVh8",
       "tasks": [
         {
-          "id": "Menjalankan prosedur perawatan preventif berkala dan pengujian fungsional instrumen teknis.",
-          "en": "Executed scheduled preventive maintenance procedures and functional testing of technical instruments."
+          "id": "Menjalankan perawatan preventif berkala dan pengujian fungsi komponen teknis sesuai jadwal.",
+          "en": "Performed scheduled preventive maintenance and functional checks on technical components."
         },
         {
-          "id": "Melakukan inspeksi kelistrikan dasar, evaluasi tegangan, serta penggantian unit daya secara presisi.",
-          "en": "Handled basic electrical inspection, voltage evaluation, and precise power unit replacement."
+          "id": "Melakukan pemeriksaan kelistrikan dasar, pengecekan tegangan, dan penggantian unit daya.",
+          "en": "Handled basic electrical inspections, voltage checks, and power unit replacements."
         },
         {
-          "id": "Mendukung kelancaran operasional lapangan teknis dengan melatih ketanggapan, ketelitian, dan keandalan kerja tim.",
-          "en": "Supported technical field operational workflows by exercising responsiveness, precision, and team reliability."
+          "id": "Mendukung kelancaran operasional harian bengkel dengan ketelitian, disiplin, dan kerja sama tim.",
+          "en": "Supported daily workshop operations with attention to detail, discipline, and teamwork."
         }
       ]
     }
   ],
   "training": [
     {
-      "title": "Siswa Tersertifikasi Gemini - Universitas",
-      "organizer": "Google for Education",
-      "period": "2026",
-      "desc": {
-        "id": "Sertifikasi resmi dari Google for Education atas kompetensi dasar penggunaan dan penerapan kecerdasan buatan (AI) Google Gemini di lingkungan pendidikan.",
-        "en": "Official certification from Google for Education demonstrating foundational knowledge and competence in utilizing Google Gemini AI in educational environments."
-      },
-      "image": "/assets/Foto-Sertifikat/Sertifikat Gemini Student.png",
-      "url": "/assets/Sertifikat/Sertifikat Gemini Student.pdf"
-    },
-    {
-      "title": "Learning Track Digital Marketing - Future Talent Hub 2026",
-      "organizer": "Pijar Foundation x Temasek Foundation",
-      "period": "2026",
-      "desc": {
-        "id": "Pembelajaran intensif asinkronus bidang Digital Marketing pada program Future Talent Hub oleh Pijar Foundation bekerja sama dengan Temasek Foundation. Berhasil menyelesaikan seluruh modul kurikulum dengan Nilai Akhir 92,0 dan Predikat A (Sangat Baik).",
-        "en": "Intensive asynchronous Digital Marketing learning track under the Future Talent Hub program by Pijar Foundation in partnership with Temasek Foundation. Completed all curriculum modules with a Final Score of 92.0 and Grade A (Excellent)."
-      },
-      "image": "/assets/Foto-Sertifikat/Sertifikat Learning Track Digital Marketing Future Talent Hub 2026.png",
-      "url": "/assets/Sertifikat/Sertifikat Learning Track Digital Marketing-Future Talent Hub 2026.pdf"
-    },
-    {
       "title": "Professional Developer Bootcamp Program Batch 1 under Stechoq Academy x Innovative Academy",
       "organizer": "Stechoq Academy x Innovative Academy",
-      "period": "2026",
+      "period": "Mar – Apr 2026",
       "desc": {
-        "id": "Bootcamp intensif berstandar industri. Bekerja secara tim (kolaboratif) dalam membangun proyek final Warehouse Management System, dengan fokus pada simulasi lingkungan kerja profesional, version control (Git), dan praktik full-stack web development.",
-        "en": "Industry-standard intensive bootcamp. Collaborated in a team to build a final Warehouse Management System project, focusing on professional work environment simulation, version control (Git), and full-stack web development practices."
+        "id": "Bootcamp pengembangan perangkat lunak selama 1,5 bulan (9 Maret – 30 April 2026) di EDS Building UGM dengan predikat 'Excellent'. Menyelesaikan proyek akhir Warehouse Management System secara tim dengan alur Git dan simulasi kerja industri.",
+        "en": "1.5-month software development bootcamp (March 9 – April 30, 2026) at EDS Building, Gadjah Mada University with 'Excellent' performance. Completed the collaborative Warehouse Management System final project using Git workflows."
       },
       "image": "/assets/Foto-Sertifikat/Sertifikat Professional Developer Bootcamp Program Batch 1 under Stechoq Academy x Innovative.png",
       "url": "/assets/Sertifikat/Sertifikat Professional Developer Bootcamp Program Batch 1 under Stechoq Academy x Innovative.pdf"
-    },
-    {
-      "title": "Coding Camp – Intro to Software Engineering",
-      "organizer": "RevoU",
-      "period": "2026",
-      "desc": {
-        "id": "Pelatihan rekayasa perangkat lunak (Software Engineering) program 1 minggu bersertifikat dari RevoU. Mencakup metodologi pengembangan, penerapan logika dasar pemrograman, hingga pengenalan praktik pembuatan aplikasi web.",
-        "en": "1-week certified Software Engineering training program from RevoU. Covered development methodologies, basic programming logic, and introduction to web application development practices."
-      },
-      "image": "/assets/Foto-Sertifikat/Sertifikat Dicoding.png",
-      "url": "/assets/Sertifikat/CCSE.pdf"
     },
     {
       "title": "Samsung Innovation Campus Batch 7",
       "organizer": "Samsung / Dibimbing.id",
       "period": "2025/2026",
       "desc": {
-        "id": "Pelatihan intensif dengan kurikulum berstandar industri. Fokus pada penguatan logika pemrograman Python, struktur data lanjutan, dan implementasi Object-Oriented Programming (OOP) melalui evaluasi proyek komprehensif.",
-        "en": "Intensive training with an industry-standard curriculum. Focused on strengthening Python programming logic, advanced data structures, and implementing Object-Oriented Programming (OOP) through comprehensive project evaluation."
+        "id": "Stage 1 – Code Kickstart: Python Programming (26 jam, 15 Agustus – 13 September 2025). Mencakup dasar pemrograman Python, alur kontrol, fungsi, list dan dictionary, pengolahan file & CSV, serta proyek praktik Python.",
+        "en": "Stage 1 – Code Kickstart: Python Programming (26 hours, August 15 – September 13, 2025). Covered Python fundamentals, control flow, functions, lists & dictionaries, file/CSV handling, and a hands-on Python project."
       },
       "image": "/assets/Foto-Sertifikat/Sertifikat Samsung Innovation Campus.png",
       "url": "/assets/Sertifikat/Sertifikat Samsung Innovation Campus.pdf"
+    },
+    {
+      "title": "Learning Track Digital Marketing - Future Talent Hub 2026",
+      "organizer": "Pijar Foundation x Temasek Foundation",
+      "period": "2026",
+      "desc": {
+        "id": "Pembelajaran asinkronus bidang Digital Marketing pada program Future Talent Hub oleh Pijar Foundation bersama Temasek Foundation. Menyelesaikan seluruh modul dengan Nilai Akhir 92,0 dan Predikat A (Sangat Baik).",
+        "en": "Asynchronous Digital Marketing track under the Future Talent Hub program by Pijar Foundation and Temasek Foundation. Completed all modules with a Final Score of 92.0 and Grade A (Excellent)."
+      },
+      "image": "/assets/Foto-Sertifikat/Sertifikat Learning Track Digital Marketing Future Talent Hub 2026.png",
+      "url": "/assets/Sertifikat/Sertifikat Learning Track Digital Marketing-Future Talent Hub 2026.pdf"
     },
     {
       "title": "Bootcamp Sertifikasi Microsoft Office Specialist (Excel, Word, PowerPoint)",
       "organizer": "KarirNex",
       "period": "2026",
       "desc": {
-        "id": "Program intensif sertifikasi penguasaan Microsoft Office. Fokus pada pemrosesan data di Excel, penulisan dokumen profesional di Word, dan desain presentasi efektif di PowerPoint untuk menunjang produktivitas kerja.",
-        "en": "Intensive certification program for Microsoft Office mastery. Focused on data processing in Excel, professional document writing in Word, and effective presentation design in PowerPoint to support work productivity."
+        "id": "Program pelatihan intensif 25 JP dengan predikat Expert. Mencakup pengolahan data Excel (rumus analisis, PivotTable, dasar Macro VBA), penyusunan dokumen Word, dan desain presentasi PowerPoint.",
+        "en": "25-hour intensive training program completed with an Expert predicate. Covered Excel data analysis (lookup formulas, PivotTables, Macro VBA basics), structured Word documents, and PowerPoint design."
       },
       "image": "/assets/Foto-Sertifikat/Sertifikat bootcamp sertifikasi microsoft office excel word powerpoint specialist.png",
       "url": "/assets/Sertifikat/Sertifikat_Bootcamp_Microsoft_Office.pdf"
     },
     {
-      "title": "Graphic Design & UI/UX Series",
-      "organizer": "Dibimbing.id",
+      "title": "Coding Camp – Intro to Software Engineering",
+      "organizer": "RevoU",
       "period": "2026",
       "desc": {
-        "id": "Pelatihan desain grafis dan antarmuka pengguna (UI/UX). Mencakup prinsip-prinsip desain visual dasar, pembuatan wireframe, hingga pengembangan purwarupa (prototyping) aplikasi berbasis pengalaman pengguna.",
-        "en": "Graphic design and user interface (UI/UX) training. Covered basic visual design principles, wireframing, and the development of user experience-driven application prototypes."
+        "id": "Pelatihan pengenalan rekayasa perangkat lunak selama 1 minggu dari RevoU yang mencakup alur kerja pengembangan web, dasar logika pemrograman, dan praktik membangun halaman web.",
+        "en": "1-week introductory software engineering training from RevoU covering web development workflows, core programming logic, and hands-on web page building."
+      },
+      "image": "/assets/Foto-Sertifikat/Sertifikat Dicoding.png",
+      "url": "/assets/Sertifikat/CCSE.pdf"
+    },
+    {
+      "title": "AI Productivity and AI API Integration for Developers",
+      "organizer": "Hacktiv8 Indonesia",
+      "period": "Mei 2026",
+      "desc": {
+        "id": "Kursus program Maju Bareng AI selama 10 jam (9–11 Mei 2026) dari Hacktiv8 Indonesia mengenai produktivitas developer dan praktik integrasi AI API ke dalam aplikasi.",
+        "en": "10-hour Maju Bareng AI course (May 9–11, 2026) hosted by Hacktiv8 Indonesia covering developer productivity and practical AI API integration into applications."
+      },
+      "image": "/assets/Foto-Sertifikat/Sertifikat AI Productivity and AI API Integration for Developers.png",
+      "url": "/assets/Sertifikat/AI Productivity and AI API Integration for Developers.pdf"
+    },
+    {
+      "title": {
+        "id": "AI Praktis untuk Produktivitas",
+        "en": "Practical AI for Productivity"
+      },
+      "organizer": "Dicoding Indonesia",
+      "period": "Jun 2026",
+      "desc": {
+        "id": "Kelas kompetensi 20 jam (lulus 8 Juni 2026) mengenai pemanfaatan AI secara efektif, prompt engineering, serta prinsip etika dan keamanan penggunaan AI dalam pekerjaan sehari-hari.",
+        "en": "20-hour competency course (completed June 8, 2026) covering effective AI adoption, prompt engineering, and responsible, secure AI usage in everyday work."
+      },
+      "image": "/assets/Foto-Sertifikat/Sertifikat AI Praktis untuk Produktivitas.png",
+      "url": "/assets/Sertifikat/AI Praktis untuk Produktivitas.pdf"
+    },
+    {
+      "title": {
+        "id": "Siswa Tersertifikasi Gemini - Universitas",
+        "en": "Gemini Certified Student - University"
+      },
+      "organizer": "Google for Education",
+      "period": "Okt 2026",
+      "desc": {
+        "id": "Sertifikasi resmi dari Google for Education atas pemahaman dan kompetensi dasar penggunaan Google Gemini AI di lingkungan pendidikan (berlaku 2026–2029).",
+        "en": "Official Google for Education certification verifying foundational knowledge and skills in using Google Gemini AI in higher education (valid 2026–2029)."
+      },
+      "image": "/assets/Foto-Sertifikat/Sertifikat Gemini Student.png",
+      "url": "/assets/Sertifikat/Sertifikat Gemini Student.pdf"
+    },
+    {
+      "title": "Graphic Design & UI/UX Series",
+      "organizer": "Dibimbing.id",
+      "period": "Agt 2026",
+      "desc": {
+        "id": "Sesi pelatihan online (26–27 Agustus 2026) mengenai dasar desain grafis, prinsip UI/UX, penyusunan wireframe, hingga pembuatan prototipe antarmuka.",
+        "en": "Online training series (August 26–27, 2026) covering graphic design principles, UI/UX fundamentals, wireframing, and interface prototyping."
       },
       "image": "/assets/Foto-Sertifikat/Sertifikat Graphic Design and UIUX Series.png",
       "url": "/assets/Sertifikat/Sertifikat_Graphic_Design_UIUX_Series.pdf"
@@ -1056,55 +987,33 @@ export const PROFILE: ProfileData = {
       "organizer": "Codelamp Indonesia",
       "period": "2026",
       "desc": {
-        "id": "Pelatihan spesialisasi keamanan siber yang membahas praktik terbaik (best practices) integrasi Kecerdasan Buatan (AI) dalam simulasi penetrasi sistem (Penetration Testing) dan evaluasi kerentanan IT.",
-        "en": "Cybersecurity specialization training covering best practices of Artificial Intelligence (AI) integration in system Penetration Testing and IT vulnerability evaluation."
+        "id": "Sesi pelatihan keamanan siber mengenai praktik penerapan AI dalam simulasi penetration testing dan evaluasi kerentanan sistem.",
+        "en": "Cybersecurity training session covering practical ways to incorporate AI into penetration testing workflows and vulnerability assessments."
       },
       "image": "/assets/Foto-Sertifikat/Sertifikat Codelamp .png",
       "url": "/assets/Sertifikat/Sertifikat CodeLamp Integration Ai in penetration Testing.pdf"
     },
     {
       "title": {
-        "id": "Praktek Kerja Lapangan – Band Motor",
-        "en": "Field Work Practice - Band Motor"
+        "id": "Praktik Kerja Lapangan – Band Motor",
+        "en": "Field Work Internship (PKL) – Band Motor"
       },
       "organizer": "Band Motor Yogyakarta",
-      "period": "2024",
+      "period": "2023",
       "desc": {
-        "id": "Pelatihan teknis lapangan terstruktur berstandar industri. Melibatkan pemeliharaan preventif, penerapan standar keselamatan kerja teknis, serta metode troubleshooting analitis dalam menyelesaikan kendala operasional.",
-        "en": "Structured field technical training adhering to industry standards. Involved preventive maintenance, technical safety standards compliance, and analytical troubleshooting methods in solving operational challenges."
+        "id": "Praktik kerja lapangan teknis selama 3 bulan (15 Desember 2022 – 19 Maret 2023) yang melatih perawatan preventif, kepatuhan prosedur keselamatan, dan troubleshooting sistematis.",
+        "en": "3-month technical field internship (December 15, 2022 – March 19, 2023) focused on preventive maintenance, safety compliance, and systematic troubleshooting."
       },
       "image": "/assets/Foto-Sertifikat/Sertifikat Kerja Lapangan.png",
       "url": "/assets/Sertifikat/Sertifikat Praktik Kerja Lapangan.pdf"
-    },
-    {
-      "title": "AI Praktis untuk Produktivitas",
-      "organizer": "Dicoding",
-      "period": "2026",
-      "desc": {
-        "id": "Program pelatihan terapan mengenai pemanfaatan ragam instrumen Artificial Intelligence (AI) untuk mengotomatisasi tugas repetitif, memecahkan masalah komputasional, dan mengoptimalkan efisiensi alur kerja profesional.",
-        "en": "Applied training program on utilizing various Artificial Intelligence (AI) instruments to automate repetitive tasks, solve computational problems, and optimize professional workflow efficiency."
-      },
-      "image": "/assets/Foto-Sertifikat/Sertifikat AI Praktis untuk Produktivitas.png",
-      "url": "/assets/Sertifikat/AI Praktis untuk Produktivitas.pdf"
-    },
-    {
-      "title": "AI Productivity and AI API Integration for Developers",
-      "organizer": "Hacktiv8",
-      "period": "2026",
-      "desc": {
-        "id": "Pelatihan tingkat lanjut bagi software developer mengenai arsitektur dan integrasi Application Programming Interface (API) berbasis Machine Learning/AI ke dalam sistem perangkat lunak modern.",
-        "en": "Advanced training for software developers on the architecture and integration of Machine Learning/AI-based Application Programming Interfaces (APIs) into modern software systems."
-      },
-      "image": "/assets/Foto-Sertifikat/Sertifikat AI Productivity and AI API Integration for Developers.png",
-      "url": "/assets/Sertifikat/AI Productivity and AI API Integration for Developers.pdf"
     },
     {
       "title": "AI-Powered Software Engineering: Practical AI Skills for Beginner",
       "organizer": "Codelamp Indonesia",
       "period": "2026",
       "desc": {
-        "id": "Pelatihan penerapan AI dalam proses rekayasa perangkat lunak. Mencakup penggunaan AI tools untuk mendukung siklus pengembangan software, mulai dari perencanaan, penulisan kode, debugging, hingga dokumentasi yang lebih efisien.",
-        "en": "Training on the application of AI in the software engineering process. Covers the use of AI tools to support the software development lifecycle, starting from planning, coding, and debugging to more efficient documentation."
+        "id": "Workshop penerapan AI untuk membantu perencanaan, penulisan kode, debugging, dan dokumentasi dalam siklus pengembangan perangkat lunak.",
+        "en": "Workshop on using AI tools to assist planning, coding, debugging, and documentation across the software development lifecycle."
       },
       "image": "/assets/Foto-Sertifikat/Sertifikat AI-Powered Software Engineering Practical AI Skills for Beginner.png",
       "url": "/assets/Sertifikat/Sertifikat AI-Powered Software Engineering Practical AI Skills for Beginner.pdf"
@@ -1114,19 +1023,22 @@ export const PROFILE: ProfileData = {
       "organizer": "Codelamp Indonesia",
       "period": "2026",
       "desc": {
-        "id": "Pelatihan penggunaan OpenRouter API untuk mengakses dan mengintegrasikan berbagai model AI (LLM) ke dalam aplikasi dengan satu antarmuka. Topik mencakup manajemen API key, pemilihan model, dan implementasi dasar di proyek nyata.",
-        "en": "Training on using the OpenRouter API to access and integrate various AI models (LLMs) into applications using a single interface. Topics include API key management, model selection, and basic implementation in real-world projects."
+        "id": "Workshop penggunaan OpenRouter API untuk mengakses berbagai model LLM melalui satu endpoint, termasuk pengelolaan API key dan implementasi dasar.",
+        "en": "Workshop on using the OpenRouter API to connect multiple LLM models through a single endpoint, including API key handling and basic integration."
       },
       "image": "/assets/Foto-Sertifikat/Sertifikat OpenRouter for Beginner Developers.png",
       "url": "/assets/Sertifikat/Sertifikat OpenRouter for Beginner Developers.pdf"
     },
     {
-      "title": "Pengenalan Web & Persiapan Lingkungan Kerja",
+      "title": {
+        "id": "Pengenalan Web & Persiapan Lingkungan Kerja",
+        "en": "Web Introduction & Development Environment Setup"
+      },
       "organizer": "Codelamp Indonesia",
       "period": "2026",
       "desc": {
-        "id": "Pelatihan dasar untuk calon web developer. Memperkenalkan cara kerja internet dan web, instalasi tools pengembangan (VS Code, browser DevTools, Node.js), serta konfigurasi lingkungan kerja yang profesional sebelum mulai coding.",
-        "en": "Basic training for aspiring web developers. Introduces how the internet and web work, installation of development tools (VS Code, browser DevTools, Node.js), and professional work environment configuration before starting to code."
+        "id": "Sesi pengenalan cara kerja web serta konfigurasi lingkungan pengembangan seperti VS Code, browser DevTools, dan Node.js.",
+        "en": "Introductory session on how the web works and setting up a clean development environment with VS Code, browser DevTools, and Node.js."
       },
       "image": "/assets/Foto-Sertifikat/Sertifikat Pengenalan Web dan Persiapan Lingkungan Kerja.png",
       "url": "/assets/Sertifikat/Pengenalan Web & Persiapan Lingkungan Kerja.pdf"
@@ -1136,8 +1048,8 @@ export const PROFILE: ProfileData = {
       "organizer": "Codelamp Indonesia",
       "period": "2026",
       "desc": {
-        "id": "Pelatihan pengenalan JavaScript sebagai bahasa pemrograman web. Mencakup sintaks dasar, tipe data, fungsi, event handling, serta konfigurasi environment pengembangan untuk memulai proyek JavaScript secara mandiri.",
-        "en": "Introductory training on JavaScript as a web programming language. Covers basic syntax, data types, functions, event handling, and development environment configuration to start JavaScript projects independently."
+        "id": "Pelatihan pengenalan sintaks dasar JavaScript, tipe data, fungsi, dan penanganan event untuk proyek web.",
+        "en": "Introductory training on JavaScript syntax, data types, functions, and event handling for web projects."
       },
       "image": "/assets/Foto-Sertifikat/Sertifikat Introduction to JavaScript and Development Environment Setup.png",
       "url": "/assets/Sertifikat/Sertifikat Introduction to JavaScript and Development Environment Setup.pdf"
@@ -1147,8 +1059,8 @@ export const PROFILE: ProfileData = {
       "organizer": "Codelamp Indonesia",
       "period": "2026",
       "desc": {
-        "id": "Pelatihan dasar sistem version control menggunakan Git. Meliputi konsep repository, commit, branching, merge, serta konfigurasi awal Git dan koneksi ke GitHub sebagai platform kolaborasi kode.",
-        "en": "Basic training on version control systems using Git. Covers repository concepts, commits, branching, merging, as well as initial Git configuration and connection to GitHub as a code collaboration platform."
+        "id": "Pelatihan dasar version control dengan Git meliputi repository, commit, branching, merge, dan kolaborasi melalui GitHub.",
+        "en": "Introductory training on Git version control covering repositories, commits, branching, merging, and GitHub collaboration."
       },
       "image": "/assets/Foto-Sertifikat/Sertifikat Introduction to Version Control and Git Installation.png",
       "url": "/assets/Sertifikat/Sertifikat Introduction to Version Control & Git Installation.pdf"
@@ -1158,88 +1070,78 @@ export const PROFILE: ProfileData = {
     {
       "role": {
         "id": "Ketua UKM Badminton",
-        "en": "Head of Badminton UKM"
+        "en": "Chair, Badminton Student Club (UKM)"
       },
       "org": "UNU Yogyakarta",
       "period": "2025 – 2026",
       "desc": {
-        "id": "Memimpin divisi dan anggota UKM. Bertanggung jawab dalam manajemen jadwal, alokasi anggaran operasional, dan merancang program kerja tahunan. Terbiasa memimpin rapat koordinasi dan mengambil keputusan strategis.",
-        "en": "Led the division and UKM members. Responsible for schedule management, operational budget allocation, and designing annual work programs. Accustomed to leading coordination meetings and making strategic decisions."
+        "id": "Memimpin kepengurusan dan anggota UKM Badminton UNU Yogyakarta periode 2025/2026. Bertanggung jawab menyusun program kerja tahunan, penjadwalan latihan, alokasi anggaran operasional, serta koordinasi lintas pihak kampus dan mitra.",
+        "en": "Led the UNU Yogyakarta Badminton Student Club for the 2025/2026 term. Managed annual work programs, practice scheduling, operational budgeting, and coordination with university stakeholders and partners."
       },
       "icon": "/assets/Foto_Logo/Logo Ukm Badminton UNUYO.svg",
-      "image": "https://awsimages.detik.net.id/community/media/visual/2022/10/18/ilustrasi-badminton-4.jpeg?w=1200"
+      "image": ""
     },
     {
       "role": {
-        "id": "Dep. Organisasi",
+        "id": "Departemen Organisasi",
         "en": "Organization Department"
       },
       "org": "PAC IPNU Mantrijeron",
       "period": {
-        "id": "2026 - Sekarang",
-        "en": "2026 - Present"
+        "id": "2026 – Sekarang",
+        "en": "2026 – Present"
       },
       "desc": {
-        "id": "Mengelola tata kelola administrasi dan pengarsipan data organisasi secara sistematis. Bertanggung jawab atas dokumentasi program kerja dan memastikan arus informasi berjalan lancar antar divisi.",
-        "en": "Managed administrative governance and systematic archiving of organizational data. Responsible for documenting work programs and ensuring smooth information flow across departments."
+        "id": "Mengelola tata kelola administrasi, pengarsipan data anggota, dan dokumentasi program kerja organisasi agar arus informasi antar divisi berjalan tertib.",
+        "en": "Managed organizational administration, member record archiving, and program documentation to keep communication across divisions well-organized."
       },
       "icon": "/assets/Foto_Logo/Logo IPNU Mantrijeron.svg",
-      "image": "https://pbs.twimg.com/profile_images/1437565816036229121/NrGG35Q-_400x400.jpg"
+      "image": ""
     },
     {
       "role": {
-        "id": "Media JQH Kaligrafi",
-        "en": "JQH Calligraphy Media"
+        "id": "Media Divisi Kaligrafi",
+        "en": "Calligraphy Division Media"
       },
-      "org": "UNU Yogyakarta",
-      "period": {
-        "id": "2025 - Sekarang",
-        "en": "2025 - Present"
-      },
+      "org": "UKM JQH IAC UNU Yogyakarta",
+      "period": "2025 – 2026",
       "desc": {
-        "id": "Mengelola media sosial JQH Kaligrafi Universitas Nahdlatul Ulama Yogyakarta, mempublikasikan karya kaligrafi dan informasi seputar kegiatan JQH Kaligrafi.",
-        "en": "Managed social media for JQH Calligraphy at Nahdlatul Ulama University of Yogyakarta, publishing calligraphy artworks and information regarding JQH activities."
+        "id": "Mengelola publikasi visual dan media sosial Divisi Kaligrafi UKM JQH IAC UNU Yogyakarta periode 2025/2026, termasuk desain poster acara, infografis kepengurusan, dan sertifikat pameran Ruang Aksara.",
+        "en": "Managed visual communications and social media for the Calligraphy Division of UKM JQH IAC UNU Yogyakarta (2025/2026), designing event posters, org infographics, and certificates for the Ruang Aksara exhibition."
       },
       "icon": "/assets/Foto_Logo/Logo JQH Kaligrafi UNUYO.svg",
-      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQg0P5XRZsapBUYv9eowWhhSTZPT7gMQ0mvA&s"
+      "image": ""
     },
     {
       "role": {
         "id": "Ketua Irmas Darussalam",
-        "en": "Head of Irmas Darussalam"
+        "en": "Chair, Irmas Darussalam"
       },
       "org": "Irmas Darussalam",
       "period": "2023 – 2024",
       "desc": {
-        "id": "Memimpin organisasi remaja masjid, menghimpun pemuda dan membuat perencanaan program keberlanjutan.",
-        "en": "Led the mosque youth organization, gathered youth, and planned sustainable programs."
+        "id": "Memimpin organisasi remaja masjid, menghimpun partisipasi pemuda setempat, dan menyusun perencanaan kegiatan komunitas yang berkelanjutan.",
+        "en": "Led the mosque youth organization, engaged local youth members, and coordinated ongoing community programs."
       },
-      "icon": "https://img.icons8.com/fluency/96/mosque.png",
-      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQg0P5XRZsapBUYv9eowWhhSTZPT7gMQ0mvA&s"
+      "icon": "",
+      "image": ""
     },
     {
       "role": {
-        "id": "Dep. Dakwah",
+        "id": "Departemen Dakwah",
         "en": "Da'wah Department"
       },
       "org": "PAC IPNU Mantrijeron",
       "period": "2023 – 2024",
       "desc": {
-        "id": "Mengkoordinasikan eksekusi acara skala komunitas, memimpin penjadwalan dan berkolaborasi dengan berbagai divisi untuk memastikan kelancaran program.",
-        "en": "Coordinated community-scale event executions, led scheduling, and collaborated with various divisions to ensure smooth program implementation."
+        "id": "Mengoordinasikan pelaksanaan kegiatan skala komunitas, menyusun penjadwalan acara, dan berkolaborasi lintas divisi untuk memastikan kelancaran program.",
+        "en": "Coordinated community-scale events, handled scheduling, and worked across divisions to ensure smooth program execution."
       },
       "icon": "/assets/Foto_Logo/Logo IPNU Mantrijeron.svg",
-      "image": "https://pbs.twimg.com/profile_images/1437565816036229121/NrGG35Q-_400x400.jpg"
+      "image": ""
     }
   ],
   "certificates": [
-    {
-      "name": "Learning Track Digital Marketing - Future Talent Hub 2026",
-      "issuer": "Pijar Foundation x Temasek Foundation",
-      "year": "2026",
-      "image": "/assets/Foto-Sertifikat/Sertifikat Learning Track Digital Marketing Future Talent Hub 2026.png",
-      "pdfUrl": "/assets/Sertifikat/Sertifikat Learning Track Digital Marketing-Future Talent Hub 2026.pdf"
-    },
     {
       "name": "Professional Developer Bootcamp Program Batch 1 under Stechoq Academy x Innovative Academy",
       "issuer": "Stechoq Academy x Innovative Academy",
@@ -1255,6 +1157,20 @@ export const PROFILE: ProfileData = {
       "pdfUrl": "/assets/Sertifikat/Sertifikat Samsung Innovation Campus.pdf"
     },
     {
+      "name": "Learning Track Digital Marketing - Future Talent Hub 2026 (Nilai 92,0 · Predikat A)",
+      "issuer": "Pijar Foundation x Temasek Foundation",
+      "year": "2026",
+      "image": "/assets/Foto-Sertifikat/Sertifikat Learning Track Digital Marketing Future Talent Hub 2026.png",
+      "pdfUrl": "/assets/Sertifikat/Sertifikat Learning Track Digital Marketing-Future Talent Hub 2026.pdf"
+    },
+    {
+      "name": "Bootcamp Sertifikasi Microsoft Office Specialist (Predikat Expert · 25 JP)",
+      "issuer": "KarirNex",
+      "year": "2026",
+      "image": "/assets/Foto-Sertifikat/Sertifikat bootcamp sertifikasi microsoft office excel word powerpoint specialist.png",
+      "pdfUrl": "/assets/Sertifikat/Sertifikat_Bootcamp_Microsoft_Office.pdf"
+    },
+    {
       "name": "Coding Camp – Intro to Software Engineering",
       "issuer": "RevoU",
       "year": "2026",
@@ -1262,32 +1178,83 @@ export const PROFILE: ProfileData = {
       "pdfUrl": "/assets/Sertifikat/CCSE.pdf"
     },
     {
-      "name": "Bootcamp Sertifikasi Microsoft Office Specialist (Excel, Word, PowerPoint)",
-      "issuer": "KarirNex",
+      "name": "AI Productivity and AI API Integration for Developers",
+      "issuer": "Hacktiv8 Indonesia",
       "year": "2026",
-      "image": "/assets/Foto-Sertifikat/Sertifikat bootcamp sertifikasi microsoft office excel word powerpoint specialist.png",
-      "pdfUrl": "/assets/Sertifikat/Sertifikat_Bootcamp_Microsoft_Office.pdf"
+      "image": "/assets/Foto-Sertifikat/Sertifikat AI Productivity and AI API Integration for Developers.png",
+      "pdfUrl": "/assets/Sertifikat/AI Productivity and AI API Integration for Developers.pdf"
     },
     {
-      "name": "Siswa Tersertifikasi Gemini - Universitas",
+      "name": {
+        "id": "Siswa Tersertifikasi Gemini - Universitas",
+        "en": "Gemini Certified Student - University"
+      },
       "issuer": "Google for Education",
       "year": "2026",
       "image": "/assets/Foto-Sertifikat/Sertifikat Gemini Student.png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat Gemini Student.pdf"
     },
     {
-      "name": "AI Productivity and AI API Integration for Developers",
-      "issuer": "Hacktiv8",
-      "year": "2026",
-      "image": "/assets/Foto-Sertifikat/Sertifikat AI Productivity and AI API Integration for Developers.png",
-      "pdfUrl": "/assets/Sertifikat/AI Productivity and AI API Integration for Developers.pdf"
-    },
-    {
-      "name": "AI Praktis untuk Produktivitas",
-      "issuer": "Dicoding",
+      "name": {
+        "id": "AI Praktis untuk Produktivitas",
+        "en": "Practical AI for Productivity"
+      },
+      "issuer": "Dicoding Indonesia",
       "year": "2026",
       "image": "/assets/Foto-Sertifikat/Sertifikat AI Praktis untuk Produktivitas.png",
       "pdfUrl": "/assets/Sertifikat/AI Praktis untuk Produktivitas.pdf"
+    },
+    {
+      "name": "Graphic Design & UI/UX Series",
+      "issuer": "Dibimbing.id",
+      "year": "2026",
+      "image": "/assets/Foto-Sertifikat/Sertifikat Graphic Design and UIUX Series.png",
+      "pdfUrl": "/assets/Sertifikat/Sertifikat_Graphic_Design_UIUX_Series.pdf"
+    },
+    {
+      "name": "Ketua UKM Badminton Universitas Nahdlatul Ulama Yogyakarta",
+      "issuer": "UNU Yogyakarta",
+      "year": "2025/2026",
+      "image": "/assets/Foto-Sertifikat/Sertifikat Ketua UKM Badminton UNUYO.png",
+      "pdfUrl": "/assets/Sertifikat/Sertifikat UKM Ketua Badminton UNUYO.pdf"
+    },
+    {
+      "name": "Media Divisi Kaligrafi UKM JQH IAC Universitas Nahdlatul Ulama Yogyakarta",
+      "issuer": "UKM JQH IAC UNU Yogyakarta",
+      "year": "2025/2026",
+      "image": "/assets/Foto-Sertifikat/Sertifikat Media Divisi Kaligrafi JQH IAC UNUYO.png",
+      "pdfUrl": "/assets/Sertifikat/Sertifikat Media Divisi Kaligrafi JQH IAC UNUYO.pdf"
+    },
+    {
+      "name": "Web3 On Campus",
+      "issuer": "FTI UNU Yogyakarta / UPbit Indonesia / IDNFT",
+      "year": "2025",
+      "image": "/assets/Foto-Sertifikat/Sertifikat Web3.png",
+      "pdfUrl": "/assets/Sertifikat/Sertifikat Web3.pdf"
+    },
+    {
+      "name": "International Conference: Indonesia-Russia Cooperation",
+      "issuer": "UNU Yogyakarta & Rusia",
+      "year": "2024",
+      "image": "/assets/Foto-Sertifikat/Sertifikat International Conference.png",
+      "pdfUrl": "/assets/Sertifikat/Sertifikat International Conference.pdf"
+    },
+    {
+      "name": {
+        "id": "Praktik Kerja Lapangan – Band Motor",
+        "en": "Field Work Internship (PKL) – Band Motor"
+      },
+      "issuer": "Band Motor Yogyakarta / SMK Ma'arif Al-Munawwir",
+      "year": "2023",
+      "image": "/assets/Foto-Sertifikat/Sertifikat Kerja Lapangan.png",
+      "pdfUrl": "/assets/Sertifikat/Sertifikat Praktik Kerja Lapangan.pdf"
+    },
+    {
+      "name": "Lomba Kaligrafi Al-Mizan Fest 1444 H (Peserta)",
+      "issuer": "UKKI Politeknik YKPN Yogyakarta",
+      "year": "2022",
+      "image": "/assets/Foto-Sertifikat/Sertifikat Lomba Kaligrafi.png",
+      "pdfUrl": "/assets/Sertifikat/Sertifikat Lomba Kaligrafi.pdf"
     },
     {
       "name": "AI-Powered Software Engineering Practical AI Skills for Beginner",
@@ -1333,7 +1300,7 @@ export const PROFILE: ProfileData = {
     },
     {
       "name": "Third-Party Risk Management for Vendors",
-      "issuer": "CodeLamp Indonesia",
+      "issuer": "Codelamp Indonesia",
       "year": "2026",
       "image": "/assets/Foto-Sertifikat/Sertifikat Third-Party Risk Management for Vendors.png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat Third-Party Risk Management for Vendors.pdf"
@@ -1353,7 +1320,10 @@ export const PROFILE: ProfileData = {
       "pdfUrl": "/assets/Sertifikat/Sertifikat Introduction to Version Control & Git Installation.pdf"
     },
     {
-      "name": "Pengenalan Web & Persiapan Lingkungan Kerja",
+      "name": {
+        "id": "Pengenalan Web & Persiapan Lingkungan Kerja",
+        "en": "Web Introduction & Development Environment Setup"
+      },
       "issuer": "Codelamp Indonesia",
       "year": "2026",
       "image": "/assets/Foto-Sertifikat/Sertifikat Pengenalan Web dan Persiapan Lingkungan Kerja.png",
@@ -1372,71 +1342,34 @@ export const PROFILE: ProfileData = {
       "year": "2026",
       "image": "/assets/Foto-Sertifikat/Sertifikat Kenapa Game Roblox Kamu Gampang DiHack.png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat Kenapa Game Roblox Kamu Gampang DiHack.pdf"
-    },
-    {
-      "name": "Web 3 On Campus",
-      "issuer": "Kampus / UPbit Indonesia / IDNFT",
-      "year": "2025",
-      "image": "/assets/Foto-Sertifikat/Sertifikat Web3.png",
-      "pdfUrl": "/assets/Sertifikat/Sertifikat Web3.pdf"
-    },
-    {
-      "name": "Graphic Design & UI/UX Series",
-      "issuer": "Dibimbing.id",
-      "year": "2026",
-      "image": "/assets/Foto-Sertifikat/Sertifikat Graphic Design and UIUX Series.png",
-      "pdfUrl": "/assets/Sertifikat/Sertifikat_Graphic_Design_UIUX_Series.pdf"
-    },
-    {
-      "name": "Media Divisi Kaligrafi UKM JQH IAC Universitas Nahdlatul Ulama Yogyakarta",
-      "issuer": "UKM JQH IAC UNU Yogyakarta",
-      "year": "2025/2026",
-      "image": "/assets/Foto-Sertifikat/Sertifikat Media Divisi Kaligrafi JQH IAC UNUYO.png",
-      "pdfUrl": "/assets/Sertifikat/Sertifikat Media Divisi Kaligrafi JQH IAC UNUYO.pdf"
-    },
-    {
-      "name": "Ketua UKM Badminton Universitas Nahdlatul Ulama Yogyakarta",
-      "issuer": "UNU Yogyakarta",
-      "year": "2025/2026",
-      "image": "/assets/Foto-Sertifikat/Sertifikat Ketua UKM Badminton UNUYO.png",
-      "pdfUrl": "/assets/Sertifikat/Sertifikat UKM Ketua Badminton UNUYO.pdf"
-    },
-    {
-      "name": "International Conference: Indonesia-Russia Cooperation",
-      "issuer": "UNU Yogyakarta & Rusia",
-      "year": "2024",
-      "image": "/assets/Foto-Sertifikat/Sertifikat International Conference.png",
-      "pdfUrl": "/assets/Sertifikat/Sertifikat International Conference.pdf"
-    },
-    {
-      "name": "Praktek Kerja Lapangan – Band Motor",
-      "issuer": "Band Motor Yogyakarta / SMK Al-Munawwir Krapyak",
-      "year": "2024",
-      "image": "/assets/Foto-Sertifikat/Sertifikat Kerja Lapangan.png",
-      "pdfUrl": "/assets/Sertifikat/Sertifikat Praktik Kerja Lapangan.pdf"
-    },
-    {
-      "name": "Lomba Kaligrafi Al-Mizan Fest 1444 H",
-      "issuer": "Panitia Al-Mizan",
-      "year": "2023",
-      "image": "/assets/Foto-Sertifikat/Sertifikat Lomba Kaligrafi.png",
-      "pdfUrl": "/assets/Sertifikat/Sertifikat Lomba Kaligrafi.pdf"
     }
   ],
   "languages": [
     {
-      "lang": "Indonesia",
-      "level": "Native"
-    },
-    {
-      "lang": "Arab",
+      "lang": {
+        "id": "Bahasa Indonesia",
+        "en": "Indonesian"
+      },
       "level": {
-        "id": "Dasar",
-        "en": "Basic"
+        "id": "Bahasa Ibu (Fasih)",
+        "en": "Native"
       }
     },
     {
-      "lang": "Inggris",
+      "lang": {
+        "id": "Bahasa Inggris",
+        "en": "English"
+      },
+      "level": {
+        "id": "Dasar (Dokumentasi Teknis)",
+        "en": "Basic (Technical Docs)"
+      }
+    },
+    {
+      "lang": {
+        "id": "Bahasa Arab",
+        "en": "Arabic"
+      },
       "level": {
         "id": "Dasar",
         "en": "Basic"
@@ -1459,8 +1392,8 @@ export const PROJECTS: ProjectItem[] = [
       "Gemini AI"
     ],
     "desc": {
-      "id": "Membangun aplikasi web PWA mobile-first untuk pembukuan UMKM laundry berbasis AI multimodal bersama Tim TechVibe pada acara perlombaan Jogja AI Innovation Sprint 2026. Menggunakan Next.js, FastAPI, Supabase (PostgreSQL + RLS), dan Gemini AI untuk mencatat transaksi lewat rekaman suara dan foto nota, dilengkapi kalkulasi harga deterministik, pencocokan bukti QRIS otomatis, tutup kas harian, serta pengiriman nota digital 1-klik via WhatsApp.",
-      "en": "Built a mobile-first PWA web application for laundry MSME bookkeeping powered by multimodal AI with Team TechVibe during Jogja AI Innovation Sprint 2026. Uses Next.js, FastAPI, Supabase (PostgreSQL + RLS), and Gemini AI to record transactions via voice notes and receipt photos, featuring a deterministic pricing engine, smart QRIS auto-matching, daily cash closing, and 1-click digital receipts via WhatsApp."
+      "id": "Aplikasi web PWA mobile-first untuk pembukuan UMKM laundry berbasis AI multimodal yang dibangun bersama Tim TechVibe pada Jogja AI Innovation Sprint 2026. Menggunakan Next.js, TypeScript, FastAPI, Supabase (PostgreSQL + RLS), dan Gemini AI untuk mencatat transaksi lewat suara atau foto nota, kalkulasi harga deterministik, pencocokan bukti QRIS otomatis, tutup kas harian, dan pengiriman nota digital via WhatsApp.",
+      "en": "Mobile-first PWA web application for laundry MSME bookkeeping powered by multimodal AI, built with Team TechVibe during Jogja AI Innovation Sprint 2026. Combines Next.js, TypeScript, FastAPI, Supabase (PostgreSQL + RLS), and Gemini AI to log orders via voice or receipt photos, deterministic pricing, automatic QRIS matching, daily cash closing, and 1-click WhatsApp receipts."
     },
     "features": [
       {
@@ -1503,8 +1436,8 @@ export const PROJECTS: ProjectItem[] = [
       "Supabase"
     ],
     "desc": {
-      "id": "Membangun sistem inventarisasi dan e-commerce buku (CMS) untuk mengatasi kendala pencatatan manual. Dikembangkan secara kolaboratif menggunakan React dan Supabase. Sistem ini berhasil memusatkan data transaksi dan inventaris, serta meningkatkan efisiensi pelacakan data pelanggan secara real-time.",
-      "en": "Built a book inventory and e-commerce system (CMS) to overcome manual recording issues. Collaboratively developed using React and Supabase. The system successfully centralized transaction and inventory data, and increased the efficiency of real-time customer data tracking."
+      "id": "Sistem inventarisasi dan e-commerce buku (CMS) yang dikembangkan secara kolaboratif untuk menggantikan pencatatan manual. Menggunakan React, FastAPI, dan Supabase untuk memusatkan data katalog, transaksi, dan pelacakan pesanan pelanggan secara real-time.",
+      "en": "Book inventory and e-commerce system (CMS) built collaboratively to replace manual record-keeping. Uses React, FastAPI, and Supabase to centralize catalog data, transactions, and real-time order tracking."
     },
     "features": [
       {
@@ -1548,8 +1481,8 @@ export const PROJECTS: ProjectItem[] = [
       "Supabase"
     ],
     "desc": {
-      "id": "Merespon tingginya tingkat bentrok jadwal lapangan olahraga di Yogyakarta dengan membangun platform reservasi terpusat. Menggunakan arsitektur React, FastAPI, dan Supabase untuk mengotomatisasi proses booking secara mandiri oleh pengguna, sehingga mengurangi beban kerja admin dan meminimalisir double-booking.",
-      "en": "Responded to the high rate of sports field schedule conflicts in Yogyakarta by building a centralized reservation platform. Used React, FastAPI, and Supabase architecture to automate the booking process independently by users, thereby reducing admin workload and minimizing double-booking."
+      "id": "Platform reservasi lapangan olahraga di Yogyakarta yang dibangun untuk merespons kendala bentrok jadwal pemesanan manual. Menggunakan React, Tailwind CSS, FastAPI, dan Supabase agar pengguna dapat memeriksa ketersediaan dan melakukan booking mandiri sehingga meminimalkan double-booking.",
+      "en": "Sports court reservation platform in Yogyakarta built to address manual scheduling conflicts. Uses React, Tailwind CSS, FastAPI, and Supabase so users can check availability and book slots directly, minimizing double-bookings."
     },
     "features": [
       {
@@ -1569,16 +1502,16 @@ export const PROJECTS: ProjectItem[] = [
         "en": "Field & Payment Management"
       },
       {
-        "id": "Desain UI/UX Modern & Responsif",
-        "en": "Modern & Responsive UI/UX Design"
+        "id": "Desain Responsif Mobile & Desktop",
+        "en": "Responsive Mobile & Desktop Design"
       }
     ],
     "demo": "https://jogja-court.vercel.app/",
     "github": "https://github.com/yazid-solo/Sistem-Boking-Lapangan-Badminton",
     "image": "/assets/Foto_Project/Sistem_boking_Lap.Badminton.png",
     "status": {
-      "id": "Selesai & dalam pengembangan",
-      "en": "Finished & In Development"
+      "id": "Selesai & Dalam Pengembangan",
+      "en": "Completed & Iterating"
     },
     "year": "2026"
   },
@@ -1593,8 +1526,8 @@ export const PROJECTS: ProjectItem[] = [
       "PostgreSQL"
     ],
     "desc": {
-      "id": "Menyelesaikan tantangan pelacakan aset gudang yang tidak akurat dengan mengembangkan Sistem Informasi Manajemen Gudang (WMS). Dibangun bersama tim bootcamp Stechoq menggunakan arsitektur Vite, Node.js Express, dan PostgreSQL. Sistem ini mengamankan rute dengan JWT Auth dan menstabilkan alur manajemen inventaris secara real-time.",
-      "en": "Solved the challenge of inaccurate warehouse asset tracking by developing a Warehouse Management Information System (WMS). Built with the Stechoq bootcamp team using Vite, Node.js Express, and PostgreSQL architecture. This system secures routes with JWT Auth and stabilizes the real-time inventory management flow."
+      "id": "Sistem Informasi Manajemen Gudang (WMS) yang dikembangkan sebagai proyek akhir tim pada Professional Developer Bootcamp Batch 1 Stechoq Academy x Innovative Academy (predikat Excellent). Berperan sebagai Backend Developer (REST API Node.js Express, autentikasi JWT, PostgreSQL) sekaligus kontributor desain antarmuka.",
+      "en": "Warehouse Management Information System (WMS) built as the collaborative final project for Stechoq Academy x Innovative Academy Professional Developer Bootcamp Batch 1 ('Excellent' performance). Contributed as Backend Developer (Node.js Express REST API, JWT auth, PostgreSQL) and UI design contributor."
     },
     "features": [
       {
@@ -1607,25 +1540,163 @@ export const PROJECTS: ProjectItem[] = [
       },
       {
         "id": "CRUD Data Master Barang",
-        "en": "CRUD Master Data Goods"
+        "en": "CRUD Master Inventory Data"
       },
       {
         "id": "Integrasi RESTful API",
         "en": "RESTful API Integration"
       },
       {
-        "id": "Desain Responsif Clean UI",
-        "en": "Responsive Clean UI Design"
+        "id": "Antarmuka Dasbor Responsif",
+        "en": "Responsive Dashboard Interface"
       }
     ],
     "demo": "",
     "github": "https://gitlab.com/bootcamp-stechoq/warehouse-system-cihuy",
     "image": "/assets/Foto_Project/Warehouse-system.png",
     "status": {
-      "id": "Selesai & dalam pengembangan",
-      "en": "Finished & In Development"
+      "id": "Selesai & Dalam Pengembangan",
+      "en": "Completed & Iterating"
     },
     "year": "2026"
+  },
+  {
+    "id": 1,
+    "title": {
+      "id": "Portofolio Website",
+      "en": "Personal Portfolio Website"
+    },
+    "category": "web",
+    "tags": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS"
+    ],
+    "desc": {
+      "id": "Website portofolio personal yang awalnya dibangun dengan HTML, CSS, dan JavaScript lalu dimigrasikan ke Next.js App Router, React, TypeScript, dan Tailwind CSS. Dilengkapi dukungan dwibahasa (ID/EN), pratinjau proyek & sertifikat PDF, optimasi performa scroll, metadata SEO/JSON-LD, serta security headers.",
+      "en": "Personal portfolio site originally built with HTML, CSS, and JavaScript and later migrated to Next.js App Router, React, TypeScript, and Tailwind CSS. Features bilingual ID/EN support, interactive project & certificate previews, scroll performance optimizations, SEO/JSON-LD metadata, and security headers."
+    },
+    "features": [
+      {
+        "id": "Arsitektur Next.js App Router & TypeScript",
+        "en": "Next.js App Router & TypeScript Architecture"
+      },
+      {
+        "id": "Dukungan Dwibahasa (ID/EN) & Tema Aksen",
+        "en": "Bilingual (ID/EN) Support & Accent Switcher"
+      },
+      {
+        "id": "Pencarian Proyek & Modal Lightbox Aksesibel",
+        "en": "Project Search & Accessible Lightbox Modals"
+      },
+      {
+        "id": "SEO Metadata, Sitemap & Structured Data JSON-LD",
+        "en": "SEO Metadata, Sitemap & JSON-LD Structured Data"
+      },
+      {
+        "id": "Responsif Mobile, Tablet, & Desktop",
+        "en": "Responsive Across Mobile, Tablet & Desktop"
+      }
+    ],
+    "demo": "https://portfolio-yazid-ardani.vercel.app/",
+    "github": "https://github.com/yazid-solo/My-Portfolio-",
+    "image": "/assets/Foto_Project/Portfolio.png",
+    "status": {
+      "id": "Aktif & Dikembangkan",
+      "en": "Live & Maintained"
+    },
+    "year": "2025–2026"
+  },
+  {
+    "id": 8,
+    "title": "CASHNOTE",
+    "category": "web",
+    "tags": [
+      "React",
+      "Vite",
+      "FastAPI",
+      "Supabase",
+      "Tailwind CSS"
+    ],
+    "desc": {
+      "id": "Aplikasi pencatatan keuangan pribadi yang dikerjakan secara kolaboratif untuk tugas perkuliahan. Dibangun menggunakan React, Vite, FastAPI, Supabase, dan Tailwind CSS agar pengguna dapat memantau pemasukan, pengeluaran, serta ringkasan arus kas dalam satu dasbor.",
+      "en": "Personal finance tracking web app built collaboratively for university coursework. Uses React, Vite, FastAPI, Supabase, and Tailwind CSS to help users record income, expenses, and cash-flow summaries in one dashboard."
+    },
+    "features": [
+      {
+        "id": "Aplikasi Web Responsif",
+        "en": "Responsive Web App"
+      },
+      {
+        "id": "Autentikasi Pengguna",
+        "en": "User Authentication"
+      },
+      {
+        "id": "CRUD Transaksi Keuangan",
+        "en": "Financial Transaction CRUD"
+      },
+      {
+        "id": "Integrasi RESTful API Backend",
+        "en": "RESTful API Backend Integration"
+      },
+      {
+        "id": "Ringkasan Arus Kas Visual",
+        "en": "Visual Cash-Flow Summary"
+      }
+    ],
+    "demo": "https://cashnote-webapp.vercel.app",
+    "github": "https://github.com/yazid-solo/cash-note",
+    "image": "/assets/Foto_Project/CASHNOTE.jpeg",
+    "status": {
+      "id": "Selesai",
+      "en": "Finished"
+    },
+    "year": "2026"
+  },
+  {
+    "id": 7,
+    "title": {
+      "id": "AkademiQ — Kalkulator Akademik IPK",
+      "en": "AkademiQ — Academic GPA Calculator"
+    },
+    "category": "mini",
+    "tags": [
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Vite"
+    ],
+    "desc": {
+      "id": "Progressive Web App (PWA) kalkulator akademik untuk membantu mahasiswa menghitung Indeks Prestasi Kumulatif (IPK) dan target nilai tanpa hitung manual. Dibangun dengan React 19, TypeScript, Tailwind CSS v4, dan Zustand, serta mendukung penyimpanan lokal via IndexedDB agar tetap berjalan offline.",
+      "en": "Progressive Web App (PWA) academic calculator helping students calculate cumulative GPA and grade targets without manual spreadsheets. Built with React 19, TypeScript, Tailwind CSS v4, and Zustand, using IndexedDB for offline-ready local persistence."
+    },
+    "features": [
+      {
+        "id": "Perhitungan IPK & Target SKS Instan",
+        "en": "Instant GPA & Credit Target Calculation"
+      },
+      {
+        "id": "Penyimpanan Lokal Offline (IndexedDB)",
+        "en": "Offline Local Storage (IndexedDB)"
+      },
+      {
+        "id": "State Management dengan Zustand",
+        "en": "State Management with Zustand"
+      },
+      {
+        "id": "Instalasi PWA Mobile & Desktop",
+        "en": "Installable Mobile & Desktop PWA"
+      }
+    ],
+    "demo": "https://akademiq-app.netlify.app",
+    "github": "https://github.com/yazid-solo/AkademiQ",
+    "image": "/assets/Foto_Project/AkademiQ.jpeg",
+    "status": {
+      "id": "Selesai",
+      "en": "Finished"
+    },
+    "year": "2025/2026"
   },
   {
     "id": 11,
@@ -1638,8 +1709,8 @@ export const PROJECTS: ProjectItem[] = [
       "Team Collaboration"
     ],
     "desc": {
-      "id": "Desain antarmuka platform EduTech interaktif hasil kerja sama tim yang menyediakan alur belajar terstruktur (Learning Path). Tampilan ini dirancang secara kolaboratif untuk membimbing pengguna memilih kurikulum sesuai kebutuhan industri (seperti Front-End, Cyber Security, hingga Machine Learning) dengan gaya visual yang modern dan memotivasi pelajar.",
-      "en": "Interactive EduTech platform interface design resulting from teamwork that provides a structured learning flow (Learning Path). This display is collaboratively designed to guide users in choosing a curriculum according to industry needs (such as Front-End, Cyber Security, to Machine Learning) with a modern visual style that motivates students."
+      "id": "Prototipe antarmuka platform EduTech hasil kerja sama tim yang menyediakan jalur belajar terstruktur (Learning Path). Dirancang di Figma untuk membantu pengguna memilih kurikulum seperti Front-End, Cyber Security, hingga Machine Learning dengan navigasi yang jelas.",
+      "en": "Collaborative EduTech platform interface prototype offering structured Learning Paths. Designed in Figma to guide learners through tracks such as Front-End, Cyber Security, and Machine Learning with clear navigation."
     },
     "features": [
       {
@@ -1668,8 +1739,8 @@ export const PROJECTS: ProjectItem[] = [
     "github": "",
     "image": "/assets/Foto_Project/Desain UI Vareway.jpeg",
     "status": {
-      "id": "Selesai & Butuh Pengembangan",
-      "en": "Finished & Needs Development"
+      "id": "Prototipe Selesai",
+      "en": "Prototype Complete"
     },
     "year": "2026"
   },
@@ -1684,8 +1755,8 @@ export const PROJECTS: ProjectItem[] = [
       "Team Collaboration"
     ],
     "desc": {
-      "id": "Rancangan dasbor web (B2B) hasil kolaborasi tim untuk manajemen sistem pergudangan yang komprehensif. Desain bersama ini mencakup modul pemantauan stok (Storage Bin), pendataan aset, hingga pengelolaan pemasok (Supplier). Antarmuka difokuskan pada penyajian ringkasan data yang padat namun tetap bersih dan mudah dibaca oleh operator.",
-      "en": "Team collaboration B2B web dashboard design for comprehensive warehouse system management. This joint design includes stock monitoring modules (Storage Bin), asset data collection, and supplier management (Supplier). The interface focuses on presenting a dense but still clean and easy-to-read data summary for operators."
+      "id": "Rancangan dasbor web B2B hasil kolaborasi tim untuk proyek Warehouse Management System. Mencakup modul pemantauan stok (Storage Bin), pendataan barang, dan manajemen pemasok dengan tata letak tabel dan ringkasan yang mudah dibaca operator.",
+      "en": "Collaborative B2B web dashboard design created for the Warehouse Management System project. Covers stock monitoring (Storage Bin), inventory cataloging, and supplier views with clean layouts built for daily operators."
     },
     "features": [
       {
@@ -1714,8 +1785,8 @@ export const PROJECTS: ProjectItem[] = [
     "github": "",
     "image": "/assets/Foto_Project/Desain UI Warehouse-System.png",
     "status": {
-      "id": "Selesai & Butuh Pengembangan",
-      "en": "Finished & Needs Development"
+      "id": "Prototipe Selesai",
+      "en": "Prototype Complete"
     },
     "year": "2026"
   },
@@ -1730,8 +1801,8 @@ export const PROJECTS: ProjectItem[] = [
       "Team Collaboration"
     ],
     "desc": {
-      "id": "Desain antarmuka aplikasi mobile (Food Delivery) hasil kolaborasi tim yang dirancang khusus untuk memudahkan pemesanan menu Warmindo secara online. Fokus desain kami ada pada tata letak yang bersih, navigasi kategori makanan yang cepat, serta pengalaman pengguna yang intuitif agar proses pemesanan menjadi lebih praktis.",
-      "en": "Mobile application interface design (Food Delivery) resulting from teamwork specifically designed to facilitate online ordering of Warmindo menus. Our design focus is on a clean layout, fast food category navigation, and an intuitive user experience so that the ordering process becomes more practical."
+      "id": "Desain antarmuka aplikasi mobile pemesanan makanan (Warmindo) yang dikerjakan bersama tim di Figma. Berfokus pada navigasi kategori menu yang ringkas dan alur pemesanan yang mudah diikuti pengguna.",
+      "en": "Collaborative mobile food-ordering interface design for a Warmindo concept built in Figma. Focused on clear menu categories and a straightforward checkout flow."
     },
     "features": [
       {
@@ -1760,98 +1831,8 @@ export const PROJECTS: ProjectItem[] = [
     "github": "",
     "image": "/assets/Foto_Project/Desain UI Warmindo Delivery.png",
     "status": {
-      "id": "Selesai & Butuh Pengembangan",
-      "en": "Finished & Needs Development"
-    },
-    "year": "2026"
-  },
-  {
-    "id": 1,
-    "title": {
-      "id": "Portofolio Website",
-      "en": "Portfolio Website"
-    },
-    "category": "web",
-    "tags": [
-      "HTML",
-      "CSS",
-      "JavaScript"
-    ],
-    "desc": {
-      "id": "Website portofolio personal interaktif bergaya modern minimalis (Glassmorphism & 3D tilt). Dibangun dari nol menggunakan Vanilla HTML, CSS, dan JavaScript murni tanpa framework, menampilkan performa animasi yang mulus dan sangat responsif.",
-      "en": "Interactive personal portfolio website with a modern minimalist style (Glassmorphism & 3D tilt). Built from scratch using Vanilla HTML, CSS, and pure JavaScript without frameworks, featuring smooth animation performance and highly responsive design."
-    },
-    "features": [
-      {
-        "id": "Animasi 3D & Tilt Hover Native",
-        "en": "Native 3D Animation & Tilt Hover"
-      },
-      {
-        "id": "Sistem Navigasi Dinamis via DOM",
-        "en": "Dynamic Navigation System via DOM"
-      },
-      {
-        "id": "Render Konten Otomatis via JSON",
-        "en": "Automated Content Rendering via JSON"
-      },
-      {
-        "id": "Performa Ringan (Tanpa Framework)",
-        "en": "Lightweight Performance (No Framework)"
-      },
-      {
-        "id": "Desain Responsif Mobile-First",
-        "en": "Mobile-First Responsive Design"
-      }
-    ],
-    "demo": "https://portfolio-yazid-ardani.vercel.app/",
-    "github": "https://github.com/yazid-solo/My-Portfolio-",
-    "image": "/assets/Foto_Project/Portfolio.png",
-    "status": "Selesai & dalam pengembangan",
-    "year": "2025"
-  },
-  {
-    "id": 8,
-    "title": "CASHNOTE",
-    "category": "web",
-    "tags": [
-      "React",
-      "Vite",
-      "FastAPI",
-      "Supabase",
-      "Tailwind CSS"
-    ],
-    "desc": {
-      "id": "Sistem Pencatatan Keuangan Pribadi (Cash Note). Merupakan hasil tugas akademik perkuliahan yang dikerjakan secara tim (kolaboratif), dibangun menggunakan arsitektur modern untuk membantu pengguna memantau arus kas, pengeluaran, dan pemasukan secara komprehensif.",
-      "en": "Personal Financial Recording System (Cash Note). An academic project done collaboratively by a team, built using modern architecture to help users monitor cash flows, expenses, and income comprehensively."
-    },
-    "features": [
-      {
-        "id": "Aplikasi Web Responsif",
-        "en": "Responsive Web App"
-      },
-      {
-        "id": "Autentikasi Pengguna Aman",
-        "en": "Secure User Authentication"
-      },
-      {
-        "id": "CRUD Transaksi Keuangan",
-        "en": "Financial Transaction CRUD"
-      },
-      {
-        "id": "Integrasi RESTful API Backend",
-        "en": "RESTful API Backend Integration"
-      },
-      {
-        "id": "Dashboard Analitik Visual",
-        "en": "Visual Analytic Dashboard"
-      }
-    ],
-    "demo": "https://cashnote-webapp.vercel.app",
-    "github": "https://github.com/yazid-solo/cash-note.git",
-    "image": "/assets/Foto_Project/CASHNOTE.jpeg",
-    "status": {
-      "id": "Selesai",
-      "en": "Finished"
+      "id": "Prototipe Selesai",
+      "en": "Prototype Complete"
     },
     "year": "2026"
   },
@@ -1868,13 +1849,13 @@ export const PROJECTS: ProjectItem[] = [
       "REST API"
     ],
     "desc": {
-      "id": "Aplikasi web pemesanan makanan dan sistem manajemen kasir ringan (POS). Mengintegrasikan FastAPI dan Supabase di sisi backend untuk pemrosesan pesanan yang cepat, serta Vanilla JS dan Tailwind CSS di sisi frontend untuk manajemen menu yang efisien.",
-      "en": "Food ordering web app and lightweight point-of-sale (POS) system. Integrates FastAPI and Supabase on the backend for fast order processing, and Vanilla JS with Tailwind CSS on the frontend for efficient menu management."
+      "id": "Aplikasi web pemesanan makanan dan kasir ringan (POS) yang menghubungkan backend FastAPI dan Supabase dengan antarmuka JavaScript serta Tailwind CSS untuk pengelolaan menu dan pencatatan pesanan.",
+      "en": "Food ordering and lightweight point-of-sale (POS) web app connecting a FastAPI and Supabase backend with a JavaScript and Tailwind CSS frontend for menu and order management."
     },
     "features": [
       {
-        "id": "Sistem Kasir (POS) Interaktif",
-        "en": "Interactive POS System"
+        "id": "Sistem Kasir (POS) Ringan",
+        "en": "Lightweight POS System"
       },
       {
         "id": "Manajemen Menu Makanan (CRUD)",
@@ -1885,12 +1866,12 @@ export const PROJECTS: ProjectItem[] = [
         "en": "FastAPI Backend Integration"
       },
       {
-        "id": "Database Real-time Supabase",
-        "en": "Real-time Database with Supabase"
+        "id": "Database Supabase",
+        "en": "Supabase Database"
       },
       {
-        "id": "Antarmuka Ramah Pengguna",
-        "en": "User-Friendly Interface"
+        "id": "Antarmuka Ringkas",
+        "en": "Clean Interface"
       }
     ],
     "demo": "",
@@ -1901,91 +1882,6 @@ export const PROJECTS: ProjectItem[] = [
       "en": "In Progress"
     },
     "year": "2026"
-  },
-  {
-    "id": 2,
-    "title": "UI Design: Warmindo UMKM",
-    "category": "ui",
-    "tags": [
-      "Figma",
-      "UI Design",
-      "UMKM"
-    ],
-    "desc": {
-      "id": "Desain UI/UX landing page komersial untuk bisnis kuliner lokal (Warmindo). Mencakup 9 section responsif yang dirancang khusus untuk meningkatkan konversi dan daya tarik visual pelanggan.",
-      "en": "Commercial UI/UX landing page design for a local culinary business (Warmindo). Includes 9 responsive sections specifically designed to increase conversion and visual appeal to customers."
-    },
-    "features": [
-      {
-        "id": "9 section lengkap",
-        "en": "9 complete sections"
-      },
-      {
-        "id": "Mobile-first design",
-        "en": "Mobile-first design"
-      },
-      {
-        "id": "Komponen reusable di Figma",
-        "en": "Reusable components in Figma"
-      },
-      {
-        "id": "Palet warna kuliner yang hangat",
-        "en": "Warm culinary color palette"
-      }
-    ],
-    "demo": "",
-    "embed": "",
-    "github": "",
-    "image": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&q=80",
-    "status": {
-      "id": "Dalam Pengerjaan",
-      "en": "In Progress"
-    },
-    "year": "2025"
-  },
-  {
-    "id": 7,
-    "title": {
-      "id": "Kalkulator Akademik IPK",
-      "en": "GPA Academic Calculator"
-    },
-    "category": "mini",
-    "tags": [
-      "React",
-      "TypeScript",
-      "Tailwind CSS",
-      "Vite"
-    ],
-    "desc": {
-      "id": "Mengotomatisasi perhitungan Indeks Prestasi Kumulatif (IPK) manual yang rentan kesalahan dengan membangun Progressive Web App (PWA) kalkulator akademik interaktif. Dibangun dengan ekosistem modern menggunakan React 19, TypeScript, dan Tailwind CSS v4. Sistem ini memvalidasi bobot SKS secara dinamis, menyimpan data historis secara lokal (IndexedDB), dan menyajikan hasil komputasi secara instan dengan presisi tinggi.",
-      "en": "Automated the manual, error-prone process of calculating Grade Point Average (GPA) by building an interactive academic calculator Progressive Web App (PWA). Built with a modern ecosystem using React 19, TypeScript, and Tailwind CSS v4. The system dynamically validates credit weights, stores historical data locally (IndexedDB), and delivers high-precision instant computational results."
-    },
-    "features": [
-      {
-        "id": "Perhitungan IPK Instan",
-        "en": "Instant GPA Calculation"
-      },
-      {
-        "id": "Penyimpanan Lokal (IndexedDB)",
-        "en": "Local Storage (IndexedDB)"
-      },
-      {
-        "id": "State Management dengan Zustand",
-        "en": "State Management with Zustand"
-      },
-      {
-        "id": "Antarmuka Minimalis yang Mudah Digunakan",
-        "en": "Easy to Use Minimalist Interface"
-      }
-    ],
-    "demo": "https://akademiq-app.netlify.app",
-    "github": "https://github.com/yazid-solo/AkademiQ.git",
-    "image": "/assets/Foto_Project/AkademiQ.jpeg",
-    "status": {
-      "id": "Selesai",
-      "en": "Finished"
-    },
-    "year": "2024"
   },
   {
     "id": 12,
@@ -2001,8 +1897,8 @@ export const PROJECTS: ProjectItem[] = [
       "Visual Layout"
     ],
     "desc": {
-      "id": "Merancang desain sertifikat penghargaan resmi untuk pemenang Juara 1 Lomba Kaligrafi pada acara pameran seni 'RUANG AKSARA' yang diselenggarakan oleh JQHIAC Divisi Kaligrafi UNU Yogyakarta. Desain ini mengedepankan tata letak formal yang elegan, perpaduan tipografi serif klasik untuk memberikan kesan prestise, serta hierarki visual yang menonjolkan nama penerima penghargaan.",
-      "en": "Designed the official award certificate for the 1st Place winner of the Calligraphy Competition at the 'RUANG AKSARA' art exhibition organized by JQHIAC Calligraphy Division UNU Yogyakarta. The design emphasizes an elegant formal layout, a blend of classic serif typography to give a prestigious impression, and a visual hierarchy that highlights the award recipient's name."
+      "id": "Desain sertifikat penghargaan resmi untuk pemenang Juara 1 Lomba Kaligrafi pada pameran seni 'RUANG AKSARA' oleh UKM JQH IAC Divisi Kaligrafi UNU Yogyakarta. Menggunakan tata letak formal yang simetris dengan tipografi serif klasik dan hierarki informasi yang jelas.",
+      "en": "Official award certificate design for the 1st Place winner of the Calligraphy Competition at the 'RUANG AKSARA' exhibition by UKM JQH IAC Calligraphy Division UNU Yogyakarta, using a formal symmetrical layout and classic serif hierarchy."
     },
     "features": [
       {
@@ -2046,8 +1942,8 @@ export const PROJECTS: ProjectItem[] = [
       "Scrapbook Aesthetic"
     ],
     "desc": {
-      "id": "Merancang desain spanduk/infografis Struktur Organisasi Pengurus JQH Kaligrafi UNU Yogyakarta periode 2025/2026. Desain ini menggunakan gaya 'Scrapbook Modern' yang mengkombinasikan foto monokrom, stiker selotip (*tape stickers*), bingkai lengkung (*arch frame*), serta aksen warna kontras bergaya *brush typography* untuk label jabatan, menciptakan visual kepengurusan yang segar, dinamis, dan artistik.",
-      "en": "Designed an organizational structure banner/infographic for the JQH Calligraphy Division of UNU Yogyakarta (2025/2026 period). The design utilizes a 'Modern Scrapbook' aesthetic, combining monochrome photos, tape stickers, arch frames, and high-contrast brush typography accents for role labels, resulting in a fresh, dynamic, and artistic visual representation of the team."
+      "id": "Desain spanduk dan infografis Struktur Organisasi Pengurus JQH Kaligrafi UNU Yogyakarta periode 2025/2026. Menggunakan gaya Scrapbook Modern yang mengombinasikan foto monokrom, aksen selotip (tape stickers), bingkai lengkung (arch frame), serta tipografi kuas (brush typography) kontras untuk label jabatan.",
+      "en": "Organizational structure banner and infographic designed for the JQH Calligraphy Division of UNU Yogyakarta (2025/2026 term). Uses a Modern Scrapbook style combining monochrome photos, tape-sticker accents, arch frames, and high-contrast brush typography for role labels."
     },
     "features": [
       {
@@ -2091,8 +1987,8 @@ export const PROJECTS: ProjectItem[] = [
       "Information Design"
     ],
     "desc": {
-      "id": "Merancang poster pamflet interaktif untuk mempromosikan Pameran Seni & Lomba Kaligrafi 'RUANG AKSARA'. Menggunakan estetika modern-klasik dengan palet warna cokelat hangat dan aksen emas. Poster ini berfungsi sebagai pusat informasi komprehensif yang menampilkan jadwal acara, hadiah kompetisi, dan denah empat zona pameran (Lorong Waktu, Galeri Kompetisi, Eksibisi Karya, dan Papan Ekspresi) dengan tata letak visual yang terstruktur rapi dan mudah dibaca.",
-      "en": "Designed an interactive event poster/flyer to promote the 'RUANG AKSARA' Art Exhibition and Calligraphy Competition. Utilizing a modern-classic aesthetic with warm chocolate palettes and golden accents. The poster acts as a comprehensive information hub displaying event schedules, competition prizes, and a floor plan of four exhibition zones (Time Tunnel, Competition Gallery, Main Exhibition, and Expression Board) with a highly structured and legible visual layout."
+      "id": "Desain poster promosi untuk Pameran Seni & Lomba Kaligrafi 'RUANG AKSARA' dengan palet cokelat hangat dan aksen emas. Menyajikan jadwal acara, informasi hadiah kompetisi, serta denah empat zona pameran (Lorong Waktu, Galeri Kompetisi, Eksibisi Karya, dan Papan Ekspresi) dalam grid yang mudah dibaca.",
+      "en": "Promotional event poster for the 'RUANG AKSARA' Art Exhibition and Calligraphy Competition in warm brown and gold tones. Organizes schedules, competition prizes, and a four-zone exhibition map (Time Tunnel, Competition Gallery, Main Exhibition, and Expression Board) into a readable grid."
     },
     "features": [
       {
@@ -2108,8 +2004,8 @@ export const PROJECTS: ProjectItem[] = [
         "en": "Modern-Classic Islamic Aesthetic"
       },
       {
-        "id": "Desain Informasi Kompleks",
-        "en": "Complex Information Design"
+        "id": "Desain Informasi Acara",
+        "en": "Event Information Design"
       }
     ],
     "demo": "",
@@ -2121,5 +2017,46 @@ export const PROJECTS: ProjectItem[] = [
       "en": "Finished"
     },
     "year": "2026"
+  },
+  {
+    "id": 2,
+    "title": "UI Design: Warmindo UMKM",
+    "category": "ui",
+    "tags": [
+      "Figma",
+      "UI Design",
+      "UMKM"
+    ],
+    "desc": {
+      "id": "Konsep eksplorasi desain landing page untuk bisnis kuliner lokal (Warmindo) yang disusun sebagai latihan tata letak 9 section responsif dan komponen reusable di Figma.",
+      "en": "Exploratory landing page concept for a local culinary business (Warmindo), structured as a 9-section responsive layout and reusable component exercise in Figma."
+    },
+    "features": [
+      {
+        "id": "Konsep 9 section responsif",
+        "en": "9 responsive sections concept"
+      },
+      {
+        "id": "Pendekatan mobile-first",
+        "en": "Mobile-first layout approach"
+      },
+      {
+        "id": "Komponen reusable di Figma",
+        "en": "Reusable Figma components"
+      },
+      {
+        "id": "Palet warna kuliner hangat",
+        "en": "Warm culinary color palette"
+      }
+    ],
+    "demo": "",
+    "embed": "",
+    "github": "",
+    "image": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&q=80",
+    "status": {
+      "id": "Konsep / Dalam Pengerjaan",
+      "en": "Concept / In Progress"
+    },
+    "year": "2025"
   }
 ];

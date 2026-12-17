@@ -40,12 +40,12 @@ const COMPETENCIES = [
     icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>`,
   },
   {
-    title: { id: "Agile / Collaborative Team Development", en: "Agile / Collaborative Team Development" },
+    title: { id: "Kolaborasi Tim & Git Workflow", en: "Collaborative Team & Git Workflow" },
     desc: {
-      id: "5+ proyek tim dengan sprint-based workflow, meliputi CatatResik, JogjaCourt, Warehouse System, CMS Sibuku, dan CASHNOTE dikerjakan bersama tim multi-role.",
-      en: "5+ collaborative projects using sprint-based workflows, including CatatResik, JogjaCourt, Warehouse System, CMS Sibuku, and CASHNOTE built with multi-role teams.",
+      id: "Pengalaman membangun 4 proyek kolaboratif (CatatResik, Warehouse Management System, CMS Sibuku, dan CASHNOTE) bersama tim lintas peran menggunakan Git branching dan code review.",
+      en: "Built 4 collaborative projects (CatatResik, Warehouse Management System, CMS Sibuku, and CASHNOTE) across multi-role teams using Git branching and code reviews.",
     },
-    tags: ["Git Flow", "Team Sprint", "Code Review"],
+    tags: ["Git Flow", "Teamwork", "Code Review"],
     accentLine: "linear-gradient(90deg,#10b981,#34d399)",
     glow: "radial-gradient(ellipse at top left,rgba(16,185,129,0.18),transparent 65%)",
     iconBg: "rgba(16,185,129,0.18)",
@@ -56,12 +56,12 @@ const COMPETENCIES = [
     icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
   },
   {
-    title: { id: "AI-Augmented Development Workflow", en: "AI-Augmented Development Workflow" },
+    title: { id: "Modern Web & AI-Assisted Workflow", en: "Modern Web & AI-Assisted Workflow" },
     desc: {
-      id: "Mengintegrasikan 7 AI tools (Gemini, Claude, Copilot, ChatGPT, dll.) ke dalam siklus pengembangan nyata, bukan sekadar eksperimen, tapi bagian rutin dari workflow.",
-      en: "Integrating 7 AI tools (Gemini, Claude, Copilot, ChatGPT, etc.) directly into real development cycles as a structured everyday engineering workflow.",
+      id: "Membangun aplikasi web dengan Next.js, React, dan TypeScript serta memanfaatkan AI API (Gemini) dan alat bantu AI secara terukur untuk riset dokumentasi, pengujian, dan debugging.",
+      en: "Building web apps with Next.js, React, and TypeScript while integrating AI APIs (Gemini) and selectively using AI tools for documentation research, testing, and debugging.",
     },
-    tags: ["Prompt Eng.", "Code Gen.", "AI Review"],
+    tags: ["Next.js", "TypeScript", "Gemini API"],
     accentLine: "linear-gradient(90deg,#06b6d4,#22d3ee)",
     glow: "radial-gradient(ellipse at top left,rgba(6,182,212,0.18),transparent 65%)",
     iconBg: "rgba(6,182,212,0.18)",
@@ -69,13 +69,13 @@ const COMPETENCIES = [
     tagColor: "#22d3ee",
     tagBorder: "rgba(6,182,212,0.4)",
     tagBg: "rgba(6,182,212,0.1)",
-    icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+    icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
   },
   {
     title: { id: "Database Design & API Integration", en: "Database Design & API Integration" },
     desc: {
-      id: "Merancang skema relasional dan menghubungkan frontend ke REST API backend yang telah diterapkan pada proyek produksi dengan PostgreSQL, MySQL, Supabase, dan Postman.",
-      en: "Designing relational schemas and connecting frontends to REST API backends deployed in real projects using PostgreSQL, MySQL, Supabase, and Postman.",
+      id: "Merancang skema relasional dan menghubungkan frontend ke REST API backend pada proyek web nyata menggunakan FastAPI, Node.js, PostgreSQL, MySQL, Supabase, dan Postman.",
+      en: "Designing relational schemas and connecting frontends to REST API backends across real web projects using FastAPI, Node.js, PostgreSQL, MySQL, Supabase, and Postman.",
     },
     tags: ["PostgreSQL", "REST API", "Postman"],
     accentLine: "linear-gradient(90deg,#f59e0b,#fbbf24)",
@@ -213,15 +213,15 @@ export default function ResumeClient() {
                 <div className="cv-info-stack">
                   <div className="cv-badge">
                     <span className="badge-dot" />
-                    <span>{d("res_cv_label", "📄 File CV")}</span>
+                    <span>{d("res_cv_label", "File CV (PDF)")}</span>
                   </div>
                   <div className="cv-badge">
                     <span className="badge-dot" />
-                    <span>{d("res_cv_update", "🗓️ Diperbarui 2026")}</span>
+                    <span>{d("res_cv_update", "Diperbarui 2026")}</span>
                   </div>
                   <div className="cv-badge">
                     <span className="badge-dot" />
-                    <span>{d("res_cv_click", "👁️ Klik untuk Lihat")}</span>
+                    <span>{d("res_cv_click", "Klik untuk Pratinjau")}</span>
                   </div>
                 </div>
 
@@ -255,7 +255,15 @@ export default function ResumeClient() {
                   <div className="cv-ring" />
                   <div className="cv-ring" />
                   <div className="cv-3d-inner" ref={cvInnerRef}>
-                    <div className="cv-doc-icon">📋</div>
+                    <div className="cv-doc-icon" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="16" y1="13" x2="8" y2="13" />
+                        <line x1="16" y1="17" x2="8" y2="17" />
+                        <line x1="10" y1="9" x2="8" y2="9" />
+                      </svg>
+                    </div>
                     <div className="cv-label-tag">CV</div>
                     <div className="cv-lines">
                       <div className="cv-line" />
@@ -331,7 +339,7 @@ export default function ResumeClient() {
                       {PROJECTS.length}
                     </div>
                     <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "4px", fontWeight: 500 }}>
-                      {d("res_prof_stat1", "Proyek Selesai")}
+                      {d("res_prof_stat1", "Total Proyek")}
                     </div>
                   </div>
                   <div className="resume-stat-pill" style={{ textAlign: "center", padding: "0.9rem 1.2rem", borderRadius: "14px", background: "rgba(139,92,246,0.09)", border: "1px solid rgba(139,92,246,0.2)" }}>
@@ -401,67 +409,70 @@ export default function ResumeClient() {
           </div>
 
           <div id="resume-skills-container" className="resume-skills-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 280px), 1fr))", gap: "2rem" }}>
-            {PROFILE.skills.map((group) => (
-              <div
-                key={group.category}
-                className="glass-card reveal"
-                style={{
-                  padding: "1.5rem",
-                  backgroundImage: group.image
-                    ? `linear-gradient(135deg, rgba(8, 12, 20, 0.95) 0%, rgba(8, 12, 20, 0.8) 100%), url('${group.image}')`
-                    : undefined,
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
-                  border: "1px solid rgba(255,255,255,0.1)",
-                  boxShadow: "0 8px 32px rgba(0,0,0,0.3)",
-                }}
-              >
-                <h3 style={{ fontSize: "0.9rem", fontWeight: 700, marginBottom: "1.25rem", display: "flex", alignItems: "center", gap: "0.5rem", color: "var(--text)" }}>
-                  <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "24px", height: "24px", background: "rgba(var(--accent-rgb),0.15)", borderRadius: "6px", color: "var(--accent)", fontSize: "0.75rem" }}>
-                    ✦
-                  </span>
-                  {group.category}
-                </h3>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.65rem", marginTop: "0.5rem" }}>
-                  {group.items.map((s) => (
-                    <div
-                      key={s.name}
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "8px",
-                        background: "rgba(255,255,255,0.04)",
-                        border: "1px solid rgba(255,255,255,0.09)",
-                        borderRadius: "10px",
-                        padding: "7px 14px",
-                      }}
-                    >
-                      {s.icon && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={s.icon}
-                          alt={s.name}
-                          width={20}
-                          height={20}
-                          loading="lazy"
-                          decoding="async"
-                          style={{
-                            width: "20px",
-                            height: "20px",
-                            objectFit: "contain",
-                            flexShrink: 0,
-                            filter: s.filter || "drop-shadow(0 1px 3px rgba(0,0,0,0.5))",
-                          }}
-                        />
-                      )}
-                      <span style={{ fontSize: "0.82rem", fontWeight: 600, color: "#e2e8f0", whiteSpace: "nowrap" }}>
-                        {s.name}
-                      </span>
-                    </div>
-                  ))}
+            {PROFILE.skills.map((group) => {
+              const catKey = typeof group.category === "string" ? group.category : group.category.id;
+              return (
+                <div
+                  key={catKey}
+                  className="glass-card reveal"
+                  style={{
+                    padding: "1.5rem",
+                    backgroundImage: group.image
+                      ? `linear-gradient(135deg, rgba(8, 12, 20, 0.95) 0%, rgba(8, 12, 20, 0.8) 100%), url('${group.image}')`
+                      : undefined,
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
+                    border: "1px solid rgba(255,255,255,0.1)",
+                    boxShadow: "0 8px 32px rgba(0,0,0,0.3)",
+                  }}
+                >
+                  <h3 style={{ fontSize: "0.9rem", fontWeight: 700, marginBottom: "1.25rem", display: "flex", alignItems: "center", gap: "0.6rem", color: "var(--text)" }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "22px", height: "22px", background: "rgba(var(--accent-rgb),0.14)", borderRadius: "6px", border: "1px solid rgba(var(--accent-rgb),0.28)" }}>
+                      <span style={{ width: "6px", height: "6px", borderRadius: "2px", background: "var(--accent)" }} />
+                    </span>
+                    {t(group.category)}
+                  </h3>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "0.65rem", marginTop: "0.5rem" }}>
+                    {group.items.map((s) => (
+                      <div
+                        key={s.name}
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "8px",
+                          background: "rgba(255,255,255,0.04)",
+                          border: "1px solid rgba(255,255,255,0.09)",
+                          borderRadius: "10px",
+                          padding: "7px 14px",
+                        }}
+                      >
+                        {s.icon && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={s.icon}
+                            alt={s.name}
+                            width={20}
+                            height={20}
+                            loading="lazy"
+                            decoding="async"
+                            style={{
+                              width: "20px",
+                              height: "20px",
+                              objectFit: "contain",
+                              flexShrink: 0,
+                              filter: s.filter || "drop-shadow(0 1px 3px rgba(0,0,0,0.5))",
+                            }}
+                          />
+                        )}
+                        <span style={{ fontSize: "0.82rem", fontWeight: 600, color: "#e2e8f0", whiteSpace: "nowrap" }}>
+                          {s.name}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           <div className="reveal" style={{ marginTop: "4.5rem", marginBottom: "-1rem", paddingLeft: "0.25rem", borderLeft: "4px solid var(--accent)", display: "flex", flexDirection: "column", justifyContent: "center" }}>

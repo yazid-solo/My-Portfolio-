@@ -47,6 +47,12 @@ export default function Footer() {
                   />
                 </svg>
               </a>
+              <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" className="social-icon" aria-label="LinkedIn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#60a5fa" aria-hidden="true">
+                  <path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z" />
+                  <circle cx="4" cy="4" r="2" />
+                </svg>
+              </a>
               <a href={PROFILE.whatsapp} target="_blank" rel="noopener noreferrer" className="social-icon" aria-label="WhatsApp">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                   <path
@@ -67,19 +73,19 @@ export default function Footer() {
 
           {/* Column 2: Quick Links */}
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <h2 className="footer-heading">{d("footer_nav_title", "Navigasi Sistem")}</h2>
+            <h2 className="footer-heading">{d("footer_nav_title", "Navigasi")}</h2>
             <ul className="footer-links">
               <li>
-                <Link href="/">{d("nav_home", "Beranda Utama")}</Link>
+                <Link href="/">{d("nav_home", "Beranda")}</Link>
               </li>
               <li>
-                <Link href="/about">{d("nav_about", "Tentang Saya")}</Link>
+                <Link href="/about">{d("nav_about", "Tentang")}</Link>
               </li>
               <li>
-                <Link href="/projects">{d("nav_projects", "Proyek & Portofolio")}</Link>
+                <Link href="/projects">{d("nav_projects", "Proyek")}</Link>
               </li>
               <li>
-                <Link href="/resume">{d("nav_resume", "Resume & Kualifikasi")}</Link>
+                <Link href="/resume">{d("nav_resume", "Resume")}</Link>
               </li>
             </ul>
           </div>
@@ -87,16 +93,16 @@ export default function Footer() {
           {/* Column 3: Collaboration Bento CTA */}
           <div className="footer-bento">
             <h2 className="footer-heading" style={{ marginBottom: "1rem", fontSize: "1.25rem" }}>
-              {d("footer_collab_title", "Mulai Eksekusi Proyek")}
+              {d("footer_collab_title", "Mari Berdiskusi")}
             </h2>
             <p className="footer-bento-desc" style={{ color: "rgba(255,255,255,0.7)", fontSize: "0.95rem", lineHeight: 1.7, marginBottom: "1.8rem", maxWidth: "300px" }}>
               {d(
                 "footer_collab_desc",
-                "Memiliki ide visi tingkat tinggi atau sekadar mencari talenta rekayasa lunak elit? Mari rakit mahakarya bersama."
+                "Terbuka untuk peluang magang, posisi junior, maupun kolaborasi proyek web. Silakan hubungi saya untuk berdiskusi lebih lanjut."
               )}
             </p>
             <Link href="/contact" className="btn-footer-collab">
-              <span>{d("footer_collab_btn", "Mulai Diskusi")}</span>
+              <span>{d("footer_collab_btn", "Hubungi Saya")}</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <path d="M5 12h14" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
                 <path d="M14 7l5 5-5 5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -109,7 +115,7 @@ export default function Footer() {
         <div className="footer-bottom">
           <div style={{ color: "rgba(255,255,255,0.6)", fontFamily: "var(--font-mono)", fontSize: "0.85rem" }}>
             © {year} {PROFILE.name}.{" "}
-            <span>{d("footer_copyright", "Hak Cipta & Kekayaan Intelektual Dilindungi.")}</span>
+            <span>{d("footer_copyright", "Hak Cipta Dilindungi.")}</span>
           </div>
           <div style={{ display: "flex", gap: "2.5rem", alignItems: "center", flexWrap: "wrap", justifyContent: "center" }}>
             <div className="footer-status-pill">

@@ -6,7 +6,7 @@ import { usePortfolio } from "@/context/PortfolioContext";
 
 const HL_ICONS: Record<string, string> = {
   "Fokus Belajar": `<svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="brain-g" cx="40%" cy="35%" r="60%"><stop offset="0%" stop-color="#c4b5fd"/><stop offset="100%" stop-color="#6d28d9"/></radialGradient></defs><circle cx="16" cy="16" r="14" fill="url(#brain-g)" opacity="0.15"/><path d="M10 13c0-3.3 2.7-6 6-6s6 2.7 6 6c0 2.2-1.2 4.1-3 5.2V21h-6v-2.8C11.2 17.1 10 15.2 10 13z" fill="#8b5cf6" opacity="0.9"/><rect x="13" y="21" width="6" height="2" rx="1" fill="#a78bfa"/><rect x="14" y="23" width="4" height="2" rx="1" fill="#7c3aed"/><circle cx="13" cy="13" r="1" fill="white" opacity="0.8"/><circle cx="19" cy="12" r="0.7" fill="white" opacity="0.6"/><path d="M13 16l2 2 4-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  "Full-Stack Web Dev": `<svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="monitor-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#67e8f9"/><stop offset="100%" stop-color="#0891b2"/></linearGradient><linearGradient id="screen-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0a1628"/><stop offset="100%" stop-color="#0e2847"/></linearGradient></defs><rect x="3" y="5" width="26" height="18" rx="3" fill="url(#monitor-g)" opacity="0.9"/><rect x="5" y="7" width="22" height="14" rx="1.5" fill="url(#screen-g)"/><rect x="11" y="23" width="10" height="2.5" rx="1" fill="#06b6d4" opacity="0.6"/><path d="M9 13l3 3-3 3" stroke="#00d4ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><line x1="15" y1="17" x2="21" y2="17" stroke="#5eead4" stroke-width="1.8" stroke-linecap="round"/><circle cx="22" cy="11" r="1" fill="#22d3ee" opacity="0.9"/><circle cx="24" cy="11" r="1" fill="#f59e0b" opacity="0.9"/><circle cx="20" cy="11" r="1" fill="#f87171" opacity="0.9"/></svg>`,
+  "Pengembangan Web": `<svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="monitor-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#67e8f9"/><stop offset="100%" stop-color="#0891b2"/></linearGradient><linearGradient id="screen-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0a1628"/><stop offset="100%" stop-color="#0e2847"/></linearGradient></defs><rect x="3" y="5" width="26" height="18" rx="3" fill="url(#monitor-g)" opacity="0.9"/><rect x="5" y="7" width="22" height="14" rx="1.5" fill="url(#screen-g)"/><rect x="11" y="23" width="10" height="2.5" rx="1" fill="#06b6d4" opacity="0.6"/><path d="M9 13l3 3-3 3" stroke="#00d4ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><line x1="15" y1="17" x2="21" y2="17" stroke="#5eead4" stroke-width="1.8" stroke-linecap="round"/><circle cx="22" cy="11" r="1" fill="#22d3ee" opacity="0.9"/><circle cx="24" cy="11" r="1" fill="#f59e0b" opacity="0.9"/><circle cx="20" cy="11" r="1" fill="#f87171" opacity="0.9"/></svg>`,
   "UI & Graphic Design": `<svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pen-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fda4af"/><stop offset="100%" stop-color="#e11d48"/></linearGradient></defs><rect x="3" y="4" width="26" height="24" rx="4" fill="rgba(251,113,133,0.1)" stroke="#fb7185" stroke-width="1.2"/><rect x="6" y="8" width="10" height="6" rx="2" fill="#fb7185" opacity="0.7"/><rect x="18" y="8" width="8" height="2.5" rx="1.2" fill="#fda4af" opacity="0.8"/><rect x="18" y="12" width="5" height="2" rx="1" fill="#fda4af" opacity="0.5"/><rect x="6" y="17" width="20" height="1.5" rx="0.75" fill="#fb7185" opacity="0.4"/><rect x="6" y="20" width="15" height="1.5" rx="0.75" fill="#fb7185" opacity="0.3"/><rect x="6" y="23" width="18" height="1.5" rx="0.75" fill="#fb7185" opacity="0.25"/><circle cx="25" cy="25" r="4" fill="url(#pen-g)"/><path d="M23.5 26.5l3-3" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>`,
   "Problem Solving": `<svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bulb-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde68a"/><stop offset="60%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><circle cx="16" cy="16" r="13" fill="rgba(251,191,36,0.08)"/><path d="M16 5c-4.97 0-9 4.03-9 9 0 3.25 1.73 6.1 4.33 7.67V24h9.34v-2.33C23.27 20.1 25 17.25 25 14c0-4.97-4.03-9-9-9z" fill="url(#bulb-g)" opacity="0.9"/><rect x="13.5" y="24" width="5" height="1.5" rx="0.75" fill="#d97706" opacity="0.7"/><rect x="14" y="25.5" width="4" height="1.5" rx="0.75" fill="#b45309" opacity="0.6"/><path d="M13 14l2 2 4-4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   "Office & Produktivitas": `<svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="doc-g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6ee7b7"/><stop offset="100%" stop-color="#059669"/></linearGradient><linearGradient id="doc-g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#93c5fd"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><rect x="3" y="5" width="16" height="22" rx="3" fill="url(#doc-g1)" opacity="0.85"/><path d="M14 5v6h5" stroke="#047857" stroke-width="1.2" fill="none" stroke-linejoin="round"/><line x1="6" y1="14" x2="14" y2="14" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="6" y1="17" x2="13" y2="17" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="6" y1="20" x2="15" y2="20" stroke="white" stroke-width="1.2" stroke-linecap="round"/><rect x="14" y="14" width="15" height="14" rx="3" fill="url(#doc-g2)" opacity="0.9"/><path d="M19 19l2 2 4-4" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
@@ -52,16 +52,6 @@ export default function HighlightsSection() {
     };
   }, []);
 
-  const levelLabels = [
-    "",
-    t({ id: "PEMULA", en: "BEGINNER" }),
-    t({ id: "DASAR", en: "BASIC" }),
-    t({ id: "MENENGAH", en: "INTERMEDIATE" }),
-    t({ id: "MAHIR", en: "ADVANCED" }),
-    t({ id: "EXPERT", en: "EXPERT" }),
-  ];
-  const levelPct = [0, 20, 40, 60, 80, 100];
-
   return (
     <section
       ref={sectionRef}
@@ -103,7 +93,7 @@ export default function HighlightsSection() {
             const borderH = h.borderHover || "rgba(0,212,255,0.4)";
             const titleKey = typeof h.title === "object" ? h.title.id : h.title;
             const svgIcon = HL_ICONS[titleKey];
-            const pct = h.progress || (h.level === 3 ? (i % 2 === 0 ? 55 : 50) : levelPct[h.level || 0]) || 60;
+            const indexLabel = String(i + 1).padStart(2, "0");
             const particles = [
               { size: 4, top: "12%", left: "80%", dur: "3.2s", delay: "0s", color: accent },
               { size: 3, top: "70%", left: "88%", dur: "4.5s", delay: "1.1s", color: accent },
@@ -187,27 +177,12 @@ export default function HighlightsSection() {
                       )}
                     </div>
 
-                    {h.level !== undefined && (
-                      <div style={{ display: "flex", alignItems: "center", gap: "6px", padding: "5px 11px", borderRadius: "99px", background: "rgba(8,13,26,0.86)", border: "1px solid rgba(255,255,255,0.1)" }}>
-                        <div style={{ display: "flex", gap: "3px" }}>
-                          {[1, 2, 3, 4, 5].map((n) => (
-                            <div
-                              key={n}
-                              style={{
-                                width: "5px",
-                                height: "5px",
-                                borderRadius: "50%",
-                                background: n <= (h.level || 0) ? accent : "rgba(255,255,255,0.12)",
-                                boxShadow: n <= (h.level || 0) ? `0 0 5px ${glowC}` : "none",
-                              }}
-                            />
-                          ))}
-                        </div>
-                        <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.75rem", fontWeight: 700, color: accent, letterSpacing: "0.06em" }}>
-                          {levelLabels[h.level] || ""}
-                        </span>
-                      </div>
-                    )}
+                    <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "5px 11px", borderRadius: "99px", background: "rgba(8,13,26,0.86)", border: "1px solid rgba(255,255,255,0.1)" }}>
+                      <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: accent, boxShadow: `0 0 6px ${glowC}` }} />
+                      <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.75rem", fontWeight: 700, color: accent, letterSpacing: "0.08em" }}>
+                        {indexLabel}
+                      </span>
+                    </div>
                   </div>
 
                   <h3 style={{ fontSize: "1.1rem", fontWeight: 900, marginBottom: "0.55rem", letterSpacing: "-0.025em", color: "#ffffff", lineHeight: 1.2, textShadow: "0 2px 8px rgba(0,0,0,0.7)" }}>
@@ -216,22 +191,6 @@ export default function HighlightsSection() {
                   <p style={{ fontSize: "0.85rem", color: "#94adc8", lineHeight: 1.75, fontWeight: 400, marginBottom: "1.25rem" }}>
                     {t(h.desc)}
                   </p>
-
-                  {h.level !== undefined && (
-                    <div style={{ marginBottom: "1rem" }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
-                        <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.75rem", color: "var(--text-dim)", letterSpacing: "0.06em" }}>
-                          {t({ id: "PROGRES", en: "PROGRESS" })}
-                        </span>
-                        <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.75rem", fontWeight: 700, color: accent }}>
-                          {pct}%
-                        </span>
-                      </div>
-                      <div style={{ height: "4px", borderRadius: "99px", background: "rgba(255,255,255,0.06)", overflow: "hidden", boxShadow: "inset 0 1px 2px rgba(0,0,0,0.3)" }}>
-                        <div className="hl-bar-fill-new" style={{ height: "100%", borderRadius: "99px", width: `${pct}%`, background: `linear-gradient(90deg,${accent},${glowC})`, boxShadow: `0 0 8px ${glowC}` }} />
-                      </div>
-                    </div>
-                  )}
 
                   {h.tags && (
                     <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>

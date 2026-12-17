@@ -57,14 +57,14 @@ export const metadata: Metadata = {
     url: `${SITE_URL}/`,
     title: "Portfolio Yazid · Muchamad Yazid Ardani",
     description:
-      "Mahasiswa Informatika UNU Yogyakarta yang aktif membangun aplikasi web production-ready. Web Developer & UI/UX Enthusiast.",
+      "Mahasiswa Semester 5 Teknik Informatika UNU Yogyakarta dengan fokus pada Web Development, REST API & Database, serta UI/UX.",
     images: ["/assets/Foto_Profil/foto-profile.png"],
   },
   twitter: {
     card: "summary_large_image",
     title: "Portfolio Yazid · Muchamad Yazid Ardani",
     description:
-      "Mahasiswa Informatika UNU Yogyakarta yang aktif membangun aplikasi web production-ready.",
+      "Mahasiswa Semester 5 Teknik Informatika UNU Yogyakarta — Web Development, API & Database, dan UI/UX.",
     images: ["/assets/Foto_Profil/foto-profile.png"],
   },
 };
@@ -84,6 +84,8 @@ const THEME_INIT_SCRIPT = `
   } catch (e) {}
 })();
 `;
+
+const FEATURED_SCHEMA_PROJECTS = PROJECTS.slice(0, 10);
 
 const STRUCTURED_DATA_JSON = JSON.stringify({
   "@context": "https://schema.org",
@@ -110,8 +112,8 @@ const STRUCTURED_DATA_JSON = JSON.stringify({
       "@type": "ItemList",
       "@id": `${SITE_URL}/projects#itemlist`,
       name: `Selected Projects — ${PROFILE.name}`,
-      numberOfItems: PROJECTS.length,
-      itemListElement: PROJECTS.slice(0, 10).map((proj, idx) => ({
+      numberOfItems: FEATURED_SCHEMA_PROJECTS.length,
+      itemListElement: FEATURED_SCHEMA_PROJECTS.map((proj, idx) => ({
         "@type": "ListItem",
         position: idx + 1,
         item: {

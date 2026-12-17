@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { PROFILE } from "@/data/profile";
+import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { MailIcon, MapPinIcon } from "@/components/Icons";
 
@@ -25,7 +25,7 @@ const CORE_VALUES = [
   {
     icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>`,
     title: "Adaptif",
-    desc: "Terbiasa menghadapi tantangan baru dan cepat menguasai ekosistem teknologi yang dinamis melalui ketekunan dan kemauan belajar tinggi.",
+    desc: "Terbiasa menyesuaikan diri dengan kebutuhan proyek dan perangkat baru melalui latihan langsung dan ketekunan.",
     bg: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&q=80",
     color: "#fbbf24",
   },
@@ -51,9 +51,9 @@ const CORE_VALUES = [
     color: "#3b82f6",
   },
   {
-    icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>`,
-    title: "Integrasi Efisien (AI)",
-    desc: "Memanfaatkan kapabilitas AI (Kecerdasan Buatan) secara komprehensif ke dalam alur kerja untuk memangkas waktu riset dan mengoptimalkan penulisan kode.",
+    icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>`,
+    title: "Alur Kerja Terukur",
+    desc: "Menggunakan alat bantu pengembangan modern—termasuk AI secara selektif—untuk riset dokumentasi dan pengecekan bug tanpa melewatkan pemahaman kode.",
     bg: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=600&q=80",
     color: "#a855f7",
   },
@@ -211,16 +211,16 @@ export default function AboutClient() {
               <span className="about-hero-stat-label">{d("abt_stat1_lbl", "Informatika")}</span>
             </div>
             <div className="about-hero-stat tilt-card" style={{ "--sc": "#8b5cf6" } as React.CSSProperties}>
-              <span className="about-hero-stat-num" style={{ color: "#8b5cf6" }}>3+</span>
-              <span className="about-hero-stat-label">{d("abt_stat2_lbl", "Bidang Keahlian")}</span>
+              <span className="about-hero-stat-num" style={{ color: "#8b5cf6" }}>{PROJECTS.length}</span>
+              <span className="about-hero-stat-label">{d("abt_stat2_lbl", "Proyek Portofolio")}</span>
             </div>
             <div className="about-hero-stat tilt-card" style={{ "--sc": "#10b981" } as React.CSSProperties}>
-              <span className="about-hero-stat-num" style={{ color: "#10b981" }}>2+</span>
-              <span className="about-hero-stat-label">{d("abt_stat3_lbl", "Tahun Belajar")}</span>
+              <span className="about-hero-stat-num" style={{ color: "#10b981" }}>{PROFILE.certificates.length}</span>
+              <span className="about-hero-stat-label">{d("abt_stat3_lbl", "Sertifikat Terverifikasi")}</span>
             </div>
             <div className="about-hero-stat tilt-card" style={{ "--sc": "#f59e0b" } as React.CSSProperties}>
               <span className="about-hero-stat-num" style={{ color: "#f59e0b" }}>Open</span>
-              <span className="about-hero-stat-label">to Work &amp; Collaborate</span>
+              <span className="about-hero-stat-label">{t({ id: "Magang & Kolaborasi", en: "Internships & Collab" })}</span>
             </div>
           </div>
         </div>
@@ -256,7 +256,7 @@ export default function AboutClient() {
                 </h2>
                 <div style={{ display: "inline-block", padding: "6px 16px", background: "rgba(var(--accent-rgb),0.08)", border: "1px solid rgba(var(--accent-rgb),0.2)", borderRadius: "50px", marginBottom: "1.5rem", boxShadow: "inset 0 0 10px rgba(var(--accent-rgb),0.05)" }}>
                   <p style={{ fontSize: "0.75rem", color: "var(--accent)", fontFamily: "var(--font-mono)", margin: 0, fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase" }}>
-                    Aspiring Web Developer · Tech Enthusiast
+                    Web Developer · UI/UX Enthusiast
                   </p>
                 </div>
 
@@ -361,21 +361,22 @@ export default function AboutClient() {
                 </h3>
                 <div id="lang-list" style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
                   {PROFILE.languages.map((l) => {
+                    const langLabel = t(l.lang);
                     const rawLevel = t(l.level);
                     const lvl = rawLevel.toLowerCase();
                     let color = "#f59e0b";
                     let rgb = "245,158,11";
-                    if (lvl.includes("native") || lvl.includes("fasih")) {
+                    if (lvl.includes("native") || lvl.includes("fasih") || lvl.includes("ibu")) {
                       color = "#10b981";
                       rgb = "16,185,129";
-                    } else if (lvl.includes("menengah") || lvl.includes("intermediate")) {
+                    } else if (lvl.includes("menengah") || lvl.includes("intermediate") || lvl.includes("teknis") || lvl.includes("technical")) {
                       color = "#3b82f6";
                       rgb = "59,130,246";
                     }
 
                     return (
                       <div
-                        key={l.lang}
+                        key={langLabel}
                         style={{
                           position: "relative",
                           overflow: "hidden",
@@ -387,8 +388,8 @@ export default function AboutClient() {
                         }}
                       >
                         <div style={{ position: "absolute", top: "-30%", right: "-5%", width: "90px", height: "90px", background: `radial-gradient(circle, rgba(${rgb},0.15), transparent 70%)`, borderRadius: "50%", pointerEvents: "none" }} />
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", position: "relative", zIndex: 2 }}>
-                          <span style={{ fontSize: "0.95rem", fontWeight: 700, color: "#fff", letterSpacing: "0.3px" }}>{l.lang}</span>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.75rem", flexWrap: "wrap", position: "relative", zIndex: 2 }}>
+                          <span style={{ fontSize: "0.95rem", fontWeight: 700, color: "#fff", letterSpacing: "0.3px" }}>{langLabel}</span>
                           <span style={{ fontSize: "0.75rem", padding: "0.25rem 0.65rem", borderRadius: "20px", background: `rgba(${rgb},0.1)`, color, border: `1px solid rgba(${rgb},0.3)`, fontFamily: "var(--font-mono)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>
                             {rawLevel}
                           </span>
@@ -584,15 +585,26 @@ export default function AboutClient() {
                 }}
               >
                 <div className="org-hover-glow" style={{ position: "absolute", inset: 0, background: "linear-gradient(135deg, rgba(var(--accent-rgb),0.25) 0%, transparent 70%)", opacity: 0, zIndex: 0, transition: "opacity 0.6s ease", pointerEvents: "none" }} />
-                <div className="org-bg-img" style={{ position: "absolute", inset: 0, backgroundImage: `url('${o.image}')`, backgroundSize: "cover", backgroundPosition: "center", opacity: 0.3, zIndex: 0, transition: "transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease", filter: "grayscale(40%)", mixBlendMode: "screen" }} />
+                {o.image && (
+                  <div className="org-bg-img" style={{ position: "absolute", inset: 0, backgroundImage: `url('${o.image}')`, backgroundSize: "cover", backgroundPosition: "center", opacity: 0.3, zIndex: 0, transition: "transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease", filter: "grayscale(40%)", mixBlendMode: "screen" }} />
+                )}
                 <div className="org-gradient-overlay" style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(8,13,26,0.98) 5%, rgba(15,22,41,0.85) 40%, rgba(15,23,42,0.4) 100%)", zIndex: 1, pointerEvents: "none" }} />
 
                 <div className="org-content-wrap" style={{ position: "relative", zIndex: 2, display: "flex", flexDirection: "column", gap: "1.4rem", alignItems: "flex-start" }}>
                   <div className="about-org-header" style={{ display: "flex", justifyContent: "flex-start", alignItems: "center", gap: "1.2rem", width: "100%" }}>
                     <div className="org-icon-container" style={{ flexShrink: 0 }}>
                       <div className="org-icon-wrap about-org-icon-box" style={{ width: "68px", height: "68px", borderRadius: "18px", background: "linear-gradient(135deg, rgba(30,41,59,0.9), rgba(10,15,25,0.95))", border: "1px solid rgba(255,255,255,0.1)", borderTopColor: "rgba(255,255,255,0.3)", borderLeftColor: "rgba(255,255,255,0.2)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 12px 25px rgba(0,0,0,0.6), 0 0 15px rgba(var(--accent-rgb),0.3)", position: "relative", overflow: "hidden" }}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={o.icon} alt={t(o.org)} width={44} height={44} loading="lazy" decoding="async" style={{ width: "65%", height: "65%", objectFit: "contain", filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.8))" }} />
+                        {o.icon ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={o.icon} alt={t(o.org)} width={44} height={44} loading="lazy" decoding="async" style={{ width: "65%", height: "65%", objectFit: "contain", filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.8))" }} />
+                        ) : (
+                          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                          </svg>
+                        )}
                       </div>
                     </div>
 

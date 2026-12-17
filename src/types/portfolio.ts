@@ -39,7 +39,7 @@ export interface SkillItem {
 }
 
 export interface SkillGroup {
-  category: string;
+  category: LocalizedText;
   image?: string;
   items: SkillItem[];
 }
@@ -92,7 +92,7 @@ export interface CertificateItem {
 }
 
 export interface LanguageItem {
-  lang: string;
+  lang: LocalizedText;
   level: LocalizedText;
 }
 
