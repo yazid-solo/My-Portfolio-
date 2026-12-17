@@ -325,7 +325,7 @@ export function AboutTeaserSection() {
                 style={{ "--c": "#ef4444", gridColumn: "1 / -1", cursor: "pointer", textDecoration: "none", color: "inherit" } as React.CSSProperties}
               >
                 <div className="about-stat-bg-glow" style={{ background: "#ef4444" }} />
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", width: "100%", flexWrap: "wrap", gap: "0.75rem" }}>
                   <div>
                     <div className="stat-number about-count" id="stat-training" ref={(el) => { statRefs.current[4] = el; }}>{targets[4]}</div>
                     <div className="about-stat-label">{d("idx_stat_train", "Pelatihan yang Diikuti")}</div>

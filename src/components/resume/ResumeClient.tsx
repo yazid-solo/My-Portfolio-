@@ -208,7 +208,7 @@ export default function ResumeClient() {
               <div className="accent-line reveal" />
             </div>
 
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "1.2rem" }}>
+            <div className="resume-cv-col" style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "1.2rem" }}>
               <div className="cv-deco-zone reveal">
                 <div className="cv-info-stack">
                   <div className="cv-badge">
@@ -228,6 +228,7 @@ export default function ResumeClient() {
                 <div
                   className="cv-3d-card"
                   id="cv3dCard"
+                  aria-hidden="true"
                   onMouseMove={(e) => {
                     if (
                       !window.matchMedia("(hover: hover) and (pointer: fine)").matches ||
@@ -271,8 +272,7 @@ export default function ResumeClient() {
                 href="/assets/CV/CV_Utama_MuchamadYazidArdani.pdf?v=2026b"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-primary reveal"
-                style={{ alignSelf: "flex-end" }}
+                className="btn-primary reveal resume-cv-btn"
               >
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
@@ -289,8 +289,8 @@ export default function ResumeClient() {
       {/* ========== SUMMARY ========== */}
       <section style={{ padding: "3rem 0" }}>
         <div className="container">
-          <div className="glass-card reveal" style={{ padding: 0, overflow: "hidden", border: "1px solid rgba(var(--accent-rgb),0.25)", boxShadow: "0 8px 40px rgba(0,0,0,0.3)" }}>
-            <div style={{ padding: "1.8rem 2rem", background: "linear-gradient(110deg,rgba(var(--accent-rgb),0.18) 0%,rgba(var(--accent-rgb),0.04) 60%,transparent 100%)", borderBottom: "1px solid rgba(var(--accent-rgb),0.15)", display: "flex", alignItems: "center", gap: "1.2rem" }}>
+          <div className="glass-card reveal resume-summary-card" style={{ padding: 0, overflow: "hidden", border: "1px solid rgba(var(--accent-rgb),0.25)", boxShadow: "0 8px 40px rgba(0,0,0,0.3)" }}>
+            <div className="resume-summary-header" style={{ padding: "1.8rem 2rem", background: "linear-gradient(110deg,rgba(var(--accent-rgb),0.18) 0%,rgba(var(--accent-rgb),0.04) 60%,transparent 100%)", borderBottom: "1px solid rgba(var(--accent-rgb),0.15)", display: "flex", alignItems: "center", gap: "1.2rem" }}>
               <div style={{ position: "relative", flexShrink: 0 }}>
                 <div style={{ position: "absolute", inset: "-4px", borderRadius: "50%", background: "conic-gradient(from 0deg,var(--accent),transparent 60%,var(--accent))", animation: "spin 4s linear infinite", zIndex: 0 }} />
                 <div style={{ position: "relative", zIndex: 1, width: "62px", height: "62px", borderRadius: "50%", background: "var(--bg2)", border: "2.5px solid var(--bg)", overflow: "hidden", boxShadow: "0 0 18px rgba(var(--accent-rgb),0.35)" }}>
@@ -313,10 +313,10 @@ export default function ResumeClient() {
                   Muchamad Yazid Ardani · Profile Summary
                 </p>
               </div>
-              <div style={{ flexShrink: 0, width: "60px", height: "3px", borderRadius: "99px", background: "linear-gradient(90deg,var(--accent),transparent)" }} />
+              <div className="resume-summary-accent-bar" style={{ flexShrink: 0, width: "60px", height: "3px", borderRadius: "99px", background: "linear-gradient(90deg,var(--accent),transparent)" }} />
             </div>
 
-            <div style={{ padding: "2rem 2.2rem" }}>
+            <div className="resume-summary-body" style={{ padding: "2rem 2.2rem" }}>
               <div className="resume-summary-grid" style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: "2.5rem", alignItems: "start", marginBottom: "1.8rem" }}>
                 <p style={{ fontSize: "1rem", color: "var(--text-muted)", lineHeight: 2, margin: 0, maxWidth: "760px" }}>
                   <span dangerouslySetInnerHTML={{ __html: d("res_prof_p1") }} />
@@ -325,28 +325,28 @@ export default function ResumeClient() {
                   <span dangerouslySetInnerHTML={{ __html: d("res_prof_p2") }} />
                 </p>
 
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", minWidth: "150px", flexShrink: 0 }}>
-                  <div style={{ textAlign: "center", padding: "0.9rem 1.2rem", borderRadius: "14px", background: "rgba(var(--accent-rgb),0.08)", border: "1px solid rgba(var(--accent-rgb),0.2)" }}>
+                <div className="resume-summary-stats" style={{ display: "flex", flexDirection: "column", gap: "0.75rem", minWidth: "150px", flexShrink: 0 }}>
+                  <div className="resume-stat-pill" style={{ textAlign: "center", padding: "0.9rem 1.2rem", borderRadius: "14px", background: "rgba(var(--accent-rgb),0.08)", border: "1px solid rgba(var(--accent-rgb),0.2)" }}>
                     <div id="resume-stat-proyek" style={{ fontSize: "1.6rem", fontWeight: 800, color: "var(--accent)", lineHeight: 1 }}>
                       {PROJECTS.length}
                     </div>
-                    <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "3px", fontWeight: 500 }}>
+                    <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "4px", fontWeight: 500 }}>
                       {d("res_prof_stat1", "Proyek Selesai")}
                     </div>
                   </div>
-                  <div style={{ textAlign: "center", padding: "0.9rem 1.2rem", borderRadius: "14px", background: "rgba(139,92,246,0.09)", border: "1px solid rgba(139,92,246,0.2)" }}>
+                  <div className="resume-stat-pill" style={{ textAlign: "center", padding: "0.9rem 1.2rem", borderRadius: "14px", background: "rgba(139,92,246,0.09)", border: "1px solid rgba(139,92,246,0.2)" }}>
                     <div id="resume-stat-sertifikat" style={{ fontSize: "1.6rem", fontWeight: 800, color: "#a78bfa", lineHeight: 1 }}>
                       {PROFILE.certificates.length}
                     </div>
-                    <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "3px", fontWeight: 500 }}>
+                    <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "4px", fontWeight: 500 }}>
                       {d("res_prof_stat2", "Sertifikat")}
                     </div>
                   </div>
-                  <div style={{ textAlign: "center", padding: "0.9rem 1.2rem", borderRadius: "14px", background: "rgba(34,197,94,0.08)", border: "1px solid rgba(34,197,94,0.2)" }}>
+                  <div className="resume-stat-pill" style={{ textAlign: "center", padding: "0.9rem 1.2rem", borderRadius: "14px", background: "rgba(34,197,94,0.08)", border: "1px solid rgba(34,197,94,0.2)" }}>
                     <div id="resume-stat-pengalaman" style={{ fontSize: "1.6rem", fontWeight: 800, color: "#4ade80", lineHeight: 1 }}>
                       {PROFILE.experience.length}
                     </div>
-                    <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "3px", fontWeight: 500 }}>
+                    <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "4px", fontWeight: 500 }}>
                       {d("res_prof_stat3", "Pengalaman Kerja")}
                     </div>
                   </div>
@@ -400,7 +400,7 @@ export default function ResumeClient() {
             </p>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 280px), 1fr))", gap: "2rem" }}>
+          <div id="resume-skills-container" className="resume-skills-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 280px), 1fr))", gap: "2rem" }}>
             {PROFILE.skills.map((group) => (
               <div
                 key={group.category}
@@ -505,10 +505,11 @@ export default function ResumeClient() {
             {PROFILE.experience.map((exp, idx) => (
               <div
                 key={idx}
-                className="glass-card tilt-card reveal"
+                className="glass-card tilt-card reveal resume-exp-card"
                 style={{ padding: 0, marginBottom: "1.5rem", borderLeft: "4px solid var(--accent)", overflow: "hidden", background: "var(--surface2)" }}
               >
                 <div
+                  className="resume-exp-header"
                   style={{
                     padding: "1.5rem 1.5rem 1.2rem",
                     backgroundImage: `linear-gradient(135deg, rgba(8, 12, 20, 0.95) 0%, rgba(8, 12, 20, 0.7) 100%), url('${exp.image || ""}')`,
@@ -529,13 +530,13 @@ export default function ResumeClient() {
                       {t(exp.type)}
                     </span>
                     {exp.mapUrl && (
-                      <a href={exp.mapUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "0.72rem", fontWeight: 600, color: "var(--accent)", border: "1px solid rgba(255,255,255,0.15)", padding: "2px 10px", borderRadius: "99px", textDecoration: "none", background: "rgba(0,0,0,0.6)" }}>
+                      <a href={exp.mapUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "0.75rem", fontWeight: 600, color: "var(--accent)", border: "1px solid rgba(255,255,255,0.15)", padding: "2px 10px", borderRadius: "99px", textDecoration: "none", background: "rgba(0,0,0,0.6)" }}>
                         📍 {d("lbl_view_location", "Lihat Lokasi")}
                       </a>
                     )}
                   </div>
                 </div>
-                <div style={{ padding: "1.5rem" }}>
+                <div className="resume-exp-body" style={{ padding: "1.5rem" }}>
                   <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: "0.75rem", margin: 0, padding: 0 }}>
                     {exp.tasks.map((task, ti) => (
                       <li key={ti} style={{ fontSize: "0.875rem", color: "var(--text-muted)", display: "flex", gap: "0.75rem", alignItems: "flex-start", lineHeight: 1.65 }}>
@@ -698,7 +699,7 @@ export default function ResumeClient() {
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 320px"
                     style={{ objectFit: "cover", opacity: 0.92 }}
                   />
-                  <div style={{ position: "absolute", top: "12px", right: "12px", background: "rgba(8,13,26,0.88)", padding: "4px 10px", borderRadius: "99px", fontSize: "0.7rem", color: "#fff", border: "1px solid rgba(255,255,255,0.14)", display: "flex", alignItems: "center", gap: "4px", pointerEvents: "none" }}>
+                  <div style={{ position: "absolute", top: "12px", right: "12px", background: "rgba(8,13,26,0.88)", padding: "4px 10px", borderRadius: "99px", fontSize: "0.75rem", color: "#fff", border: "1px solid rgba(255,255,255,0.14)", display: "flex", alignItems: "center", gap: "4px", pointerEvents: "none" }}>
                     <span style={{ color: "var(--accent)" }}>★</span> {c.year}
                   </div>
                 </div>
@@ -782,12 +783,12 @@ export default function ResumeClient() {
           </div>
 
           <div id="resume-education-list" style={{ position: "relative", display: "block" }}>
-            <div style={{ position: "absolute", top: "2rem", bottom: 0, left: "16px", width: "4px", background: "linear-gradient(to bottom, var(--accent), rgba(var(--accent-rgb),0.1) 80%, transparent)", borderRadius: "4px", boxShadow: "0 0 20px rgba(var(--accent-rgb), 0.8)", zIndex: 0 }} />
+            <div className="resume-edu-line" style={{ position: "absolute", top: "2rem", bottom: 0, left: "16px", width: "4px", background: "linear-gradient(to bottom, var(--accent), rgba(var(--accent-rgb),0.1) 80%, transparent)", borderRadius: "4px", boxShadow: "0 0 20px rgba(var(--accent-rgb), 0.8)", zIndex: 0 }} />
             <div style={{ display: "flex", flexDirection: "column", gap: "3rem" }}>
               {PROFILE.education.map((edu, i) => (
-                <div key={i} className="reveal" style={{ position: "relative", paddingLeft: "3.5rem" }}>
-                  <div style={{ position: "absolute", top: "2.5rem", left: "8px", width: "20px", height: "20px", background: "var(--bg)", border: "4px solid var(--accent)", borderRadius: "50%", boxShadow: "0 0 15px var(--accent)", zIndex: 2, animation: "pulse-dot 3s infinite" }} />
-                  <div style={{ position: "absolute", top: "3rem", left: "28px", width: "1.5rem", height: "2px", background: "linear-gradient(to right, var(--accent), transparent)", opacity: 0.6, zIndex: 1 }} />
+                <div key={i} className="reveal resume-edu-item" style={{ position: "relative", paddingLeft: "3.5rem" }}>
+                  <div className="resume-edu-node" style={{ position: "absolute", top: "2.5rem", left: "8px", width: "20px", height: "20px", background: "var(--bg)", border: "4px solid var(--accent)", borderRadius: "50%", boxShadow: "0 0 15px var(--accent)", zIndex: 2, animation: "pulse-dot 3s infinite" }} />
+                  <div className="resume-edu-connector" style={{ position: "absolute", top: "3rem", left: "28px", width: "1.5rem", height: "2px", background: "linear-gradient(to right, var(--accent), transparent)", opacity: 0.6, zIndex: 1 }} />
 
                   <div className="glass-card tilt-card resume-edu-card" style={{ display: "flex", flexWrap: "wrap", overflow: "hidden", background: "var(--surface2)", padding: 0, border: "1px solid rgba(255,255,255,0.08)", boxShadow: "0 15px 40px rgba(0,0,0,0.5)" }}>
                     <div
@@ -814,7 +815,7 @@ export default function ResumeClient() {
                       />
                     </div>
 
-                    <div style={{ flex: "1 1 0%", padding: "2.5rem 2rem", display: "flex", flexDirection: "column", justifyContent: "center", position: "relative" }}>
+                    <div className="resume-edu-content" style={{ flex: "1 1 0%", padding: "2.5rem 2rem", display: "flex", flexDirection: "column", justifyContent: "center", position: "relative" }}>
                       <div style={{ position: "absolute", top: "-10px", right: "15px", fontSize: "7rem", fontWeight: 900, color: "var(--text)", opacity: 0.02, zIndex: 0, pointerEvents: "none", fontFamily: "var(--font-display)" }}>
                         {i + 1}
                       </div>

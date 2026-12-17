@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
@@ -42,8 +43,13 @@ export default function ProjectsClient() {
   const [filter, setFilter] = useState<string>("all");
   const [search, setSearch] = useState<string>("");
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [mounted, setMounted] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const modalBoxRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const trimmedQuery = search.trim();
 
@@ -128,10 +134,10 @@ export default function ProjectsClient() {
         </section>
 
         {/* ========== FILTER & SEARCH ========== */}
-        <section style={{ padding: "2.5rem 0", borderBottom: "1px solid var(--border)", position: "sticky", top: "68px", zIndex: 50, background: "var(--bg)" }}>
+        <section className="projects-filter-bar">
           <div className="container">
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", alignItems: "center", justifyContent: "space-between" }}>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+            <div className="projects-filter-inner">
+              <div id="filter-bar" className="projects-filter-pills">
                 {pills.map((pill) => (
                   <button
                     key={pill.id}
@@ -351,150 +357,154 @@ export default function ProjectsClient() {
         </section>
       </main>
 
-      {/* ========== PROJECT MODAL ========== */}
-      <div
-        id="project-modal"
-        data-lenis-prevent
-        className={selectedProject ? "open" : ""}
-        role={selectedProject ? "dialog" : undefined}
-        aria-modal={selectedProject ? true : undefined}
-        aria-hidden={!selectedProject}
-        aria-label={t({ id: "Detail proyek", en: "Project details" })}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) setSelectedProject(null);
-        }}
-      >
-        <div id="modal-box" ref={modalBoxRef}>
-          {selectedProject && (() => {
-            const p = selectedProject;
-            const hasDemo = isSafeExternalUrl(p.demo);
-            const hasGithub = isSafeExternalUrl(p.github);
-            const isGitLab = hasGithub && p.github.includes("gitlab");
-            const isDone = (typeof p.status === "object" ? p.status.id : p.status) === "Selesai";
-            const categoryLabel = CATEGORY_LABELS[p.category] || "Project";
+      {/* ========== PROJECT MODAL (Portaled to document.body so Navbar never overlaps!) ========== */}
+      {mounted &&
+        createPortal(
+          <div
+            id="project-modal"
+            data-lenis-prevent
+            className={selectedProject ? "open" : ""}
+            role={selectedProject ? "dialog" : undefined}
+            aria-modal={selectedProject ? true : undefined}
+            aria-hidden={!selectedProject}
+            aria-label={t({ id: "Detail proyek", en: "Project details" })}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setSelectedProject(null);
+            }}
+          >
+            <div id="modal-box" ref={modalBoxRef}>
+              {selectedProject && (() => {
+                const p = selectedProject;
+                const hasDemo = isSafeExternalUrl(p.demo);
+                const hasGithub = isSafeExternalUrl(p.github);
+                const isGitLab = hasGithub && p.github.includes("gitlab");
+                const isDone = (typeof p.status === "object" ? p.status.id : p.status) === "Selesai";
+                const categoryLabel = CATEGORY_LABELS[p.category] || "Project";
 
-            return (
-              <>
-                <div className="modal-img-header">
-                  <Image
-                    src={p.image}
-                    alt={t(p.title)}
-                    fill
-                    quality={75}
-                    sizes="(max-width: 768px) 100vw, 760px"
-                    style={{ objectFit: "cover" }}
-                  />
-                  <span className="modal-category-chip">{categoryLabel}</span>
-                  <span className="modal-year-chip">{p.year}</span>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedProject(null)}
-                    className="modal-close-btn"
-                    aria-label={t({ id: "Tutup modal", en: "Close modal" })}
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <line x1="18" y1="6" x2="6" y2="18" />
-                      <line x1="6" y1="6" x2="18" y2="18" />
-                    </svg>
-                  </button>
-                </div>
+                return (
+                  <>
+                    <div className="modal-img-header">
+                      <Image
+                        src={p.image}
+                        alt={t(p.title)}
+                        fill
+                        quality={75}
+                        sizes="(max-width: 768px) 100vw, 760px"
+                        style={{ objectFit: "cover" }}
+                      />
+                      <span className="modal-category-chip">{categoryLabel}</span>
+                      <span className="modal-year-chip">{p.year}</span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedProject(null)}
+                        className="modal-close-btn"
+                        aria-label={t({ id: "Tutup modal", en: "Close modal" })}
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                          <line x1="18" y1="6" x2="6" y2="18" />
+                          <line x1="6" y1="6" x2="18" y2="18" />
+                        </svg>
+                      </button>
+                    </div>
 
-                <div className="modal-body">
-                  <div className="modal-stagger modal-title-row">
-                    <h2 className="modal-title">{t(p.title)}</h2>
-                    <span className={`status-badge ${isDone ? "status-done" : "status-wip"}`}>
-                      {t(p.status)}
-                    </span>
-                  </div>
-                  <p className="modal-stagger modal-desc">{t(p.desc)}</p>
+                    <div className="modal-body">
+                      <div className="modal-stagger modal-title-row">
+                        <h2 className="modal-title">{t(p.title)}</h2>
+                        <span className={`status-badge ${isDone ? "status-done" : "status-wip"}`}>
+                          {t(p.status)}
+                        </span>
+                      </div>
+                      <p className="modal-stagger modal-desc">{t(p.desc)}</p>
 
-                  {isSafeEmbedUrl(p.embed) && (
-                    <div className="modal-stagger" style={{ marginBottom: "1.4rem" }}>
-                      <div className="modal-section-label">Interactive Preview</div>
-                      <div style={{ position: "relative", width: "100%", paddingBottom: "56.25%", height: 0, overflow: "hidden", borderRadius: "14px", border: "1px solid rgba(255,255,255,0.1)", background: "#070b13", boxShadow: "0 12px 40px rgba(0,0,0,0.55)" }}>
-                        <iframe
-                          src={p.embed}
-                          title={`Preview ${t(p.title)}`}
-                          style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", border: 0 }}
-                          sandbox="allow-scripts allow-same-origin allow-popups allow-presentation"
-                          referrerPolicy="no-referrer"
-                          allowFullScreen
-                          loading="lazy"
-                        />
+                      {isSafeEmbedUrl(p.embed) && (
+                        <div className="modal-stagger" style={{ marginBottom: "1.4rem" }}>
+                          <div className="modal-section-label">Interactive Preview</div>
+                          <div style={{ position: "relative", width: "100%", paddingBottom: "56.25%", height: 0, overflow: "hidden", borderRadius: "14px", border: "1px solid rgba(255,255,255,0.1)", background: "#070b13", boxShadow: "0 12px 40px rgba(0,0,0,0.55)" }}>
+                            <iframe
+                              src={p.embed}
+                              title={`Preview ${t(p.title)}`}
+                              style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", border: 0 }}
+                              sandbox="allow-scripts allow-same-origin allow-popups allow-presentation"
+                              referrerPolicy="no-referrer"
+                              allowFullScreen
+                              loading="lazy"
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="modal-stagger" style={{ marginBottom: "1.4rem" }}>
+                        <div className="modal-section-label">{t({ id: "Fitur Utama", en: "Key Features" })}</div>
+                        <ul className="modal-feature-list">
+                          {p.features.map((f, fi) => (
+                            <li key={fi} className="modal-feature-item">
+                              <span className="fi-dot" />
+                              {t(f)}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div className="modal-stagger" style={{ marginBottom: "1.5rem" }}>
+                        <div className="modal-section-label">Tech Stack</div>
+                        <div className="modal-tags-wrapper">
+                          {p.tags.map((tag, ti) => (
+                            <span key={ti} className="modal-tag">
+                              {t(tag)}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="modal-stagger modal-cta-row">
+                        {hasDemo ? (
+                          <a href={p.demo} target="_blank" rel="noopener noreferrer" className="btn-primary" style={{ flex: 1, justifyContent: "center" }}>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                              <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
+                              <polyline points="15 3 21 3 21 9" />
+                              <line x1="10" y1="14" x2="21" y2="3" />
+                            </svg>
+                            Live Demo
+                          </a>
+                        ) : !(p.category === "ui" || p.embed) ? (
+                          <button
+                            type="button"
+                            disabled
+                            style={{ flex: 1, justifyContent: "center", padding: "0.6rem 1rem", borderRadius: "10px", border: "1px dashed rgba(255,255,255,0.12)", background: "rgba(255,255,255,0.02)", color: "var(--text-dim)", fontSize: "0.875rem", cursor: "not-allowed", display: "flex", alignItems: "center", gap: "6px" }}
+                          >
+                            {t({ id: "Demo Belum Tersedia", en: "Demo Unavailable" })}
+                          </button>
+                        ) : null}
+
+                        {hasGithub ? (
+                          <a href={p.github} target="_blank" rel="noopener noreferrer" className="btn-ghost" style={{ flex: 1, justifyContent: "center" }}>
+                            {isGitLab ? (
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M23.955 13.587l-1.342-4.135-2.664-8.189c-.135-.423-.73-.423-.867 0L16.418 9.45H7.582L4.918 1.263c-.137-.423-.73-.423-.867 0L1.387 9.452.045 13.587c-.121.38.016.795.344 1.033l11.611 8.442 11.611-8.442c.328-.238.465-.653.344-1.033z" />
+                              </svg>
+                            ) : (
+                              <GitHubIcon size={14} />
+                            )}
+                            {isGitLab ? t({ id: "Lihat GitLab", en: "View GitLab" }) : t({ id: "Lihat GitHub", en: "View GitHub" })}
+                          </a>
+                        ) : !(p.category === "ui" || p.embed) ? (
+                          <button
+                            type="button"
+                            disabled
+                            style={{ flex: 1, justifyContent: "center", padding: "0.6rem 1rem", borderRadius: "10px", border: "1px dashed rgba(255,255,255,0.12)", background: "rgba(255,255,255,0.02)", color: "var(--text-dim)", fontSize: "0.875rem", cursor: "not-allowed", display: "flex", alignItems: "center", gap: "6px" }}
+                          >
+                            {t({ id: "Repositori Privat", en: "Private Repository" })}
+                          </button>
+                        ) : null}
                       </div>
                     </div>
-                  )}
-
-                  <div className="modal-stagger" style={{ marginBottom: "1.4rem" }}>
-                    <div className="modal-section-label">{t({ id: "Fitur Utama", en: "Key Features" })}</div>
-                    <ul className="modal-feature-list">
-                      {p.features.map((f, fi) => (
-                        <li key={fi} className="modal-feature-item">
-                          <span className="fi-dot" />
-                          {t(f)}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="modal-stagger" style={{ marginBottom: "1.5rem" }}>
-                    <div className="modal-section-label">Tech Stack</div>
-                    <div className="modal-tags-wrapper">
-                      {p.tags.map((tag, ti) => (
-                        <span key={ti} className="modal-tag">
-                          {t(tag)}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="modal-stagger modal-cta-row">
-                    {hasDemo ? (
-                      <a href={p.demo} target="_blank" rel="noopener noreferrer" className="btn-primary" style={{ flex: 1, justifyContent: "center" }}>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
-                          <polyline points="15 3 21 3 21 9" />
-                          <line x1="10" y1="14" x2="21" y2="3" />
-                        </svg>
-                        Live Demo
-                      </a>
-                    ) : !(p.category === "ui" || p.embed) ? (
-                      <button
-                        type="button"
-                        disabled
-                        style={{ flex: 1, justifyContent: "center", padding: "0.6rem 1rem", borderRadius: "10px", border: "1px dashed rgba(255,255,255,0.12)", background: "rgba(255,255,255,0.02)", color: "var(--text-dim)", fontSize: "0.875rem", cursor: "not-allowed", display: "flex", alignItems: "center", gap: "6px" }}
-                      >
-                        {t({ id: "Demo Belum Tersedia", en: "Demo Unavailable" })}
-                      </button>
-                    ) : null}
-
-                    {hasGithub ? (
-                      <a href={p.github} target="_blank" rel="noopener noreferrer" className="btn-ghost" style={{ flex: 1, justifyContent: "center" }}>
-                        {isGitLab ? (
-                          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M23.955 13.587l-1.342-4.135-2.664-8.189c-.135-.423-.73-.423-.867 0L16.418 9.45H7.582L4.918 1.263c-.137-.423-.73-.423-.867 0L1.387 9.452.045 13.587c-.121.38.016.795.344 1.033l11.611 8.442 11.611-8.442c.328-.238.465-.653.344-1.033z" />
-                          </svg>
-                        ) : (
-                          <GitHubIcon size={14} />
-                        )}
-                        {isGitLab ? t({ id: "Lihat GitLab", en: "View GitLab" }) : t({ id: "Lihat GitHub", en: "View GitHub" })}
-                      </a>
-                    ) : !(p.category === "ui" || p.embed) ? (
-                      <button
-                        type="button"
-                        disabled
-                        style={{ flex: 1, justifyContent: "center", padding: "0.6rem 1rem", borderRadius: "10px", border: "1px dashed rgba(255,255,255,0.12)", background: "rgba(255,255,255,0.02)", color: "var(--text-dim)", fontSize: "0.875rem", cursor: "not-allowed", display: "flex", alignItems: "center", gap: "6px" }}
-                      >
-                        {t({ id: "Repositori Privat", en: "Private Repository" })}
-                      </button>
-                    ) : null}
-                  </div>
-                </div>
-              </>
-            );
-          })()}
-        </div>
-      </div>
+                  </>
+                );
+              })()}
+            </div>
+          </div>,
+          document.body
+        )}
     </>
   );
 }

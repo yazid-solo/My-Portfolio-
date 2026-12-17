@@ -93,7 +93,7 @@ export default function ClientEffects() {
       enterObserver.unobserve(el);
     };
 
-    // Trigger ONLY after an element genuinely enters 60px into the visible viewport (never pre-revealed off-screen, zero sync layout!)
+    // Trigger cleanly when element enters viewport (never pre-revealed off-screen, zero sync layout on mount!)
     const enterObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -102,7 +102,7 @@ export default function ClientEffects() {
           }
         }
       },
-      { threshold: 0.01, rootMargin: "0px 0px -60px 0px" }
+      { threshold: 0.01, rootMargin: "0px 0px -24px 0px" }
     );
 
     const runViewportSafetySweep = () => {
@@ -119,21 +119,51 @@ export default function ClientEffects() {
       );
       if (unrevealed.length === 0) return;
 
-      const nearBottom = window.scrollY + vh >= document.documentElement.scrollHeight - 60;
-      const bottomLimit = nearBottom ? vh + 40 : vh - 40;
+      const nearBottom = window.scrollY + vh >= document.documentElement.scrollHeight - 80;
+      const bottomLimit = nearBottom ? vh + 60 : vh - 20;
       const toShow: HTMLElement[] = [];
       unrevealed.forEach((el) => {
+        const sec = el.closest<HTMLElement>(".below-fold-section:not(.cv-awake)");
+        if (sec) {
+          const secRect = sec.getBoundingClientRect();
+          if (secRect.top < vh + 350) {
+            sec.classList.add("cv-awake");
+          }
+        }
         const rect = el.getBoundingClientRect();
-        if (rect.top < bottomLimit && rect.bottom > 0 && rect.height > 0) {
+        // Skip genuinely hidden elements (display: none), but ALWAYS reveal elements already scrolled past or inside viewport
+        if (rect.width === 0 && rect.height === 0) return;
+        if (rect.top < bottomLimit) {
           toShow.push(el);
         }
       });
       toShow.forEach(revealNow);
     };
 
+    // Wake up content-visibility:auto sections 350px before entry so children paint smoothly & never blank during fast scroll
+    const sectionWakeObserver = new IntersectionObserver(
+      (entries) => {
+        let wokeAny = false;
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("cv-awake");
+            sectionWakeObserver.unobserve(entry.target);
+            wokeAny = true;
+          }
+        }
+        if (wokeAny) {
+          requestAnimationFrame(() => runViewportSafetySweep());
+        }
+      },
+      { rootMargin: "350px 0px", threshold: 0 }
+    );
+    document.querySelectorAll<HTMLElement>(".below-fold-section").forEach((sec) => {
+      sectionWakeObserver.observe(sec);
+    });
+
     const onScrollScheduleSweep = () => {
       window.clearTimeout(scrollSweepTimer);
-      scrollSweepTimer = window.setTimeout(runViewportSafetySweep, 160);
+      scrollSweepTimer = window.setTimeout(runViewportSafetySweep, 90);
     };
 
     const registerAndPlay = (replayVisible: boolean) => {
@@ -187,7 +217,8 @@ export default function ClientEffects() {
 
     const safetyTimer = window.setTimeout(() => {
       registerAndPlay(false);
-    }, 1100);
+      runViewportSafetySweep();
+    }, 650);
 
     return () => {
       window.clearTimeout(starsTimer);
@@ -195,6 +226,7 @@ export default function ClientEffects() {
       window.clearTimeout(scrollSweepTimer);
       cancelAnimationFrame(resetRaf);
       enterObserver.disconnect();
+      sectionWakeObserver.disconnect();
       window.removeEventListener("scroll", onScrollScheduleSweep);
       window.removeEventListener("portfolio:dom-updated", onDomUpdated);
     };

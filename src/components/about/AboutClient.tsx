@@ -175,7 +175,7 @@ export default function AboutClient() {
         <div style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: "1px", background: "linear-gradient(180deg,transparent,rgba(var(--accent-rgb),0.3),transparent)", zIndex: 0 }} />
 
         <div className="container" style={{ position: "relative", zIndex: 1, width: "100%" }}>
-          <div className="reveal" style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "1.5rem", fontFamily: "var(--font-mono)", fontSize: "0.72rem", color: "var(--text-dim)" }}>
+          <div className="reveal" style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "1.5rem", fontFamily: "var(--font-mono)", fontSize: "0.75rem", color: "var(--text-dim)" }}>
             <Link href="/" style={{ color: "var(--text-dim)", textDecoration: "none" }}>
               Home
             </Link>
@@ -187,7 +187,7 @@ export default function AboutClient() {
 
           <div className="reveal" style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "0.35rem 1rem 0.35rem 0.6rem", border: "1px solid rgba(var(--accent-rgb),0.25)", borderRadius: "99px", background: "rgba(10,16,32,0.88)", marginBottom: "1.25rem" }}>
             <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: "var(--accent)", display: "inline-block", animation: "pulse-dot 2s infinite", boxShadow: "0 0 6px var(--accent)" }} />
-            <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.72rem", color: "var(--accent)", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 600 }}>
+            <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.75rem", color: "var(--accent)", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 600 }}>
               {d("abt_badge", "mengenal saya")}
             </span>
           </div>
@@ -205,7 +205,7 @@ export default function AboutClient() {
             dangerouslySetInnerHTML={{ __html: d("abt_hero_p") }}
           />
 
-          <div className="reveal" style={{ display: "flex", flexWrap: "wrap", gap: "1.2rem" }}>
+          <div className="reveal about-hero-stats-row" style={{ display: "flex", flexWrap: "wrap", gap: "1.2rem" }}>
             <div className="about-hero-stat tilt-card" style={{ "--sc": "#00d4ff" } as React.CSSProperties}>
               <span className="about-hero-stat-num" style={{ color: "#00d4ff" }}>Sem. {PROFILE.semester}</span>
               <span className="about-hero-stat-label">{d("abt_stat1_lbl", "Informatika")}</span>
@@ -233,10 +233,10 @@ export default function AboutClient() {
         <div className="container">
           <div className="about-grid" style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "4rem", alignItems: "start" }}>
             {/* Avatar & Info Card */}
-            <div className="reveal" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "2rem", minWidth: "min(100%, 300px)" }}>
-              <div className="avatar-ring" style={{ width: "240px", height: "240px", position: "relative" }}>
+            <div className="reveal about-avatar-col" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "2rem", minWidth: "min(100%, 300px)" }}>
+              <div className="avatar-ring about-avatar-outer" style={{ width: "240px", height: "240px", position: "relative" }}>
                 <div style={{ position: "absolute", inset: "-6px", borderRadius: "50%", background: "conic-gradient(from 0deg, transparent 0%, var(--accent) 50%, transparent 100%)", animation: "spin 4s linear infinite", opacity: 0.6, zIndex: 0 }} />
-                <div style={{ position: "relative", zIndex: 1, width: "240px", height: "240px", borderRadius: "50%", background: "linear-gradient(135deg,var(--bg3),var(--bg2))", border: "4px solid rgba(var(--accent-rgb),0.8)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", boxShadow: "0 15px 40px rgba(0,0,0,0.6), inset 0 0 30px rgba(var(--accent-rgb),0.4)" }}>
+                <div className="about-avatar-inner" style={{ position: "relative", zIndex: 1, width: "240px", height: "240px", borderRadius: "50%", background: "linear-gradient(135deg,var(--bg3),var(--bg2))", border: "4px solid rgba(var(--accent-rgb),0.8)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", boxShadow: "0 15px 40px rgba(0,0,0,0.6), inset 0 0 30px rgba(var(--accent-rgb),0.4)" }}>
                   <Image
                     src="/assets/Foto_Profil/foto yazid.jpeg"
                     alt="Foto profil Muchamad Yazid Ardani"
@@ -389,7 +389,7 @@ export default function AboutClient() {
                         <div style={{ position: "absolute", top: "-30%", right: "-5%", width: "90px", height: "90px", background: `radial-gradient(circle, rgba(${rgb},0.15), transparent 70%)`, borderRadius: "50%", pointerEvents: "none" }} />
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", position: "relative", zIndex: 2 }}>
                           <span style={{ fontSize: "0.95rem", fontWeight: 700, color: "#fff", letterSpacing: "0.3px" }}>{l.lang}</span>
-                          <span style={{ fontSize: "0.7rem", padding: "0.25rem 0.6rem", borderRadius: "20px", background: `rgba(${rgb},0.1)`, color, border: `1px solid rgba(${rgb},0.3)`, fontFamily: "var(--font-mono)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "1px" }}>
+                          <span style={{ fontSize: "0.75rem", padding: "0.25rem 0.65rem", borderRadius: "20px", background: `rgba(${rgb},0.1)`, color, border: `1px solid rgba(${rgb},0.3)`, fontFamily: "var(--font-mono)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>
                             {rawLevel}
                           </span>
                         </div>
@@ -430,7 +430,7 @@ export default function AboutClient() {
               >
                 <div style={{ position: "absolute", inset: 0, backgroundImage: `url('${v.bg}')`, backgroundSize: "cover", backgroundPosition: "center", opacity: 0.25, zIndex: 0 }} />
                 <div style={{ position: "absolute", inset: 0, background: "linear-gradient(160deg, rgba(8,12,20,0.5) 0%, rgba(8,12,20,0.85) 100%)", zIndex: 1 }} />
-                <div style={{ position: "relative", zIndex: 2, padding: "2rem 1.8rem", display: "flex", flexDirection: "column", height: "100%" }}>
+                <div className="about-value-inner" style={{ position: "relative", zIndex: 2, padding: "2rem 1.8rem", display: "flex", flexDirection: "column", height: "100%" }}>
                   <div
                     style={{
                       width: "56px",
@@ -473,9 +473,9 @@ export default function AboutClient() {
               <div className="edu-line-3d" />
               <div style={{ display: "flex", flexDirection: "column", gap: "3.5rem" }}>
                 {PROFILE.education.map((edu, i) => (
-                  <div key={i} className="reveal" style={{ position: "relative", paddingLeft: "4rem" }}>
+                  <div key={i} className="reveal about-edu-item" style={{ position: "relative", paddingLeft: "4rem" }}>
                     <div className="edu-node-3d" />
-                    <div style={{ position: "absolute", top: "3.4rem", left: "32px", width: "2rem", height: "6px", borderRadius: "6px", background: "linear-gradient(to right, var(--accent), transparent)", opacity: 0.9, zIndex: 1, boxShadow: "inset 0 1px 3px rgba(255,255,255,0.4), 0 4px 10px rgba(0,0,0,0.6)" }} />
+                    <div className="about-edu-connector" style={{ position: "absolute", top: "3.4rem", left: "32px", width: "2rem", height: "6px", borderRadius: "6px", background: "linear-gradient(to right, var(--accent), transparent)", opacity: 0.9, zIndex: 1, boxShadow: "inset 0 1px 3px rgba(255,255,255,0.4), 0 4px 10px rgba(0,0,0,0.6)" }} />
 
                     <div className="edu-card-3d">
                       <div
@@ -588,9 +588,9 @@ export default function AboutClient() {
                 <div className="org-gradient-overlay" style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(8,13,26,0.98) 5%, rgba(15,22,41,0.85) 40%, rgba(15,23,42,0.4) 100%)", zIndex: 1, pointerEvents: "none" }} />
 
                 <div className="org-content-wrap" style={{ position: "relative", zIndex: 2, display: "flex", flexDirection: "column", gap: "1.4rem", alignItems: "flex-start" }}>
-                  <div style={{ display: "flex", justifyContent: "flex-start", alignItems: "center", gap: "1.2rem", width: "100%" }}>
+                  <div className="about-org-header" style={{ display: "flex", justifyContent: "flex-start", alignItems: "center", gap: "1.2rem", width: "100%" }}>
                     <div className="org-icon-container" style={{ flexShrink: 0 }}>
-                      <div className="org-icon-wrap" style={{ width: "68px", height: "68px", borderRadius: "18px", background: "linear-gradient(135deg, rgba(30,41,59,0.9), rgba(10,15,25,0.95))", border: "1px solid rgba(255,255,255,0.1)", borderTopColor: "rgba(255,255,255,0.3)", borderLeftColor: "rgba(255,255,255,0.2)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 12px 25px rgba(0,0,0,0.6), 0 0 15px rgba(var(--accent-rgb),0.3)", position: "relative", overflow: "hidden" }}>
+                      <div className="org-icon-wrap about-org-icon-box" style={{ width: "68px", height: "68px", borderRadius: "18px", background: "linear-gradient(135deg, rgba(30,41,59,0.9), rgba(10,15,25,0.95))", border: "1px solid rgba(255,255,255,0.1)", borderTopColor: "rgba(255,255,255,0.3)", borderLeftColor: "rgba(255,255,255,0.2)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 12px 25px rgba(0,0,0,0.6), 0 0 15px rgba(var(--accent-rgb),0.3)", position: "relative", overflow: "hidden" }}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={o.icon} alt={t(o.org)} width={44} height={44} loading="lazy" decoding="async" style={{ width: "65%", height: "65%", objectFit: "contain", filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.8))" }} />
                       </div>

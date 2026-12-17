@@ -89,7 +89,7 @@ export default function Footer() {
             <h2 className="footer-heading" style={{ marginBottom: "1rem", fontSize: "1.25rem" }}>
               {d("footer_collab_title", "Mulai Eksekusi Proyek")}
             </h2>
-            <p style={{ color: "rgba(255,255,255,0.7)", fontSize: "0.95rem", lineHeight: 1.7, marginBottom: "1.8rem", maxWidth: "300px" }}>
+            <p className="footer-bento-desc" style={{ color: "rgba(255,255,255,0.7)", fontSize: "0.95rem", lineHeight: 1.7, marginBottom: "1.8rem", maxWidth: "300px" }}>
               {d(
                 "footer_collab_desc",
                 "Memiliki ide visi tingkat tinggi atau sekadar mencari talenta rekayasa lunak elit? Mari rakit mahakarya bersama."

@@ -77,10 +77,10 @@ export default function HighlightsSection() {
       <div className="container" style={{ position: "relative", zIndex: 2 }}>
         <div className="reveal" style={{ marginBottom: "4.5rem", display: "flex", flexDirection: "column", alignItems: "flex-start", position: "relative" }}>
           <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: "3px", background: "linear-gradient(to bottom, transparent, var(--accent), transparent)", opacity: 0.6 }} />
-          <div style={{ marginLeft: "1.5rem", borderLeft: "1px solid rgba(255,255,255,0.05)", paddingLeft: "1.5rem" }}>
+          <div className="highlights-header-wrap" style={{ marginLeft: "1.5rem", borderLeft: "1px solid rgba(255,255,255,0.05)", paddingLeft: "1.5rem" }}>
             <div style={{ display: "inline-flex", alignItems: "center", gap: "10px", padding: "6px 14px", background: "rgba(var(--accent-rgb), 0.05)", border: "1px solid rgba(var(--accent-rgb), 0.15)", borderRadius: "50px", marginBottom: "1.25rem" }}>
               <span style={{ width: "8px", height: "8px", background: "var(--accent)", borderRadius: "50%", boxShadow: "0 0 10px var(--accent)", animation: "pulse-dot 2s infinite" }} />
-              <span style={{ fontSize: "0.72rem", fontFamily: "var(--font-mono)", color: "var(--accent)", letterSpacing: "0.25em", textTransform: "uppercase", fontWeight: 600 }}>
+              <span style={{ fontSize: "0.75rem", fontFamily: "var(--font-mono)", color: "var(--accent)", letterSpacing: "0.2em", textTransform: "uppercase", fontWeight: 600 }}>
                 {d("idx_skill_pre", "Apa yang saya bawa")}
               </span>
             </div>
@@ -203,7 +203,7 @@ export default function HighlightsSection() {
                             />
                           ))}
                         </div>
-                        <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.68rem", fontWeight: 700, color: accent, letterSpacing: "0.08em" }}>
+                        <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.75rem", fontWeight: 700, color: accent, letterSpacing: "0.06em" }}>
                           {levelLabels[h.level] || ""}
                         </span>
                       </div>
@@ -213,17 +213,17 @@ export default function HighlightsSection() {
                   <h3 style={{ fontSize: "1.1rem", fontWeight: 900, marginBottom: "0.55rem", letterSpacing: "-0.025em", color: "#ffffff", lineHeight: 1.2, textShadow: "0 2px 8px rgba(0,0,0,0.7)" }}>
                     {t(h.title)}
                   </h3>
-                  <p style={{ fontSize: "0.835rem", color: "#94adc8", lineHeight: 1.75, fontWeight: 400, marginBottom: "1.25rem" }}>
+                  <p style={{ fontSize: "0.85rem", color: "#94adc8", lineHeight: 1.75, fontWeight: 400, marginBottom: "1.25rem" }}>
                     {t(h.desc)}
                   </p>
 
                   {h.level !== undefined && (
                     <div style={{ marginBottom: "1rem" }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
-                        <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.68rem", color: "var(--text-dim)", letterSpacing: "0.08em" }}>
+                        <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.75rem", color: "var(--text-dim)", letterSpacing: "0.06em" }}>
                           {t({ id: "PROGRES", en: "PROGRESS" })}
                         </span>
-                        <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.68rem", fontWeight: 700, color: accent }}>
+                        <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.75rem", fontWeight: 700, color: accent }}>
                           {pct}%
                         </span>
                       </div>
@@ -234,20 +234,20 @@ export default function HighlightsSection() {
                   )}
 
                   {h.tags && (
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem" }}>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
                       {h.tags.map((tag, ti) => (
                         <span
                           key={ti}
                           style={{
                             fontFamily: "var(--font-mono)",
-                            fontSize: "0.68rem",
+                            fontSize: "0.75rem",
                             fontWeight: 700,
                             padding: "4px 10px",
                             borderRadius: "8px",
                             background: "rgba(255,255,255,0.04)",
                             border: "1px solid rgba(255,255,255,0.1)",
-                            color: "rgba(255,255,255,0.8)",
-                            letterSpacing: "0.06em",
+                            color: "rgba(255,255,255,0.82)",
+                            letterSpacing: "0.05em",
                             textTransform: "uppercase",
                           }}
                         >

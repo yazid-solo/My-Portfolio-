@@ -465,7 +465,7 @@ export default function HeroSection() {
       <div className="container hero-content" style={{ position: "relative", zIndex: 10, paddingTop: "calc(5rem + 68px)", paddingBottom: "8rem" }}>
         <div className="hero-main-layout" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: "3rem" }}>
           {/* Left Column */}
-          <div style={{ maxWidth: "500px", flex: "1 1 280px", position: "relative", zIndex: 20, marginTop: "-2.5rem" }}>
+          <div className="hero-left-col">
             <div
               className="hero-badge"
               style={{
@@ -478,7 +478,7 @@ export default function HeroSection() {
             >
               <span style={{ boxShadow: "0 0 8px var(--accent)" }} />
               <span
-                style={{ fontFamily: "var(--font-mono)", fontSize: "0.72rem", letterSpacing: "0.1em" }}
+                style={{ fontFamily: "var(--font-mono)", fontSize: "0.75rem", letterSpacing: "0.08em" }}
                 dangerouslySetInnerHTML={{ __html: d("hero_status_pill", "Tersedia untuk Kolaborasi &amp; Belajar") }}
               />
             </div>
@@ -581,12 +581,12 @@ export default function HeroSection() {
 
             {/* Tagline Card */}
             <div
+              className="hero-tagline-card"
               style={{
                 background: "rgba(10,16,32,0.92)",
                 borderRadius: "18px",
                 border: "1px solid rgba(255,255,255,0.07)",
                 borderLeft: "3px solid var(--accent)",
-                padding: "1.5rem 1.6rem",
                 boxShadow: "0 16px 40px rgba(0,0,0,0.5), inset 0 0 20px rgba(var(--accent-rgb),0.04)",
                 position: "relative",
                 overflow: "hidden",
@@ -620,7 +620,7 @@ export default function HeroSection() {
             </div>
 
             {/* CTA */}
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "2rem" }}>
+            <div className="hero-cta-row">
               <Link href="/projects" className="btn-primary">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <rect x="3" y="3" width="7" height="7" />
@@ -642,10 +642,10 @@ export default function HeroSection() {
           {isMobileRobot && <RobotScene isMobileLayout={true} />}
 
           {/* Right Column: Hanging Lanyard ID Card + Hero Stats */}
-          <div style={{ flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: "1.5rem", zIndex: 10, position: "relative" }}>
-            <div className="hanging-container hero-hanging-container" style={{ position: "relative", width: "320px", display: "flex", justifyContent: "center", perspective: "1500px" }}>
+          <div className="hero-right-col">
+            <div className="hanging-container hero-hanging-container">
               {/* Anchor Pin */}
-              <div className="lanyard-anchor" style={{ position: "absolute", top: "-150px", left: "50%", transform: "translate(-50%, -50%)", zIndex: 10, pointerEvents: "none" }}>
+              <div className="lanyard-anchor hero-lanyard-anchor">
                 <div style={{ position: "absolute", top: "4px", left: "4px", width: "20px", height: "20px", background: "radial-gradient(circle, rgba(0,0,0,0.45) 35%, transparent 72%)", borderRadius: "50%" }} />
                 <div style={{ width: "20px", height: "20px", background: "radial-gradient(circle at 35% 35%, #f8fafc, #cbd5e1, #64748b, #334155)", borderRadius: "50%", boxShadow: "inset 0 1px 2px rgba(255,255,255,0.9), 0 3px 6px rgba(0,0,0,0.5)", position: "relative", zIndex: 2 }}>
                   <div style={{ position: "absolute", top: "5px", left: "5px", width: "4px", height: "4px", background: "radial-gradient(circle, rgba(255,255,255,0.9) 0%, transparent 100%)", borderRadius: "50%" }} />
@@ -653,9 +653,9 @@ export default function HeroSection() {
                 <div style={{ position: "absolute", top: "8px", left: "50%", transform: "translateX(-50%)", width: "24px", height: "14px", border: "4px solid #0284c7", borderBottom: "none", borderRadius: "12px 12px 0 0", zIndex: 1, boxShadow: "inset 0 2px 2px rgba(255,255,255,0.4), 0 -2px 4px rgba(0,0,0,0.4)" }} />
               </div>
 
-              <div className="hanging-element" style={{ position: "relative", width: "320px", display: "flex", flexDirection: "column", alignItems: "center", transformOrigin: "50% -150px", opacity: 0 }}>
+              <div className="hanging-element hero-hanging-el">
                 {/* Lanyard Straps */}
-                <div className="lanyard" style={{ position: "absolute", top: "-150px", left: "50%", transform: "translateX(-50%)", width: "80px", height: "110px", pointerEvents: "none", zIndex: 1 }}>
+                <div className="lanyard hero-lanyard-straps">
                   <div style={{ position: "absolute", top: "8px", left: "28px", width: "4px", height: "calc(100% - 8px)", background: "linear-gradient(to bottom, #0284c7, #0ea5e9, #0f172a)", transformOrigin: "top center", transform: "rotate(-1.5deg)", boxShadow: "inset -1px 0 2px rgba(0,0,0,0.5), 0 0 10px rgba(2,132,199,0.3)" }} />
                   <div style={{ position: "absolute", top: "8px", right: "28px", width: "4px", height: "calc(100% - 8px)", background: "linear-gradient(to bottom, #0284c7, #0ea5e9, #0f172a)", transformOrigin: "top center", transform: "rotate(1.5deg)", boxShadow: "inset 1px 0 2px rgba(0,0,0,0.5), 0 0 10px rgba(2,132,199,0.3)" }} />
                 </div>
@@ -675,7 +675,7 @@ export default function HeroSection() {
                 </div>
 
                 {/* ID Card */}
-                <div className="glass-card tilt-card" style={{ width: "320px", padding: "1.2rem", paddingTop: "2.2rem", borderRadius: "32px", position: "relative", background: "var(--surface2)", zIndex: 2, boxShadow: "0 25px 50px rgba(0,0,0,0.5)", borderTop: "1px solid rgba(255,255,255,0.3)" }}>
+                <div className="glass-card tilt-card hero-id-card" style={{ padding: "1.2rem", paddingTop: "2.2rem", borderRadius: "32px", position: "relative", background: "var(--surface2)", zIndex: 2, boxShadow: "0 25px 50px rgba(0,0,0,0.5)", borderTop: "1px solid rgba(255,255,255,0.3)" }}>
                   <div style={{ position: "absolute", top: "12px", left: "50%", transform: "translateX(-50%)", width: "46px", height: "12px", background: "#020617", borderRadius: "6px", zIndex: 4, boxShadow: "inset 0 4px 6px rgba(0,0,0,1), 0 1px 2px rgba(255,255,255,0.1)", overflow: "hidden", display: "flex", justifyContent: "center" }}>
                     <div style={{ width: "22px", height: "12px", background: "linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(255,255,255,0.15) 100%)" }} />
                   </div>
@@ -732,7 +732,7 @@ export default function HeroSection() {
                   >
                     {s.value}
                   </div>
-                  <span style={{ fontSize: "0.72rem", fontFamily: "var(--font-mono)", color: "var(--text-dim)", textTransform: "uppercase", letterSpacing: "0.08em", textAlign: "center" }}>
+                  <span style={{ fontSize: "0.75rem", fontFamily: "var(--font-mono)", color: "var(--text-dim)", textTransform: "uppercase", letterSpacing: "0.06em", textAlign: "center" }}>
                     {s.label}
                   </span>
                 </div>
@@ -743,7 +743,7 @@ export default function HeroSection() {
       </div>
 
       <div id="hero-scroll-indicator" style={{ position: "absolute", bottom: "2rem", left: "50%", transform: "translateX(-50%)", display: "flex", flexDirection: "column", alignItems: "center", gap: "0.5rem", zIndex: 2, opacity: 0 }}>
-        <span style={{ fontSize: "0.7rem", color: "var(--text-dim)", fontFamily: "var(--font-mono)" }}>scroll</span>
+        <span style={{ fontSize: "0.75rem", color: "var(--text-dim)", fontFamily: "var(--font-mono)" }}>scroll</span>
         <div style={{ width: "1px", height: "40px", background: "linear-gradient(to bottom, var(--accent), transparent)", animation: "fadeDown 2s ease infinite" }} />
       </div>
     </section>

@@ -302,7 +302,7 @@ export default function FeaturedProjectsCarousel() {
               <svg width="10" height="10" viewBox="0 0 10 10" fill="var(--accent)">
                 <circle cx="5" cy="5" r="5" />
               </svg>
-              <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.68rem", color: "var(--accent)", letterSpacing: "0.2em", textTransform: "uppercase", fontWeight: 600 }}>
+              <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.75rem", color: "var(--accent)", letterSpacing: "0.18em", textTransform: "uppercase", fontWeight: 600 }}>
                 {d("idx_skill_post", "Portfolio")}
               </span>
             </div>
@@ -325,14 +325,14 @@ export default function FeaturedProjectsCarousel() {
         </div>
 
         <div className="reveal" style={{ position: "relative" }}>
-          <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: "80px", background: "linear-gradient(to right,var(--bg2),transparent)", zIndex: 5, pointerEvents: "none" }} />
-          <div style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: "80px", background: "linear-gradient(to left,var(--bg),transparent)", zIndex: 5, pointerEvents: "none" }} />
+          <div className="featured-fade-mask left" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: "80px", background: "linear-gradient(to right,var(--bg2),transparent)", zIndex: 5, pointerEvents: "none" }} />
+          <div className="featured-fade-mask right" style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: "80px", background: "linear-gradient(to left,var(--bg),transparent)", zIndex: 5, pointerEvents: "none" }} />
 
           <div className="gallery-nav-wrapper">
             <div
               id="featured-projects"
               ref={containerRef}
-              className="auto-scroll-gallery"
+              className="auto-scroll-gallery featured-carousel-stage"
               role="region"
               aria-roledescription="carousel"
               aria-label={t({ id: "Karusel proyek pilihan", en: "Featured projects carousel" })}
@@ -451,16 +451,16 @@ export default function FeaturedProjectsCarousel() {
                             style={{ objectFit: "cover" }}
                           />
                           <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom,transparent 30%,rgba(4,8,18,0.85) 75%,rgba(4,8,18,1) 100%)", zIndex: 1 }} />
-                          <div style={{ position: "absolute", top: "12px", left: "14px", zIndex: 3, fontFamily: "var(--font-mono)", fontSize: "0.65rem", fontWeight: 700, color: "rgba(255,255,255,0.5)", letterSpacing: "0.1em" }}>
+                          <div style={{ position: "absolute", top: "12px", left: "14px", zIndex: 3, fontFamily: "var(--font-mono)", fontSize: "0.75rem", fontWeight: 700, color: "rgba(255,255,255,0.6)", letterSpacing: "0.08em" }}>
                             {num}
                           </div>
                           <div style={{ position: "absolute", top: "12px", right: "12px", zIndex: 3 }}>
-                            <span className={`status-badge ${isDone ? "status-done" : "status-wip"}`} style={{ background: "rgba(15, 23, 42, 0.85)", fontSize: "0.65rem" }}>
+                            <span className={`status-badge ${isDone ? "status-done" : "status-wip"}`} style={{ background: "rgba(15, 23, 42, 0.85)", fontSize: "0.75rem" }}>
                               {t(p.status)}
                             </span>
                           </div>
                           <div style={{ position: "absolute", bottom: "14px", left: "14px", zIndex: 3 }}>
-                            <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.6rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", padding: "3px 9px", borderRadius: "99px", background: "rgba(15, 23, 42, 0.85)", border: "1px solid rgba(255,255,255,0.12)", color: "rgba(255,255,255,0.8)" }}>
+                            <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.72rem", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", padding: "3px 9px", borderRadius: "99px", background: "rgba(15, 23, 42, 0.85)", border: "1px solid rgba(255,255,255,0.12)", color: "rgba(255,255,255,0.85)" }}>
                               {p.category || "web"}
                             </span>
                           </div>
@@ -470,7 +470,7 @@ export default function FeaturedProjectsCarousel() {
                           <h3 style={{ fontSize: "1.1rem", fontWeight: 800, lineHeight: 1.3, color: "#fff", marginBottom: "0.5rem", letterSpacing: "-0.01em" }}>
                             {t(p.title)}
                           </h3>
-                          <p style={{ fontSize: "0.8rem", color: "#8da3c4", lineHeight: 1.7, marginBottom: "0.9rem" }}>
+                          <p style={{ fontSize: "0.82rem", color: "#8da3c4", lineHeight: 1.65, marginBottom: "0.9rem" }}>
                             {t(p.desc).substring(0, 90)}...
                           </p>
                           <div style={{ display: "flex", flexWrap: "wrap", gap: "5px", alignItems: "center" }}>
@@ -479,7 +479,7 @@ export default function FeaturedProjectsCarousel() {
                                 key={ti}
                                 style={{
                                   fontFamily: "var(--font-mono)",
-                                  fontSize: "0.68rem",
+                                  fontSize: "0.72rem",
                                   fontWeight: 600,
                                   padding: "3px 8px",
                                   borderRadius: "6px",

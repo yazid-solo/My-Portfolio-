@@ -291,7 +291,7 @@ export default function ContactClient() {
 
             {/* RIGHT: Modern Contact Form */}
             <div className="reveal reveal-delay-1">
-              <div className="glass-card tilt-card" style={{ padding: "2.5rem", border: "1px solid rgba(255,255,255,0.05)" }}>
+              <div className="glass-card tilt-card contact-form-card" style={{ padding: "2.5rem", border: "1px solid rgba(255,255,255,0.05)" }}>
                 <h2 style={{ fontSize: "1.5rem", fontWeight: 700, marginBottom: "0.5rem", letterSpacing: "-0.02em" }}>
                   {d("con_send_msg", "Kirim Pesan")}
                 </h2>
@@ -399,7 +399,7 @@ export default function ContactClient() {
                     </p>
                   )}
 
-                  <div style={{ display: "flex", gap: "1rem", marginTop: "0.5rem", flexWrap: "wrap" }}>
+                  <div className="contact-submit-row" style={{ display: "flex", gap: "1rem", marginTop: "0.5rem", flexWrap: "wrap" }}>
                     <button
                       type="button"
                       id="btn-send-wa"
@@ -440,8 +440,8 @@ export default function ContactClient() {
       {/* ========== 3D MAP CARD ========== */}
       <section style={{ padding: "4rem 0 6rem", background: "var(--bg2)" }}>
         <div className="container reveal">
-          <div className="glass-card tilt-card" style={{ padding: "1.5rem", overflow: "hidden", border: "1px solid rgba(255,255,255,0.05)", position: "relative" }}>
-            <div style={{ position: "absolute", top: "2.5rem", left: "2.5rem", background: "rgba(15,23,42,0.92)", padding: "1rem 1.5rem", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.12)", display: "flex", alignItems: "center", gap: "1rem", pointerEvents: "none", zIndex: 10 }}>
+          <div className="glass-card tilt-card contact-map-card" style={{ padding: "1.5rem", overflow: "hidden", border: "1px solid rgba(255,255,255,0.05)", position: "relative" }}>
+            <div className="contact-map-badge" style={{ position: "absolute", top: "2.5rem", left: "2.5rem", background: "rgba(15,23,42,0.92)", padding: "1rem 1.5rem", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.12)", display: "flex", alignItems: "center", gap: "1rem", pointerEvents: "none", zIndex: 10 }}>
               <MapPinIcon size={20} style={{ color: "var(--accent)", flexShrink: 0 }} />
               <div>
                 <div style={{ fontSize: "0.75rem", color: "var(--text-dim)", letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: "0.1rem" }}>
@@ -450,7 +450,7 @@ export default function ContactClient() {
                 <div style={{ fontSize: "0.95rem", fontWeight: 600, color: "#fff" }}>{PROFILE.location}</div>
               </div>
             </div>
-            <div ref={mapWrapRef} style={{ borderRadius: "14px", overflow: "hidden", height: "350px", border: "1px solid rgba(255,255,255,0.03)", position: "relative", background: "var(--bg)" }}>
+            <div ref={mapWrapRef} className="contact-map-frame" style={{ borderRadius: "14px", overflow: "hidden", height: "350px", border: "1px solid rgba(255,255,255,0.03)", position: "relative", background: "var(--bg)" }}>
               {mapInView ? (
                 <iframe
                   id="gmap-iframe"

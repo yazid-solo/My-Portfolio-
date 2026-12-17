@@ -210,7 +210,7 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
 
   const containerStyle: React.CSSProperties = isMobileLayout
     ? {
-      width: "min(100%, 420px)",
+      width: "min(100%, 260px)",
       height: "auto",
       margin: "0 auto",
       zIndex: 5,
@@ -236,7 +236,13 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
     };
 
   return (
-    <div id="robot-scene" ref={sceneRef} aria-hidden="true" style={containerStyle}>
+    <div
+      id="robot-scene"
+      className={isMobileLayout ? "robot-scene-mobile" : "robot-scene-desktop"}
+      ref={sceneRef}
+      aria-hidden="true"
+      style={containerStyle}
+    >
       <svg
         id="robot-svg"
         className="robot-svg-animated"
