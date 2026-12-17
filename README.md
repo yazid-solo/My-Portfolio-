@@ -34,6 +34,7 @@ Dibangun dengan **Next.js 16 (App Router) + React 19 + TypeScript (Strict) + Tai
 
 ```text
 portfolio/
+├── .github/workflows/ci.yml     ← Pipeline CI otomatis (typecheck, lint, & build)
 ├── BLUEPRINT.md                 ← Spesifikasi induk arsitektur, desain, motion, SEO & keamanan
 ├── AGENTS.md                    ← Panduan & batasan wajib AI Coding Agent
 ├── README.md                    ← Dokumentasi proyek & panduan operasional
@@ -66,6 +67,8 @@ portfolio/
     │   ├── projects/page.tsx    ← Proyek (/projects)
     │   ├── resume/page.tsx      ← Resume & Sertifikasi (/resume)
     │   ├── contact/page.tsx     ← Kontak (/contact)
+    │   ├── error.tsx            ← Error boundary produksi aman (nol stack trace leak)
+    │   ├── global-error.tsx     ← Root fallback error boundary
     │   └── not-found.tsx        ← Halaman Custom 404
     ├── components/              ← Komponen UI modular (Navbar, Footer, Icons, Hero, Carousel, Modal, dll.)
     ├── hooks/

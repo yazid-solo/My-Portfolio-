@@ -115,7 +115,7 @@ Apabila mengimplementasikan *smooth scroll* global atau *editorial text reveal* 
 - **Teks Alternatif & Kontras:** Seluruh gambar bermakna wajib memiliki atribut `alt` deskriptif; ikon dekoratif murni diberi `aria-hidden="true"`. Rasio kontras teks utama minimal `4.5:1` di mode gelap maupun terang.
 
 ### 5.3 Core Web Vitals & Optimasi Media
-- **Gambar (`next/image`):** Format modern otomatis (`image/avif`, `image/webp`), dimensi eksplisit `width`/`height` atau container berasio tetap (`fill` + `sizes`) demi menjaga **`CLS = 0`**, `priority` khusus gambar *above-the-fold*, dan *lazy loading* untuk media di bawah *fold*.
+- **Gambar (`next/image`):** Format modern otomatis (`image/avif`, `image/webp`), dimensi eksplisit `width`/`height` atau container berasio tetap (`fill` + `sizes`) demi menjaga **`CLS = 0`**, `preload` + `fetchPriority="high"` khusus gambar *above-the-fold* (standar Next.js 16), dan *lazy loading* untuk media di bawah *fold*.
 - **Font Lokal (`next/font/local`):** Menggunakan file variable WOFF2 *self-hosted* di `src/fonts/` (`Sora-Latin.woff2`, `DMSans-Latin.woff2`, `JetBrainsMono-Latin.woff2`) dengan `display: "swap"` — nol ketergantungan jaringan eksternal ke Google Fonts saat build maupun runtime.
 
 ---
@@ -128,10 +128,15 @@ Apabila mengimplementasikan *smooth scroll* global atau *editorial text reveal* 
 - **Structured Data (JSON-LD):** Skema `Person` dan daftar karya `ItemList` / `CreativeWork` dirender dari sumber data `PROFILE` & `PROJECTS`, di-serialize aman menggunakan `JSON.stringify(data).replace(/</g, "\\u003c")`.
 
 ### 6.2 Keamanan Aplikasi, Link & Formulir Kontak
-1. **HTTP Security Headers (`next.config.ts`):**
+1. **HTTP Security & Caching Headers (`next.config.ts`):**
+   - `poweredByHeader: false` (matikan fingerprinting `X-Powered-By`)
+   - `Content-Security-Policy` (ketat: `default-src 'self'`, allowlist `img-src`/`connect-src`/`frame-src`, `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'self'`)
+   - `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`
    - `X-Content-Type-Options: nosniff`
    - `X-Frame-Options: SAMEORIGIN` (mengizinkan preview PDF sertifikat internal dari origin yang sama sekaligus mencegah *clickjacking* lintas situs)
    - `Referrer-Policy: strict-origin-when-cross-origin`
+   - `Cross-Origin-Opener-Policy: same-origin-allow-popups`
+   - `Cross-Origin-Resource-Policy: same-origin` (dan `cross-origin` + `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` khusus `/assets/:path*`)
    - `Permissions-Policy: camera=(), microphone=(), geolocation=(), browsing-topics=()`
 2. **Keamanan Formulir Kontak (`ContactClient.tsx`):**
    - Validasi wajib di sisi klien (dan wajib divalidasi ulang dengan skema ketat seperti Zod di Route Handler server apabila di masa depan menambahkan endpoint `/api/contact` dengan kredensial SMTP/API privat).
@@ -169,10 +174,14 @@ portfolio/
     │   ├── projects/page.tsx    ← Proyek (/projects)
     │   ├── resume/page.tsx      ← Resume & Sertifikat (/resume)
     │   ├── contact/page.tsx     ← Kontak (/contact)
+    │   ├── error.tsx            ← Error boundary produksi aman (nol kebocoran stack trace)
+    │   ├── global-error.tsx     ← Root fallback boundary
     │   └── not-found.tsx        ← Halaman 404 kustom
     ├── components/              ← Komponen UI modular per domain halaman & layout global
+    ├── hooks/
+    │   └── useModalA11y.ts      ← Hook terpusat focus trap, Escape, & kunci scroll
     ├── context/
-    │   └── PortfolioContext.tsx ← State tunggal Bahasa (ID/EN), Tema, Aksen, & Lightbox
+    │   └── PortfolioContext.tsx ← State tunggal Bahasa (ID/EN), Aksen (Cyan/Violet/Emerald), & Lightbox
     ├── data/
     │   ├── profile.ts           ← Sumber data tunggal: profil, 15 proyek, 16 pelatihan, 27 sertifikat
     │   └── i18n.ts              ← Kamus dwibahasa aktif (ID/EN) tanpa duplikasi

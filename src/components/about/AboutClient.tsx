@@ -233,7 +233,7 @@ export default function AboutClient() {
         <div className="container">
           <div className="about-grid" style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "4rem", alignItems: "start" }}>
             {/* Avatar & Info Card */}
-            <div className="reveal" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "2rem", minWidth: "300px" }}>
+            <div className="reveal" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "2rem", minWidth: "min(100%, 300px)" }}>
               <div className="avatar-ring" style={{ width: "240px", height: "240px", position: "relative" }}>
                 <div style={{ position: "absolute", inset: "-6px", borderRadius: "50%", background: "conic-gradient(from 0deg, transparent 0%, var(--accent) 50%, transparent 100%)", animation: "spin 4s linear infinite", opacity: 0.6, zIndex: 0 }} />
                 <div style={{ position: "relative", zIndex: 1, width: "240px", height: "240px", borderRadius: "50%", background: "linear-gradient(135deg,var(--bg3),var(--bg2))", border: "4px solid rgba(var(--accent-rgb),0.8)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", boxShadow: "0 15px 40px rgba(0,0,0,0.6), inset 0 0 30px rgba(var(--accent-rgb),0.4)" }}>
@@ -560,7 +560,7 @@ export default function AboutClient() {
               <div className="accent-line" style={{ margin: "0 auto" }} />
             </div>
           </div>
-          <div id="org-list" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: "2rem", width: "100%" }}>
+          <div id="org-list" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))", gap: "2rem", width: "100%" }}>
             {sortedOrg.map((o, i) => (
               <div
                 key={i}

@@ -19,6 +19,7 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
   const hlRRef = useRef<SVGCircleElement>(null);
   const rippleRef = useRef<HTMLDivElement>(null);
   const clickTimerRef = useRef<number>(0);
+  const rippleRafRef = useRef<number>(0);
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -50,6 +51,15 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
     };
     const markCenterDirty = () => {
       centerDirty = true;
+    };
+
+    const syncSmilAnimations = () => {
+      if (typeof svg.pauseAnimations !== "function") return;
+      if (prefersReduced || !isVisible || !isTabVisible) {
+        svg.pauseAnimations();
+      } else {
+        svg.unpauseAnimations();
+      }
     };
 
     const startLoop = () => {
@@ -92,10 +102,12 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
     };
 
     playEntrance();
+    syncSmilAnimations();
 
     const io = new IntersectionObserver(
       (entries) => {
         isVisible = entries[0]?.isIntersecting ?? false;
+        syncSmilAnimations();
         if (!isVisible) {
           stopLoop();
         }
@@ -106,6 +118,7 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
 
     const onVisibilityChange = () => {
       isTabVisible = !document.hidden;
+      syncSmilAnimations();
       if (!isTabVisible) stopLoop();
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
@@ -185,6 +198,7 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
       clearTimeout(t1);
       clearTimeout(t2);
       clearTimeout(clickTimerRef.current);
+      cancelAnimationFrame(rippleRafRef.current);
       io.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
       document.removeEventListener("mousemove", onMouseMove);
@@ -206,10 +220,11 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
       }
     }, 320);
     if (ripple) {
+      cancelAnimationFrame(rippleRafRef.current);
       ripple.style.transition = "none";
       ripple.style.opacity = "1";
       ripple.style.transform = "scale(0)";
-      requestAnimationFrame(() => {
+      rippleRafRef.current = requestAnimationFrame(() => {
         ripple.style.transition = "transform 0.8s ease-out, opacity 0.8s ease-out";
         ripple.style.transform = "scale(6)";
         ripple.style.opacity = "0";
@@ -247,7 +262,7 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
     };
 
   return (
-    <div id="robot-scene" ref={sceneRef} style={containerStyle}>
+    <div id="robot-scene" ref={sceneRef} aria-hidden="true" style={containerStyle}>
       <svg
         id="robot-svg"
         ref={svgRef}

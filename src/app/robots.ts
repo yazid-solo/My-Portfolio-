@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/assets/Sertifikat/"],
+        disallow: ["/assets/Sertifikat/", "/assets/CV/"],
       },
     ],
     sitemap: "https://portfolio-yazid-ardani.vercel.app/sitemap.xml",

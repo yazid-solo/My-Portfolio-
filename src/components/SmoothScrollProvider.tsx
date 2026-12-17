@@ -31,6 +31,7 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
     let lenis: Lenis | null = null;
     let rafId = 0;
     let onLenisScroll: ((e: Lenis) => void) | null = null;
+    let onVisibilityChange: (() => void) | null = null;
 
     if (!prefersReduced) {
       lenis = new Lenis({
@@ -49,10 +50,32 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
       lenis.on("scroll", onLenisScroll);
 
       const onRaf = (time: number) => {
+        if (document.hidden) {
+          rafId = 0;
+          return;
+        }
         lenis?.raf(time);
         rafId = requestAnimationFrame(onRaf);
       };
-      rafId = requestAnimationFrame(onRaf);
+
+      const startRaf = () => {
+        if (!document.hidden && !rafId) {
+          rafId = requestAnimationFrame(onRaf);
+        }
+      };
+
+      onVisibilityChange = () => {
+        if (document.hidden) {
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+        } else {
+          startRaf();
+        }
+      };
+      document.addEventListener("visibilitychange", onVisibilityChange);
+      startRaf();
     }
 
     // Re-sync scroll bounds once fonts finish loading
@@ -79,6 +102,9 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
     return () => {
       cancelled = true;
       ro.disconnect();
+      if (onVisibilityChange) {
+        document.removeEventListener("visibilitychange", onVisibilityChange);
+      }
       if (rafId) {
         cancelAnimationFrame(rafId);
       }
@@ -102,8 +128,13 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
     const bar = document.getElementById("scroll-progress");
     let rafReset = 0;
 
-    if (hash) {
-      const target = document.querySelector<HTMLElement>(hash);
+    if (hash && hash.length > 1) {
+      let target: HTMLElement | null = null;
+      try {
+        target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      } catch {
+        target = document.getElementById(hash.slice(1));
+      }
       if (target) {
         if (lenis) lenis.scrollTo(target, { offset: -80 });
         else target.scrollIntoView({ block: "start" });

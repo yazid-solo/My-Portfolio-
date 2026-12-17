@@ -310,7 +310,7 @@ export function AboutTeaserSection() {
                 <div className="about-stat-bg-glow" style={{ background: "#8b5cf6" }} />
                 <div className="stat-number about-count" id="stat-org" ref={(el) => { statRefs.current[3] = el; }}>{targets[3]}</div>
                 <div className="about-stat-label">{d("idx_stat_org", "Organisasi")}</div>
-                <div style={{ marginTop: "0.75rem", fontSize: "0.75rem", fontWeight: 600, color: "#8b5cf6", background: "rgba(139,92,246,0.1)", border: "1px solid rgba(139,92,246,0.2)", padding: "4px 8px", borderRadius: "99px", display: "inline-block" }}>
+                <div style={{ marginTop: "0.75rem", fontSize: "0.75rem", fontWeight: 600, color: "#c4b5fd", background: "rgba(139,92,246,0.12)", border: "1px solid rgba(139,92,246,0.28)", padding: "4px 8px", borderRadius: "99px", display: "inline-block" }}>
                   {d("idx_stat_org_sub", "Aktif Berpartisipasi")}
                 </div>
               </div>
@@ -333,7 +333,7 @@ export function AboutTeaserSection() {
                     </svg>
                   </div>
                 </div>
-                <div style={{ marginTop: "1rem", position: "relative", zIndex: 2, fontSize: "0.75rem", fontWeight: 600, color: "#ef4444", background: "rgba(239, 68, 68, 0.1)", border: "1px solid rgba(239, 68, 68, 0.2)", padding: "4px 8px", borderRadius: "99px", display: "inline-block" }}>
+                <div style={{ marginTop: "1rem", position: "relative", zIndex: 2, fontSize: "0.75rem", fontWeight: 600, color: "#fca5a5", background: "rgba(239, 68, 68, 0.12)", border: "1px solid rgba(239, 68, 68, 0.28)", padding: "4px 8px", borderRadius: "99px", display: "inline-block" }}>
                   {d("idx_skill_t2", "Selalu Mengasah Skill")}
                 </div>
               </Link>

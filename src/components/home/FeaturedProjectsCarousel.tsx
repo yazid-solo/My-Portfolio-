@@ -31,6 +31,9 @@ export default function FeaturedProjectsCarousel() {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const targetRotRef = useRef(0);
   const currentRotRef = useRef(0);
+  const rotateByRef = useRef<(delta: number) => void>((delta) => {
+    targetRotRef.current += delta;
+  });
   const anglePerItem = 360 / PROJECTS.length;
 
   useEffect(() => {
@@ -49,7 +52,8 @@ export default function FeaturedProjectsCarousel() {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const items = Array.from(scroller.querySelectorAll<HTMLElement>(".gallery-item-3d"));
     const itemAngles = items.map((_, idx) => idx * stepAngle);
-    const itemInteractive = items.map(() => true);
+    const itemCards = items.map((item) => item.querySelector<HTMLElement>(".proj-card-4d"));
+    const itemInteractive = items.map(() => false);
     const itemVisible = items.map((_, idx) => {
       const a = idx * stepAngle;
       return Math.min(a, 360 - a) <= 95;
@@ -75,6 +79,7 @@ export default function FeaturedProjectsCarousel() {
     let isTabVisible = !document.hidden;
     let resumeTimer = 0;
     let scrollResumeTimer = 0;
+    let dragResetTimer = 0;
     let rafId: number | null = null;
 
     const updateCards = () => {
@@ -94,10 +99,14 @@ export default function FeaturedProjectsCarousel() {
           itemLastOpacity[i] = opacity;
           item.style.opacity = opacity.toFixed(2);
         }
-        const canInteract = isFront && opacity >= 0.55;
+        // Only expose comfortably front-facing cards (<= 65deg) to pointer & keyboard focus
+        const canInteract = isFront && norm <= 65 && opacity >= 0.55;
         if (itemInteractive[i] !== canInteract) {
           itemInteractive[i] = canInteract;
           item.style.pointerEvents = canInteract ? "auto" : "none";
+          item.setAttribute("aria-hidden", canInteract ? "false" : "true");
+          const card = itemCards[i];
+          if (card) card.tabIndex = canInteract ? 0 : -1;
         }
       }
     };
@@ -162,6 +171,16 @@ export default function FeaturedProjectsCarousel() {
     updateCards();
     syncLoop();
 
+    rotateByRef.current = (delta: number) => {
+      targetRotRef.current += delta;
+      if (prefersReduced) {
+        currentRotRef.current = targetRotRef.current;
+        updateCards();
+      } else {
+        syncLoop();
+      }
+    };
+
     const pause = () => {
       paused = true;
       clearTimeout(resumeTimer);
@@ -193,7 +212,8 @@ export default function FeaturedProjectsCarousel() {
       dragging = false;
       el.style.cursor = "grab";
       resume();
-      setTimeout(() => {
+      window.clearTimeout(dragResetTimer);
+      dragResetTimer = window.setTimeout(() => {
         dragMoved = false;
       }, 50);
     };
@@ -242,6 +262,7 @@ export default function FeaturedProjectsCarousel() {
       window.removeEventListener("scroll", onPageScroll);
       clearTimeout(resumeTimer);
       clearTimeout(scrollResumeTimer);
+      clearTimeout(dragResetTimer);
       if (rafId !== null) cancelAnimationFrame(rafId);
       el.removeEventListener("mousedown", onMouseDown);
       document.removeEventListener("mousemove", onMouseMove);
@@ -305,7 +326,19 @@ export default function FeaturedProjectsCarousel() {
               id="featured-projects"
               ref={containerRef}
               className="auto-scroll-gallery"
+              role="region"
+              aria-roledescription="carousel"
+              aria-label={t({ id: "Karusel proyek pilihan", en: "Featured projects carousel" })}
               tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowLeft") {
+                  e.preventDefault();
+                  rotateByRef.current(anglePerItem);
+                } else if (e.key === "ArrowRight") {
+                  e.preventDefault();
+                  rotateByRef.current(-anglePerItem);
+                }
+              }}
               style={{
                 position: "relative",
                 overflow: "hidden",
@@ -338,12 +371,15 @@ export default function FeaturedProjectsCarousel() {
                   const initAngle = i * anglePerItem;
                   const initNorm = Math.min(initAngle, 360 - initAngle);
                   const initFront = initNorm <= 95;
+                  const initOpacity = initFront ? Math.max(0.18, 1 - initNorm / 115) : 0;
+                  const initInteractive = initFront && initNorm <= 65 && initOpacity >= 0.55;
 
                   return (
                     <div
                       key={p.id}
                       className="gallery-item-3d"
                       data-angle={initAngle}
+                      aria-hidden={!initInteractive}
                       style={{
                         position: "absolute",
                         top: 0,
@@ -354,14 +390,15 @@ export default function FeaturedProjectsCarousel() {
                         backfaceVisibility: "hidden",
                         WebkitBackfaceVisibility: "hidden",
                         visibility: initFront ? "visible" : "hidden",
-                        opacity: initFront ? Math.max(0.18, 1 - initNorm / 115) : 0,
+                        opacity: initOpacity,
+                        pointerEvents: initInteractive ? "auto" : "none",
                       }}
                     >
                       <div
                         className="proj-card-4d"
                         role="button"
-                        tabIndex={0}
-                        aria-label={`Lihat proyek ${t(p.title)}`}
+                        tabIndex={initInteractive ? 0 : -1}
+                        aria-label={t({ id: `Lihat proyek ${t(p.title)}`, en: `View project ${t(p.title)}` })}
                         onClick={() => {
                           const wasDragged = (containerRef.current as (HTMLDivElement & { __wasDragged?: () => boolean }) | null)?.__wasDragged?.();
                           if (!wasDragged) router.push("/projects");
@@ -465,12 +502,12 @@ export default function FeaturedProjectsCarousel() {
               type="button"
               className="gallery-nav-btn left"
               id="btn-prev-projects"
-              aria-label="Previous"
+              aria-label={t({ id: "Proyek sebelumnya", en: "Previous project" })}
               onClick={() => {
-                targetRotRef.current += anglePerItem;
+                rotateByRef.current(anglePerItem);
               }}
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
                 <path d="M15 18l-6-6 6-6" />
               </svg>
             </button>
@@ -478,12 +515,12 @@ export default function FeaturedProjectsCarousel() {
               type="button"
               className="gallery-nav-btn right"
               id="btn-next-projects"
-              aria-label="Next"
+              aria-label={t({ id: "Proyek berikutnya", en: "Next project" })}
               onClick={() => {
-                targetRotRef.current -= anglePerItem;
+                rotateByRef.current(-anglePerItem);
               }}
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
                 <path d="M9 18l6-6-6-6" />
               </svg>
             </button>

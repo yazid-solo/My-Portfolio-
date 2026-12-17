@@ -68,6 +68,10 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "id": "Mahasiswa Informatika Semester 5 dengan fokus pada Web Development dan UI/UX. Aktif membangun keahlian melalui proyek nyata dan memanfaatkan AI (ChatGPT, Claude, Copilot) untuk mengakselerasi produktivitas, riset, serta problem-solving.",
     "en": "5th-semester Informatics student focusing on Web Development and UI/UX. Actively building skills through real projects and leveraging AI (ChatGPT, Claude, Copilot) to accelerate productivity, research, and problem-solving."
   },
+  "footer_nav_title": {
+    "id": "Navigasi Sistem",
+    "en": "System Navigation"
+  },
   "footer_collab_title": {
     "id": "Mulai Eksekusi Proyek",
     "en": "Let's Start a Project"
@@ -561,8 +565,8 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Certificates & Awards"
   },
   "res_skill_fs": {
-    "id": "Full-Stack Dev",
-    "en": "Full-Stack Dev"
+    "id": "Web Development",
+    "en": "Web Development"
   },
   "res_skill_api": {
     "id": "API & Database",

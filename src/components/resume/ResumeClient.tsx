@@ -8,8 +8,11 @@ import { useLenisInstance } from "@/components/SmoothScrollProvider";
 
 const COMPETENCIES = [
   {
-    title: "UI/UX Prototyping & Design Thinking",
-    desc: "Merancang alur dan antarmuka dari wireframe hingga interactive prototype dalam 3 proyek desain tim di Figma (Vareway, Warmindo, Warehouse).",
+    title: { id: "UI/UX Prototyping & Design Thinking", en: "UI/UX Prototyping & Design Thinking" },
+    desc: {
+      id: "Merancang alur dan antarmuka dari wireframe hingga interactive prototype dalam 3 proyek desain tim di Figma (Vareway, Warmindo, Warehouse).",
+      en: "Designed user flows and interfaces from wireframes to interactive prototypes across 3 collaborative team projects in Figma (Vareway, Warmindo, Warehouse).",
+    },
     tags: ["Figma", "Prototyping", "Design System"],
     accentLine: "linear-gradient(90deg,#8b5cf6,#a78bfa)",
     glow: "radial-gradient(ellipse at top left,rgba(139,92,246,0.18),transparent 65%)",
@@ -21,8 +24,11 @@ const COMPETENCIES = [
     icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 9h1m5 0h1M9 15h6"/><circle cx="9" cy="9" r="1" fill="#a78bfa"/><circle cx="15" cy="9" r="1" fill="#a78bfa"/></svg>`,
   },
   {
-    title: "Administrative & Program Management",
-    desc: "Terbiasa menyusun penataan administrasi, pembuatan program kerja, serta manajemen sarana prasarana melalui pengalaman memimpin organisasi (IPNU & UKM).",
+    title: { id: "Administrative & Program Management", en: "Administrative & Program Management" },
+    desc: {
+      id: "Terbiasa menyusun penataan administrasi, pembuatan program kerja, serta manajemen sarana prasarana melalui pengalaman memimpin organisasi (IPNU & UKM).",
+      en: "Experienced in organizing documentation, drafting annual work programs, and managing operational logistics through organizational leadership roles (IPNU & UKM).",
+    },
     tags: ["Word/Docs", "Spreadsheet", "API Docs"],
     accentLine: "linear-gradient(90deg,#3b82f6,#60a5fa)",
     glow: "radial-gradient(ellipse at top left,rgba(59,130,246,0.18),transparent 65%)",
@@ -34,8 +40,11 @@ const COMPETENCIES = [
     icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>`,
   },
   {
-    title: "Agile / Collaborative Team Development",
-    desc: "5+ proyek tim dengan sprint-based workflow, meliputi CatatResik, JogjaCourt, Warehouse System, CMS Sibuku, dan CASHNOTE dikerjakan bersama tim multi-role.",
+    title: { id: "Agile / Collaborative Team Development", en: "Agile / Collaborative Team Development" },
+    desc: {
+      id: "5+ proyek tim dengan sprint-based workflow, meliputi CatatResik, JogjaCourt, Warehouse System, CMS Sibuku, dan CASHNOTE dikerjakan bersama tim multi-role.",
+      en: "5+ collaborative projects using sprint-based workflows, including CatatResik, JogjaCourt, Warehouse System, CMS Sibuku, and CASHNOTE built with multi-role teams.",
+    },
     tags: ["Git Flow", "Team Sprint", "Code Review"],
     accentLine: "linear-gradient(90deg,#10b981,#34d399)",
     glow: "radial-gradient(ellipse at top left,rgba(16,185,129,0.18),transparent 65%)",
@@ -47,8 +56,11 @@ const COMPETENCIES = [
     icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
   },
   {
-    title: "AI-Augmented Development Workflow",
-    desc: "Mengintegrasikan 7 AI tools (Gemini, Claude, Copilot, ChatGPT, dll.) ke dalam siklus pengembangan nyata, bukan sekadar eksperimen, tapi bagian rutin dari workflow.",
+    title: { id: "AI-Augmented Development Workflow", en: "AI-Augmented Development Workflow" },
+    desc: {
+      id: "Mengintegrasikan 7 AI tools (Gemini, Claude, Copilot, ChatGPT, dll.) ke dalam siklus pengembangan nyata, bukan sekadar eksperimen, tapi bagian rutin dari workflow.",
+      en: "Integrating 7 AI tools (Gemini, Claude, Copilot, ChatGPT, etc.) directly into real development cycles as a structured everyday engineering workflow.",
+    },
     tags: ["Prompt Eng.", "Code Gen.", "AI Review"],
     accentLine: "linear-gradient(90deg,#06b6d4,#22d3ee)",
     glow: "radial-gradient(ellipse at top left,rgba(6,182,212,0.18),transparent 65%)",
@@ -60,8 +72,11 @@ const COMPETENCIES = [
     icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
   },
   {
-    title: "Database Design & API Integration",
-    desc: "Merancang skema relasional dan menghubungkan frontend ke REST API backend yang telah diterapkan pada proyek produksi dengan PostgreSQL, MySQL, Supabase, dan Postman.",
+    title: { id: "Database Design & API Integration", en: "Database Design & API Integration" },
+    desc: {
+      id: "Merancang skema relasional dan menghubungkan frontend ke REST API backend yang telah diterapkan pada proyek produksi dengan PostgreSQL, MySQL, Supabase, dan Postman.",
+      en: "Designing relational schemas and connecting frontends to REST API backends deployed in real projects using PostgreSQL, MySQL, Supabase, and Postman.",
+    },
     tags: ["PostgreSQL", "REST API", "Postman"],
     accentLine: "linear-gradient(90deg,#f59e0b,#fbbf24)",
     glow: "radial-gradient(ellipse at top left,rgba(245,158,11,0.18),transparent 65%)",
@@ -73,8 +88,11 @@ const COMPETENCIES = [
     icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>`,
   },
   {
-    title: "Office & Digital Productivity",
-    desc: "Mampu mengoperasikan Microsoft Word/Excel dan Google Workspace secara fasih untuk menyusun laporan organisasi dan dokumentasi proyek pengembangan.",
+    title: { id: "Office & Digital Productivity", en: "Office & Digital Productivity" },
+    desc: {
+      id: "Mampu mengoperasikan Microsoft Word/Excel dan Google Workspace secara fasih untuk menyusun laporan organisasi dan dokumentasi proyek pengembangan.",
+      en: "Proficient in Microsoft Word/Excel and Google Workspace for compiling organizational reports, structured data sheets, and project documentation.",
+    },
     tags: ["MS Office", "Google Workspace"],
     accentLine: "linear-gradient(90deg,#f43f5e,#fb7185)",
     glow: "radial-gradient(ellipse at top left,rgba(244,63,94,0.18),transparent 65%)",
@@ -211,6 +229,12 @@ export default function ResumeClient() {
                   className="cv-3d-card"
                   id="cv3dCard"
                   onMouseMove={(e) => {
+                    if (
+                      !window.matchMedia("(hover: hover) and (pointer: fine)").matches ||
+                      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                    ) {
+                      return;
+                    }
                     const rect = e.currentTarget.getBoundingClientRect();
                     const dx = (e.clientX - (rect.left + rect.width / 2)) / 8;
                     const dy = (e.clientY - (rect.top + rect.height / 2)) / 8;
@@ -454,8 +478,8 @@ export default function ResumeClient() {
               <div key={idx} className="comp-card" style={{ "--card-glow": c.glow } as React.CSSProperties}>
                 <div className="comp-accent-line" style={{ background: c.accentLine }} />
                 <div className="comp-icon-wrap" style={{ background: c.iconBg, border: `1px solid ${c.iconBorder}` }} dangerouslySetInnerHTML={{ __html: c.icon }} />
-                <div className="comp-title">{c.title}</div>
-                <div className="comp-desc">{c.desc}</div>
+                <div className="comp-title">{t(c.title)}</div>
+                <div className="comp-desc">{t(c.desc)}</div>
                 <div className="comp-tag-row">
                   {c.tags.map((tag) => (
                     <span key={tag} className="comp-tag" style={{ color: c.tagColor, borderColor: c.tagBorder, background: c.tagBg }}>

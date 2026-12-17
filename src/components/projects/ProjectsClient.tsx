@@ -20,6 +20,16 @@ function isSafeEmbedUrl(raw?: string): boolean {
   }
 }
 
+function isSafeExternalUrl(raw?: string): boolean {
+  if (!raw || raw === "#") return false;
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 const CATEGORY_LABELS: Record<string, string> = {
   web: "Web Dev",
   fullstack: "Full-Stack",
@@ -143,7 +153,7 @@ export default function ProjectsClient() {
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder={d("prj_search_placeholder", "Search here...")}
                   className="premium-search-input"
-                  aria-label="Cari project"
+                  aria-label={t({ id: "Cari proyek", en: "Search projects" })}
                   autoComplete="off"
                 />
                 <button
@@ -242,7 +252,7 @@ export default function ProjectsClient() {
                   )}
                 </div>
               ) : (
-                filteredProjects.map((p) => {
+                filteredProjects.map((p, idx) => {
                   const categoryLabel = CATEGORY_LABELS[p.category] || "Project";
                   const isDone = (typeof p.status === "object" ? p.status.id : p.status) === "Selesai";
 
@@ -259,7 +269,7 @@ export default function ProjectsClient() {
                       }}
                       tabIndex={0}
                       role="button"
-                      aria-label={`Lihat detail ${t(p.title)}`}
+                      aria-label={t({ id: `Lihat detail ${t(p.title)}`, en: `View details for ${t(p.title)}` })}
                     >
                       <div className="pc-img-wrapper">
                         <Image
@@ -267,7 +277,7 @@ export default function ProjectsClient() {
                           alt={t(p.title)}
                           fill
                           quality={72}
-                          loading="eager"
+                          loading={idx < 3 ? "eager" : "lazy"}
                           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 360px"
                           style={{ objectFit: "cover" }}
                         />
@@ -349,7 +359,7 @@ export default function ProjectsClient() {
         role={selectedProject ? "dialog" : undefined}
         aria-modal={selectedProject ? true : undefined}
         aria-hidden={!selectedProject}
-        aria-label="Detail project"
+        aria-label={t({ id: "Detail proyek", en: "Project details" })}
         onClick={(e) => {
           if (e.target === e.currentTarget) setSelectedProject(null);
         }}
@@ -357,8 +367,8 @@ export default function ProjectsClient() {
         <div id="modal-box" ref={modalBoxRef}>
           {selectedProject && (() => {
             const p = selectedProject;
-            const hasDemo = Boolean(p.demo && p.demo !== "#");
-            const hasGithub = Boolean(p.github && p.github !== "#");
+            const hasDemo = isSafeExternalUrl(p.demo);
+            const hasGithub = isSafeExternalUrl(p.github);
             const isGitLab = hasGithub && p.github.includes("gitlab");
             const isDone = (typeof p.status === "object" ? p.status.id : p.status) === "Selesai";
             const categoryLabel = CATEGORY_LABELS[p.category] || "Project";
@@ -366,15 +376,21 @@ export default function ProjectsClient() {
             return (
               <>
                 <div className="modal-img-header">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.image} alt={t(p.title)} width={800} height={450} loading="lazy" decoding="async" />
+                  <Image
+                    src={p.image}
+                    alt={t(p.title)}
+                    fill
+                    quality={75}
+                    sizes="(max-width: 768px) 100vw, 760px"
+                    style={{ objectFit: "cover" }}
+                  />
                   <span className="modal-category-chip">{categoryLabel}</span>
                   <span className="modal-year-chip">{p.year}</span>
                   <button
                     type="button"
                     onClick={() => setSelectedProject(null)}
                     className="modal-close-btn"
-                    aria-label="Tutup modal"
+                    aria-label={t({ id: "Tutup modal", en: "Close modal" })}
                   >
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                       <line x1="18" y1="6" x2="6" y2="18" />
@@ -469,7 +485,7 @@ export default function ProjectsClient() {
                         disabled
                         style={{ flex: 1, justifyContent: "center", padding: "0.6rem 1rem", borderRadius: "10px", border: "1px dashed rgba(255,255,255,0.12)", background: "rgba(255,255,255,0.02)", color: "var(--text-dim)", fontSize: "0.875rem", cursor: "not-allowed", display: "flex", alignItems: "center", gap: "6px" }}
                       >
-                        Repositori Privat
+                        {t({ id: "Repositori Privat", en: "Private Repository" })}
                       </button>
                     ) : null}
                   </div>

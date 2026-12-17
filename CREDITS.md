@@ -23,8 +23,7 @@ Seluruh aset utama portofolio merupakan dokumentasi asli milik **Muchamad Yazid 
 | [React](https://react.dev/) & `react-dom` | `^19.0.0` | MIT License | Arsitektur komponen antarmuka pengguna |
 | [TypeScript](https://www.typescriptlang.org/) | `^5.7.0` | Apache-2.0 | Validasi tipe statis ketat (*strict mode*) |
 | [Tailwind CSS](https://tailwindcss.com/) & `@tailwindcss/postcss` | `^4.0.0` | MIT License | Sistem *theme* & *utility classes* terkompilasi via PostCSS |
-| [GSAP](https://gsap.com/) (`gsap` + `ScrollTrigger`) | `^3.15.1` | Standard "No Charge" GSAP License | Master *animation ticker* & `ScrollTrigger.batch()` *viewport reveal* |
-| [Lenis](https://lenis.darkroom.engineering/) | `^1.3.30` | MIT License | *Smooth wheel scroll* tersinkronisasi tunggal dengan `gsap.ticker` |
+| [Lenis](https://lenis.darkroom.engineering/) | `^1.3.30` | MIT License | *Smooth wheel scroll* tunggal berbasis native `requestAnimationFrame` (`autoRaf: false`, pause otomatis saat tab tersembunyi) |
 | [PostCSS](https://postcss.org/) | `^8.4.49` | MIT License | Pemrosesan stylesheet produksi |
 
 ---
@@ -45,7 +44,6 @@ Seluruh font di-*host* secara lokal di `src/fonts/` melalui `next/font/local` da
 - **Simple Icons:** https://simpleicons.org/ — Lisensi **CC0 1.0 Universal** / pedoman merek masing-masing teknologi.
 - **VectorLogoZone & Wikimedia Commons:** Logo resmi produk perangkat lunak sesuai ketentuan atribusi masing-masing pemegang merek.
 - **SVG Ikon Antarmuka Inline (Feather / Heroicons style):** Lisensi **MIT** — https://heroicons.com/.
-- **Animated Fluent Emojis (Microsoft):** Lisensi **MIT** — digunakan untuk aksen ikon *waving hand* pada bagian perkenalan halaman Tentang.
 
 ---
 

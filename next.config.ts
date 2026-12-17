@@ -56,7 +56,10 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/assets/:path*",
-        headers: [{ key: "Cross-Origin-Resource-Policy", value: "cross-origin" }],
+        headers: [
+          { key: "Cross-Origin-Resource-Policy", value: "cross-origin" },
+          { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
+        ],
       },
     ];
   },

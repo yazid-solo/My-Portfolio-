@@ -68,18 +68,27 @@ try {
 const srcFiles = walk(SRC).filter((f) => /\.(ts|tsx|css)$/.test(f));
 const tsFiles = srcFiles.filter((f) => /\.(ts|tsx)$/.test(f));
 
-// 3. No console.log / eval / new Function in src/
+// 3. No console.log / eval / new Function / explicit any / @ts-ignore / TODO in src/
 for (const file of tsFiles) {
   const rel = path.relative(ROOT, file).replace(/\\/g, "/");
   const lines = fs.readFileSync(file, "utf8").split(/\r?\n/);
   lines.forEach((line, idx) => {
     const trimmed = line.trim();
+    if (/\b(TODO|FIXME)\b/.test(line) && (trimmed.startsWith("//") || trimmed.startsWith("*"))) {
+      errors.push(`${rel}:${idx + 1}: Unresolved TODO/FIXME comment found`);
+    }
+    if (/@ts-(ignore|expect-error|nocheck)/.test(line)) {
+      errors.push(`${rel}:${idx + 1}: Forbidden TypeScript suppression directive found`);
+    }
     if (trimmed.startsWith("//") || trimmed.startsWith("*")) return;
     if (/\bconsole\.log\s*\(/.test(line)) {
       errors.push(`${rel}:${idx + 1}: Forbidden console.log found`);
     }
     if (/\beval\s*\(/.test(line) || /\bnew\s+Function\s*\(/.test(line)) {
       errors.push(`${rel}:${idx + 1}: Forbidden eval/new Function found`);
+    }
+    if (/:\s*any\b|\bas\s+any\b/.test(line)) {
+      errors.push(`${rel}:${idx + 1}: Explicit 'any' type found`);
     }
   });
 }
@@ -213,7 +222,7 @@ for (const file of tsFiles) {
   }
 }
 
-// 8. Security Headers & Subpage OpenGraph Invariants
+// 8. Security Headers, Caching, Error Boundaries & Subpage OpenGraph Invariants
 const nextCfgTxt = fs.readFileSync(path.join(ROOT, "next.config.ts"), "utf8");
 for (const requiredToken of [
   "poweredByHeader: false",
@@ -221,9 +230,21 @@ for (const requiredToken of [
   "Strict-Transport-Security",
   "X-Content-Type-Options",
   "X-Frame-Options",
+  "Cache-Control",
 ]) {
   if (!nextCfgTxt.includes(requiredToken)) {
-    errors.push(`next.config.ts missing required security config/header: ${requiredToken}`);
+    errors.push(`next.config.ts missing required security/caching config: ${requiredToken}`);
+  }
+}
+for (const errFile of ["src/app/error.tsx", "src/app/global-error.tsx"]) {
+  const fullErr = path.join(ROOT, errFile);
+  if (!fs.existsSync(fullErr)) {
+    errors.push(`Missing required production error boundary: ${errFile}`);
+  } else {
+    const errTxt = fs.readFileSync(fullErr, "utf8");
+    if (/\berror\.(stack|message)\b/.test(errTxt)) {
+      errors.push(`${errFile}: Must never leak error.stack or error.message to client UI`);
+    }
   }
 }
 for (const subPage of [

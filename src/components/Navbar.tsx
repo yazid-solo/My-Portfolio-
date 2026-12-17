@@ -29,6 +29,7 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const progressRef = useRef<HTMLDivElement>(null);
   const dropdownWrapRef = useRef<HTMLDivElement>(null);
+  const accentBtnRef = useRef<HTMLButtonElement>(null);
   const hamburgerRef = useRef<HTMLButtonElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const scrolledRef = useRef(false);
@@ -85,11 +86,14 @@ export default function Navbar() {
     restoreFocusRef: hamburgerRef,
   });
 
-  // Close accent dropdown via Escape key
+  // Close accent dropdown via Escape key and restore focus to trigger
   useEffect(() => {
     if (!accentOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setAccentOpen(false);
+      if (e.key === "Escape") {
+        setAccentOpen(false);
+        accentBtnRef.current?.focus();
+      }
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
@@ -116,7 +120,7 @@ export default function Navbar() {
     <header>
       <div id="scroll-progress" ref={progressRef} />
 
-      <nav id="navbar" aria-label="Navigasi utama" className={scrolled ? "scrolled" : ""}>
+      <nav id="navbar" aria-label={lang === "en" ? "Main navigation" : "Navigasi utama"} className={scrolled ? "scrolled" : ""}>
         <div className="nav-wrapper">
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: "64px", gap: "1rem" }}>
             {/* Logo */}
@@ -206,8 +210,8 @@ export default function Navbar() {
                 type="button"
                 onClick={toggleLang}
                 className="icon-btn"
-                title="Ganti Bahasa / Change Language"
-                aria-label="Change language"
+                title={lang === "en" ? "Switch to Indonesian" : "Ganti ke Bahasa Inggris"}
+                aria-label={lang === "en" ? "Switch language to Indonesian" : "Ganti bahasa ke Inggris"}
                 style={{
                   fontFamily: "var(--font-display)",
                   fontWeight: 800,
@@ -221,17 +225,18 @@ export default function Navbar() {
               {/* Accent Switcher */}
               <div ref={dropdownWrapRef} style={{ position: "relative" }}>
                 <button
+                  ref={accentBtnRef}
                   id="accent-btn"
                   type="button"
                   onClick={() => setAccentOpen((o) => !o)}
                   className="icon-btn"
-                  title="Ganti warna aksen"
-                  aria-label="Change accent color"
+                  title={lang === "en" ? "Change accent color" : "Ganti warna aksen"}
+                  aria-label={lang === "en" ? "Change accent color" : "Ganti warna aksen"}
                   aria-expanded={accentOpen}
                   aria-haspopup="menu"
                   aria-controls="accent-dropdown"
                 >
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" fill="none" stroke="currentColor" strokeWidth="1.8" />
                     <path d="M12 2v10M12 12l7.07-7.07" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
                     <circle cx="12" cy="12" r="2.5" fill="currentColor" />
@@ -271,17 +276,17 @@ export default function Navbar() {
                 id="hamburger"
                 type="button"
                 className="icon-btn nav-hamburger-btn"
-                aria-label={mobileOpen ? "Close menu" : "Open menu"}
+                aria-label={mobileOpen ? (lang === "en" ? "Close menu" : "Tutup menu") : (lang === "en" ? "Open menu" : "Buka menu")}
                 aria-expanded={mobileOpen}
                 aria-controls="mobile-menu"
                 onClick={() => setMobileOpen((o) => !o)}
               >
                 {mobileOpen ? (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                     <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
                   </svg>
                 ) : (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                     <line x1="3" y1="6" x2="21" y2="6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
                     <line x1="7" y1="12" x2="21" y2="12" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
                     <line x1="11" y1="18" x2="21" y2="18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
@@ -302,7 +307,7 @@ export default function Navbar() {
         role={mobileOpen ? "dialog" : undefined}
         aria-modal={mobileOpen ? true : undefined}
         aria-hidden={!mobileOpen}
-        aria-label="Navigation menu"
+        aria-label={lang === "en" ? "Navigation menu" : "Menu navigasi"}
       >
         {NAV_LINKS.map((l) => (
           <Link

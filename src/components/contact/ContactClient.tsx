@@ -31,9 +31,10 @@ export default function ContactClient() {
   const [mapInView, setMapInView] = useState(false);
   const lastSubmittedAtRef = useRef<number>(0);
   const feedbackTimerRef = useRef<number>(0);
+  const abortControllerRef = useRef<AbortController | null>(null);
   const mapWrapRef = useRef<HTMLDivElement>(null);
 
-  // Hydrate persistent rate-limit timestamp & clean up feedback timer on unmount
+  // Hydrate persistent rate-limit timestamp & clean up timers/in-flight requests on unmount
   useEffect(() => {
     try {
       const saved = Number(localStorage.getItem(COOLDOWN_STORAGE_KEY) || "0");
@@ -43,6 +44,7 @@ export default function ContactClient() {
     } catch {}
     return () => {
       window.clearTimeout(feedbackTimerRef.current);
+      abortControllerRef.current?.abort();
     };
   }, []);
 
@@ -147,13 +149,16 @@ export default function ContactClient() {
     const data = validate();
     if (!data) return;
     setSendingEmail(true);
+    abortControllerRef.current?.abort();
     const controller = new AbortController();
+    abortControllerRef.current = controller;
     const timeoutId = window.setTimeout(() => controller.abort(), SUBMIT_TIMEOUT_MS);
     try {
-      // Explicitly delimit untrusted visitor content & neutralize CSV formula prefixes
+      // Explicitly delimit untrusted visitor content, neutralize delimiter breakouts & CSV formula prefixes
       const safeName = neutralizeFormulaPrefix(data.name);
       const safeSubject = neutralizeFormulaPrefix(data.subject);
-      const safeMsg = `[PESAN PENGUNJUNG — DATA EKSTERNAL]\n${neutralizeFormulaPrefix(data.msg)}\n[/PESAN PENGUNJUNG]`;
+      const cleanBody = data.msg.replace(/\[\/?PESAN PENGUNJUNG[^\]]*\]/gi, "");
+      const safeMsg = `[PESAN PENGUNJUNG — DATA EKSTERNAL]\n${neutralizeFormulaPrefix(cleanBody)}\n[/PESAN PENGUNJUNG]`;
 
       const res = await fetch("https://formspree.io/f/mrpzznvj", {
         method: "POST",
@@ -190,6 +195,9 @@ export default function ContactClient() {
       resetForm();
     } finally {
       window.clearTimeout(timeoutId);
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+      }
       setSendingEmail(false);
     }
   };
@@ -443,18 +451,34 @@ export default function ContactClient() {
               </div>
             </div>
             <div ref={mapWrapRef} style={{ borderRadius: "14px", overflow: "hidden", height: "350px", border: "1px solid rgba(255,255,255,0.03)", position: "relative", background: "var(--bg)" }}>
-              {mapInView && (
+              {mapInView ? (
                 <iframe
                   id="gmap-iframe"
                   src={mapSrc}
                   width="100%"
                   height="350"
                   style={{ border: 0, filter: "invert(100%) hue-rotate(180deg) brightness(0.85) contrast(1.15) grayscale(20%)" }}
+                  sandbox="allow-scripts allow-same-origin allow-popups"
                   allowFullScreen
                   loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
+                  referrerPolicy="no-referrer"
                   title="Lokasi: Banyuraden, Gamping, Sleman, Yogyakarta"
                 />
+              ) : (
+                <div
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: "var(--text-dim)",
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "0.82rem",
+                  }}
+                >
+                  {lang === "en" ? "Loading map..." : "Memuat peta lokasi..."}
+                </div>
               )}
             </div>
           </div>

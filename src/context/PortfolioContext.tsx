@@ -72,8 +72,10 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
   const openImageModal = useCallback((src: string) => {
     if (!src) return;
     const normalized = src.startsWith("assets/") ? `/${src}` : src;
-    // Allow only safe local relative paths or https:// URLs
-    if (!normalized.startsWith("/") && !normalized.startsWith("https://")) return;
+    // Allow only safe local relative paths (rejecting protocol-relative //) or https:// URLs
+    const isSafeRelative = normalized.startsWith("/") && !normalized.startsWith("//");
+    const isSafeHttps = normalized.startsWith("https://");
+    if (!isSafeRelative && !isSafeHttps) return;
     setLightboxSrc(normalized);
   }, []);
 

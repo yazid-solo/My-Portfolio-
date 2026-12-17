@@ -5,7 +5,7 @@ import { usePortfolio } from "@/context/PortfolioContext";
 import { useModalA11y } from "@/hooks/useModalA11y";
 
 export default function ImageLightbox() {
-  const { lightboxSrc, closeImageModal } = usePortfolio();
+  const { lang, lightboxSrc, closeImageModal } = usePortfolio();
   const modalRef = useRef<HTMLDivElement>(null);
   const [fallbackRaw, setFallbackRaw] = useState(false);
 
@@ -33,7 +33,7 @@ export default function ImageLightbox() {
       role={lightboxSrc ? "dialog" : undefined}
       aria-modal={lightboxSrc ? true : undefined}
       aria-hidden={!lightboxSrc}
-      aria-label="Pratinjau gambar"
+      aria-label={lang === "en" ? "Image preview" : "Pratinjau gambar"}
       onClick={(e) => {
         if (e.target === e.currentTarget) closeImageModal();
       }}
@@ -83,7 +83,7 @@ export default function ImageLightbox() {
           <button
             type="button"
             onClick={closeImageModal}
-            aria-label="Tutup preview"
+            aria-label={lang === "en" ? "Close preview" : "Tutup preview"}
             style={{
               position: "absolute",
               top: 0,
