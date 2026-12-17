@@ -60,14 +60,15 @@ export default function FeaturedProjectsCarousel() {
     });
     const itemLastOpacity = items.map(() => -1);
 
+    let radiusApplied = false;
     const applyRadius = () => {
       radius = getRadius();
+      radiusApplied = true;
       items.forEach((item, idx) => {
         const angle = itemAngles[idx];
         item.style.transform = `rotateY(${angle}deg) translateZ(${radius}px)`;
       });
     };
-    applyRadius();
 
     let dragging = false;
     let dragMoved = false;
@@ -75,7 +76,7 @@ export default function FeaturedProjectsCarousel() {
     let dragStartRot = 0;
     let paused = false;
     let isScrollingPage = false;
-    let isVisible = true;
+    let isVisible = false;
     let isTabVisible = !document.hidden;
     let resumeTimer = 0;
     let scrollResumeTimer = 0;
@@ -157,21 +158,24 @@ export default function FeaturedProjectsCarousel() {
       syncLoop();
     };
 
-    // Pause 3D loop when scrolled out of viewport, while actively scrolling page, or when tab is hidden
+    // Defer 3D cylinder geometry & RAF loop until carousel approaches viewport (0ms layout/GPU cost on Hero first load!)
     const io = new IntersectionObserver(
       (entries) => {
         isVisible = entries[0]?.isIntersecting ?? false;
+        if (isVisible && !radiusApplied) {
+          applyRadius();
+          updateCards();
+        }
         syncLoop();
       },
-      { threshold: 0.02 }
+      { rootMargin: "250px 0px", threshold: 0.01 }
     );
     io.observe(el);
     document.addEventListener("visibilitychange", onVisibilityChange);
     window.addEventListener("scroll", onPageScroll, { passive: true });
-    updateCards();
-    syncLoop();
 
     rotateByRef.current = (delta: number) => {
+      if (!radiusApplied) applyRadius();
       targetRotRef.current += delta;
       if (prefersReduced) {
         currentRotRef.current = targetRotRef.current;
@@ -244,7 +248,9 @@ export default function FeaturedProjectsCarousel() {
       }
     };
 
-    const onResize = () => applyRadius();
+    const onResize = () => {
+      if (radiusApplied) applyRadius();
+    };
 
     el.addEventListener("mousedown", onMouseDown);
     document.addEventListener("mousemove", onMouseMove);
@@ -276,11 +282,12 @@ export default function FeaturedProjectsCarousel() {
 
   return (
     <section
-      className="section-pad"
+      className="section-pad below-fold-section"
       style={{
         position: "relative",
         overflow: "hidden",
         background: "linear-gradient(180deg,var(--bg) 0%,var(--bg2) 50%,var(--bg) 100%)",
+        containIntrinsicSize: "auto 900px",
       }}
     >
       <div style={{ position: "absolute", inset: 0, backgroundImage: "linear-gradient(rgba(var(--accent-rgb),0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--accent-rgb),0.02) 1px,transparent 1px)", backgroundSize: "56px 56px", maskImage: "linear-gradient(to bottom,transparent,black 20%,black 80%,transparent)", WebkitMaskImage: "linear-gradient(to bottom,transparent,black 20%,black 80%,transparent)", pointerEvents: "none" }} />

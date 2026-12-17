@@ -15,8 +15,6 @@ const STARS_HTML = `
 `;
 
 const REVEAL_SELECTOR = ".reveal, .sr4d, .sr4d-left, .sr4d-right, .sr4d-zoom";
-const NESTED_ITEM_SELECTOR =
-  ".reveal, .sr4d, .sr4d-left, .sr4d-right, .sr4d-zoom, .glass-card, .project-card, .about-stat-card, .about-hero-stat, .hl-card-new, .comp-card, .org-card-premium, .edu-card-3d, .resume-edu-card, .timeline-item";
 
 export default function ClientEffects() {
   const pathname = usePathname();
@@ -25,7 +23,7 @@ export default function ClientEffects() {
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // ── 1. Button Stars Injection (once per button) ──
+    // ── 1. Button Stars Injection (deferred until after Frame 1 Hero entrance settles) ──
     const injectStars = () => {
       document.querySelectorAll(".btn-primary").forEach((btn) => {
         if (!btn.querySelector(".btn-star")) {
@@ -33,12 +31,10 @@ export default function ClientEffects() {
         }
       });
     };
-    injectStars();
 
-    // ── 2. True Scroll-Follow Smooth Editorial Reveal Engine ──
-    // - Elements below the fold stay hidden until they actually scroll 60px into the visible viewport.
-    // - Above-the-fold elements on route open play a fresh smooth entrance.
-    // - Once revealed (once: true per route visit), cards stay calm (transform: none) when scrolling back up.
+    // ── 2. Zero-Reflow Scroll-Follow Smooth Editorial Reveal Engine ──
+    // - Never calls offsetHeight or getBoundingClientRect() on mount so below-fold content-visibility:auto sections stay dormant (0ms layout cost on first load!).
+    // - Relies purely on asynchronous IntersectionObserver to reveal elements cleanly when they enter 60px into the viewport.
     const autoTagRules: Array<{ sel: string; cls: string }> = [
       { sel: ".glass-card:not(#hero .glass-card)", cls: "sr4d" },
       { sel: ".project-card", cls: "sr4d" },
@@ -69,16 +65,6 @@ export default function ClientEffects() {
         });
       }
 
-      const maxAutoHeight = window.innerHeight * 0.85;
-      document
-        .querySelectorAll<HTMLElement>("section:not(#hero) > .container > *:not(.gallery-nav-wrapper)")
-        .forEach((el) => {
-          if (el.matches(REVEAL_SELECTOR)) return;
-          if (el.querySelector(NESTED_ITEM_SELECTOR)) return;
-          if (el.offsetHeight > maxAutoHeight) return;
-          el.classList.add("sr4d");
-        });
-
       // Rhythmic sibling stagger (1..4 max) for smooth row-by-row cascade on scroll
       const seenParents = new Set<Element>();
       document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR).forEach((el) => {
@@ -98,8 +84,6 @@ export default function ClientEffects() {
     };
 
     const observedSet = new WeakSet<Element>();
-    let mountRaf1 = 0;
-    let mountRaf2 = 0;
     let resetRaf = 0;
     let scrollSweepTimer = 0;
 
@@ -109,7 +93,7 @@ export default function ClientEffects() {
       enterObserver.unobserve(el);
     };
 
-    // Trigger ONLY after an element genuinely enters 60px into the visible viewport (never pre-revealed off-screen!)
+    // Trigger ONLY after an element genuinely enters 60px into the visible viewport (never pre-revealed off-screen, zero sync layout!)
     const enterObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -135,10 +119,12 @@ export default function ClientEffects() {
       );
       if (unrevealed.length === 0) return;
 
+      const nearBottom = window.scrollY + vh >= document.documentElement.scrollHeight - 60;
+      const bottomLimit = nearBottom ? vh + 40 : vh - 40;
       const toShow: HTMLElement[] = [];
       unrevealed.forEach((el) => {
         const rect = el.getBoundingClientRect();
-        if (rect.top < vh - 40 && rect.bottom > 20 && rect.height > 0) {
+        if (rect.top < bottomLimit && rect.bottom > 0 && rect.height > 0) {
           toShow.push(el);
         }
       });
@@ -147,7 +133,7 @@ export default function ClientEffects() {
 
     const onScrollScheduleSweep = () => {
       window.clearTimeout(scrollSweepTimer);
-      scrollSweepTimer = window.setTimeout(runViewportSafetySweep, 140);
+      scrollSweepTimer = window.setTimeout(runViewportSafetySweep, 160);
     };
 
     const registerAndPlay = (replayVisible: boolean) => {
@@ -159,61 +145,32 @@ export default function ClientEffects() {
         return;
       }
 
-      const vh = window.innerHeight;
-      const inViewNow: HTMLElement[] = [];
-      const toResetBelow: HTMLElement[] = [];
+      const toReset: HTMLElement[] = [];
 
-      // Single read pass (zero layout thrashing)
-      const measured = targets.map((el) => ({ el, rect: el.getBoundingClientRect() }));
-
-      for (const { el, rect } of measured) {
+      for (const el of targets) {
         const alreadyShown = el.classList.contains("visible") && el.classList.contains("sr-visible");
-        const isOnScreen = rect.top < vh - 40 && rect.bottom > 0 && rect.height > 0;
-
-        if (isOnScreen) {
-          if (replayVisible || !alreadyShown) {
-            inViewNow.push(el);
-          }
-        } else {
-          // On a fresh route visit, reset persistent layout blocks (e.g. Footer) below the fold so they reveal on scroll again
-          if (replayVisible && alreadyShown) {
-            toResetBelow.push(el);
-          }
-          if (!observedSet.has(el)) {
-            observedSet.add(el);
-            enterObserver.observe(el);
-          }
+        if (replayVisible && alreadyShown) {
+          toReset.push(el);
+        }
+        if (!observedSet.has(el) || (replayVisible && alreadyShown)) {
+          observedSet.add(el);
+          enterObserver.observe(el);
         }
       }
 
-      if (toResetBelow.length > 0) {
-        toResetBelow.forEach((el) => {
+      if (toReset.length > 0) {
+        toReset.forEach((el) => {
           el.classList.add("sr-resetting");
           el.classList.remove("visible", "sr-visible");
         });
         cancelAnimationFrame(resetRaf);
         resetRaf = requestAnimationFrame(() => {
-          toResetBelow.forEach((el) => el.classList.remove("sr-resetting"));
-        });
-      }
-
-      if (inViewNow.length > 0) {
-        inViewNow.forEach((el) => {
-          el.classList.add("sr-resetting");
-          el.classList.remove("visible", "sr-visible");
-        });
-        cancelAnimationFrame(mountRaf1);
-        cancelAnimationFrame(mountRaf2);
-        mountRaf1 = requestAnimationFrame(() => {
-          inViewNow.forEach((el) => el.classList.remove("sr-resetting"));
-          mountRaf2 = requestAnimationFrame(() => {
-            inViewNow.forEach(revealNow);
-          });
+          toReset.forEach((el) => el.classList.remove("sr-resetting"));
         });
       }
     };
 
-    // On initial mount / route arrival: animate elements currently in view, keep everything below waiting for scroll!
+    // Observe cleanly without touching layout properties during Frame 1 hydration!
     registerAndPlay(true);
     window.addEventListener("scroll", onScrollScheduleSweep, { passive: true });
 
@@ -224,17 +181,18 @@ export default function ClientEffects() {
     };
     window.addEventListener("portfolio:dom-updated", onDomUpdated);
 
-    const safetyTimer = window.setTimeout(() => {
+    const starsTimer = window.setTimeout(() => {
       injectStars();
+    }, 550);
+
+    const safetyTimer = window.setTimeout(() => {
       registerAndPlay(false);
-      runViewportSafetySweep();
-    }, 260);
+    }, 1100);
 
     return () => {
+      window.clearTimeout(starsTimer);
       window.clearTimeout(safetyTimer);
       window.clearTimeout(scrollSweepTimer);
-      cancelAnimationFrame(mountRaf1);
-      cancelAnimationFrame(mountRaf2);
       cancelAnimationFrame(resetRaf);
       enterObserver.disconnect();
       window.removeEventListener("scroll", onScrollScheduleSweep);

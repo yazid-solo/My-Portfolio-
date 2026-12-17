@@ -1,13 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import Image from "next/image";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
-
-const RobotScene = dynamic(() => import("./RobotScene"), { ssr: false });
+import RobotScene from "./RobotScene";
 
 const ROLES = [
   "Aspiring Web Developer",
@@ -52,7 +50,7 @@ export default function HeroSection() {
     return () => mq.removeEventListener("change", check);
   }, []);
 
-  // Zero-re-render Hero entrance, typewriter, & role cycling via direct refs (replays on initial open, page visit, & scroll re-entry!)
+  // Zero-re-render, vsync-locked RAF typewriter & role cycling via direct refs (0 timer jitter, pauses off-screen/hidden)
   useEffect(() => {
     const heroEl = heroRef.current;
     if (!heroEl) return;
@@ -60,18 +58,22 @@ export default function HeroSection() {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const line1Text = "Muchamad";
     const line2Text = "Yazid Ardani";
-    let t2 = 0;
-    let typeTimer = 0;
+    let typeRaf = 0;
+    let cursorHideTimer = 0;
     let roleInterval = 0;
     let roleFadeTimer = 0;
     let roleIdx = 0;
     let isHeroVisible = true;
 
     const stopAllTimers = () => {
-      clearTimeout(t2);
-      clearTimeout(typeTimer);
+      cancelAnimationFrame(typeRaf);
+      clearTimeout(cursorHideTimer);
       clearInterval(roleInterval);
       clearTimeout(roleFadeTimer);
+    };
+
+    const syncHeroAmbientState = () => {
+      heroEl.classList.toggle("hero-paused", !isHeroVisible || document.hidden);
     };
 
     const startRoleCycle = () => {
@@ -89,7 +91,7 @@ export default function HeroSection() {
             roleTextRef.current.style.transform = "translate3d(0, 0, 0)";
           }
         }, 250);
-      }, 2500);
+      }, 2600);
     };
 
     const playHeroEntrance = () => {
@@ -117,35 +119,75 @@ export default function HeroSection() {
         roleRowRef.current.style.transform = "none";
       }
 
-      let idx1 = 0;
-      let idx2 = 0;
+      // Vsync-locked, delta-clamped character reveal (waits 2 settled frames so cold-load GC/paint NEVER skips letters!)
+      const CHAR_MS_1 = 52;
+      const LINE_BREAK_MS = 85;
+      const CHAR_MS_2 = 46;
+      const line1TotalMs = line1Text.length * CHAR_MS_1;
+      const line2StartMs = line1TotalMs + LINE_BREAK_MS;
+      let settledFrames = 0;
+      let lastFrameTime = 0;
+      let elapsed = 0;
+      let lastIdx1 = 0;
+      let lastIdx2 = 0;
+      let switchedCursor = false;
 
-      const stepLine2 = () => {
-        if (idx2 < line2Text.length) {
-          idx2 += 1;
-          if (nameLine2Ref.current) nameLine2Ref.current.textContent = line2Text.slice(0, idx2);
-          typeTimer = window.setTimeout(stepLine2, idx2 < 6 ? 55 : 46);
-        } else {
-          typeTimer = window.setTimeout(() => {
-            if (cursor2Ref.current) cursor2Ref.current.style.display = "none";
-            startRoleCycle();
-          }, 260);
+      const tickType = (now: number) => {
+        if (settledFrames < 2) {
+          settledFrames += 1;
+          lastFrameTime = now;
+          typeRaf = requestAnimationFrame(tickType);
+          return;
         }
-      };
 
-      const stepLine1 = () => {
-        if (idx1 < line1Text.length) {
-          idx1 += 1;
-          if (nameLine1Ref.current) nameLine1Ref.current.textContent = line1Text.slice(0, idx1);
-          typeTimer = window.setTimeout(stepLine1, 58);
-        } else {
+        // Clamp delta <= 48ms so even a temporary OS/browser stall never jumps multiple letters in one frame
+        const dt = Math.min(Math.max(0, now - lastFrameTime), 48);
+        lastFrameTime = now;
+        elapsed += dt;
+
+        if (elapsed < line1TotalMs) {
+          const nextIdx1 = Math.min(line1Text.length, Math.floor(elapsed / CHAR_MS_1) + 1);
+          if (nextIdx1 !== lastIdx1) {
+            lastIdx1 = nextIdx1;
+            if (nameLine1Ref.current) nameLine1Ref.current.textContent = line1Text.slice(0, nextIdx1);
+          }
+          typeRaf = requestAnimationFrame(tickType);
+          return;
+        }
+
+        if (lastIdx1 < line1Text.length) {
+          lastIdx1 = line1Text.length;
+          if (nameLine1Ref.current) nameLine1Ref.current.textContent = line1Text;
+        }
+
+        if (!switchedCursor) {
+          switchedCursor = true;
           if (cursor1Ref.current) cursor1Ref.current.style.display = "none";
           if (cursor2Ref.current) cursor2Ref.current.style.display = "inline-block";
-          typeTimer = window.setTimeout(stepLine2, 90);
+        }
+
+        if (elapsed < line2StartMs) {
+          typeRaf = requestAnimationFrame(tickType);
+          return;
+        }
+
+        const nextIdx2 = Math.min(line2Text.length, Math.floor((elapsed - line2StartMs) / CHAR_MS_2) + 1);
+        if (nextIdx2 !== lastIdx2) {
+          lastIdx2 = nextIdx2;
+          if (nameLine2Ref.current) nameLine2Ref.current.textContent = line2Text.slice(0, nextIdx2);
+        }
+
+        if (lastIdx2 < line2Text.length) {
+          typeRaf = requestAnimationFrame(tickType);
+        } else {
+          cursorHideTimer = window.setTimeout(() => {
+            if (cursor2Ref.current) cursor2Ref.current.style.display = "none";
+            startRoleCycle();
+          }, 240);
         }
       };
 
-      t2 = window.setTimeout(stepLine1, 80);
+      typeRaf = requestAnimationFrame(tickType);
     };
 
     playHeroEntrance();
@@ -153,15 +195,19 @@ export default function HeroSection() {
     const enterIo = new IntersectionObserver(
       (entries) => {
         isHeroVisible = entries[0]?.isIntersecting ?? false;
+        syncHeroAmbientState();
       },
       { threshold: 0.01 }
     );
-
     enterIo.observe(heroEl);
+
+    const onVis = () => syncHeroAmbientState();
+    document.addEventListener("visibilitychange", onVis);
 
     return () => {
       stopAllTimers();
       enterIo.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
     };
   }, []);
 
@@ -178,8 +224,11 @@ export default function HeroSection() {
       PROFILE.certificates.length,
     ];
 
+    const lastWritten = [-1, -1, -1, -1];
     const writeNumbers = (vals: number[]) => {
       vals.forEach((v, i) => {
+        if (lastWritten[i] === v) return;
+        lastWritten[i] = v;
         const node = statNumRefs.current[i];
         if (node) node.textContent = String(v);
       });
@@ -194,7 +243,7 @@ export default function HeroSection() {
     const runCountUp = () => {
       if (rafId) cancelAnimationFrame(rafId);
       const start = performance.now();
-      const duration = 1600;
+      const duration = 900;
       const step = (now: number) => {
         const progress = Math.min((now - start) / duration, 1);
         const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
@@ -247,12 +296,11 @@ export default function HeroSection() {
       canvas.height = Math.floor(cssH * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
-    resize();
     window.addEventListener("resize", resize, { passive: true });
 
     const readAccent = () =>
       getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#00d4ff";
-    let accent = readAccent();
+    let accent = "#00d4ff";
     const mo = new MutationObserver(() => {
       accent = readAccent();
     });
@@ -366,14 +414,28 @@ export default function HeroSection() {
     document.addEventListener("visibilitychange", onVisibilityChange);
     window.addEventListener("scroll", onPageScroll, { passive: true });
 
-    renderFrame(false);
-    if (!prefersReduced) {
-      syncLoop();
+    // Defer canvas sizing & startup until after Hero entrance settles so Frame 1 animations have 0 sync layout/reflow
+    let canvasStartTimer = 0;
+    let bootStaticTimer = 0;
+    const initCanvasFrame = () => {
+      accent = readAccent();
+      resize();
+      renderFrame(false);
+    };
+    if (prefersReduced) {
+      bootStaticTimer = window.setTimeout(initCanvasFrame, 120);
+    } else {
+      bootStaticTimer = window.setTimeout(initCanvasFrame, 260);
+      canvasStartTimer = window.setTimeout(() => {
+        syncLoop();
+      }, 750);
     }
 
     return () => {
       io.disconnect();
       mo.disconnect();
+      window.clearTimeout(bootStaticTimer);
+      window.clearTimeout(canvasStartTimer);
       window.clearTimeout(scrollTimer);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("scroll", onPageScroll);
@@ -387,11 +449,15 @@ export default function HeroSection() {
       id="hero"
       ref={heroRef}
       className="grid-bg start-hero"
-      style={{ minHeight: "100svh", display: "flex", alignItems: "center", position: "relative", overflow: "hidden" }}
+      style={{ minHeight: "100svh", display: "flex", alignItems: "center", position: "relative", overflow: "hidden", contain: "layout style paint" }}
     >
       <canvas id="hero-canvas" ref={canvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 0 }} />
 
-      {!isMobileRobot && <RobotScene isMobileLayout={false} />}
+      {!isMobileRobot && (
+        <div className="robot-desktop-slot">
+          <RobotScene isMobileLayout={false} />
+        </div>
+      )}
 
       <div className="glow-blob" style={{ width: "600px", height: "600px", background: "rgba(var(--accent-rgb),0.08)", top: "-100px", right: "-150px", zIndex: 1 }} />
       <div className="glow-blob" style={{ width: "400px", height: "400px", background: "rgba(var(--accent-rgb),0.05)", bottom: "-100px", left: "-100px", zIndex: 1 }} />
@@ -623,7 +689,7 @@ export default function HeroSection() {
                       preload
                       fetchPriority="high"
                       sizes="320px"
-                      style={{ objectFit: "cover", filter: "contrast(1.05) saturate(1.1)", transition: "transform 0.6s var(--ease)" }}
+                      style={{ objectFit: "cover", transition: "transform 0.6s var(--ease)" }}
                     />
                     <div style={{ position: "absolute", inset: 0, border: "2px solid rgba(var(--accent-rgb),0.35)", borderRadius: "22px", pointerEvents: "none", zIndex: 2 }} />
                     <div style={{ position: "absolute", bottom: 0, left: 0, width: "100%", height: "60%", background: "linear-gradient(to top, var(--bg) 0%, transparent 100%)", pointerEvents: "none", zIndex: 1 }} />
@@ -643,7 +709,7 @@ export default function HeroSection() {
               </div>
             </div>
 
-            <div style={{ position: "absolute", top: "10%", left: "5%", right: "5%", bottom: "5%", background: "radial-gradient(closest-side, var(--accent) 0%, transparent 100%)", opacity: 0.22, borderRadius: "50%", zIndex: -1, animation: "pulseGlow 4s ease-in-out infinite alternate", pointerEvents: "none" }} />
+            <div style={{ position: "absolute", top: "10%", left: "5%", right: "5%", bottom: "5%", background: "radial-gradient(closest-side, var(--accent) 0%, transparent 100%)", opacity: 0.2, borderRadius: "50%", zIndex: -1, pointerEvents: "none" }} />
 
             {/* Quick Stats */}
             <div id="hero-stats" ref={statsRef}>

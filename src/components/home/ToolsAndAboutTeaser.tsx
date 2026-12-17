@@ -43,7 +43,7 @@ function MarqueeRow({ items, direction }: { items: ToolItem[]; direction: "left"
   useEffect(() => {
     const el = rowRef.current;
     if (!el) return;
-    let inView = true;
+    let inView = false;
     let tabVisible = !document.hidden;
 
     const syncState = () => {
@@ -103,7 +103,7 @@ function MarqueeRow({ items, direction }: { items: ToolItem[]; direction: "left"
   );
 
   return (
-    <div ref={rowRef} className="marquee-row">
+    <div ref={rowRef} className="marquee-row marquee-paused">
       {renderGroup("a", false)}
       {renderGroup("b", true)}
     </div>
@@ -117,12 +117,13 @@ export function ToolsMarqueeSection() {
 
   return (
     <section
-      className="section-pad"
+      className="section-pad below-fold-section"
       style={{
         position: "relative",
         overflow: "hidden",
         background:
           "url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=40&w=800&auto=format&fit=crop&fm=webp') center/cover no-repeat",
+        containIntrinsicSize: "auto 760px",
       }}
     >
       <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, var(--bg) 0%, rgba(8, 13, 26, 0.75) 50%, var(--bg) 100%)" }} />
@@ -226,7 +227,10 @@ export function AboutTeaserSection() {
   }, []);
 
   return (
-    <section className="section-pad about-teaser-section" style={{ position: "relative", overflow: "hidden", background: "var(--bg2)" }}>
+    <section
+      className="section-pad about-teaser-section below-fold-section"
+      style={{ position: "relative", overflow: "hidden", background: "var(--bg2)", containIntrinsicSize: "auto 840px" }}
+    >
       <div style={{ position: "absolute", inset: 0, background: "url('https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?q=40&w=800&auto=format&fit=crop&fm=webp') center/cover no-repeat", opacity: 0.12, pointerEvents: "none", zIndex: 0 }} />
       <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, var(--bg2) 0%, rgba(3, 7, 18, 0.8) 50%, var(--bg2) 100%)", zIndex: 0 }} />
       <div style={{ position: "absolute", top: "-100px", left: "-100px", width: "450px", height: "450px", background: "radial-gradient(circle, rgba(var(--accent-rgb),0.1) 0%, transparent 70%)", pointerEvents: "none", zIndex: 0 }} />

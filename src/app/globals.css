@@ -1718,12 +1718,10 @@ footer {
 @keyframes pageFadeIn {
   from {
     opacity: 0;
-    transform: translate3d(0, 8px, 0);
   }
 
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -1731,7 +1729,28 @@ footer {
   flex: 1;
   display: flex;
   flex-direction: column;
-  animation: pageFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.below-fold-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 850px;
+}
+
+.hl-paused .hl-particle,
+.hl-paused .hl-bg-glow-new,
+.hl-paused .hl-icon-ambient,
+.hero-paused .hanging-element,
+.hero-paused .robot-svg-animated,
+.hero-paused .hero-badge span:first-child,
+.hero-paused #hero-scroll-indicator div {
+  animation-play-state: paused !important;
+}
+
+@media (max-width: 900px) {
+  .robot-desktop-slot {
+    display: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3846,32 +3865,30 @@ body {
   }
 }
 
-/* Drop & Swing animation untuk ID Card */
+/* Drop & Swing animation untuk ID Card (Pure 2D GPU damped pendulum — zero 3D perspective re-rasterization) */
 @keyframes dropSwing {
   0% {
-    transform: rotateZ(35deg) rotateX(15deg);
+    transform: translate3d(0, -12px, 0) rotateZ(10deg);
     opacity: 0;
   }
 
-  20% {
-    transform: rotateZ(-15deg) rotateX(-5deg);
+  30% {
+    transform: translate3d(0, 0, 0) rotateZ(-4.5deg);
     opacity: 1;
   }
 
-  40% {
-    transform: rotateZ(8deg) rotateX(2deg);
-  }
-
-  60% {
-    transform: rotateZ(-4deg) rotateX(0deg);
+  58% {
+    transform: translate3d(0, 0, 0) rotateZ(2deg);
+    opacity: 1;
   }
 
   80% {
-    transform: rotateZ(1.5deg);
+    transform: translate3d(0, 0, 0) rotateZ(-0.8deg);
+    opacity: 1;
   }
 
   100% {
-    transform: rotateZ(0deg);
+    transform: translate3d(0, 0, 0) rotateZ(0deg);
     opacity: 1;
   }
 }
@@ -3913,31 +3930,40 @@ body {
   }
 }
 
-.start-hero #robot-scene {
-  animation: robotFadeIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards 0.12s;
+.start-hero .robot-svg-animated {
+  animation: robotMaterialize 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both, robotAutoFloat 5.5s ease-in-out 0.9s infinite;
 }
 
 .start-hero .hanging-element {
-  animation: dropSwing 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards 0.1s, idCardFloat4D 8s ease-in-out infinite 1.7s;
+  animation: dropSwing 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both, idCardFloat4D 7s ease-in-out 1.35s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .start-hero .robot-svg-animated,
+  .start-hero .hanging-element {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 @keyframes idCardFloat4D {
 
   0%,
   100% {
-    transform: translateY(0px) rotateZ(0deg) rotateY(0deg) rotateX(0deg);
+    transform: translate3d(0, 0, 0) rotateZ(0deg);
   }
 
   25% {
-    transform: translateY(0px) rotateZ(1.5deg) rotateY(6deg) rotateX(3deg);
+    transform: translate3d(0, 0, 0) rotateZ(1.2deg);
   }
 
   50% {
-    transform: translateY(0px) rotateZ(0deg) rotateY(0deg) rotateX(0deg);
+    transform: translate3d(0, 0, 0) rotateZ(0deg);
   }
 
   75% {
-    transform: translateY(0px) rotateZ(-1.5deg) rotateY(-6deg) rotateX(-3deg);
+    transform: translate3d(0, 0, 0) rotateZ(-1.2deg);
   }
 }
 
@@ -4078,24 +4104,16 @@ body {
   }
 }
 
-/* ===== 4D ROBOT KEYFRAMES ===== */
+/* ===== 4D ROBOT KEYFRAMES (Pure 2D compositor translate3d — rasterized ONCE, zero perspective thrashing) ===== */
 @keyframes robotAutoFloat {
 
   0%,
   100% {
-    transform: translateY(0px) rotateY(-4deg) rotateX(2deg);
-  }
-
-  25% {
-    transform: translateY(-14px) rotateY(6deg) rotateX(-2deg);
+    transform: translate3d(0, 0, 0);
   }
 
   50% {
-    transform: translateY(-8px) rotateY(-2deg) rotateX(4deg);
-  }
-
-  75% {
-    transform: translateY(-18px) rotateY(8deg) rotateX(-1deg);
+    transform: translate3d(0, -10px, 0);
   }
 }
 
@@ -4141,29 +4159,16 @@ body {
   }
 }
 
-/* ===== CINEMATIC BOOT KEYFRAMES (Pure GPU opacity + transform + clip-path, zero blur(40px)) ===== */
+/* ===== CINEMATIC BOOT KEYFRAMES (Pure GPU opacity + transform3d — zero clip-path software raster) ===== */
 @keyframes robotMaterialize {
   0% {
     opacity: 0;
-    transform: translate3d(0, 50px, 0) scale(0.92);
-    clip-path: inset(100% 0 0 0);
-  }
-
-  35% {
-    opacity: 0.65;
-    clip-path: inset(40% 0 0 0);
-  }
-
-  70% {
-    opacity: 1;
-    transform: translate3d(0, -6px, 0) scale(1.02);
-    clip-path: inset(0% 0 0 0);
+    transform: translate3d(0, 26px, 0) scale(0.95);
   }
 
   100% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
-    clip-path: inset(0% 0 0 0);
   }
 }
 

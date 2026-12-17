@@ -88,10 +88,14 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
       });
     }
 
-    // Debounced body height observer (handles expandable lists, search filters, tabs)
-    let lastBodyHeight = document.body.offsetHeight;
-    const ro = new ResizeObserver(() => {
-      const nextH = document.body.offsetHeight;
+    // Debounced body height observer using ResizeObserver entry dimensions (zero forced sync offsetHeight reflow on mount!)
+    let lastBodyHeight = 0;
+    const ro = new ResizeObserver((entries) => {
+      const nextH = entries[0]?.contentRect.height || 0;
+      if (lastBodyHeight === 0) {
+        lastBodyHeight = nextH;
+        return;
+      }
       if (Math.abs(nextH - lastBodyHeight) > 8) {
         lastBodyHeight = nextH;
         lenis?.resize();

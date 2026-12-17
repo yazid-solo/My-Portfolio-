@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { PROFILE } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
 
@@ -18,6 +18,39 @@ const HL_ICONS: Record<string, string> = {
 
 export default function HighlightsSection() {
   const { d, t } = usePortfolio();
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // Keep all 44 ambient card animations paused until this below-fold section enters viewport
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    let inView = false;
+    let tabVisible = !document.hidden;
+
+    const syncState = () => {
+      el.classList.toggle("hl-paused", !inView || !tabVisible);
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        inView = entries[0]?.isIntersecting ?? false;
+        syncState();
+      },
+      { rootMargin: "120px 0px" }
+    );
+    io.observe(el);
+
+    const onVis = () => {
+      tabVisible = !document.hidden;
+      syncState();
+    };
+    document.addEventListener("visibilitychange", onVis);
+
+    return () => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, []);
 
   const levelLabels = [
     "",
@@ -30,7 +63,11 @@ export default function HighlightsSection() {
   const levelPct = [0, 20, 40, 60, 80, 100];
 
   return (
-    <section className="section-pad" style={{ position: "relative", overflow: "hidden", background: "var(--bg)" }}>
+    <section
+      ref={sectionRef}
+      className="section-pad below-fold-section hl-paused"
+      style={{ position: "relative", overflow: "hidden", background: "var(--bg)", containIntrinsicSize: "auto 1200px" }}
+    >
       <div style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "1px", background: "linear-gradient(90deg, transparent 0%, rgba(var(--accent-rgb), 0.2) 50%, transparent 100%)", zIndex: 5 }} />
       <div style={{ position: "absolute", top: 0, left: "50%", transform: "translateX(-50%)", width: "30%", height: "1px", background: "linear-gradient(90deg, transparent 0%, rgba(var(--accent-rgb), 0.6) 50%, transparent 100%)", zIndex: 5, boxShadow: "0 0 15px rgba(var(--accent-rgb), 0.6)" }} />
       <div style={{ position: "absolute", inset: 0, backgroundImage: "linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px)", backgroundSize: "50px 50px", backgroundPosition: "center center", zIndex: 0, maskImage: "linear-gradient(to bottom, transparent 0%, black 15%, transparent 85%)", WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 15%, transparent 85%)", pointerEvents: "none" }} />
@@ -141,6 +178,7 @@ export default function HighlightsSection() {
                     >
                       {svgIcon ? (
                         <div
+                          className="hl-icon-ambient"
                           style={{ transform: "translateZ(20px)", animation: "hlAmbientFloat 3s infinite alternate ease-in-out" }}
                           dangerouslySetInnerHTML={{ __html: svgIcon }}
                         />

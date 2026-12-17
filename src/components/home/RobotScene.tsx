@@ -41,6 +41,7 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
     let isVisible = true;
     let isTabVisible = !document.hidden;
     let rafId: number | null = null;
+    let bootTimer = 0;
 
     const updateCenter = () => {
       if (!svg) return;
@@ -53,13 +54,8 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
       centerDirty = true;
     };
 
-    const syncSmilAnimations = () => {
-      if (typeof svg.pauseAnimations !== "function") return;
-      if (prefersReduced || !isVisible || !isTabVisible) {
-        svg.pauseAnimations();
-      } else {
-        svg.unpauseAnimations();
-      }
+    const syncFloatState = () => {
+      svg.style.animationPlayState = isVisible && isTabVisible ? "running" : "paused";
     };
 
     const startLoop = () => {
@@ -76,38 +72,19 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
       }
     };
 
-    let t1 = 0;
-    let t2 = 0;
-
-    const playEntrance = () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      booted = false;
-      if (prefersReduced) {
-        svg.style.opacity = "1";
+    if (prefersReduced) {
+      booted = true;
+    } else {
+      bootTimer = window.setTimeout(() => {
         booted = true;
-        return;
-      }
-      svg.style.animation = "none";
-      svg.style.opacity = "0";
-      t1 = window.setTimeout(() => {
-        svg.style.animation = "robotMaterialize 1.45s cubic-bezier(0.25,0.46,0.45,0.94) both";
-        svg.style.opacity = "1";
-      }, 90);
-      t2 = window.setTimeout(() => {
-        svg.style.animation = "robotAutoFloat 6s ease-in-out infinite";
-        booted = true;
-        updateCenter();
-      }, 1550);
-    };
-
-    playEntrance();
-    syncSmilAnimations();
+        centerDirty = true;
+      }, 1050);
+    }
 
     const io = new IntersectionObserver(
       (entries) => {
         isVisible = entries[0]?.isIntersecting ?? false;
-        syncSmilAnimations();
+        syncFloatState();
         if (!isVisible) {
           stopLoop();
         }
@@ -118,7 +95,7 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
 
     const onVisibilityChange = () => {
       isTabVisible = !document.hidden;
-      syncSmilAnimations();
+      syncFloatState();
       if (!isTabVisible) stopLoop();
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
@@ -195,8 +172,7 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
     }
 
     return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
+      clearTimeout(bootTimer);
       clearTimeout(clickTimerRef.current);
       cancelAnimationFrame(rippleRafRef.current);
       io.disconnect();
@@ -243,7 +219,6 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
       alignItems: "center",
       justifyContent: "center",
       perspective: "1200px",
-      opacity: 0,
     }
     : {
       position: "absolute",
@@ -258,13 +233,13 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
       alignItems: "center",
       justifyContent: "center",
       perspective: "1200px",
-      opacity: 0,
     };
 
   return (
     <div id="robot-scene" ref={sceneRef} aria-hidden="true" style={containerStyle}>
       <svg
         id="robot-svg"
+        className="robot-svg-animated"
         ref={svgRef}
         onClick={handleRobotClick}
         viewBox="0 0 420 520"
@@ -275,7 +250,6 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
           cursor: "pointer",
           pointerEvents: "all",
           transformOrigin: "center center",
-          opacity: 0,
         }}
       >
         <defs>
@@ -310,24 +284,12 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
         <circle cx="210" cy="260" r="195" fill="url(#robotAmbientGlow)" pointerEvents="none" />
 
         <g id="particles" opacity="0.5">
-          <circle cx="50" cy="80" r="3" fill="#00d4ff" opacity="0.6">
-            <animate attributeName="opacity" values="0.6;0.1;0.6" dur="2.3s" repeatCount="indefinite" />
-          </circle>
-          <circle cx="370" cy="60" r="2" fill="#00d4ff" opacity="0.4">
-            <animate attributeName="opacity" values="0.4;0.9;0.4" dur="1.8s" repeatCount="indefinite" />
-          </circle>
-          <circle cx="40" cy="380" r="4" fill="#00aaff" opacity="0.3">
-            <animate attributeName="opacity" values="0.3;0.7;0.3" dur="3.1s" repeatCount="indefinite" />
-          </circle>
-          <circle cx="390" cy="420" r="2.5" fill="#00d4ff" opacity="0.5">
-            <animate attributeName="opacity" values="0.5;0.1;0.5" dur="2.5s" repeatCount="indefinite" />
-          </circle>
-          <circle cx="200" cy="30" r="2" fill="#00ffcc" opacity="0.4">
-            <animate attributeName="opacity" values="0.4;0.8;0.4" dur="1.5s" repeatCount="indefinite" />
-          </circle>
-          <circle cx="80" cy="200" r="1.5" fill="#00d4ff" opacity="0.5">
-            <animate attributeName="opacity" values="0.5;0;0.5" dur="2.2s" repeatCount="indefinite" />
-          </circle>
+          <circle cx="50" cy="80" r="3" fill="#00d4ff" opacity="0.55" />
+          <circle cx="370" cy="60" r="2" fill="#00d4ff" opacity="0.5" />
+          <circle cx="40" cy="380" r="4" fill="#00aaff" opacity="0.38" />
+          <circle cx="390" cy="420" r="2.5" fill="#00d4ff" opacity="0.45" />
+          <circle cx="200" cy="30" r="2" fill="#00ffcc" opacity="0.5" />
+          <circle cx="80" cy="200" r="1.5" fill="#00d4ff" opacity="0.42" />
         </g>
 
         <ellipse cx="210" cy="500" rx="90" ry="14" fill="rgba(0,212,255,0.1)" />
@@ -336,26 +298,17 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
           <rect x="130" y="230" width="160" height="140" rx="22" fill="url(#bodyGrad)" stroke="rgba(0,212,255,0.5)" strokeWidth="1.5" />
           <rect x="148" y="252" width="44" height="28" rx="6" fill="rgba(0,212,255,0.06)" stroke="rgba(0,212,255,0.3)" strokeWidth="1" />
           <circle cx="170" cy="266" r="8" fill="rgba(0,212,255,0.1)" stroke="rgba(0,212,255,0.5)" strokeWidth="1" />
-          <circle cx="170" cy="266" r="4" fill="#00d4ff" opacity="0.7">
-            <animate attributeName="opacity" values="0.7;0.2;0.7" dur="2s" repeatCount="indefinite" />
-          </circle>
+          <circle cx="170" cy="266" r="4" fill="#00d4ff" opacity="0.75" />
           <rect x="210" y="252" width="64" height="28" rx="6" fill="rgba(0,212,255,0.06)" stroke="rgba(0,212,255,0.2)" strokeWidth="1" />
           <line x1="220" y1="260" x2="265" y2="260" stroke="rgba(0,212,255,0.4)" strokeWidth="1.5" strokeLinecap="round" />
           <line x1="220" y1="268" x2="252" y2="268" stroke="rgba(0,212,255,0.25)" strokeWidth="1" strokeLinecap="round" />
           <rect x="148" y="295" width="124" height="3" rx="2" fill="rgba(0,212,255,0.2)" />
-          <rect id="energy-bar" x="148" y="295" width="80" height="3" rx="2" fill="#00d4ff" opacity="0.8">
-            <animate attributeName="width" values="40;124;40" dur="3s" repeatCount="indefinite" />
-            <animate attributeName="opacity" values="0.8;0.4;0.8" dur="3s" repeatCount="indefinite" />
-          </rect>
+          <rect id="energy-bar" x="148" y="295" width="88" height="3" rx="2" fill="#00d4ff" opacity="0.82" />
           <rect x="145" y="320" width="130" height="40" rx="8" fill="rgba(0,25,50,0.8)" stroke="rgba(0,212,255,0.2)" strokeWidth="1" />
           <circle cx="175" cy="340" r="5" fill="rgba(0,255,136,0.3)" stroke="#00ff88" strokeWidth="1" />
-          <circle cx="175" cy="340" r="2.5" fill="#00ff88">
-            <animate attributeName="opacity" values="1;0.3;1" dur="1.8s" repeatCount="indefinite" />
-          </circle>
+          <circle cx="175" cy="340" r="2.5" fill="#00ff88" />
           <circle cx="210" cy="340" r="5" fill="rgba(0,212,255,0.3)" stroke="#00d4ff" strokeWidth="1" />
-          <circle cx="210" cy="340" r="2.5" fill="#00d4ff">
-            <animate attributeName="opacity" values="1;0.3;1" dur="2.3s" repeatCount="indefinite" />
-          </circle>
+          <circle cx="210" cy="340" r="2.5" fill="#00d4ff" />
           <rect x="155" y="360" width="110" height="20" rx="10" fill="#0a1628" stroke="rgba(0,212,255,0.3)" strokeWidth="1" />
           <rect x="152" y="378" width="42" height="80" rx="12" fill="url(#bodyGrad)" stroke="rgba(0,212,255,0.3)" strokeWidth="1" />
           <rect x="158" y="440" width="32" height="20" rx="8" fill="#0d1b2a" stroke="rgba(0,212,255,0.4)" strokeWidth="1" />
@@ -417,15 +370,11 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
                 <text x="135" y="308" fill="#56b6c2">       &quot;ui&quot;]</text>
                 <text x="135" y="317" fill="#e06c75">  &lt;/body&gt;</text>
                 <text x="135" y="326" fill="#c678dd">&lt;/html&gt;</text>
-                <rect x="181" y="320" width="5" height="7" rx="1" fill="#00d4ff">
-                  <animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite" />
-                </rect>
+                <rect x="181" y="320" width="5" height="7" rx="1" fill="#00d4ff" />
               </g>
               <rect x="126" y="228" width="168" height="104" rx="4" fill="rgba(0,150,255,0.04)" pointerEvents="none" />
               <circle cx="210" cy="233" r="2.5" fill="#333" stroke="rgba(0,212,255,0.3)" strokeWidth="0.5" />
-              <circle cx="210" cy="233" r="1" fill="#00d4ff" opacity="0.6">
-                <animate attributeName="opacity" values="0.6;0.1;0.6" dur="3s" repeatCount="indefinite" />
-              </circle>
+              <circle cx="210" cy="233" r="1" fill="#00d4ff" opacity="0.6" />
             </g>
           </g>
           <circle cx="140" cy="235" r="3.5" fill="#0d1b2a" stroke="rgba(0,212,255,0.4)" strokeWidth="1" />
@@ -440,10 +389,7 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
           <rect x="170" y="97" width="80" height="8" rx="4" fill="#0d2040" stroke="rgba(0,212,255,0.3)" strokeWidth="1" />
           <line x1="210" y1="97" x2="210" y2="70" stroke="rgba(0,212,255,0.5)" strokeWidth="2" strokeLinecap="round" />
           <circle cx="210" cy="65" r="6" fill="#0d1b2a" stroke="#00d4ff" strokeWidth="1.5" />
-          <circle cx="210" cy="65" r="3" fill="#00d4ff">
-            <animate attributeName="r" values="3;5;3" dur="1.5s" repeatCount="indefinite" />
-            <animate attributeName="opacity" values="1;0.3;1" dur="1.5s" repeatCount="indefinite" />
-          </circle>
+          <circle cx="210" cy="65" r="3.5" fill="#00d4ff" opacity="0.9" />
           <rect x="132" y="128" width="16" height="40" rx="6" fill="#091524" stroke="rgba(0,212,255,0.4)" strokeWidth="1" />
           <rect x="136" y="135" width="8" height="8" rx="2" fill="rgba(0,212,255,0.2)" stroke="rgba(0,212,255,0.4)" strokeWidth="0.5" />
           <rect x="136" y="148" width="8" height="6" rx="2" fill="rgba(0,212,255,0.1)" stroke="rgba(0,212,255,0.25)" strokeWidth="0.5" />
@@ -453,12 +399,8 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
 
           <rect x="163" y="132" width="38" height="28" rx="10" fill="#000a18" stroke="rgba(0,212,255,0.4)" strokeWidth="1" />
           <rect x="219" y="132" width="38" height="28" rx="10" fill="#000a18" stroke="rgba(0,212,255,0.4)" strokeWidth="1" />
-          <ellipse cx="182" cy="146" rx="13" ry="10" fill="url(#eyeGlow)">
-            <animate attributeName="rx" values="13;11;13" dur="3s" repeatCount="indefinite" />
-          </ellipse>
-          <ellipse cx="238" cy="146" rx="13" ry="10" fill="url(#eyeGlow)">
-            <animate attributeName="rx" values="13;11;13" dur="3s" repeatCount="indefinite" />
-          </ellipse>
+          <ellipse cx="182" cy="146" rx="13" ry="10" fill="url(#eyeGlow)" />
+          <ellipse cx="238" cy="146" rx="13" ry="10" fill="url(#eyeGlow)" />
           <circle id="pupil-l" ref={pupilLRef} cx="182" cy="146" r="5" fill="rgba(0,0,30,0.9)" />
           <circle id="pupil-l-hl" ref={hlLRef} cx="184" cy="144" r="2" fill="rgba(255,255,255,0.6)" />
           <circle id="pupil-r" ref={pupilRRef} cx="238" cy="146" r="5" fill="rgba(0,0,30,0.9)" />
@@ -469,18 +411,14 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
             <rect x="174" y="180" width="72" height="16" rx="4" />
           </clipPath>
           <g clipPath="url(#mouthClip)">
-            <text x="175" y="192" fontFamily="monospace" fontSize="8" fill="#00d4ff" opacity="0.85">
-              Hello World!  &lt;Code /&gt;  Yazid.dev  OK!
-              <animate attributeName="x" values="175;-60;175" dur="6s" repeatCount="indefinite" />
+            <text x="179" y="191" fontFamily="monospace" fontSize="7.5" fill="#00d4ff" opacity="0.9">
+              &lt;Yazid.dev /&gt;
             </text>
           </g>
           <rect x="155" y="105" width="110" height="40" rx="14" fill="rgba(255,255,255,0.03)" pointerEvents="none" />
         </g>
 
-        <ellipse cx="210" cy="498" rx="100" ry="16" fill="none" stroke="rgba(0,212,255,0.2)" strokeWidth="2">
-          <animate attributeName="rx" values="100;120;100" dur="3s" repeatCount="indefinite" />
-          <animate attributeName="opacity" values="0.8;0.3;0.8" dur="3s" repeatCount="indefinite" />
-        </ellipse>
+        <ellipse cx="210" cy="498" rx="108" ry="16" fill="none" stroke="rgba(0,212,255,0.22)" strokeWidth="2" />
       </svg>
 
       <div
