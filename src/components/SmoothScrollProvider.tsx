@@ -27,10 +27,14 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
       window.matchMedia("(pointer: coarse)").matches ||
       window.matchMedia("(hover: none)").matches;
 
+    const progressBar = document.getElementById("scroll-progress");
+    let lastProgress = -1;
     const syncProgressBar = (ratio: number) => {
-      const bar = document.getElementById("scroll-progress");
-      if (bar) {
-        bar.style.transform = `scaleX(${Math.min(1, Math.max(0, ratio))})`;
+      const clamped = Math.min(1, Math.max(0, ratio));
+      if (Math.abs(clamped - lastProgress) < 0.0005) return;
+      lastProgress = clamped;
+      if (progressBar) {
+        progressBar.style.transform = `scaleX(${clamped})`;
       }
     };
 
@@ -50,6 +54,7 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
 
     let lenis: Lenis | null = null;
     let rafId = 0;
+    let resizeDebounceTimer = 0;
     let onLenisScroll: ((e: Lenis) => void) | null = null;
     let onVisibilityChange: (() => void) | null = null;
 
@@ -58,8 +63,8 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
       smoothWheel: true,
       syncTouch: false,
       autoToggle: false,
-      lerp: 0.16,
-      wheelMultiplier: 1,
+      lerp: 0.11,
+      wheelMultiplier: 0.95,
     });
     lenisRef.current = lenis;
 
@@ -116,13 +121,17 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
       }
       if (Math.abs(nextH - lastBodyHeight) > 8) {
         lastBodyHeight = nextH;
-        lenis?.resize();
+        window.clearTimeout(resizeDebounceTimer);
+        resizeDebounceTimer = window.setTimeout(() => {
+          if (!cancelled) lenis?.resize();
+        }, 120);
       }
     });
     ro.observe(document.body);
 
     return () => {
       cancelled = true;
+      window.clearTimeout(resizeDebounceTimer);
       ro.disconnect();
       if (onVisibilityChange) {
         document.removeEventListener("visibilitychange", onVisibilityChange);

@@ -112,6 +112,23 @@ export default function ClientEffects() {
       { threshold: 0.01, rootMargin: "0px 0px -24px 0px" }
     );
 
+    let scrollListenerActive = false;
+
+    const detachScrollSweep = () => {
+      if (scrollListenerActive) {
+        scrollListenerActive = false;
+        window.removeEventListener("scroll", onScrollScheduleSweep);
+        window.clearTimeout(scrollSweepTimer);
+      }
+    };
+
+    const attachScrollSweep = () => {
+      if (!scrollListenerActive && !prefersReduced) {
+        scrollListenerActive = true;
+        window.addEventListener("scroll", onScrollScheduleSweep, { passive: true });
+      }
+    };
+
     const runViewportSafetySweep = () => {
       const vh = window.innerHeight;
       const heroEl = document.getElementById("hero");
@@ -124,19 +141,15 @@ export default function ClientEffects() {
       const unrevealed = document.querySelectorAll<HTMLElement>(
         ".reveal:not(.visible), .sr4d:not(.sr-visible), .sr4d-left:not(.sr-visible), .sr4d-right:not(.sr-visible), .sr4d-zoom:not(.sr-visible)"
       );
-      if (unrevealed.length === 0) return;
+      if (unrevealed.length === 0) {
+        detachScrollSweep();
+        return;
+      }
 
       const nearBottom = window.scrollY + vh >= document.documentElement.scrollHeight - 80;
       const bottomLimit = nearBottom ? vh + 60 : vh - 20;
       const toShow: HTMLElement[] = [];
       unrevealed.forEach((el) => {
-        const sec = el.closest<HTMLElement>(".below-fold-section:not(.cv-awake)");
-        if (sec) {
-          const secRect = sec.getBoundingClientRect();
-          if (secRect.top < vh + 350) {
-            sec.classList.add("cv-awake");
-          }
-        }
         const rect = el.getBoundingClientRect();
         // Skip genuinely hidden elements (display: none), but ALWAYS reveal elements already scrolled past or inside viewport
         if (rect.width === 0 && rect.height === 0) return;
@@ -145,33 +158,39 @@ export default function ClientEffects() {
         }
       });
       toShow.forEach(revealNow);
+      if (toShow.length === unrevealed.length) {
+        detachScrollSweep();
+      }
     };
 
-    // Wake up content-visibility:auto sections 350px before entry so children paint smoothly & never blank during fast scroll
-    const sectionWakeObserver = new IntersectionObserver(
-      (entries) => {
-        let wokeAny = false;
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("cv-awake");
-            sectionWakeObserver.unobserve(entry.target);
-            wokeAny = true;
-          }
-        }
-        if (wokeAny) {
-          requestAnimationFrame(() => runViewportSafetySweep());
-        }
-      },
-      { rootMargin: "350px 0px", threshold: 0 }
-    );
-    document.querySelectorAll<HTMLElement>(".below-fold-section").forEach((sec) => {
-      sectionWakeObserver.observe(sec);
-    });
+    // Pause CSS animations inside sections > 300px away from viewport (huge GPU fill-rate win, zero visible pause!)
+    const sectionVisibilityObserver = !prefersReduced
+      ? new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              entry.target.classList.toggle("sec-offscreen", !entry.isIntersecting);
+            }
+          },
+          { rootMargin: "300px 0px", threshold: 0 }
+        )
+      : null;
 
-    const onScrollScheduleSweep = () => {
+    const observedSections = new WeakSet<Element>();
+    const observeSections = () => {
+      if (!sectionVisibilityObserver) return;
+      document.querySelectorAll<HTMLElement>("main section, footer").forEach((sec) => {
+        if (!observedSections.has(sec)) {
+          observedSections.add(sec);
+          sectionVisibilityObserver.observe(sec);
+        }
+      });
+    };
+    observeSections();
+
+    function onScrollScheduleSweep() {
       window.clearTimeout(scrollSweepTimer);
-      scrollSweepTimer = window.setTimeout(runViewportSafetySweep, 90);
-    };
+      scrollSweepTimer = window.setTimeout(runViewportSafetySweep, 120);
+    }
 
     const registerAndPlay = (replayVisible: boolean) => {
       tagElements();
@@ -209,12 +228,14 @@ export default function ClientEffects() {
 
     // Observe cleanly without touching layout properties during Frame 1 hydration!
     registerAndPlay(true);
-    window.addEventListener("scroll", onScrollScheduleSweep, { passive: true });
+    attachScrollSweep();
 
     const onDomUpdated = (e: Event) => {
       const resetAll = Boolean((e as CustomEvent<{ resetVisible?: boolean }>).detail?.resetVisible);
       injectStars();
       registerAndPlay(resetAll);
+      observeSections();
+      attachScrollSweep();
     };
     window.addEventListener("portfolio:dom-updated", onDomUpdated);
 
@@ -224,6 +245,7 @@ export default function ClientEffects() {
 
     const safetyTimer = window.setTimeout(() => {
       registerAndPlay(false);
+      observeSections();
       runViewportSafetySweep();
     }, 650);
 
@@ -233,9 +255,12 @@ export default function ClientEffects() {
       window.clearTimeout(scrollSweepTimer);
       cancelAnimationFrame(resetRaf);
       enterObserver.disconnect();
-      sectionWakeObserver.disconnect();
+      sectionVisibilityObserver?.disconnect();
+      document.querySelectorAll<HTMLElement>(".sec-offscreen").forEach((sec) => {
+        sec.classList.remove("sec-offscreen");
+      });
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      window.removeEventListener("scroll", onScrollScheduleSweep);
+      detachScrollSweep();
       window.removeEventListener("portfolio:dom-updated", onDomUpdated);
     };
   }, [pathname, lang]);

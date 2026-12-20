@@ -349,7 +349,7 @@ export default function ResumeClient() {
       {/* ========== SUMMARY ========== */}
       <section style={{ padding: "3rem 0" }}>
         <div className="container">
-          <div className="glass-card reveal resume-summary-card" style={{ padding: 0, overflow: "hidden", border: "1px solid rgba(var(--accent-rgb),0.25)", boxShadow: "0 8px 40px rgba(0,0,0,0.3)" }}>
+          <div className="glass-card reveal resume-summary-card" style={{ padding: 0, overflow: "hidden", border: "1px solid rgba(var(--accent-rgb),0.25)", boxShadow: "0 10px 24px rgba(0,0,0,0.32)" }}>
             <div className="resume-summary-header" style={{ padding: "1.8rem 2rem", background: "linear-gradient(110deg,rgba(var(--accent-rgb),0.18) 0%,rgba(var(--accent-rgb),0.04) 60%,transparent 100%)", borderBottom: "1px solid rgba(var(--accent-rgb),0.15)", display: "flex", alignItems: "center", gap: "1.2rem" }}>
               <div style={{ position: "relative", flexShrink: 0 }}>
                 <div className="avatar-spin-ring" style={{ position: "absolute", inset: "-4px", borderRadius: "50%", background: "conic-gradient(from 0deg,var(--accent),transparent 60%,var(--accent))", animation: "spin 4s linear infinite", zIndex: 0 }} />
@@ -475,7 +475,7 @@ export default function ResumeClient() {
                     backgroundSize: "cover",
                     backgroundPosition: "center",
                     border: "1px solid rgba(255,255,255,0.1)",
-                    boxShadow: "0 8px 32px rgba(0,0,0,0.3)",
+                    boxShadow: "0 8px 22px rgba(0,0,0,0.3)",
                   }}
                 >
                   <h3 style={{ fontSize: "0.9rem", fontWeight: 700, marginBottom: "1.25rem", display: "flex", alignItems: "center", gap: "0.6rem", color: "var(--text)" }}>
@@ -634,7 +634,7 @@ export default function ResumeClient() {
               <div
                 key={i}
                 className="glass-card tilt-card training-card-item"
-                style={{ padding: 0, position: "relative", overflow: "hidden", border: "1px solid rgba(0,212,255,0.2)", boxShadow: "0 8px 32px rgba(0,0,0,0.3)", borderRadius: "18px" }}
+                style={{ padding: 0, position: "relative", overflow: "hidden", border: "1px solid rgba(0,212,255,0.2)", boxShadow: "0 8px 22px rgba(0,0,0,0.3)", borderRadius: "18px" }}
               >
                 <div style={{ position: "absolute", inset: 0, backgroundImage: "linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px)", backgroundSize: "20px 20px", zIndex: 0, pointerEvents: "none", opacity: 0.6 }} />
                 {tr.image && (
@@ -898,7 +898,7 @@ export default function ResumeClient() {
                   <div className="resume-edu-node" style={{ position: "absolute", top: "2.5rem", left: "8px", width: "20px", height: "20px", background: "var(--bg)", border: "4px solid var(--accent)", borderRadius: "50%", boxShadow: "0 0 15px var(--accent)", zIndex: 2, animation: "pulse-dot 3s infinite" }} />
                   <div className="resume-edu-connector" style={{ position: "absolute", top: "3rem", left: "28px", width: "1.5rem", height: "2px", background: "linear-gradient(to right, var(--accent), transparent)", opacity: 0.6, zIndex: 1 }} />
 
-                  <div className="glass-card tilt-card resume-edu-card" style={{ display: "flex", flexWrap: "wrap", overflow: "hidden", background: "var(--surface2)", padding: 0, border: "1px solid rgba(255,255,255,0.08)", boxShadow: "0 15px 40px rgba(0,0,0,0.5)" }}>
+                  <div className="glass-card tilt-card resume-edu-card" style={{ display: "flex", flexWrap: "wrap", overflow: "hidden", background: "var(--surface2)", padding: 0, border: "1px solid rgba(255,255,255,0.08)", boxShadow: "0 10px 24px rgba(0,0,0,0.38)" }}>
                     <div
                       className="resume-edu-img"
                       role="button"

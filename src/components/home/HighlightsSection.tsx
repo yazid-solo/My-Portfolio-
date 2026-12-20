@@ -56,7 +56,7 @@ export default function HighlightsSection() {
     <section
       ref={sectionRef}
       className="section-pad below-fold-section hl-paused"
-      style={{ position: "relative", overflow: "hidden", background: "var(--bg)", containIntrinsicSize: "auto 1200px" }}
+      style={{ position: "relative", overflow: "hidden", background: "var(--bg)" }}
     >
       <div style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "1px", background: "linear-gradient(90deg, transparent 0%, rgba(var(--accent-rgb), 0.2) 50%, transparent 100%)", zIndex: 5 }} />
       <div style={{ position: "absolute", top: 0, left: "50%", transform: "translateX(-50%)", width: "30%", height: "1px", background: "linear-gradient(90deg, transparent 0%, rgba(var(--accent-rgb), 0.6) 50%, transparent 100%)", zIndex: 5, boxShadow: "0 0 15px rgba(var(--accent-rgb), 0.6)" }} />

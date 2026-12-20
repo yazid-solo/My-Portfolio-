@@ -126,7 +126,6 @@ export function ToolsMarqueeSection() {
         overflow: "hidden",
         background:
           "url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=40&w=800&auto=format&fit=crop&fm=webp') center/cover no-repeat",
-        containIntrinsicSize: "auto 760px",
       }}
     >
       <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, var(--bg) 0%, rgba(8, 13, 26, 0.75) 50%, var(--bg) 100%)" }} />
@@ -240,7 +239,7 @@ export function AboutTeaserSection() {
   return (
     <section
       className="section-pad about-teaser-section below-fold-section"
-      style={{ position: "relative", overflow: "hidden", background: "var(--bg2)", containIntrinsicSize: "auto 840px" }}
+      style={{ position: "relative", overflow: "hidden", background: "var(--bg2)" }}
     >
       <div style={{ position: "absolute", inset: 0, background: "url('https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?q=40&w=800&auto=format&fit=crop&fm=webp') center/cover no-repeat", opacity: 0.12, pointerEvents: "none", zIndex: 0 }} />
       <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, var(--bg2) 0%, rgba(3, 7, 18, 0.8) 50%, var(--bg2) 100%)", zIndex: 0 }} />

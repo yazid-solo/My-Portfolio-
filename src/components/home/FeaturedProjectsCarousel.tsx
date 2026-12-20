@@ -287,7 +287,6 @@ export default function FeaturedProjectsCarousel() {
         position: "relative",
         overflow: "hidden",
         background: "linear-gradient(180deg,var(--bg) 0%,var(--bg2) 50%,var(--bg) 100%)",
-        containIntrinsicSize: "auto 900px",
       }}
     >
       <div style={{ position: "absolute", inset: 0, backgroundImage: "linear-gradient(rgba(var(--accent-rgb),0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--accent-rgb),0.02) 1px,transparent 1px)", backgroundSize: "56px 56px", maskImage: "linear-gradient(to bottom,transparent,black 20%,black 80%,transparent)", WebkitMaskImage: "linear-gradient(to bottom,transparent,black 20%,black 80%,transparent)", pointerEvents: "none" }} />

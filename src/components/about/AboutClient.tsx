@@ -249,7 +249,7 @@ export default function AboutClient() {
                 </div>
               </div>
 
-              <div className="glass-card" style={{ padding: "1.75rem", width: "100%", textAlign: "center", boxShadow: "0 20px 50px rgba(0,0,0,0.5)", border: "1px solid rgba(var(--accent-rgb),0.25)", position: "relative", overflow: "hidden" }}>
+              <div className="glass-card" style={{ padding: "1.75rem", width: "100%", textAlign: "center", boxShadow: "0 12px 26px rgba(0,0,0,0.4)", border: "1px solid rgba(var(--accent-rgb),0.25)", position: "relative", overflow: "hidden" }}>
                 <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "4px", background: "linear-gradient(90deg,transparent,var(--accent),transparent)" }} />
                 <h2 style={{ fontSize: "1.4rem", fontWeight: 800, marginBottom: "0.4rem", textShadow: "0 2px 8px rgba(0,0,0,0.6)" }}>
                   {PROFILE.name}
@@ -423,7 +423,7 @@ export default function AboutClient() {
                   display: "flex",
                   flexDirection: "column",
                   height: "100%",
-                  boxShadow: "0 15px 35px rgba(0,0,0,0.4)",
+                  boxShadow: "0 10px 24px rgba(0,0,0,0.34)",
                 }}
               >
                 <div style={{ position: "absolute", inset: 0, backgroundImage: `url('${v.bg}')`, backgroundSize: "cover", backgroundPosition: "center", opacity: 0.25, zIndex: 0 }} />
@@ -573,7 +573,7 @@ export default function AboutClient() {
                   border: "1px solid rgba(255,255,255,0.08)",
                   borderTop: "1px solid rgba(255,255,255,0.2)",
                   borderLeft: "1px solid rgba(255,255,255,0.15)",
-                  boxShadow: "0 15px 35px rgba(0,0,0,0.5), inset 0 2px 5px rgba(255,255,255,0.05)",
+                  boxShadow: "0 10px 24px rgba(0,0,0,0.38)",
                   display: "flex",
                   flexDirection: "column",
                   justifyContent: "space-between",
