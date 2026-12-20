@@ -12,13 +12,20 @@ export const metadata: Metadata = {
     title: "Kontak · Muchamad Yazid Ardani",
     description: "Hubungi Muchamad Yazid Ardani untuk diskusi kolaborasi proyek, peluang magang, atau sekadar bertukar pikiran soal teknologi.",
     url: "https://portfolio-yazid-ardani.vercel.app/contact",
-    images: ["/assets/Foto_Profil/foto-profile.png"],
+    images: [
+      {
+        url: "/assets/og-portfolio.png",
+        width: 1200,
+        height: 630,
+        alt: "Kontak Muchamad Yazid Ardani",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Kontak · Muchamad Yazid Ardani",
     description: "Hubungi Muchamad Yazid Ardani untuk diskusi kolaborasi proyek, peluang magang, atau sekadar bertukar pikiran soal teknologi.",
-    images: ["/assets/Foto_Profil/foto-profile.png"],
+    images: ["/assets/og-portfolio.png"],
   },
 };
 

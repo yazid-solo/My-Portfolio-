@@ -135,7 +135,10 @@ export default function ContactClient() {
     const data = validate();
     if (!data) return;
     recordSubmission();
-    const text = `Halo Yazid, saya ${data.name}.\nEmail saya: ${data.email}\nTopik: ${data.subject}\n\nPesan:\n${data.msg}`;
+    const text =
+      lang === "en"
+        ? `Hello Yazid, I am ${data.name}.\nEmail: ${data.email}\nTopic: ${data.subject}\n\nMessage:\n${data.msg}`
+        : `Halo Yazid, saya ${data.name}.\nEmail saya: ${data.email}\nTopik: ${data.subject}\n\nPesan:\n${data.msg}`;
     window.open(`${PROFILE.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
     showMsg(
       `${lang === "en" ? "Redirecting to WhatsApp. Thank you, " : "Mengalihkan ke WhatsApp. Terima kasih, "}${data.name}.`,
@@ -184,8 +187,14 @@ export default function ContactClient() {
       }
     } catch {
       recordSubmission();
-      const body = `Nama: ${data.name}\nEmail: ${data.email}\n\nPesan:\n${data.msg}`;
-      const subj = `Pesan dari ${data.name}${data.subject !== "-" ? ` | ${data.subject}` : ""}`;
+      const body =
+        lang === "en"
+          ? `Name: ${data.name}\nEmail: ${data.email}\n\nMessage:\n${data.msg}`
+          : `Nama: ${data.name}\nEmail: ${data.email}\n\nPesan:\n${data.msg}`;
+      const subj =
+        lang === "en"
+          ? `Message from ${data.name}${data.subject !== "-" ? ` | ${data.subject}` : ""}`
+          : `Pesan dari ${data.name}${data.subject !== "-" ? ` | ${data.subject}` : ""}`;
       const mailtoLink = `mailto:${PROFILE.email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
       window.location.href = mailtoLink;
       showMsg(
@@ -298,7 +307,7 @@ export default function ContactClient() {
                 <p style={{ fontSize: "0.9rem", color: "var(--text-muted)", marginBottom: "2rem", lineHeight: 1.6 }}>
                   {d(
                     "con_form_desc",
-                    "Saat ini saya terbuka untuk peluang Magang (Internship), Junior Role, maupun kolaborasi proyek lepas (Freelance). Jika Anda mencari developer yang adaptif, komunikatif, dan terbiasa bekerja dengan target, mari berdiskusi. Silakan isi form di bawah ini."
+                    "Saat ini saya terbuka untuk peluang Magang (Internship), Posisi Entry-Level, maupun kolaborasi proyek lepas (Freelance). Jika Anda mencari developer yang adaptif, komunikatif, dan terbiasa bekerja dengan target, mari berdiskusi. Silakan isi form di bawah ini."
                   )}
                 </p>
 
@@ -471,7 +480,11 @@ export default function ContactClient() {
                   allowFullScreen
                   loading="lazy"
                   referrerPolicy="no-referrer"
-                  title="Lokasi: Banyuraden, Gamping, Sleman, Yogyakarta"
+                  title={
+                    lang === "en"
+                      ? "Location: Banyuraden, Gamping, Sleman, Yogyakarta"
+                      : "Lokasi: Banyuraden, Gamping, Sleman, Yogyakarta"
+                  }
                 />
               ) : (
                 <div

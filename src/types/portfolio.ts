@@ -83,10 +83,13 @@ export interface OrganizationItem {
   image: string;
 }
 
+export type CertificateCategory = "bootcamp" | "organization" | "workshop";
+
 export interface CertificateItem {
   name: LocalizedText;
   issuer: string;
   year: string;
+  category: CertificateCategory;
   image: string;
   pdfUrl?: string;
 }
@@ -134,6 +137,8 @@ export interface ProjectItem {
   category: ProjectCategory;
   tags: LocalizedText[];
   desc: LocalizedText;
+  role?: LocalizedText;
+  challenge?: LocalizedText;
   features: LocalizedText[];
   demo: string;
   embed?: string;

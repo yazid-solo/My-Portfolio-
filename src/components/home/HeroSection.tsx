@@ -32,7 +32,7 @@ export default function HeroSection() {
 
   const targetStats = [
     { label: t({ id: "Semester Aktif", en: "Active Semester" }), value: PROFILE.semester || 5 },
-    { label: t({ id: "Proyek Personal", en: "Personal Projects" }), value: PROJECTS.length },
+    { label: t({ id: "Proyek Portofolio", en: "Portfolio Projects" }), value: PROJECTS.length },
     { label: t({ id: "Pelatihan", en: "Training" }), value: PROFILE.training.length },
     { label: t({ id: "Sertifikat", en: "Certificates" }), value: PROFILE.certificates.length },
   ];
@@ -623,7 +623,7 @@ export default function HeroSection() {
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2" /><line x1="3" y1="9" x2="21" y2="9" /><line x1="9" y1="21" x2="9" y2="9" /></svg> UI/UX Design
                 </span>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: "5px", padding: "4px 10px", borderRadius: "8px", fontSize: "0.78rem", background: "rgba(14,165,233,0.08)", border: "1px solid rgba(14,165,233,0.2)", color: "#38bdf8" }}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2" /><rect x="2" y="14" width="20" height="8" rx="2" ry="2" /><line x1="6" y1="6" x2="6.01" y2="6" /><line x1="6" y1="18" x2="6.01" y2="18" /></svg> Docker Learner
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2" /><rect x="2" y="14" width="20" height="8" rx="2" ry="2" /><line x1="6" y1="6" x2="6.01" y2="6" /><line x1="6" y1="18" x2="6.01" y2="18" /></svg> {t({ id: "Docker (Dasar)", en: "Docker Basics" })}
                 </span>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: "5px", padding: "4px 10px", borderRadius: "8px", fontSize: "0.78rem", background: "rgba(16,185,129,0.08)", border: "1px solid rgba(16,185,129,0.2)", color: "#34d399" }}>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></svg> Office &amp; Data
@@ -640,7 +640,7 @@ export default function HeroSection() {
                   <rect x="14" y="14" width="7" height="7" />
                   <rect x="3" y="14" width="7" height="7" />
                 </svg>
-                <span>{t({ id: "Lihat Projects", en: "View Projects" })}</span>
+                <span>{t({ id: "Lihat Proyek", en: "View Projects" })}</span>
               </Link>
               <Link href="/contact" className="btn-ghost">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

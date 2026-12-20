@@ -58,14 +58,21 @@ export const metadata: Metadata = {
     title: "Portfolio Yazid · Muchamad Yazid Ardani",
     description:
       "Mahasiswa Semester 5 Teknik Informatika UNU Yogyakarta dengan fokus pada Web Development, REST API & Database, serta UI/UX.",
-    images: ["/assets/Foto_Profil/foto-profile.png"],
+    images: [
+      {
+        url: "/assets/og-portfolio.png",
+        width: 1200,
+        height: 630,
+        alt: "Portfolio Muchamad Yazid Ardani · Web Developer & Informatics Student",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Portfolio Yazid · Muchamad Yazid Ardani",
     description:
       "Mahasiswa Semester 5 Teknik Informatika UNU Yogyakarta dengan fokus Web Development, API & Database, dan UI/UX.",
-    images: ["/assets/Foto_Profil/foto-profile.png"],
+    images: ["/assets/og-portfolio.png"],
   },
 };
 

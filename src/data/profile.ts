@@ -1104,10 +1104,13 @@ export const PROFILE: ProfileData = {
         "en": "Calligraphy Division Media"
       },
       "org": "UKM JQH IAC UNU Yogyakarta",
-      "period": "2025 - 2026",
+      "period": {
+        "id": "2025 - Sekarang (2 Periode)",
+        "en": "2025 - Present (2 Terms)"
+      },
       "desc": {
-        "id": "Mengelola publikasi visual dan media sosial Divisi Kaligrafi UKM JQH IAC UNU Yogyakarta periode 2025/2026, termasuk desain poster acara, infografis kepengurusan, dan sertifikat pameran Ruang Aksara.",
-        "en": "Managed visual communications and social media for the Calligraphy Division of UKM JQH IAC UNU Yogyakarta (2025/2026), designing event posters, org infographics, and certificates for the Ruang Aksara exhibition."
+        "id": "Dipercaya menjabat selama 2 periode berturut-turut untuk mengelola publikasi visual dan media sosial Divisi Kaligrafi UKM JQH IAC UNU Yogyakarta, termasuk desain poster acara, infografis kepengurusan, dan sertifikat pameran Ruang Aksara.",
+        "en": "Serving across 2 consecutive terms managing visual communications and social media for the Calligraphy Division of UKM JQH IAC UNU Yogyakarta, including event posters, organizational infographics, and certificates for the Ruang Aksara exhibition."
       },
       "icon": "/assets/Foto_Logo/Logo JQH Kaligrafi UNUYO.svg",
       "image": ""
@@ -1146,6 +1149,7 @@ export const PROFILE: ProfileData = {
       "name": "Professional Developer Bootcamp Program Batch 1 under Stechoq Academy x Innovative Academy",
       "issuer": "Stechoq Academy x Innovative Academy",
       "year": "2026",
+      "category": "bootcamp",
       "image": "/assets/Foto-Sertifikat/Sertifikat Professional Developer Bootcamp Program Batch 1 under Stechoq Academy x Innovative.png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat Professional Developer Bootcamp Program Batch 1 under Stechoq Academy x Innovative.pdf"
     },
@@ -1153,6 +1157,7 @@ export const PROFILE: ProfileData = {
       "name": "Samsung Innovation Campus Batch 7",
       "issuer": "Samsung / Dibimbing.id",
       "year": "2025/2026",
+      "category": "bootcamp",
       "image": "/assets/Foto-Sertifikat/Sertifikat Samsung Innovation Campus.png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat Samsung Innovation Campus.pdf"
     },
@@ -1160,6 +1165,7 @@ export const PROFILE: ProfileData = {
       "name": "Learning Track Digital Marketing - Future Talent Hub 2026 (Nilai 92,0 · Predikat A)",
       "issuer": "Pijar Foundation x Temasek Foundation",
       "year": "2026",
+      "category": "bootcamp",
       "image": "/assets/Foto-Sertifikat/Sertifikat Learning Track Digital Marketing Future Talent Hub 2026.png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat Learning Track Digital Marketing-Future Talent Hub 2026.pdf"
     },
@@ -1167,6 +1173,7 @@ export const PROFILE: ProfileData = {
       "name": "Bootcamp Sertifikasi Microsoft Office Specialist (Predikat Expert · 25 JP)",
       "issuer": "KarirNex",
       "year": "2026",
+      "category": "bootcamp",
       "image": "/assets/Foto-Sertifikat/Sertifikat bootcamp sertifikasi microsoft office excel word powerpoint specialist.png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat_Bootcamp_Microsoft_Office.pdf"
     },
@@ -1174,6 +1181,7 @@ export const PROFILE: ProfileData = {
       "name": "Coding Camp: Intro to Software Engineering",
       "issuer": "RevoU",
       "year": "2026",
+      "category": "bootcamp",
       "image": "/assets/Foto-Sertifikat/Sertifikat Dicoding.png",
       "pdfUrl": "/assets/Sertifikat/CCSE.pdf"
     },
@@ -1181,6 +1189,7 @@ export const PROFILE: ProfileData = {
       "name": "AI Productivity and AI API Integration for Developers",
       "issuer": "Hacktiv8 Indonesia",
       "year": "2026",
+      "category": "bootcamp",
       "image": "/assets/Foto-Sertifikat/Sertifikat AI Productivity and AI API Integration for Developers.png",
       "pdfUrl": "/assets/Sertifikat/AI Productivity and AI API Integration for Developers.pdf"
     },
@@ -1191,6 +1200,7 @@ export const PROFILE: ProfileData = {
       },
       "issuer": "Google for Education",
       "year": "2026",
+      "category": "bootcamp",
       "image": "/assets/Foto-Sertifikat/Sertifikat Gemini Student.png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat Gemini Student.pdf"
     },
@@ -1201,6 +1211,7 @@ export const PROFILE: ProfileData = {
       },
       "issuer": "Dicoding Indonesia",
       "year": "2026",
+      "category": "bootcamp",
       "image": "/assets/Foto-Sertifikat/Sertifikat AI Praktis untuk Produktivitas.png",
       "pdfUrl": "/assets/Sertifikat/AI Praktis untuk Produktivitas.pdf"
     },
@@ -1208,6 +1219,7 @@ export const PROFILE: ProfileData = {
       "name": "Graphic Design & UI/UX Series",
       "issuer": "Dibimbing.id",
       "year": "2026",
+      "category": "bootcamp",
       "image": "/assets/Foto-Sertifikat/Sertifikat Graphic Design and UIUX Series.png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat_Graphic_Design_UIUX_Series.pdf"
     },
@@ -1215,6 +1227,7 @@ export const PROFILE: ProfileData = {
       "name": "Ketua UKM Badminton Universitas Nahdlatul Ulama Yogyakarta",
       "issuer": "UNU Yogyakarta",
       "year": "2025/2026",
+      "category": "organization",
       "image": "/assets/Foto-Sertifikat/Sertifikat Ketua UKM Badminton UNUYO.png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat UKM Ketua Badminton UNUYO.pdf"
     },
@@ -1222,6 +1235,7 @@ export const PROFILE: ProfileData = {
       "name": "Media Divisi Kaligrafi UKM JQH IAC Universitas Nahdlatul Ulama Yogyakarta",
       "issuer": "UKM JQH IAC UNU Yogyakarta",
       "year": "2025/2026",
+      "category": "organization",
       "image": "/assets/Foto-Sertifikat/Sertifikat Media Divisi Kaligrafi JQH IAC UNUYO.png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat Media Divisi Kaligrafi JQH IAC UNUYO.pdf"
     },
@@ -1229,6 +1243,7 @@ export const PROFILE: ProfileData = {
       "name": "Web3 On Campus",
       "issuer": "FTI UNU Yogyakarta / UPbit Indonesia / IDNFT",
       "year": "2025",
+      "category": "organization",
       "image": "/assets/Foto-Sertifikat/Sertifikat Web3.png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat Web3.pdf"
     },
@@ -1236,6 +1251,7 @@ export const PROFILE: ProfileData = {
       "name": "International Conference: Indonesia-Russia Cooperation",
       "issuer": "UNU Yogyakarta & Rusia",
       "year": "2024",
+      "category": "organization",
       "image": "/assets/Foto-Sertifikat/Sertifikat International Conference.png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat International Conference.pdf"
     },
@@ -1246,6 +1262,7 @@ export const PROFILE: ProfileData = {
       },
       "issuer": "Band Motor Yogyakarta / SMK Ma'arif Al-Munawwir",
       "year": "2023",
+      "category": "organization",
       "image": "/assets/Foto-Sertifikat/Sertifikat Kerja Lapangan.png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat Praktik Kerja Lapangan.pdf"
     },
@@ -1253,6 +1270,7 @@ export const PROFILE: ProfileData = {
       "name": "Lomba Kaligrafi Al-Mizan Fest 1444 H (Peserta)",
       "issuer": "UKKI Politeknik YKPN Yogyakarta",
       "year": "2022",
+      "category": "organization",
       "image": "/assets/Foto-Sertifikat/Sertifikat Lomba Kaligrafi.png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat Lomba Kaligrafi.pdf"
     },
@@ -1260,6 +1278,7 @@ export const PROFILE: ProfileData = {
       "name": "AI-Powered Software Engineering Practical AI Skills for Beginner",
       "issuer": "Codelamp Indonesia",
       "year": "2026",
+      "category": "workshop",
       "image": "/assets/Foto-Sertifikat/Sertifikat AI-Powered Software Engineering Practical AI Skills for Beginner.png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat AI-Powered Software Engineering Practical AI Skills for Beginner.pdf"
     },
@@ -1267,6 +1286,7 @@ export const PROFILE: ProfileData = {
       "name": "One API, Many AI Models: OpenRouter for Beginner Developers",
       "issuer": "Codelamp Indonesia",
       "year": "2026",
+      "category": "workshop",
       "image": "/assets/Foto-Sertifikat/Sertifikat OpenRouter for Beginner Developers.png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat OpenRouter for Beginner Developers.pdf"
     },
@@ -1274,6 +1294,7 @@ export const PROFILE: ProfileData = {
       "name": "Integrating AI in Penetration Testing - Best Practices",
       "issuer": "Codelamp Indonesia",
       "year": "2026",
+      "category": "workshop",
       "image": "/assets/Foto-Sertifikat/Sertifikat Codelamp .png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat CodeLamp Integration Ai in penetration Testing.pdf"
     },
@@ -1281,6 +1302,7 @@ export const PROFILE: ProfileData = {
       "name": "Think Like a Pentester: Web Penetration Testing Fundamentals",
       "issuer": "Codelamp Indonesia",
       "year": "2026",
+      "category": "workshop",
       "image": "/assets/Foto-Sertifikat/Sertifikat Think Like a Pentester Web Penetration Testing Fundamentals.png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat Think Like a Pentester Web Penetration Testing Fundamentals.pdf"
     },
@@ -1288,6 +1310,7 @@ export const PROFILE: ProfileData = {
       "name": "Breaking the Pocket: Intro to Mobile App Penetration Testing",
       "issuer": "Codelamp Indonesia",
       "year": "2026",
+      "category": "workshop",
       "image": "/assets/Foto-Sertifikat/Sertifikat Breaking the Pocket Intro to Mobile App Penetration Testing.png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat Intro to Mobile App Penetration Testing.pdf"
     },
@@ -1295,6 +1318,7 @@ export const PROFILE: ProfileData = {
       "name": "IT Audit Fundamentals & Professional Standards",
       "issuer": "Codelamp Indonesia",
       "year": "2026",
+      "category": "workshop",
       "image": "/assets/Foto-Sertifikat/Sertifikat IT Audit Fundamentals and Professional Standards.png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat IT Audit Fundamentals & Professional Standards.pdf"
     },
@@ -1302,6 +1326,7 @@ export const PROFILE: ProfileData = {
       "name": "Third-Party Risk Management for Vendors",
       "issuer": "Codelamp Indonesia",
       "year": "2026",
+      "category": "workshop",
       "image": "/assets/Foto-Sertifikat/Sertifikat Third-Party Risk Management for Vendors.png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat Third-Party Risk Management for Vendors.pdf"
     },
@@ -1309,6 +1334,7 @@ export const PROFILE: ProfileData = {
       "name": "Introduction to JavaScript and Development Environment Setup",
       "issuer": "Codelamp Indonesia",
       "year": "2026",
+      "category": "workshop",
       "image": "/assets/Foto-Sertifikat/Sertifikat Introduction to JavaScript and Development Environment Setup.png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat Introduction to JavaScript and Development Environment Setup.pdf"
     },
@@ -1316,6 +1342,7 @@ export const PROFILE: ProfileData = {
       "name": "Introduction to Version Control & Git Installation",
       "issuer": "Codelamp Indonesia",
       "year": "2026",
+      "category": "workshop",
       "image": "/assets/Foto-Sertifikat/Sertifikat Introduction to Version Control and Git Installation.png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat Introduction to Version Control & Git Installation.pdf"
     },
@@ -1326,6 +1353,7 @@ export const PROFILE: ProfileData = {
       },
       "issuer": "Codelamp Indonesia",
       "year": "2026",
+      "category": "workshop",
       "image": "/assets/Foto-Sertifikat/Sertifikat Pengenalan Web dan Persiapan Lingkungan Kerja.png",
       "pdfUrl": "/assets/Sertifikat/Pengenalan Web & Persiapan Lingkungan Kerja.pdf"
     },
@@ -1333,6 +1361,7 @@ export const PROFILE: ProfileData = {
       "name": "Stop Designing Without Structure",
       "issuer": "Codelamp Indonesia",
       "year": "2026",
+      "category": "workshop",
       "image": "/assets/Foto-Sertifikat/Sertifikat Stop Designing Without Structure.png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat Stop Designing Without Structure.pdf"
     },
@@ -1340,6 +1369,7 @@ export const PROFILE: ProfileData = {
       "name": "Kenapa Game Roblox Kamu Gampang Di-Hack?",
       "issuer": "Codelamp Indonesia",
       "year": "2026",
+      "category": "workshop",
       "image": "/assets/Foto-Sertifikat/Sertifikat Kenapa Game Roblox Kamu Gampang DiHack.png",
       "pdfUrl": "/assets/Sertifikat/Sertifikat Kenapa Game Roblox Kamu Gampang DiHack.pdf"
     }
@@ -1392,8 +1422,16 @@ export const PROJECTS: ProjectItem[] = [
       "Gemini AI"
     ],
     "desc": {
-      "id": "Aplikasi web PWA mobile-first untuk pembukuan UMKM laundry berbasis AI multimodal yang dibangun bersama Tim TechVibe pada Jogja AI Innovation Sprint 2026. Menggunakan Next.js, TypeScript, FastAPI, Supabase (PostgreSQL + RLS), dan Gemini AI untuk mencatat transaksi lewat suara atau foto nota, kalkulasi harga deterministik, pencocokan bukti QRIS otomatis, tutup kas harian, dan pengiriman nota digital via WhatsApp.",
-      "en": "Mobile-first PWA web application for laundry MSME bookkeeping powered by multimodal AI, built with Team TechVibe during Jogja AI Innovation Sprint 2026. Combines Next.js, TypeScript, FastAPI, Supabase (PostgreSQL + RLS), and Gemini AI to log orders via voice or receipt photos, deterministic pricing, automatic QRIS matching, daily cash closing, and 1-click WhatsApp receipts."
+      "id": "Aplikasi web PWA mobile-first untuk pembukuan UMKM laundry berbasis AI multimodal yang dibangun bersama Tim TechVibe pada Jogja AI Innovation Sprint 2026. Berperan dalam pengembangan Frontend (Next.js, TypeScript, Tailwind CSS) dan Backend (FastAPI, Supabase PostgreSQL + RLS, integrasi Gemini AI) untuk pencatatan transaksi via suara atau foto nota, kalkulasi harga deterministik, pencocokan bukti QRIS otomatis, tutup kas harian, dan pengiriman nota digital via WhatsApp.",
+      "en": "Mobile-first PWA web application for laundry MSME bookkeeping powered by multimodal AI, built with Team TechVibe during Jogja AI Innovation Sprint 2026. Contributed across Frontend (Next.js, TypeScript, Tailwind CSS) and Backend (FastAPI, Supabase PostgreSQL + RLS, Gemini AI integration) for voice and receipt-photo order capture, deterministic pricing, automatic QRIS matching, daily cash closing, and 1-click WhatsApp receipts."
+    },
+    "role": {
+      "id": "Frontend & Backend Developer (Tim TechVibe)",
+      "en": "Frontend & Backend Developer (Team TechVibe)"
+    },
+    "challenge": {
+      "id": "Mencegah kesalahan hitung harga dan pencatatan omzet ganda pada bukti transfer QRIS melalui mesin kalkulasi deterministik di backend, pencocokan nominal otomatis, serta isolasi data multi-tenant menggunakan Supabase RLS.",
+      "en": "Prevented pricing errors and double-counted QRIS revenue using a deterministic backend pricing engine, automated transfer matching, and multi-tenant data isolation via Supabase RLS."
     },
     "features": [
       {
@@ -1438,6 +1476,10 @@ export const PROJECTS: ProjectItem[] = [
     "desc": {
       "id": "Sistem inventarisasi dan e-commerce buku (CMS) yang dikembangkan secara kolaboratif untuk menggantikan pencatatan manual. Menggunakan React, FastAPI, dan Supabase untuk memusatkan data katalog, transaksi, dan pelacakan pesanan pelanggan secara real-time.",
       "en": "Book inventory and e-commerce system (CMS) built collaboratively to replace manual record-keeping. Uses React, FastAPI, and Supabase to centralize catalog data, transactions, and real-time order tracking."
+    },
+    "challenge": {
+      "id": "Memusatkan katalog buku dinamis, autentikasi multi-role (Admin/User), keranjang belanja, dan pelacakan pesanan dalam satu alur REST API yang sinkron antara React, FastAPI, dan Supabase.",
+      "en": "Centralized dynamic book catalogs, multi-role authentication (Admin/User), shopping cart flows, and order tracking in a synchronized REST API pipeline across React, FastAPI, and Supabase."
     },
     "features": [
       {
@@ -1484,6 +1526,10 @@ export const PROJECTS: ProjectItem[] = [
       "id": "Platform reservasi lapangan olahraga di Yogyakarta yang dibangun untuk merespons kendala bentrok jadwal pemesanan manual. Menggunakan React, Tailwind CSS, FastAPI, dan Supabase agar pengguna dapat memeriksa ketersediaan dan melakukan booking mandiri sehingga meminimalkan double-booking.",
       "en": "Sports court reservation platform in Yogyakarta built to address manual scheduling conflicts. Uses React, Tailwind CSS, FastAPI, and Supabase so users can check availability and book slots directly, minimizing double-bookings."
     },
+    "challenge": {
+      "id": "Meminimalkan bentrok jadwal (double-booking) pada pemesanan manual melalui pengecekan ketersediaan slot secara real-time serta pemisahan alur manajemen dasbor admin dan pengguna.",
+      "en": "Minimized manual double-booking conflicts via real-time slot availability validation and dedicated admin and user dashboard workflows."
+    },
     "features": [
       {
         "id": "Sistem Booking Real-time",
@@ -1528,6 +1574,14 @@ export const PROJECTS: ProjectItem[] = [
     "desc": {
       "id": "Sistem Informasi Manajemen Gudang (WMS) yang dikembangkan sebagai proyek akhir tim pada Professional Developer Bootcamp Batch 1 Stechoq Academy x Innovative Academy (predikat Excellent). Berperan sebagai Backend Developer (REST API Node.js Express, autentikasi JWT, PostgreSQL) sekaligus kontributor desain antarmuka.",
       "en": "Warehouse Management Information System (WMS) built as the collaborative final project for Stechoq Academy x Innovative Academy Professional Developer Bootcamp Batch 1 ('Excellent' performance). Contributed as Backend Developer (Node.js Express REST API, JWT auth, PostgreSQL) and UI design contributor."
+    },
+    "role": {
+      "id": "Backend Developer & Kontributor Desain UI (Tim Bootcamp)",
+      "en": "Backend Developer & UI Design Contributor (Bootcamp Team)"
+    },
+    "challenge": {
+      "id": "Menjaga konsistensi data inventaris gudang dan keamanan akses pengguna melalui arsitektur RESTful API Node.js (Express), autentikasi JWT, dan skema relasional PostgreSQL dalam proyek akhir bootcamp 1,5 bulan.",
+      "en": "Maintained warehouse inventory consistency and secure access control through Node.js (Express) RESTful APIs, JWT authentication, and relational PostgreSQL schemas during the 1.5-month bootcamp capstone."
     },
     "features": [
       {
@@ -1577,6 +1631,14 @@ export const PROJECTS: ProjectItem[] = [
       "id": "Website portofolio personal yang awalnya dibangun dengan HTML, CSS, dan JavaScript lalu dimigrasikan ke Next.js App Router, React, TypeScript, dan Tailwind CSS. Dilengkapi dukungan dwibahasa (ID/EN), pratinjau proyek & sertifikat PDF, optimasi performa scroll, metadata SEO/JSON-LD, serta security headers.",
       "en": "Personal portfolio site originally built with HTML, CSS, and JavaScript and later migrated to Next.js App Router, React, TypeScript, and Tailwind CSS. Features bilingual ID/EN support, interactive project & certificate previews, scroll performance optimizations, SEO/JSON-LD metadata, and security headers."
     },
+    "role": {
+      "id": "Pengembang Mandiri (Solo Developer)",
+      "en": "Solo Developer"
+    },
+    "challenge": {
+      "id": "Memigrasikan situs statis HTML/CSS/JS ke Next.js App Router + TypeScript tanpa regresi fitur, disertai optimasi GPU scroll, audit keamanan formulir & HTTP headers, serta konsistensi aset case-sensitive untuk Linux/Vercel.",
+      "en": "Migrated a static HTML/CSS/JS site to Next.js App Router + TypeScript with zero feature regressions while tuning GPU smooth scrolling, form/HTTP security headers, and case-sensitive asset verification for Linux/Vercel."
+    },
     "features": [
       {
         "id": "Arsitektur Next.js App Router & TypeScript",
@@ -1620,8 +1682,16 @@ export const PROJECTS: ProjectItem[] = [
       "Tailwind CSS"
     ],
     "desc": {
-      "id": "Aplikasi pencatatan keuangan pribadi yang dikerjakan secara kolaboratif untuk tugas perkuliahan. Dibangun menggunakan React, Vite, FastAPI, Supabase, dan Tailwind CSS agar pengguna dapat memantau pemasukan, pengeluaran, serta ringkasan arus kas dalam satu dasbor.",
-      "en": "Personal finance tracking web app built collaboratively for university coursework. Uses React, Vite, FastAPI, Supabase, and Tailwind CSS to help users record income, expenses, and cash-flow summaries in one dashboard."
+      "id": "Aplikasi pencatatan keuangan pribadi yang dikerjakan secara kolaboratif untuk tugas perkuliahan. Berperan dalam pengembangan Frontend (React, Vite, Tailwind CSS) dan Backend (RESTful API FastAPI & Supabase) agar pengguna dapat memantau pemasukan, pengeluaran, serta ringkasan arus kas dalam satu dasbor.",
+      "en": "Personal finance tracking web app built collaboratively for university coursework. Contributed across Frontend (React, Vite, Tailwind CSS) and Backend (FastAPI RESTful API & Supabase) to help users record income, expenses, and cash-flow summaries in one dashboard."
+    },
+    "role": {
+      "id": "Frontend & Backend Developer (Proyek Tim)",
+      "en": "Frontend & Backend Developer (Team Project)"
+    },
+    "challenge": {
+      "id": "Menyelaraskan antarmuka React + Vite dengan endpoint RESTful API FastAPI dan autentikasi Supabase agar pencatatan transaksi serta visualisasi ringkasan arus kas berjalan responsif dan konsisten.",
+      "en": "Synchronized the React + Vite interface with FastAPI REST endpoints and Supabase authentication so transaction logging and cash-flow visualizations stay responsive and consistent."
     },
     "features": [
       {
@@ -1670,6 +1740,10 @@ export const PROJECTS: ProjectItem[] = [
     "desc": {
       "id": "Progressive Web App (PWA) kalkulator akademik untuk membantu mahasiswa menghitung Indeks Prestasi Kumulatif (IPK) dan target nilai tanpa hitung manual. Dibangun dengan React 19, TypeScript, Tailwind CSS v4, dan Zustand, serta mendukung penyimpanan lokal via IndexedDB agar tetap berjalan offline.",
       "en": "Progressive Web App (PWA) academic calculator helping students calculate cumulative GPA and grade targets without manual spreadsheets. Built with React 19, TypeScript, Tailwind CSS v4, and Zustand, using IndexedDB for offline-ready local persistence."
+    },
+    "challenge": {
+      "id": "Menyimpan data mata kuliah, SKS, dan simulasi target IPK secara lokal berbasis IndexedDB dan Zustand agar aplikasi PWA tetap cepat dan dapat dipakai tanpa koneksi internet.",
+      "en": "Persisted courses, credit hours, and GPA target simulations locally via IndexedDB and Zustand so the installable PWA runs reliably offline."
     },
     "features": [
       {

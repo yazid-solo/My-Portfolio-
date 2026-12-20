@@ -29,8 +29,8 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Data & document administration (Microsoft Office & Google Workspace)"
   },
   "idx_hero_li4": {
-    "id": "Terbuka untuk Magang, Junior Role, & Kolaborasi Proyek",
-    "en": "Open to Internships, Junior Roles, & Project Collaboration"
+    "id": "Terbuka untuk Magang (Internship), Posisi Entry-Level, & Kolaborasi Proyek",
+    "en": "Open to Internships, Entry-Level Roles, & Project Collaboration"
   },
   "idx_hero_btn": {
     "id": "Baca Selengkapnya",
@@ -77,8 +77,8 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Let's Talk"
   },
   "footer_collab_desc": {
-    "id": "Terbuka untuk peluang magang, posisi junior, maupun kolaborasi proyek web. Silakan hubungi saya untuk berdiskusi lebih lanjut.",
-    "en": "Open to internships, junior roles, and web project collaborations. Feel free to reach out and discuss further."
+    "id": "Terbuka untuk peluang magang (internship), posisi entry-level, maupun kolaborasi proyek web. Silakan hubungi saya untuk berdiskusi lebih lanjut.",
+    "en": "Open to internships, entry-level roles, and web project collaborations. Feel free to reach out and discuss further."
   },
   "footer_collab_btn": {
     "id": "Hubungi Saya",
@@ -333,8 +333,8 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Interested in Collaborating?"
   },
   "abt_cta_p": {
-    "id": "Saya terbuka untuk peluang magang (internship), posisi junior web developer, maupun kolaborasi pengembangan proyek web dan desain antarmuka.",
-    "en": "I am open to internship opportunities, junior web developer roles, and collaborative web or interface design projects."
+    "id": "Saya terbuka untuk peluang magang (internship), posisi entry-level web developer, maupun kolaborasi pengembangan proyek web dan desain antarmuka.",
+    "en": "I am open to internship opportunities, entry-level web developer roles, and collaborative web or interface design projects."
   },
   "abt_cta_btn2": {
     "id": "Lihat Resume Resmi",
@@ -389,8 +389,8 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "5th-semester Informatics student at Universitas Nahdlatul Ulama Yogyakarta focused on <strong style=\"color:var(--accent);font-weight:600;\">Web Development</strong> (Next.js, React, TypeScript), <strong style=\"color:var(--accent);font-weight:600;\">API &amp; Database</strong> integration (FastAPI, Node.js, PostgreSQL/Supabase), and <strong style=\"color:var(--accent);font-weight:600;\">UI/UX</strong> design in Figma. Familiar with <strong>Docker</strong> basics and <strong>Git</strong> version control, alongside structured data administration in Microsoft Office."
   },
   "res_prof_p2": {
-    "id": "Terbiasa bekerja mandiri maupun berkolaborasi dalam tim proyek kuliah, bootcamp industri, dan kompetisi hackathon. Saat ini siap berkontribusi pada peluang <strong style=\"color:var(--text);font-weight:700;\">magang (internship) maupun posisi junior</strong> untuk menerapkan keterampilan teknis dan terus berkembang di lingkungan kerja profesional.",
-    "en": "Experienced working independently and collaborating across academic projects, industry bootcamps, and hackathon teams. Ready to contribute to <strong style=\"color:var(--text);font-weight:700;\">internship or junior developer roles</strong> while applying technical skills and continuing to grow in a professional engineering environment."
+    "id": "Terbiasa bekerja mandiri maupun berkolaborasi dalam tim proyek kuliah, bootcamp industri, dan kompetisi hackathon. Saat ini siap berkontribusi pada peluang <strong style=\"color:var(--text);font-weight:700;\">magang (internship), posisi entry-level, maupun kolaborasi proyek</strong> untuk menerapkan keterampilan teknis dan terus berkembang di lingkungan kerja profesional.",
+    "en": "Experienced working independently and collaborating across academic projects, industry bootcamps, and hackathon teams. Ready to contribute to <strong style=\"color:var(--text);font-weight:700;\">internship, entry-level, or project collaboration opportunities</strong> while applying technical skills and continuing to grow in a professional engineering environment."
   },
   "res_prof_stat1": {
     "id": "Total Proyek",
@@ -493,8 +493,8 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Send Message"
   },
   "con_form_desc": {
-    "id": "Saat ini saya terbuka untuk peluang Magang (Internship), Junior Role, maupun kolaborasi proyek lepas (Freelance). Jika Anda mencari developer yang adaptif, komunikatif, dan terbiasa bekerja dengan target, mari berdiskusi. Silakan isi form di bawah ini.",
-    "en": "I am currently open to Internship opportunities, Junior Roles, or Freelance project collaborations. If you are looking for an adaptive, communicative developer who is accustomed to working with targets, let's discuss. Please fill out the form below."
+    "id": "Saat ini saya terbuka untuk peluang Magang (Internship), Posisi Entry-Level, maupun kolaborasi proyek lepas (Freelance). Jika Anda mencari developer yang adaptif, komunikatif, dan terbiasa bekerja dengan target, mari berdiskusi. Silakan isi form di bawah ini.",
+    "en": "I am currently open to Internship opportunities, Entry-Level Roles, or Freelance project collaborations. If you are looking for an adaptive, communicative developer who is accustomed to working with targets, let's discuss. Please fill out the form below."
   },
   "con_lbl_sub": {
     "id": "Subjek (Opsional)",
@@ -533,8 +533,48 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Click to Preview"
   },
   "res_cv_download": {
-    "id": "Download CV",
-    "en": "Download CV"
+    "id": "Unduh CV (ID)",
+    "en": "Download CV (EN)"
+  },
+  "res_cv_download_id": {
+    "id": "Unduh CV (ID)",
+    "en": "Indonesian CV (PDF)"
+  },
+  "res_cv_download_en": {
+    "id": "CV Bahasa Inggris",
+    "en": "Download CV (EN)"
+  },
+  "res_cert_filter_all": {
+    "id": "Semua",
+    "en": "All"
+  },
+  "res_cert_filter_bootcamp": {
+    "id": "Bootcamp & Sertifikasi",
+    "en": "Bootcamps & Certifications"
+  },
+  "res_cert_filter_org": {
+    "id": "Organisasi & Pengalaman",
+    "en": "Leadership & Experience"
+  },
+  "res_cert_filter_workshop": {
+    "id": "Workshop & Seminar",
+    "en": "Workshops & Seminars"
+  },
+  "err_404_title": {
+    "id": "Halaman Tidak Ditemukan",
+    "en": "Page Not Found"
+  },
+  "err_404_desc": {
+    "id": "Sepertinya halaman yang Anda cari sudah dipindahkan, dihapus, atau mungkin belum pernah ada.",
+    "en": "The page you are looking for may have been moved, removed, or never existed."
+  },
+  "err_404_home": {
+    "id": "Kembali ke Beranda",
+    "en": "Back to Home"
+  },
+  "err_404_projects": {
+    "id": "Lihat Proyek",
+    "en": "View Projects"
   },
   "res_chart_t1": {
     "id": "Skill & Tools",

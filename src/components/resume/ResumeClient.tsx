@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useLenisInstance } from "@/components/SmoothScrollProvider";
 import { BuildingIcon, CalendarIcon, CheckIcon, MapPinIcon } from "@/components/Icons";
+import type { CertificateCategory } from "@/types/portfolio";
 
 const COMPETENCIES = [
   {
@@ -107,7 +108,7 @@ const COMPETENCIES = [
 ];
 
 export default function ResumeClient() {
-  const { d, t, openImageModal } = usePortfolio();
+  const { d, t, lang, openImageModal } = usePortfolio();
   const lenisRef = useLenisInstance();
   const cvParticlesRef = useRef<HTMLDivElement>(null);
   const cvInnerRef = useRef<HTMLDivElement>(null);
@@ -116,13 +117,14 @@ export default function ResumeClient() {
 
   const [trainingExpanded, setTrainingExpanded] = useState(false);
   const [certsExpanded, setCertsExpanded] = useState(false);
+  const [certCategory, setCertCategory] = useState<"all" | CertificateCategory>("all");
 
-  // Trigger fresh staggered reveal on newly expanded training or certificate cards
+  // Trigger fresh staggered reveal on newly expanded or filtered training/certificate cards
   useEffect(() => {
     window.dispatchEvent(
       new CustomEvent("portfolio:dom-updated", { detail: { resetVisible: false } })
     );
-  }, [trainingExpanded, certsExpanded]);
+  }, [trainingExpanded, certsExpanded, certCategory]);
 
   const scrollToElement = (el: HTMLElement | null) => {
     if (!el) return;
@@ -189,8 +191,38 @@ export default function ResumeClient() {
     };
   }, []);
 
+  const certCounts = useMemo(() => {
+    const counts = { all: PROFILE.certificates.length, bootcamp: 0, organization: 0, workshop: 0 };
+    for (const c of PROFILE.certificates) {
+      counts[c.category] += 1;
+    }
+    return counts;
+  }, []);
+
+  const filteredCerts = useMemo(() => {
+    if (certCategory === "all") return PROFILE.certificates;
+    return PROFILE.certificates.filter((c) => c.category === certCategory);
+  }, [certCategory]);
+
   const visibleTrainings = trainingExpanded ? PROFILE.training : PROFILE.training.slice(0, 4);
-  const visibleCerts = certsExpanded ? PROFILE.certificates : PROFILE.certificates.slice(0, 6);
+  const visibleCerts =
+    certCategory === "all" && !certsExpanded ? filteredCerts.slice(0, 6) : filteredCerts;
+
+  const certTabs: { id: "all" | CertificateCategory; key: string; fallback: string; count: number }[] = [
+    { id: "all", key: "res_cert_filter_all", fallback: "Semua", count: certCounts.all },
+    { id: "bootcamp", key: "res_cert_filter_bootcamp", fallback: "Bootcamp & Sertifikasi", count: certCounts.bootcamp },
+    { id: "organization", key: "res_cert_filter_org", fallback: "Organisasi & Pengalaman", count: certCounts.organization },
+    { id: "workshop", key: "res_cert_filter_workshop", fallback: "Workshop & Seminar", count: certCounts.workshop },
+  ];
+
+  const primaryCvHref =
+    lang === "en"
+      ? "/assets/CV/CV_English_MuchamadYazidArdani.pdf?v=2026c"
+      : "/assets/CV/CV_Utama_MuchamadYazidArdani.pdf?v=2026c";
+  const secondaryCvHref =
+    lang === "en"
+      ? "/assets/CV/CV_Utama_MuchamadYazidArdani.pdf?v=2026c"
+      : "/assets/CV/CV_English_MuchamadYazidArdani.pdf?v=2026c";
 
   return (
     <main id="main-content">
@@ -277,19 +309,38 @@ export default function ResumeClient() {
                 </div>
               </div>
 
-              <a
-                href="/assets/CV/CV_Utama_MuchamadYazidArdani.pdf?v=2026b"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-primary reveal resume-cv-btn"
-              >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
-                  <polyline points="7 10 12 15 17 10" />
-                  <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
-                <span>{d("res_cv_download", "Download CV")}</span>
-              </a>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.65rem", justifyContent: "flex-end" }}>
+                <a
+                  href={primaryCvHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary reveal resume-cv-btn"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  <span>{d("res_cv_download", "Unduh CV (ID)")}</span>
+                </a>
+                <a
+                  href={secondaryCvHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-ghost reveal resume-cv-btn"
+                  style={{ fontSize: "0.84rem" }}
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                  </svg>
+                  <span>
+                    {lang === "en"
+                      ? d("res_cv_download_id", "Indonesian CV (PDF)")
+                      : d("res_cv_download_en", "CV Bahasa Inggris")}
+                  </span>
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -319,7 +370,7 @@ export default function ResumeClient() {
                   {d("res_prof_title", "Ringkasan Profil")}
                 </h2>
                 <p style={{ fontSize: "0.78rem", color: "var(--accent)", margin: 0, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase" }}>
-                  Muchamad Yazid Ardani · Profile Summary
+                  {t({ id: "Muchamad Yazid Ardani · Ringkasan Profil", en: "Muchamad Yazid Ardani · Profile Summary" })}
                 </p>
               </div>
               <div className="resume-summary-accent-bar" style={{ flexShrink: 0, width: "60px", height: "3px", borderRadius: "99px", background: "linear-gradient(90deg,var(--accent),transparent)" }} />
@@ -669,12 +720,52 @@ export default function ResumeClient() {
       {/* ========== CERTIFICATES ========== */}
       <section className="section-pad" style={{ background: "var(--bg2)" }}>
         <div className="container" style={{ maxWidth: "1300px", margin: "0 auto" }}>
-          <div className="reveal" style={{ marginBottom: "2.5rem" }}>
+          <div className="reveal" style={{ marginBottom: "1.75rem" }}>
             <p className="section-label">{d("res_sec_pencapaian", "Pencapaian")}</p>
             <h2 className="section-title" ref={certsSectionRef}>
               {d("res_hist_cert", "Sertifikat & Penghargaan")}
             </h2>
             <div className="accent-line" />
+          </div>
+
+          <div
+            role="tablist"
+            aria-label={t({ id: "Filter kategori sertifikat", en: "Filter certificates by category" })}
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "0.55rem",
+              marginBottom: "2rem",
+            }}
+          >
+            {certTabs.map((tab) => {
+              const active = certCategory === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    setCertCategory(tab.id);
+                    if (tab.id !== "all") setCertsExpanded(false);
+                  }}
+                  className={`filter-pill ${active ? "active" : ""}`}
+                  style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
+                >
+                  <span>{d(tab.key, tab.fallback)}</span>
+                  <span
+                    style={{
+                      fontFamily: "var(--font-mono)",
+                      fontSize: "0.72rem",
+                      opacity: active ? 0.9 : 0.7,
+                    }}
+                  >
+                    ({tab.count})
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           <div
@@ -687,14 +778,14 @@ export default function ResumeClient() {
           >
             {visibleCerts.map((c, i) => (
               <div
-                key={`${t(c.name)}-${i}`}
+                key={`${certCategory}-${t(c.name)}-${i}`}
                 className="project-card tilt-card cert-card-item"
                 style={{ display: "flex", background: "var(--surface2)", flexDirection: "column", height: "100%", cursor: "default" }}
               >
                 <div
                   role="button"
                   tabIndex={0}
-                  aria-label={`Perbesar sertifikat ${t(c.name)}`}
+                  aria-label={t({ id: `Perbesar sertifikat ${t(c.name)}`, en: `Enlarge certificate ${t(c.name)}` })}
                   style={{ flex: "0 0 auto", overflow: "hidden", height: "180px", position: "relative", background: "var(--bg3)", cursor: "pointer" }}
                   onClick={() => openImageModal(c.image)}
                   onKeyDown={(e) => {
@@ -703,7 +794,7 @@ export default function ResumeClient() {
                       openImageModal(c.image);
                     }
                   }}
-                  title="Klik untuk perbesar sertifikat"
+                  title={t({ id: "Klik untuk perbesar sertifikat", en: "Click to enlarge certificate" })}
                 >
                   <Image
                     src={c.image}
@@ -763,7 +854,7 @@ export default function ResumeClient() {
             ))}
           </div>
 
-          {PROFILE.certificates.length > 6 && (
+          {certCategory === "all" && filteredCerts.length > 6 && (
             <div id="certs-btn-container" style={{ textAlign: "center", marginTop: "2.5rem" }}>
               <button
                 type="button"
@@ -783,7 +874,7 @@ export default function ResumeClient() {
                 </svg>
                 {certsExpanded
                   ? t({ id: "Tampilkan Lebih Sedikit", en: "Show Less" })
-                  : `${t({ id: "Lihat Semua", en: "View All" })} (${PROFILE.certificates.length})`}
+                  : `${t({ id: "Lihat Semua", en: "View All" })} (${filteredCerts.length})`}
               </button>
             </div>
           )}
@@ -812,7 +903,7 @@ export default function ResumeClient() {
                       className="resume-edu-img"
                       role="button"
                       tabIndex={0}
-                      aria-label={`Perbesar foto ${t(edu.institution)}`}
+                      aria-label={t({ id: `Perbesar foto ${t(edu.institution)}`, en: `Enlarge photo of ${t(edu.institution)}` })}
                       style={{ flex: "0 0 auto", width: "100%", maxWidth: "240px", position: "relative", background: "var(--bg3)", minHeight: "180px", cursor: "pointer" }}
                       onClick={() => openImageModal(edu.image)}
                       onKeyDown={(e) => {
@@ -821,7 +912,7 @@ export default function ResumeClient() {
                           openImageModal(edu.image);
                         }
                       }}
-                      title="Klik untuk perbesar"
+                      title={t({ id: "Klik untuk perbesar", en: "Click to enlarge" })}
                     >
                       <Image
                         src={edu.image}

@@ -13,14 +13,21 @@ export const metadata: Metadata = {
     description:
       "Kumpulan proyek web development, UI design, dan mini apps karya Yazid Ardani yang dibangun untuk memecahkan masalah nyata.",
     url: "https://portfolio-yazid-ardani.vercel.app/projects",
-    images: ["/assets/Foto_Profil/foto-profile.png"],
+    images: [
+      {
+        url: "/assets/og-portfolio.png",
+        width: 1200,
+        height: 630,
+        alt: "Proyek Portofolio Muchamad Yazid Ardani",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Projects · Muchamad Yazid Ardani",
     description:
       "Kumpulan proyek web development, UI design, dan mini apps karya Yazid Ardani yang dibangun untuk memecahkan masalah nyata.",
-    images: ["/assets/Foto_Profil/foto-profile.png"],
+    images: ["/assets/og-portfolio.png"],
   },
 };
 

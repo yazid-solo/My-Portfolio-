@@ -177,12 +177,12 @@ export default function AboutClient() {
         <div className="container" style={{ position: "relative", zIndex: 1, width: "100%" }}>
           <div className="reveal" style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "1.5rem", fontFamily: "var(--font-mono)", fontSize: "0.75rem", color: "var(--text-dim)" }}>
             <Link href="/" style={{ color: "var(--text-dim)", textDecoration: "none" }}>
-              Home
+              {d("nav_home", "Beranda")}
             </Link>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M9 18l6-6-6-6" />
             </svg>
-            <span style={{ color: "var(--accent)" }}>About</span>
+            <span style={{ color: "var(--accent)" }}>{d("nav_about", "Tentang")}</span>
           </div>
 
           <div className="reveal" style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "0.35rem 1rem 0.35rem 0.6rem", border: "1px solid rgba(var(--accent-rgb),0.25)", borderRadius: "99px", background: "rgba(10,16,32,0.88)", marginBottom: "1.25rem" }}>
@@ -480,7 +480,7 @@ export default function AboutClient() {
                         className="edu-image-wrap"
                         role="button"
                         tabIndex={0}
-                        aria-label={`Perbesar foto ${t(edu.institution)}`}
+                        aria-label={t({ id: `Perbesar foto ${t(edu.institution)}`, en: `Enlarge photo of ${t(edu.institution)}` })}
                         style={{ flex: "0 0 auto", width: "100%", maxWidth: "270px", minHeight: "220px", cursor: "pointer" }}
                         onClick={() => openImageModal(edu.image)}
                         onKeyDown={(e) => {
@@ -489,7 +489,7 @@ export default function AboutClient() {
                             openImageModal(edu.image);
                           }
                         }}
-                        title="Klik untuk perbesar"
+                        title={t({ id: "Klik untuk perbesar", en: "Click to enlarge" })}
                       >
                         <Image
                           src={edu.image}

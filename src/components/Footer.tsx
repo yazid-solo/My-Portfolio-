@@ -98,7 +98,7 @@ export default function Footer() {
             <p className="footer-bento-desc" style={{ color: "rgba(255,255,255,0.7)", fontSize: "0.95rem", lineHeight: 1.7, marginBottom: "1.8rem", maxWidth: "300px" }}>
               {d(
                 "footer_collab_desc",
-                "Terbuka untuk peluang magang, posisi junior, maupun kolaborasi proyek web. Silakan hubungi saya untuk berdiskusi lebih lanjut."
+                "Terbuka untuk peluang magang (internship), posisi entry-level, maupun kolaborasi proyek web. Silakan hubungi saya untuk berdiskusi lebih lanjut."
               )}
             </p>
             <Link href="/contact" className="btn-footer-collab">

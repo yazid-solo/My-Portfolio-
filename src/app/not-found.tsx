@@ -1,6 +1,11 @@
+"use client";
+
 import Link from "next/link";
+import { usePortfolio } from "@/context/PortfolioContext";
 
 export default function NotFound() {
+  const { d } = usePortfolio();
+
   return (
     <main id="main-content" style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
       <section className="section-pad" style={{ width: "100%", textAlign: "center", paddingTop: "calc(5rem + 68px)" }}>
@@ -20,10 +25,13 @@ export default function NotFound() {
           </div>
 
           <h1 style={{ fontSize: "2rem", fontWeight: 700, marginBottom: "1rem" }}>
-            Halaman Tidak Ditemukan
+            {d("err_404_title", "Halaman Tidak Ditemukan")}
           </h1>
           <p style={{ color: "var(--text-muted)", fontSize: "0.95rem", maxWidth: "420px", margin: "0 auto 2.5rem", lineHeight: 1.8 }}>
-            Sepertinya halaman yang Anda cari sudah dipindahkan, dihapus, atau mungkin belum pernah ada.
+            {d(
+              "err_404_desc",
+              "Sepertinya halaman yang Anda cari sudah dipindahkan, dihapus, atau mungkin belum pernah ada."
+            )}
           </p>
 
           <div
@@ -51,10 +59,10 @@ export default function NotFound() {
                 <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
                 <polyline points="9 22 9 12 15 12 15 22" />
               </svg>
-              Kembali ke Beranda
+              {d("err_404_home", "Kembali ke Beranda")}
             </Link>
             <Link href="/projects" className="btn-ghost">
-              Lihat Proyek
+              {d("err_404_projects", "Lihat Proyek")}
             </Link>
           </div>
         </div>

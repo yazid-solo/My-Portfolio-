@@ -67,6 +67,7 @@ export default function ProjectsClient() {
         const categoryLabel = (CATEGORY_LABELS[p.category] || "").toLowerCase();
         const year = String(p.year || "").toLowerCase();
         const desc = t(p.desc).toLowerCase();
+        const roleText = p.role ? t(p.role).toLowerCase() : "";
 
         let score = 0;
         if (q.length === 1) {
@@ -79,7 +80,7 @@ export default function ProjectsClient() {
           else if (titleWords.some((w) => w.startsWith(q))) score = 85;
           else if (title.includes(q)) score = 70;
           else if (tags.some((tg) => tg.startsWith(q)) || tagWords.some((w) => w.startsWith(q))) score = 55;
-          else if (tags.some((tg) => tg.includes(q)) || categoryLabel.includes(q) || year.includes(q)) score = 40;
+          else if (tags.some((tg) => tg.includes(q)) || categoryLabel.includes(q) || year.includes(q) || roleText.includes(q)) score = 40;
           else if (desc.includes(q)) score = 20;
         }
         return { project: p, score };
@@ -121,7 +122,7 @@ export default function ProjectsClient() {
           <div className="container" style={{ position: "relative", zIndex: 1 }}>
             <p className="section-label reveal">{d("prj_karya_label", "Karya Saya")}</p>
             <h1 className="section-title reveal" style={{ fontSize: "clamp(2rem,5vw,3.5rem)", marginBottom: "0.5rem" }}>
-              Projects
+              {d("nav_projects", "Proyek")}
             </h1>
             <div className="accent-line reveal" />
             <p className="reveal" style={{ color: "var(--text-muted)", maxWidth: "520px", lineHeight: 1.8, fontSize: "0.925rem" }}>
@@ -414,11 +415,58 @@ export default function ProjectsClient() {
                           {t(p.status)}
                         </span>
                       </div>
+
+                      {p.role && (
+                        <div className="modal-stagger" style={{ marginBottom: "0.9rem" }}>
+                          <span
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: "8px",
+                              padding: "6px 12px",
+                              borderRadius: "10px",
+                              background: "rgba(var(--accent-rgb), 0.08)",
+                              border: "1px solid rgba(var(--accent-rgb), 0.25)",
+                              fontSize: "0.78rem",
+                              fontWeight: 600,
+                              color: "var(--text)",
+                            }}
+                          >
+                            <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--accent)", fontWeight: 700 }}>
+                              {t({ id: "Peran", en: "Role" })}
+                            </span>
+                            <span aria-hidden="true" style={{ width: "1px", height: "12px", background: "rgba(var(--accent-rgb), 0.35)" }} />
+                            <span>{t(p.role)}</span>
+                          </span>
+                        </div>
+                      )}
+
                       <p className="modal-stagger modal-desc">{t(p.desc)}</p>
+
+                      {p.challenge && (
+                        <div
+                          className="modal-stagger"
+                          style={{
+                            marginBottom: "1.4rem",
+                            padding: "0.95rem 1.1rem",
+                            borderRadius: "12px",
+                            background: "rgba(255,255,255,0.03)",
+                            border: "1px solid rgba(255,255,255,0.08)",
+                            borderLeft: "3px solid var(--accent)",
+                          }}
+                        >
+                          <div className="modal-section-label" style={{ marginBottom: "0.45rem" }}>
+                            {t({ id: "Tantangan & Solusi Teknis", en: "Technical Challenge & Solution" })}
+                          </div>
+                          <p style={{ margin: 0, fontSize: "0.86rem", color: "var(--text-muted)", lineHeight: 1.7 }}>
+                            {t(p.challenge)}
+                          </p>
+                        </div>
+                      )}
 
                       {isSafeEmbedUrl(p.embed) && (
                         <div className="modal-stagger" style={{ marginBottom: "1.4rem" }}>
-                          <div className="modal-section-label">Interactive Preview</div>
+                          <div className="modal-section-label">{t({ id: "Pratinjau Interaktif", en: "Interactive Preview" })}</div>
                           <div style={{ position: "relative", width: "100%", paddingBottom: "56.25%", height: 0, overflow: "hidden", borderRadius: "14px", border: "1px solid rgba(255,255,255,0.1)", background: "#070b13", boxShadow: "0 12px 40px rgba(0,0,0,0.55)" }}>
                             <iframe
                               src={p.embed}

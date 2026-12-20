@@ -13,14 +13,21 @@ export const metadata: Metadata = {
     description:
       "Resume Muchamad Yazid Ardani, Mahasiswa Teknik Informatika dengan keterampilan Web Development, API & Database, UI/UX, dan 27 sertifikat terverifikasi.",
     url: "https://portfolio-yazid-ardani.vercel.app/resume",
-    images: ["/assets/Foto_Profil/foto-profile.png"],
+    images: [
+      {
+        url: "/assets/og-portfolio.png",
+        width: 1200,
+        height: 630,
+        alt: "Resume Muchamad Yazid Ardani",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Resume · Muchamad Yazid Ardani",
     description:
       "Resume Muchamad Yazid Ardani, Mahasiswa Teknik Informatika dengan keterampilan Web Development, API & Database, UI/UX, dan 27 sertifikat terverifikasi.",
-    images: ["/assets/Foto_Profil/foto-profile.png"],
+    images: ["/assets/og-portfolio.png"],
   },
 };
 
