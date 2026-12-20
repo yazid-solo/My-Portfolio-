@@ -2220,7 +2220,8 @@ body {
 }
 
 /* ─── Mobile & Tablet Touch Targets (WCAG 2.1 AA >= 44×44px) ─── */
-@media (max-width: 900px), (pointer: coarse) {
+@media (max-width: 900px),
+(pointer: coarse) {
   .icon-btn {
     width: 44px;
     height: 44px;
@@ -4301,6 +4302,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .start-hero .robot-svg-animated,
   .start-hero .hanging-element {
     animation: none !important;

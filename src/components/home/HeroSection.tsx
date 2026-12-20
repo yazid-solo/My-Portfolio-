@@ -549,10 +549,26 @@ export default function HeroSection() {
                 marginBottom: "1.5rem",
                 display: "flex",
                 alignItems: "center",
-                gap: "0.6rem",
+                gap: "0.7rem",
               }}
             >
-              <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.78rem", color: "var(--text-dim)" }}>// currently:</span>
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.72rem",
+                  color: "var(--text-dim)",
+                  letterSpacing: "0.1em",
+                  textTransform: "uppercase",
+                  fontWeight: 600,
+                }}
+              >
+                <span style={{ width: "6px", height: "6px", borderRadius: "2px", background: "var(--accent)" }} />
+                {t({ id: "Fokus", en: "Focus" })}
+              </span>
+              <span aria-hidden="true" style={{ width: "1px", height: "14px", background: "rgba(255,255,255,0.16)" }} />
               <span
                 id="hero-role-text"
                 ref={roleTextRef}

@@ -312,8 +312,8 @@ export default function FeaturedProjectsCarousel() {
                 {d("idx_proj_title2", "Pilihan")}
               </span>
             </h2>
-            <p style={{ color: "#8da3c4", fontSize: "0.875rem", fontFamily: "var(--font-mono)" }}>
-              {d("idx_proj_desc", "// karya nyata dari proses belajar mandiri")}
+            <p style={{ color: "#8da3c4", fontSize: "0.94rem", lineHeight: 1.65 }}>
+              {d("idx_proj_desc", "Karya terpilih dari proyek individu, kolaborasi tim, dan kompetisi.")}
             </p>
           </div>
           <Link href="/projects" className="btn-ghost" style={{ display: "inline-flex", alignItems: "center", gap: "8px", whiteSpace: "nowrap" }}>

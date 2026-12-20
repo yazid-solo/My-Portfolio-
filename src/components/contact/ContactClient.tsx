@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { PROFILE } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
-import { GitHubIcon, MailIcon, MapPinIcon } from "@/components/Icons";
+import { AlertCircleIcon, CheckCircleIcon, GitHubIcon, MailIcon, MapPinIcon } from "@/components/Icons";
 
 const COOLDOWN_MS = 30_000;
 const COOLDOWN_STORAGE_KEY = "pf-contact-last-sent";
@@ -138,7 +138,7 @@ export default function ContactClient() {
     const text = `Halo Yazid, saya ${data.name}.\nEmail saya: ${data.email}\nTopik: ${data.subject}\n\nPesan:\n${data.msg}`;
     window.open(`${PROFILE.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
     showMsg(
-      `✅ ${lang === "en" ? "Redirecting to WhatsApp. Thank you, " : "Mengalihkan ke WhatsApp. Terima kasih, "}${data.name}!`,
+      `${lang === "en" ? "Redirecting to WhatsApp. Thank you, " : "Mengalihkan ke WhatsApp. Terima kasih, "}${data.name}.`,
       "success"
     );
     resetForm();
@@ -158,7 +158,7 @@ export default function ContactClient() {
       const safeName = neutralizeFormulaPrefix(data.name);
       const safeSubject = neutralizeFormulaPrefix(data.subject);
       const cleanBody = data.msg.replace(/\[\/?PESAN PENGUNJUNG[^\]]*\]/gi, "");
-      const safeMsg = `[PESAN PENGUNJUNG — DATA EKSTERNAL]\n${neutralizeFormulaPrefix(cleanBody)}\n[/PESAN PENGUNJUNG]`;
+      const safeMsg = `[PESAN PENGUNJUNG | DATA EKSTERNAL]\n${neutralizeFormulaPrefix(cleanBody)}\n[/PESAN PENGUNJUNG]`;
 
       const res = await fetch("https://formspree.io/f/mrpzznvj", {
         method: "POST",
@@ -175,7 +175,7 @@ export default function ContactClient() {
       if (res.ok) {
         recordSubmission();
         showMsg(
-          `✅ ${lang === "en" ? "Message sent successfully. I will reply shortly!" : "Pesan berhasil dikirim. Saya akan segera membalasnya!"}`,
+          lang === "en" ? "Message sent successfully. I will reply shortly." : "Pesan berhasil dikirim. Saya akan segera membalasnya.",
           "success"
         );
         resetForm();
@@ -185,11 +185,11 @@ export default function ContactClient() {
     } catch {
       recordSubmission();
       const body = `Nama: ${data.name}\nEmail: ${data.email}\n\nPesan:\n${data.msg}`;
-      const subj = `Pesan dari ${data.name}${data.subject !== "-" ? ` — ${data.subject}` : ""}`;
+      const subj = `Pesan dari ${data.name}${data.subject !== "-" ? ` | ${data.subject}` : ""}`;
       const mailtoLink = `mailto:${PROFILE.email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
       window.location.href = mailtoLink;
       showMsg(
-        `✅ ${lang === "en" ? "Opening your email client (Fallback)." : "Membuka klien email Anda (Fallback)."}`,
+        lang === "en" ? "Opening your email client." : "Membuka klien email Anda.",
         "success"
       );
       resetForm();
@@ -388,14 +388,23 @@ export default function ContactClient() {
                       role="status"
                       aria-live="polite"
                       style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "0.6rem",
                         fontSize: "0.85rem",
-                        padding: "0.75rem",
-                        borderRadius: "8px",
+                        padding: "0.75rem 1rem",
+                        borderRadius: "10px",
                         color: feedback.type === "error" ? "#f87171" : "#34d399",
-                        background: "rgba(0,0,0,0.25)",
+                        background: feedback.type === "error" ? "rgba(248,113,113,0.08)" : "rgba(52,211,153,0.08)",
+                        border: `1px solid ${feedback.type === "error" ? "rgba(248,113,113,0.25)" : "rgba(52,211,153,0.25)"}`,
                       }}
                     >
-                      {feedback.text}
+                      {feedback.type === "error" ? (
+                        <AlertCircleIcon size={16} style={{ flexShrink: 0 }} />
+                      ) : (
+                        <CheckCircleIcon size={16} style={{ flexShrink: 0 }} />
+                      )}
+                      <span>{feedback.text}</span>
                     </p>
                   )}
 

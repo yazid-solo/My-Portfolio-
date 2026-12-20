@@ -64,7 +64,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Portfolio Yazid · Muchamad Yazid Ardani",
     description:
-      "Mahasiswa Semester 5 Teknik Informatika UNU Yogyakarta — Web Development, API & Database, dan UI/UX.",
+      "Mahasiswa Semester 5 Teknik Informatika UNU Yogyakarta dengan fokus Web Development, API & Database, dan UI/UX.",
     images: ["/assets/Foto_Profil/foto-profile.png"],
   },
 };
@@ -111,7 +111,7 @@ const STRUCTURED_DATA_JSON = JSON.stringify({
     {
       "@type": "ItemList",
       "@id": `${SITE_URL}/projects#itemlist`,
-      name: `Selected Projects — ${PROFILE.name}`,
+      name: `Selected Projects | ${PROFILE.name}`,
       numberOfItems: FEATURED_SCHEMA_PROJECTS.length,
       itemListElement: FEATURED_SCHEMA_PROJECTS.map((proj, idx) => ({
         "@type": "ListItem",

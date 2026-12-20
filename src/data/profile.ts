@@ -171,8 +171,8 @@ export const PROFILE: ProfileData = {
         "en": "Office & Productivity"
       },
       "desc": {
-        "id": "Terampil mengoperasikan Microsoft Office (Word, Excel, PowerPoint — tersertifikasi predikat Expert 25 JP) dan Google Workspace untuk administrasi dan pengolahan data.",
-        "en": "Skilled in Microsoft Office (Word, Excel, PowerPoint—certified Expert predicate, 25 training hours) and Google Workspace for structured reporting and administration."
+        "id": "Terampil mengoperasikan Microsoft Office (Word, Excel, PowerPoint; tersertifikasi predikat Expert 25 JP) dan Google Workspace untuk administrasi dan pengolahan data.",
+        "en": "Skilled in Microsoft Office (Word, Excel, PowerPoint; certified Expert predicate, 25 training hours) and Google Workspace for structured reporting and administration."
       },
       "color": "rgba(16,185,129,0.2)",
       "accentColor": "#34d399",
@@ -721,8 +721,8 @@ export const PROFILE: ProfileData = {
         "en": "B.Sc. in Informatics Engineering"
       },
       "period": {
-        "id": "2024 – Sekarang",
-        "en": "2024 – Present"
+        "id": "2024 - Sekarang",
+        "en": "2024 - Present"
       },
       "desc": {
         "id": "Berfokus pada rekayasa perangkat lunak, struktur data, dan sistem informasi. Aktif membangun aplikasi web nyata melalui proyek kuliah, bootcamp industri, dan kompetisi hackathon.",
@@ -742,7 +742,7 @@ export const PROFILE: ProfileData = {
         "id": "Teknik Kendaraan Ringan Otomotif (TKRO)",
         "en": "Light Vehicle Automotive Engineering"
       },
-      "period": "2021 – 2024",
+      "period": "2021 - 2024",
       "desc": {
         "id": "Menyelesaikan pendidikan vokasi teknis dan dua program praktik kerja lapangan (PKL), ditunjang pembentukan disiplin kerja di lingkungan pesantren.",
         "en": "Completed vocational technical education and two field internships (PKL), supported by structured discipline in a boarding school environment."
@@ -761,7 +761,7 @@ export const PROFILE: ProfileData = {
         "id": "Madrasah Tsanawiyah",
         "en": "Junior High School"
       },
-      "period": "2016 – 2019",
+      "period": "2016 - 2019",
       "desc": {
         "id": "Menempuh pendidikan menengah pertama berbasis lingkungan pesantren yang menanamkan kemandirian, disiplin, dan kerja sama.",
         "en": "Completed junior secondary education in a boarding school environment emphasizing independence, discipline, and teamwork."
@@ -783,8 +783,8 @@ export const PROFILE: ProfileData = {
         "en": "Binco Ran Nusantara"
       },
       "period": {
-        "id": "Mei – Agustus 2024",
-        "en": "May – August 2024"
+        "id": "Mei - Agustus 2024",
+        "en": "May - August 2024"
       },
       "type": {
         "id": "Pekerja Lepas (Freelance)",
@@ -817,8 +817,8 @@ export const PROFILE: ProfileData = {
         "en": "JASATEC Yogyakarta"
       },
       "period": {
-        "id": "April – Juni 2024",
-        "en": "April – June 2024"
+        "id": "April - Juni 2024",
+        "en": "April - June 2024"
       },
       "type": {
         "id": "Praktik Kerja Lapangan (PKL)",
@@ -855,8 +855,8 @@ export const PROFILE: ProfileData = {
         "en": "Field Work Internship (PKL)"
       },
       "period": {
-        "id": "Desember 2022 – Maret 2023",
-        "en": "December 2022 – March 2023"
+        "id": "Desember 2022 - Maret 2023",
+        "en": "December 2022 - March 2023"
       },
       "image": "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=800&q=80",
       "mapUrl": "https://maps.app.goo.gl/eyYpXecH4JVaXpVh8",
@@ -880,10 +880,10 @@ export const PROFILE: ProfileData = {
     {
       "title": "Professional Developer Bootcamp Program Batch 1 under Stechoq Academy x Innovative Academy",
       "organizer": "Stechoq Academy x Innovative Academy",
-      "period": "Mar – Apr 2026",
+      "period": "Mar - Apr 2026",
       "desc": {
-        "id": "Bootcamp pengembangan perangkat lunak selama 1,5 bulan (9 Maret – 30 April 2026) di EDS Building UGM dengan predikat 'Excellent'. Menyelesaikan proyek akhir Warehouse Management System secara tim dengan alur Git dan simulasi kerja industri.",
-        "en": "1.5-month software development bootcamp (March 9 – April 30, 2026) at EDS Building, Gadjah Mada University with 'Excellent' performance. Completed the collaborative Warehouse Management System final project using Git workflows."
+        "id": "Bootcamp pengembangan perangkat lunak selama 1,5 bulan (9 Maret - 30 April 2026) di EDS Building UGM dengan predikat 'Excellent'. Menyelesaikan proyek akhir Warehouse Management System secara tim dengan alur Git dan simulasi kerja industri.",
+        "en": "1.5-month software development bootcamp (March 9 - April 30, 2026) at EDS Building, Gadjah Mada University with 'Excellent' performance. Completed the collaborative Warehouse Management System final project using Git workflows."
       },
       "image": "/assets/Foto-Sertifikat/Sertifikat Professional Developer Bootcamp Program Batch 1 under Stechoq Academy x Innovative.png",
       "url": "/assets/Sertifikat/Sertifikat Professional Developer Bootcamp Program Batch 1 under Stechoq Academy x Innovative.pdf"
@@ -893,8 +893,8 @@ export const PROFILE: ProfileData = {
       "organizer": "Samsung / Dibimbing.id",
       "period": "2025/2026",
       "desc": {
-        "id": "Stage 1 – Code Kickstart: Python Programming (26 jam, 15 Agustus – 13 September 2025). Mencakup dasar pemrograman Python, alur kontrol, fungsi, list dan dictionary, pengolahan file & CSV, serta proyek praktik Python.",
-        "en": "Stage 1 – Code Kickstart: Python Programming (26 hours, August 15 – September 13, 2025). Covered Python fundamentals, control flow, functions, lists & dictionaries, file/CSV handling, and a hands-on Python project."
+        "id": "Stage 1: Code Kickstart Python Programming (26 jam, 15 Agustus - 13 September 2025). Mencakup dasar pemrograman Python, alur kontrol, fungsi, list dan dictionary, pengolahan file & CSV, serta proyek praktik Python.",
+        "en": "Stage 1: Code Kickstart Python Programming (26 hours, August 15 - September 13, 2025). Covered Python fundamentals, control flow, functions, lists & dictionaries, file/CSV handling, and a hands-on Python project."
       },
       "image": "/assets/Foto-Sertifikat/Sertifikat Samsung Innovation Campus.png",
       "url": "/assets/Sertifikat/Sertifikat Samsung Innovation Campus.pdf"
@@ -922,7 +922,7 @@ export const PROFILE: ProfileData = {
       "url": "/assets/Sertifikat/Sertifikat_Bootcamp_Microsoft_Office.pdf"
     },
     {
-      "title": "Coding Camp – Intro to Software Engineering",
+      "title": "Coding Camp: Intro to Software Engineering",
       "organizer": "RevoU",
       "period": "2026",
       "desc": {
@@ -937,8 +937,8 @@ export const PROFILE: ProfileData = {
       "organizer": "Hacktiv8 Indonesia",
       "period": "Mei 2026",
       "desc": {
-        "id": "Kursus program Maju Bareng AI selama 10 jam (9–11 Mei 2026) dari Hacktiv8 Indonesia mengenai produktivitas developer dan praktik integrasi AI API ke dalam aplikasi.",
-        "en": "10-hour Maju Bareng AI course (May 9–11, 2026) hosted by Hacktiv8 Indonesia covering developer productivity and practical AI API integration into applications."
+        "id": "Kursus program Maju Bareng AI selama 10 jam (9-11 Mei 2026) dari Hacktiv8 Indonesia mengenai produktivitas developer dan praktik integrasi AI API ke dalam aplikasi.",
+        "en": "10-hour Maju Bareng AI course (May 9-11, 2026) hosted by Hacktiv8 Indonesia covering developer productivity and practical AI API integration into applications."
       },
       "image": "/assets/Foto-Sertifikat/Sertifikat AI Productivity and AI API Integration for Developers.png",
       "url": "/assets/Sertifikat/AI Productivity and AI API Integration for Developers.pdf"
@@ -965,8 +965,8 @@ export const PROFILE: ProfileData = {
       "organizer": "Google for Education",
       "period": "Okt 2026",
       "desc": {
-        "id": "Sertifikasi resmi dari Google for Education atas pemahaman dan kompetensi dasar penggunaan Google Gemini AI di lingkungan pendidikan (berlaku 2026–2029).",
-        "en": "Official Google for Education certification verifying foundational knowledge and skills in using Google Gemini AI in higher education (valid 2026–2029)."
+        "id": "Sertifikasi resmi dari Google for Education atas pemahaman dan kompetensi dasar penggunaan Google Gemini AI di lingkungan pendidikan (berlaku 2026-2029).",
+        "en": "Official Google for Education certification verifying foundational knowledge and skills in using Google Gemini AI in higher education (valid 2026-2029)."
       },
       "image": "/assets/Foto-Sertifikat/Sertifikat Gemini Student.png",
       "url": "/assets/Sertifikat/Sertifikat Gemini Student.pdf"
@@ -976,8 +976,8 @@ export const PROFILE: ProfileData = {
       "organizer": "Dibimbing.id",
       "period": "Agt 2026",
       "desc": {
-        "id": "Sesi pelatihan online (26–27 Agustus 2026) mengenai dasar desain grafis, prinsip UI/UX, penyusunan wireframe, hingga pembuatan prototipe antarmuka.",
-        "en": "Online training series (August 26–27, 2026) covering graphic design principles, UI/UX fundamentals, wireframing, and interface prototyping."
+        "id": "Sesi pelatihan online (26-27 Agustus 2026) mengenai dasar desain grafis, prinsip UI/UX, penyusunan wireframe, hingga pembuatan prototipe antarmuka.",
+        "en": "Online training series (August 26-27, 2026) covering graphic design principles, UI/UX fundamentals, wireframing, and interface prototyping."
       },
       "image": "/assets/Foto-Sertifikat/Sertifikat Graphic Design and UIUX Series.png",
       "url": "/assets/Sertifikat/Sertifikat_Graphic_Design_UIUX_Series.pdf"
@@ -995,14 +995,14 @@ export const PROFILE: ProfileData = {
     },
     {
       "title": {
-        "id": "Praktik Kerja Lapangan – Band Motor",
-        "en": "Field Work Internship (PKL) – Band Motor"
+        "id": "Praktik Kerja Lapangan: Band Motor",
+        "en": "Field Work Internship (PKL): Band Motor"
       },
       "organizer": "Band Motor Yogyakarta",
       "period": "2023",
       "desc": {
-        "id": "Praktik kerja lapangan teknis selama 3 bulan (15 Desember 2022 – 19 Maret 2023) yang melatih perawatan preventif, kepatuhan prosedur keselamatan, dan troubleshooting sistematis.",
-        "en": "3-month technical field internship (December 15, 2022 – March 19, 2023) focused on preventive maintenance, safety compliance, and systematic troubleshooting."
+        "id": "Praktik kerja lapangan teknis selama 3 bulan (15 Desember 2022 - 19 Maret 2023) yang melatih perawatan preventif, kepatuhan prosedur keselamatan, dan troubleshooting sistematis.",
+        "en": "3-month technical field internship (December 15, 2022 - March 19, 2023) focused on preventive maintenance, safety compliance, and systematic troubleshooting."
       },
       "image": "/assets/Foto-Sertifikat/Sertifikat Kerja Lapangan.png",
       "url": "/assets/Sertifikat/Sertifikat Praktik Kerja Lapangan.pdf"
@@ -1073,7 +1073,7 @@ export const PROFILE: ProfileData = {
         "en": "Chair, Badminton Student Club (UKM)"
       },
       "org": "UNU Yogyakarta",
-      "period": "2025 – 2026",
+      "period": "2025 - 2026",
       "desc": {
         "id": "Memimpin kepengurusan dan anggota UKM Badminton UNU Yogyakarta periode 2025/2026. Bertanggung jawab menyusun program kerja tahunan, penjadwalan latihan, alokasi anggaran operasional, serta koordinasi lintas pihak kampus dan mitra.",
         "en": "Led the UNU Yogyakarta Badminton Student Club for the 2025/2026 term. Managed annual work programs, practice scheduling, operational budgeting, and coordination with university stakeholders and partners."
@@ -1088,8 +1088,8 @@ export const PROFILE: ProfileData = {
       },
       "org": "PAC IPNU Mantrijeron",
       "period": {
-        "id": "2026 – Sekarang",
-        "en": "2026 – Present"
+        "id": "2026 - Sekarang",
+        "en": "2026 - Present"
       },
       "desc": {
         "id": "Mengelola tata kelola administrasi, pengarsipan data anggota, dan dokumentasi program kerja organisasi agar arus informasi antar divisi berjalan tertib.",
@@ -1104,7 +1104,7 @@ export const PROFILE: ProfileData = {
         "en": "Calligraphy Division Media"
       },
       "org": "UKM JQH IAC UNU Yogyakarta",
-      "period": "2025 – 2026",
+      "period": "2025 - 2026",
       "desc": {
         "id": "Mengelola publikasi visual dan media sosial Divisi Kaligrafi UKM JQH IAC UNU Yogyakarta periode 2025/2026, termasuk desain poster acara, infografis kepengurusan, dan sertifikat pameran Ruang Aksara.",
         "en": "Managed visual communications and social media for the Calligraphy Division of UKM JQH IAC UNU Yogyakarta (2025/2026), designing event posters, org infographics, and certificates for the Ruang Aksara exhibition."
@@ -1118,7 +1118,7 @@ export const PROFILE: ProfileData = {
         "en": "Chair, Irmas Darussalam"
       },
       "org": "Irmas Darussalam",
-      "period": "2023 – 2024",
+      "period": "2023 - 2024",
       "desc": {
         "id": "Memimpin organisasi remaja masjid, menghimpun partisipasi pemuda setempat, dan menyusun perencanaan kegiatan komunitas yang berkelanjutan.",
         "en": "Led the mosque youth organization, engaged local youth members, and coordinated ongoing community programs."
@@ -1132,7 +1132,7 @@ export const PROFILE: ProfileData = {
         "en": "Da'wah Department"
       },
       "org": "PAC IPNU Mantrijeron",
-      "period": "2023 – 2024",
+      "period": "2023 - 2024",
       "desc": {
         "id": "Mengoordinasikan pelaksanaan kegiatan skala komunitas, menyusun penjadwalan acara, dan berkolaborasi lintas divisi untuk memastikan kelancaran program.",
         "en": "Coordinated community-scale events, handled scheduling, and worked across divisions to ensure smooth program execution."
@@ -1171,7 +1171,7 @@ export const PROFILE: ProfileData = {
       "pdfUrl": "/assets/Sertifikat/Sertifikat_Bootcamp_Microsoft_Office.pdf"
     },
     {
-      "name": "Coding Camp – Intro to Software Engineering",
+      "name": "Coding Camp: Intro to Software Engineering",
       "issuer": "RevoU",
       "year": "2026",
       "image": "/assets/Foto-Sertifikat/Sertifikat Dicoding.png",
@@ -1241,8 +1241,8 @@ export const PROFILE: ProfileData = {
     },
     {
       "name": {
-        "id": "Praktik Kerja Lapangan – Band Motor",
-        "en": "Field Work Internship (PKL) – Band Motor"
+        "id": "Praktik Kerja Lapangan: Band Motor",
+        "en": "Field Work Internship (PKL): Band Motor"
       },
       "issuer": "Band Motor Yogyakarta / SMK Ma'arif Al-Munawwir",
       "year": "2023",
@@ -1606,7 +1606,7 @@ export const PROJECTS: ProjectItem[] = [
       "id": "Aktif & Dikembangkan",
       "en": "Live & Maintained"
     },
-    "year": "2025–2026"
+    "year": "2025-2026"
   },
   {
     "id": 8,
@@ -1657,8 +1657,8 @@ export const PROJECTS: ProjectItem[] = [
   {
     "id": 7,
     "title": {
-      "id": "AkademiQ — Kalkulator Akademik IPK",
-      "en": "AkademiQ — Academic GPA Calculator"
+      "id": "AkademiQ: Kalkulator Akademik IPK",
+      "en": "AkademiQ: Academic GPA Calculator"
     },
     "category": "mini",
     "tags": [

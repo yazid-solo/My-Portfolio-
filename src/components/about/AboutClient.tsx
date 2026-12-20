@@ -11,7 +11,7 @@ const CORE_VALUES = [
   {
     icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>`,
     title: "Terus Belajar",
-    desc: "Dunia teknologi berkembang cepat — saya berkomitmen untuk selalu update skill dan pengetahuan tanpa henti.",
+    desc: "Membiasakan diri belajar dari dokumentasi resmi, studi kasus proyek, dan evaluasi kode secara rutin.",
     bg: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=600&q=80",
     color: "#00d4ff",
   },
@@ -53,14 +53,14 @@ const CORE_VALUES = [
   {
     icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>`,
     title: "Alur Kerja Terukur",
-    desc: "Menggunakan alat bantu pengembangan modern—termasuk AI secara selektif—untuk riset dokumentasi dan pengecekan bug tanpa melewatkan pemahaman kode.",
+    desc: "Menggunakan alat bantu pengembangan modern, termasuk AI secara selektif, untuk riset dokumentasi dan pengecekan bug tanpa melewatkan pemahaman kode.",
     bg: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=600&q=80",
     color: "#a855f7",
   },
   {
     icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>`,
     title: "Fokus Pengguna (UI/UX)",
-    desc: "Tidak sekadar berfungsi. Saya memastikan setiap antarmuka yang dibangun intuitif, responsif, dan memberikan pengalaman visual yang memanjakan mata.",
+    desc: "Mengutamakan antarmuka yang mudah dipahami, responsif di berbagai ukuran layar, dan nyaman digunakan sehari-hari.",
     bg: "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=600&q=80",
     color: "#f97316",
   },
@@ -79,7 +79,7 @@ export default function AboutClient() {
   const bioHeadingTextRef = useRef<HTMLSpanElement>(null);
   const [bioTypingDone, setBioTypingDone] = useState(false);
 
-  const targetGreeting = d("abt_hello_yazid", "Halo, saya Yazid ");
+  const targetGreeting = d("abt_hello_yazid", "Halo, saya Yazid").trim();
 
   // Zero-re-render repeatable Typewriter for Bio heading (mutates textContent via ref, 0 per-char React re-renders!)
   useEffect(() => {
@@ -290,13 +290,10 @@ export default function AboutClient() {
                     <span id="bio-heading" ref={bioHeadingTextRef}>{targetGreeting}</span>
                     {bioTypingDone && (
                       <span
-                        id="bio-emoji"
-                        role="img"
-                        aria-label="Wave"
-                        className="wave-icon-3d"
-                        style={{ display: "inline-block", marginLeft: "0.4rem", fontSize: "1.6rem", lineHeight: 1 }}
+                        aria-hidden="true"
+                        style={{ color: "var(--accent)", marginLeft: "1px" }}
                       >
-                        👋
+                        .
                       </span>
                     )}
                   </h2>

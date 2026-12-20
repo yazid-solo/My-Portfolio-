@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     type: "website",
     title: "Tentang Yazid · Muchamad Yazid Ardani",
     description:
-      "Mahasiswa Informatika UNU Yogyakarta dengan fokus mendalam pada Web Development, API & Database, dan Rekayasa Perangkat Lunak.",
+      "Mahasiswa Teknik Informatika UNU Yogyakarta yang berfokus pada Web Development, API & Database, dan Rekayasa Perangkat Lunak.",
     url: "https://portfolio-yazid-ardani.vercel.app/about",
     images: ["/assets/Foto_Profil/foto-profile.png"],
   },
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Tentang Yazid · Muchamad Yazid Ardani",
     description:
-      "Mahasiswa Informatika UNU Yogyakarta dengan fokus mendalam pada Web Development, API & Database, dan Rekayasa Perangkat Lunak.",
+      "Mahasiswa Teknik Informatika UNU Yogyakarta yang berfokus pada Web Development, API & Database, dan Rekayasa Perangkat Lunak.",
     images: ["/assets/Foto_Profil/foto-profile.png"],
   },
 };

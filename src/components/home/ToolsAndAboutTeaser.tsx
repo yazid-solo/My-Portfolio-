@@ -144,14 +144,22 @@ export function ToolsMarqueeSection() {
         </div>
         <div className="gallery-nav-wrapper reveal" style={{ marginBottom: "2rem" }}>
           <div className="marquee-wrapper" style={{ padding: "1rem 0", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-            <p style={{ textAlign: "center", color: "var(--text-muted)", fontSize: "0.85rem", letterSpacing: "0.15em", textTransform: "uppercase", margin: "0 0 0.5rem 0", fontWeight: 600, textShadow: "0 2px 4px rgba(0,0,0,0.8)" }}>
-              {d("idx_skills_stack", "— Tech Stack —")}
-            </p>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "1rem", margin: "0 0 0.65rem 0" }}>
+              <span aria-hidden="true" style={{ height: "1px", width: "44px", background: "linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.55))" }} />
+              <p style={{ color: "var(--text-muted)", fontSize: "0.78rem", fontFamily: "var(--font-mono)", letterSpacing: "0.18em", textTransform: "uppercase", margin: 0, fontWeight: 600 }}>
+                {d("idx_skills_stack", "Tech Stack")}
+              </p>
+              <span aria-hidden="true" style={{ height: "1px", width: "44px", background: "linear-gradient(90deg, rgba(var(--accent-rgb), 0.55), transparent)" }} />
+            </div>
             <MarqueeRow items={row1} direction="left" />
 
-            <p style={{ textAlign: "center", color: "var(--text-muted)", fontSize: "0.85rem", letterSpacing: "0.15em", textTransform: "uppercase", margin: "1.5rem 0 0.5rem 0", fontWeight: 600, textShadow: "0 2px 4px rgba(0,0,0,0.8)" }}>
-              {d("idx_skills_soft", "— Software & Tools —")}
-            </p>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "1rem", margin: "1.6rem 0 0.65rem 0" }}>
+              <span aria-hidden="true" style={{ height: "1px", width: "44px", background: "linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.55))" }} />
+              <p style={{ color: "var(--text-muted)", fontSize: "0.78rem", fontFamily: "var(--font-mono)", letterSpacing: "0.18em", textTransform: "uppercase", margin: 0, fontWeight: 600 }}>
+                {d("idx_skills_soft", "Software & Tools")}
+              </p>
+              <span aria-hidden="true" style={{ height: "1px", width: "44px", background: "linear-gradient(90deg, rgba(var(--accent-rgb), 0.55), transparent)" }} />
+            </div>
             <MarqueeRow items={row2} direction="right" />
           </div>
         </div>

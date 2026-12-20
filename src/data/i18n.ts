@@ -98,7 +98,7 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
   },
   "hero_tagline": {
     "id": "Mahasiswa <strong style=\"color:#fff;font-weight:700;\">Semester 5 Teknik Informatika</strong> di <strong style=\"color:var(--accent);font-weight:600;\">UNU Yogyakarta</strong> yang berfokus pada pengembangan aplikasi <em>Web</em>, perancangan <span style=\"color:var(--accent);font-weight:700;\">API &amp; Database</span>, serta desain <span style=\"color:var(--accent);font-weight:700;\">UI/UX</span>. Terbiasa membangun proyek nyata secara mandiri maupun kolaborasi tim menggunakan <em>Git</em>, mulai dari antarmuka React/Next.js hingga layanan backend FastAPI, Node.js, dan dasar <em>Docker</em>. Saya juga terampil dalam pengolahan dokumen serta administrasi data dengan <span style=\"color:var(--accent);font-weight:700;\">Microsoft Office</span>.",
-    "en": "A <strong style=\"color:#fff;font-weight:700;\">5th-Semester Informatics</strong> student at <strong style=\"color:var(--accent);font-weight:600;\">UNU Yogyakarta</strong> focused on <em>Web</em> application development, <span style=\"color:var(--accent);font-weight:700;\">API &amp; Database</span> design, and <span style=\"color:var(--accent);font-weight:700;\">UI/UX</span>. Experienced building real projects both independently and in teams using <em>Git</em>—from React/Next.js interfaces to FastAPI, Node.js, and <em>Docker</em> fundamentals—alongside structured data work in <span style=\"color:var(--accent);font-weight:700;\">Microsoft Office</span>."
+    "en": "A <strong style=\"color:#fff;font-weight:700;\">5th-Semester Informatics</strong> student at <strong style=\"color:var(--accent);font-weight:600;\">UNU Yogyakarta</strong> focused on <em>Web</em> application development, <span style=\"color:var(--accent);font-weight:700;\">API &amp; Database</span> design, and <span style=\"color:var(--accent);font-weight:700;\">UI/UX</span>. Experienced building real projects independently and in teams with <em>Git</em>, spanning React/Next.js interfaces, FastAPI and Node.js backends, and <em>Docker</em> fundamentals, alongside structured data work in <span style=\"color:var(--accent);font-weight:700;\">Microsoft Office</span>."
   },
   "idx_focus_desc": {
     "id": "Bidang utama yang saya tekuni dan terapkan secara konsisten melalui proyek web, desain antarmuka, dan kerja tim.",
@@ -113,8 +113,8 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Projects"
   },
   "idx_proj_desc": {
-    "id": "// beberapa karya terpilih dari proyek individu, kolaborasi tim, dan kompetisi",
-    "en": "// selected work from solo builds, team collaborations, and competitions"
+    "id": "Karya terpilih dari proyek individu, kolaborasi tim, dan kompetisi.",
+    "en": "Selected work from solo builds, team collaborations, and competitions."
   },
   "idx_proj_btn": {
     "id": "Lihat Semua",
@@ -129,12 +129,12 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Technologies & Tools"
   },
   "idx_skills_stack": {
-    "id": "— Tech Stack —",
-    "en": "— Tech Stack —"
+    "id": "Tech Stack",
+    "en": "Tech Stack"
   },
   "idx_skills_soft": {
-    "id": "— Perangkat Lunak & Tools —",
-    "en": "— Software & Tools —"
+    "id": "Perangkat Lunak & Tools",
+    "en": "Software & Tools"
   },
   "idx_about_label": {
     "id": "Tentang Saya",
@@ -145,8 +145,8 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "One Journey,<br><span style=\"background:linear-gradient(135deg,var(--accent),rgba(var(--accent-rgb),0.5));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;\">Many Lessons</span>"
   },
   "idx_about_desc": {
-    "id": "Sebagai mahasiswa Teknik Informatika, saya terbiasa membangun aplikasi web yang rapi dan fungsional—mulai dari antarmuka <strong style=\"color:#fff;\">Web Development</strong>, integrasi <strong style=\"color:#fff;\">API &amp; Database</strong>, hingga rancangan <strong style=\"color:#fff;\">UI/UX</strong>. Saya memadukan pengembangan kode dengan kontrol versi <strong style=\"color:#fff;\">Git</strong>, dasar <em>deployment</em> (<strong style=\"color:#fff;\">Docker</strong>), serta pencatatan data yang terstruktur agar proyek mudah dirawat bersama tim.",
-    "en": "As an Informatics student, I focus on building clean, functional web applications—spanning <strong style=\"color:#fff;\">Web Development</strong> interfaces, <strong style=\"color:#fff;\">API &amp; Database</strong> integration, and <strong style=\"color:#fff;\">UI/UX</strong> design. I pair code development with <strong style=\"color:#fff;\">Git</strong> version control, <em>deployment</em> basics (<strong style=\"color:#fff;\">Docker</strong>), and structured documentation so projects stay maintainable in team settings."
+    "id": "Sebagai mahasiswa Teknik Informatika, saya terbiasa membangun aplikasi web yang rapi dan fungsional, mulai dari antarmuka <strong style=\"color:#fff;\">Web Development</strong>, integrasi <strong style=\"color:#fff;\">API &amp; Database</strong>, hingga rancangan <strong style=\"color:#fff;\">UI/UX</strong>. Saya memadukan pengembangan kode dengan kontrol versi <strong style=\"color:#fff;\">Git</strong>, dasar <em>deployment</em> (<strong style=\"color:#fff;\">Docker</strong>), serta pencatatan data yang terstruktur agar proyek mudah dirawat bersama tim.",
+    "en": "As an Informatics student, I focus on building clean, functional web applications spanning <strong style=\"color:#fff;\">Web Development</strong> interfaces, <strong style=\"color:#fff;\">API &amp; Database</strong> integration, and <strong style=\"color:#fff;\">UI/UX</strong> design. I pair code development with <strong style=\"color:#fff;\">Git</strong> version control, <em>deployment</em> basics (<strong style=\"color:#fff;\">Docker</strong>), and structured documentation so projects stay maintainable in team settings."
   },
   "idx_stat_sem": {
     "id": "Semester Aktif",
@@ -221,11 +221,11 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Hands-on internships, digital marketing work, and leading campus and community organizations shaped my work habits: <strong style=\"color:#a78bfa;font-weight:700;\">clear communication, schedule discipline, and quick adaptation</strong>. These habits directly support how I map application flows, trace <em>bugs</em>, and coordinate across team projects."
   },
   "abt_new_p3": {
-    "id": "Saat ini, saya memfokuskan pembelajaran pada fondasi <em>Software Engineering</em>—membangun aplikasi <strong style=\"color:#10b981;font-weight:700;\">Web</strong> dengan React dan Next.js, merancang <strong style=\"color:#fff;font-weight:600;\">REST API &amp; Database</strong> (FastAPI, Node.js, PostgreSQL/Supabase), serta menyusun prototipe <strong style=\"color:#fff;font-weight:600;\">UI/UX</strong> di Figma. Untuk mendukung kerja tim yang rapi, saya membiasakan alur kerja <strong style=\"color:#fff;font-weight:600;\">Git/GitHub</strong> dan mempelajari dasar <strong style=\"color:#10b981;font-weight:700;\">Docker</strong> untuk kebutuhan <em>deployment</em>.",
-    "en": "Currently, I focus on strengthening <em>Software Engineering</em> fundamentals—building <strong style=\"color:#10b981;font-weight:700;\">Web</strong> apps with React and Next.js, designing <strong style=\"color:#fff;font-weight:600;\">REST APIs &amp; Databases</strong> (FastAPI, Node.js, PostgreSQL/Supabase), and prototyping <strong style=\"color:#fff;font-weight:600;\">UI/UX</strong> in Figma. For clean teamwork, I practice <strong style=\"color:#fff;font-weight:600;\">Git/GitHub</strong> workflows and study <strong style=\"color:#10b981;font-weight:700;\">Docker</strong> basics for consistent <em>deployment</em>."
+    "id": "Saat ini, saya memfokuskan pembelajaran pada fondasi <em>Software Engineering</em> dengan membangun aplikasi <strong style=\"color:#10b981;font-weight:700;\">Web</strong> menggunakan React dan Next.js, merancang <strong style=\"color:#fff;font-weight:600;\">REST API &amp; Database</strong> (FastAPI, Node.js, PostgreSQL/Supabase), serta menyusun prototipe <strong style=\"color:#fff;font-weight:600;\">UI/UX</strong> di Figma. Untuk mendukung kerja tim yang rapi, saya membiasakan alur kerja <strong style=\"color:#fff;font-weight:600;\">Git/GitHub</strong> dan mempelajari dasar <strong style=\"color:#10b981;font-weight:700;\">Docker</strong> untuk kebutuhan <em>deployment</em>.",
+    "en": "Currently, I focus on strengthening <em>Software Engineering</em> fundamentals by building <strong style=\"color:#10b981;font-weight:700;\">Web</strong> apps with React and Next.js, designing <strong style=\"color:#fff;font-weight:600;\">REST APIs &amp; Databases</strong> (FastAPI, Node.js, PostgreSQL/Supabase), and prototyping <strong style=\"color:#fff;font-weight:600;\">UI/UX</strong> in Figma. For clean teamwork, I practice <strong style=\"color:#fff;font-weight:600;\">Git/GitHub</strong> workflows and study <strong style=\"color:#10b981;font-weight:700;\">Docker</strong> basics for consistent <em>deployment</em>."
   },
   "abt_new_p4": {
-    "id": "Di luar pengembangan web, saya juga terbiasa menangani administrasi dan pengolahan data menggunakan <strong style=\"color:#fb923c;font-weight:700;\">Microsoft Office</strong> (tersertifikasi predikat Expert dari KarirNex). Dalam keseharian teknis, saya memanfaatkan <strong style=\"color:#fb923c;font-weight:700;\">AI Assistants</strong> secara terukur sebagai alat bantu riset dokumentasi, review kode, dan pemecahan error—tetap dengan pemahaman logika dan arsitektur yang terkendali.",
+    "id": "Di luar pengembangan web, saya juga terbiasa menangani administrasi dan pengolahan data menggunakan <strong style=\"color:#fb923c;font-weight:700;\">Microsoft Office</strong> (tersertifikasi predikat Expert dari KarirNex). Dalam keseharian teknis, saya memanfaatkan <strong style=\"color:#fb923c;font-weight:700;\">AI Assistants</strong> secara terukur sebagai alat bantu riset dokumentasi, review kode, dan pemecahan error, sambil tetap menjaga pemahaman penuh terhadap logika dan arsitektur kode.",
     "en": "Outside web development, I am also comfortable handling administration and structured reporting with <strong style=\"color:#fb923c;font-weight:700;\">Microsoft Office</strong> (certified Expert predicate via KarirNex). In day-to-day engineering, I use <strong style=\"color:#fb923c;font-weight:700;\">AI Assistants</strong> selectively for documentation research, code review, and troubleshooting while keeping full understanding of the underlying logic."
   },
   "abt_lang_h3": {
@@ -285,8 +285,8 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Structured Workflow"
   },
   "abt_val7_desc": {
-    "id": "Menggunakan alat bantu pengembangan modern—termasuk AI secara selektif—untuk riset dokumentasi dan pengecekan bug tanpa melewatkan pemahaman kode.",
-    "en": "Using modern developer tools—including AI selectively—for documentation research and debugging while staying grounded in code fundamentals."
+    "id": "Menggunakan alat bantu pengembangan modern, termasuk AI secara selektif, untuk riset dokumentasi dan pengecekan bug tanpa melewatkan pemahaman kode.",
+    "en": "Using modern developer tools, including AI selectively, for documentation research and debugging while staying grounded in code fundamentals."
   },
   "abt_val8_title": {
     "id": "Fokus Pengguna (UI/UX)",
@@ -461,8 +461,8 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Always Sharpening Skills"
   },
   "prj_hero_desc": {
-    "id": "Kumpulan proyek web, desain antarmuka, dan mini app yang saya kerjakan—baik secara mandiri, bersama tim, maupun dalam kompetisi.",
-    "en": "A collection of web projects, interface designs, and mini apps I have built—independently, with teams, and in competitions."
+    "id": "Kumpulan proyek web, desain antarmuka, dan mini app yang saya kerjakan, baik secara mandiri, bersama tim, maupun dalam kompetisi.",
+    "en": "A collection of web projects, interface designs, and mini apps built independently, with teams, and in competitions."
   },
   "prj_hero_repo": {
     "id": "Saya terus belajar dan mengeksplorasi tantangan pengembangan perangkat lunak baru. Follow GitHub saya untuk update kode dan teknologi terbaru.",
@@ -541,8 +541,8 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Skills & Tools"
   },
   "res_chart_sub": {
-    "id": "// Teknologi dan perangkat yang digunakan dalam proyek nyata.",
-    "en": "// Technologies and tools actively used in real projects."
+    "id": "Teknologi dan perangkat yang aktif digunakan dalam pengembangan proyek nyata.",
+    "en": "Technologies and tools actively used across real projects."
   },
   "res_core_competencies": {
     "id": "Kompetensi Inti & Profesionalisme",

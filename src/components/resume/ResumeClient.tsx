@@ -5,6 +5,7 @@ import Image from "next/image";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useLenisInstance } from "@/components/SmoothScrollProvider";
+import { BuildingIcon, CalendarIcon, CheckIcon, MapPinIcon } from "@/components/Icons";
 
 const COMPETENCIES = [
   {
@@ -403,8 +404,8 @@ export default function ResumeClient() {
             <p className="section-label">{d("res_sec_kemampuan", "Kemampuan")}</p>
             <h2 className="section-title">{d("res_chart_t1", "Skill & Tools")}</h2>
             <div className="accent-line" />
-            <p style={{ fontSize: "0.8rem", color: "var(--text-dim)", fontFamily: "var(--font-mono)" }}>
-              {d("res_chart_sub", "// Level jujur berdasarkan pemahaman aktual, bukan klaim berlebihan.")}
+            <p style={{ fontSize: "0.92rem", color: "var(--text-muted)", lineHeight: 1.65 }}>
+              {d("res_chart_sub", "Teknologi dan perangkat yang aktif digunakan dalam pengembangan proyek nyata.")}
             </p>
           </div>
 
@@ -541,8 +542,9 @@ export default function ResumeClient() {
                       {t(exp.type)}
                     </span>
                     {exp.mapUrl && (
-                      <a href={exp.mapUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "0.75rem", fontWeight: 600, color: "var(--accent)", border: "1px solid rgba(255,255,255,0.15)", padding: "2px 10px", borderRadius: "99px", textDecoration: "none", background: "rgba(0,0,0,0.6)" }}>
-                        📍 {d("lbl_view_location", "Lihat Lokasi")}
+                      <a href={exp.mapUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "0.75rem", fontWeight: 600, color: "var(--accent)", border: "1px solid rgba(255,255,255,0.15)", padding: "3px 10px", borderRadius: "99px", textDecoration: "none", background: "rgba(0,0,0,0.6)" }}>
+                        <MapPinIcon size={13} strokeWidth={2.2} />
+                        <span>{d("lbl_view_location", "Lihat Lokasi")}</span>
                       </a>
                     )}
                   </div>
@@ -551,8 +553,10 @@ export default function ResumeClient() {
                   <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: "0.75rem", margin: 0, padding: 0 }}>
                     {exp.tasks.map((task, ti) => (
                       <li key={ti} style={{ fontSize: "0.875rem", color: "var(--text-muted)", display: "flex", gap: "0.75rem", alignItems: "flex-start", lineHeight: 1.65 }}>
-                        <span style={{ color: "var(--accent)", marginTop: "3px", flexShrink: 0 }}>✓</span>
-                        {t(task)}
+                        <span style={{ color: "var(--accent)", marginTop: "4px", flexShrink: 0, display: "inline-flex" }}>
+                          <CheckIcon size={14} />
+                        </span>
+                        <span>{t(task)}</span>
                       </li>
                     ))}
                   </ul>
@@ -710,8 +714,9 @@ export default function ResumeClient() {
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 320px"
                     style={{ objectFit: "cover", opacity: 0.92 }}
                   />
-                  <div style={{ position: "absolute", top: "12px", right: "12px", background: "rgba(8,13,26,0.88)", padding: "4px 10px", borderRadius: "99px", fontSize: "0.75rem", color: "#fff", border: "1px solid rgba(255,255,255,0.14)", display: "flex", alignItems: "center", gap: "4px", pointerEvents: "none" }}>
-                    <span style={{ color: "var(--accent)" }}>★</span> {c.year}
+                  <div style={{ position: "absolute", top: "12px", right: "12px", background: "rgba(8,13,26,0.9)", padding: "4px 10px", borderRadius: "99px", fontSize: "0.74rem", fontFamily: "var(--font-mono)", fontWeight: 600, color: "#fff", border: "1px solid rgba(255,255,255,0.14)", display: "inline-flex", alignItems: "center", gap: "5px", pointerEvents: "none" }}>
+                    <CalendarIcon size={12} style={{ color: "var(--accent)", flexShrink: 0 }} />
+                    <span>{c.year}</span>
                   </div>
                 </div>
 
@@ -720,7 +725,8 @@ export default function ResumeClient() {
                     {t(c.name)}
                   </h3>
                   <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", fontFamily: "var(--font-mono)", display: "flex", alignItems: "center", gap: "6px", marginBottom: "1rem", flex: "1 1 auto" }}>
-                    <span style={{ color: "var(--accent)" }}>🏛</span> {c.issuer}
+                    <BuildingIcon size={13} style={{ color: "var(--accent)", flexShrink: 0 }} />
+                    <span>{c.issuer}</span>
                   </p>
 
                   {c.pdfUrl && (
@@ -851,12 +857,14 @@ export default function ResumeClient() {
                             </span>
                           ) : (
                             <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "0.75rem", color: "var(--text-dim)", fontWeight: 600, padding: "6px 14px", background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "99px" }}>
-                              ✓ {d("lbl_graduated", "Lulus / Selesai")}
+                              <CheckIcon size={13} strokeWidth={2.5} />
+                              <span>{d("lbl_graduated", "Lulus / Selesai")}</span>
                             </span>
                           )}
                           {edu.mapUrl && (
                             <a href={edu.mapUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "0.75rem", color: "var(--accent)", border: "1px solid var(--border-accent)", padding: "6px 14px", borderRadius: "99px", textDecoration: "none", fontWeight: 600 }}>
-                              📍 {d("lbl_view_location", "Lihat Lokasi")}
+                              <MapPinIcon size={13} strokeWidth={2.2} />
+                              <span>{d("lbl_view_location", "Lihat Lokasi")}</span>
                             </a>
                           )}
                         </div>
