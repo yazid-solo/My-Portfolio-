@@ -68,9 +68,9 @@ export default function HighlightsSection() {
         <div className="reveal" style={{ marginBottom: "4.5rem", display: "flex", flexDirection: "column", alignItems: "flex-start", position: "relative" }}>
           <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: "3px", background: "linear-gradient(to bottom, transparent, var(--accent), transparent)", opacity: 0.6 }} />
           <div className="highlights-header-wrap" style={{ marginLeft: "1.5rem", borderLeft: "1px solid rgba(255,255,255,0.05)", paddingLeft: "1.5rem" }}>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: "10px", padding: "6px 14px", background: "rgba(var(--accent-rgb), 0.05)", border: "1px solid rgba(var(--accent-rgb), 0.15)", borderRadius: "50px", marginBottom: "1.25rem" }}>
-              <span style={{ width: "8px", height: "8px", background: "var(--accent)", borderRadius: "50%", boxShadow: "0 0 10px var(--accent)", animation: "pulse-dot 2s infinite" }} />
-              <span style={{ fontSize: "0.75rem", fontFamily: "var(--font-mono)", color: "var(--accent)", letterSpacing: "0.2em", textTransform: "uppercase", fontWeight: 600 }}>
+            <div className="editorial-eyebrow" style={{ marginBottom: "1.25rem" }}>
+              <span className="editorial-eyebrow-rule" aria-hidden="true" />
+              <span className="editorial-eyebrow-text">
                 {d("idx_skill_pre", "Apa yang saya bawa")}
               </span>
             </div>

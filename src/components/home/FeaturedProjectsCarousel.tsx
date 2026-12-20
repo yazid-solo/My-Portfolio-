@@ -297,11 +297,9 @@ export default function FeaturedProjectsCarousel() {
       <div className="container" style={{ position: "relative", zIndex: 2 }}>
         <div className="reveal" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "1.5rem", marginBottom: "3rem" }}>
           <div>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "4px 14px", background: "rgba(var(--accent-rgb),0.07)", border: "1px solid rgba(var(--accent-rgb),0.18)", borderRadius: "99px", marginBottom: "0.9rem" }}>
-              <svg width="10" height="10" viewBox="0 0 10 10" fill="var(--accent)">
-                <circle cx="5" cy="5" r="5" />
-              </svg>
-              <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.75rem", color: "var(--accent)", letterSpacing: "0.18em", textTransform: "uppercase", fontWeight: 600 }}>
+            <div className="editorial-eyebrow" style={{ marginBottom: "0.9rem" }}>
+              <span className="editorial-eyebrow-rule" aria-hidden="true" />
+              <span className="editorial-eyebrow-text">
                 {d("idx_skill_post", "Portfolio")}
               </span>
             </div>

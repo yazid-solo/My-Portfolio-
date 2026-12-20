@@ -172,37 +172,30 @@ export default function Navbar() {
 
             {/* Right Controls */}
             <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
-              {/* Status badge (hidden <= 1080px via CSS so tablet landscape never squeezes) */}
-              <div
+              {/* Architectural editorial status link (hidden <= 1080px via CSS so tablet landscape never squeezes) */}
+              <Link
+                href="/contact"
                 className="hide-mobile nav-status-badge"
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: "6px",
-                  background: "rgba(16,185,129,0.08)",
-                  border: "1px solid rgba(16,185,129,0.25)",
-                  borderRadius: "99px",
-                  padding: "5px 12px",
-                  fontSize: "0.72rem",
-                  fontWeight: 600,
-                  color: "#34d399",
-                  letterSpacing: "0.04em",
+                  gap: "7px",
+                  background: "rgba(15,22,41,0.85)",
+                  border: "1px solid rgba(255,255,255,0.12)",
+                  borderLeft: "2px solid #10b981",
+                  borderRadius: "5px",
+                  padding: "5px 11px",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.7rem",
+                  fontWeight: 700,
+                  color: "#e2e8f0",
+                  letterSpacing: "0.08em",
                   whiteSpace: "nowrap",
+                  textDecoration: "none",
                 }}
               >
-                <span
-                  style={{
-                    display: "block",
-                    width: "6px",
-                    height: "6px",
-                    background: "#34d399",
-                    borderRadius: "50%",
-                    boxShadow: "0 0 8px #10b981",
-                    animation: "pulse-dot 2s infinite",
-                  }}
-                />
                 <span>{d("nav_open_to_work", "OPEN TO WORK")}</span>
-              </div>
+              </Link>
 
               {/* Language Switcher */}
               <button

@@ -462,20 +462,14 @@ export default function HeroSection() {
         <div className="hero-main-layout" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: "3rem" }}>
           {/* Left Column */}
           <div className="hero-left-col">
-            <div
-              className="hero-badge"
-              style={{
-                background: "linear-gradient(135deg,rgba(var(--accent-rgb),0.12),rgba(139,92,246,0.08))",
-                border: "1px solid rgba(var(--accent-rgb),0.35)",
-                padding: "0.4rem 1.1rem 0.4rem 0.7rem",
-                marginBottom: "1.75rem",
-                boxShadow: "0 0 20px rgba(var(--accent-rgb),0.15)",
-              }}
-            >
-              <span style={{ boxShadow: "0 0 8px var(--accent)" }} />
+            <div className="hero-badge">
+              <span className="hero-badge-kicker">
+                {t({ id: "Status", en: "Status" })}
+              </span>
+              <span className="hero-badge-sep" aria-hidden="true" />
               <span
-                style={{ fontFamily: "var(--font-mono)", fontSize: "0.75rem", letterSpacing: "0.08em" }}
-                dangerouslySetInnerHTML={{ __html: d("hero_status_pill", "Tersedia untuk Kolaborasi &amp; Belajar") }}
+                style={{ fontFamily: "var(--font-mono)", fontSize: "0.75rem", letterSpacing: "0.05em", color: "var(--text)" }}
+                dangerouslySetInnerHTML={{ __html: d("hero_status_pill", "Terbuka untuk Magang &amp; Kolaborasi") }}
               />
             </div>
 
@@ -706,8 +700,7 @@ export default function HeroSection() {
                     <div style={{ position: "absolute", inset: 0, border: "2px solid rgba(var(--accent-rgb),0.35)", borderRadius: "22px", pointerEvents: "none", zIndex: 2 }} />
                     <div style={{ position: "absolute", bottom: 0, left: 0, width: "100%", height: "60%", background: "linear-gradient(to top, var(--bg) 0%, transparent 100%)", pointerEvents: "none", zIndex: 1 }} />
                     <div style={{ position: "absolute", bottom: "18px", left: "18px", right: "18px", zIndex: 3 }}>
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "rgba(10,16,32,0.9)", padding: "6px 12px", borderRadius: "99px", border: "1px solid var(--border-accent)", fontSize: "0.75rem", fontWeight: 700, color: "var(--text)", marginBottom: "0.6rem", letterSpacing: "0.02em", boxShadow: "0 4px 10px rgba(0,0,0,0.1)" }}>
-                        <span style={{ display: "block", width: "8px", height: "8px", background: "#10b981", borderRadius: "50%", boxShadow: "0 0 10px #10b981", animation: "pulse-dot 2s infinite" }} />
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "rgba(10,16,32,0.92)", padding: "5px 10px", borderRadius: "4px", border: "1px solid rgba(255,255,255,0.14)", borderLeft: "2px solid #10b981", fontFamily: "var(--font-mono)", fontSize: "0.7rem", fontWeight: 700, color: "#e2e8f0", marginBottom: "0.6rem", letterSpacing: "0.08em", textTransform: "uppercase" }}>
                         Open to Work
                       </span>
                       <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "1.3rem", color: "var(--text)", lineHeight: 1.2, textShadow: "0 2px 4px rgba(0,0,0,0.2)" }}>

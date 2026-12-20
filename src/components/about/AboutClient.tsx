@@ -185,9 +185,9 @@ export default function AboutClient() {
             <span style={{ color: "var(--accent)" }}>{d("nav_about", "Tentang")}</span>
           </div>
 
-          <div className="reveal" style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "0.35rem 1rem 0.35rem 0.6rem", border: "1px solid rgba(var(--accent-rgb),0.25)", borderRadius: "99px", background: "rgba(10,16,32,0.88)", marginBottom: "1.25rem" }}>
-            <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: "var(--accent)", display: "inline-block", animation: "pulse-dot 2s infinite", boxShadow: "0 0 6px var(--accent)" }} />
-            <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.75rem", color: "var(--accent)", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 600 }}>
+          <div className="reveal editorial-eyebrow" style={{ marginBottom: "1.25rem" }}>
+            <span className="editorial-eyebrow-rule" aria-hidden="true" />
+            <span className="editorial-eyebrow-text">
               {d("abt_badge", "mengenal saya")}
             </span>
           </div>
@@ -507,8 +507,8 @@ export default function AboutClient() {
                         <div style={{ position: "relative", zIndex: 1 }}>
                           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "0.8rem", marginBottom: "1.2rem" }}>
                             <h3 style={{ fontSize: "1.65rem", fontWeight: 800, lineHeight: 1.3 }}>{t(edu.institution)}</h3>
-                            <span style={{ fontSize: "0.8rem", color: "var(--accent)", background: "rgba(var(--accent-rgb),0.15)", padding: "8px 18px", borderRadius: "99px", border: "1px solid rgba(var(--accent-rgb),0.4)", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: "8px", fontWeight: 800 }}>
-                              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
+                            <span style={{ fontSize: "0.78rem", fontFamily: "var(--font-mono)", color: "var(--accent)", background: "rgba(var(--accent-rgb),0.1)", padding: "7px 14px", borderRadius: "5px", border: "1px solid rgba(var(--accent-rgb),0.32)", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: "8px", fontWeight: 700 }}>
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
                               {t(edu.period)}
                             </span>
                           </div>
@@ -518,21 +518,20 @@ export default function AboutClient() {
                           </p>
                           <p style={{ fontSize: "1rem", color: "var(--text-dim)", lineHeight: 1.8, marginBottom: "2rem" }}>{t(edu.desc)}</p>
 
-                          <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "1.2rem" }}>
+                          <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "1rem" }}>
                             {edu.current ? (
-                              <span style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "0.85rem", color: "#10b981", background: "linear-gradient(135deg,rgba(16,185,129,0.2),rgba(16,185,129,0.05))", padding: "10px 20px", borderRadius: "99px", fontWeight: 800, border: "1px solid rgba(16,185,129,0.5)" }}>
-                                <span style={{ width: "10px", height: "10px", borderRadius: "50%", background: "#34d399", boxShadow: "0 0 15px #34d399", animation: "pulse-dot 1.5s infinite" }} />
+                              <span style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "0.78rem", fontFamily: "var(--font-mono)", letterSpacing: "0.06em", textTransform: "uppercase", color: "#34d399", background: "rgba(16,185,129,0.1)", padding: "8px 14px", borderRadius: "5px", fontWeight: 700, border: "1px solid rgba(16,185,129,0.28)", borderLeft: "2px solid #10b981" }}>
                                 {d("lbl_in_progress", "Sedang Ditempuh")}
                               </span>
                             ) : (
-                              <span style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "0.85rem", color: "var(--text-dim)", fontWeight: 700, padding: "10px 20px", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.2)", borderRadius: "99px" }}>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12" /></svg>
+                              <span style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "0.78rem", fontFamily: "var(--font-mono)", letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--text-dim)", fontWeight: 600, padding: "8px 14px", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.14)", borderRadius: "5px" }}>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
                                 {d("lbl_graduated", "Lulus / Selesai")}
                               </span>
                             )}
                             {edu.mapUrl && (
-                              <a href={edu.mapUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "0.85rem", color: "var(--accent)", border: "1px solid rgba(var(--accent-rgb),0.5)", background: "rgba(var(--accent-rgb),0.1)", padding: "10px 20px", borderRadius: "99px", textDecoration: "none", fontWeight: 800 }}>
-                                <MapPinIcon size={18} strokeWidth={2.5} />
+                              <a href={edu.mapUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "0.8rem", fontFamily: "var(--font-mono)", color: "var(--accent)", border: "1px solid rgba(var(--accent-rgb),0.35)", background: "rgba(var(--accent-rgb),0.08)", padding: "8px 14px", borderRadius: "5px", textDecoration: "none", fontWeight: 700 }}>
+                                <MapPinIcon size={15} strokeWidth={2.2} />
                                 {d("lbl_view_location", "Lihat Lokasi")}
                               </a>
                             )}

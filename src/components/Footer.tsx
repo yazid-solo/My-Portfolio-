@@ -118,20 +118,23 @@ export default function Footer() {
             <span>{d("footer_copyright", "Hak Cipta Dilindungi.")}</span>
           </div>
           <div style={{ display: "flex", gap: "2.5rem", alignItems: "center", flexWrap: "wrap", justifyContent: "center" }}>
-            <div className="footer-status-pill">
-              <div className="status-dot" />
+            <Link href="/contact" className="footer-status-pill">
+              <span className="footer-status-tag">
+                {t({ id: "Status", en: "Status" })}
+              </span>
+              <span className="footer-status-sep" aria-hidden="true" />
               <span
                 style={{
-                  fontWeight: 700,
-                  letterSpacing: "0.1em",
-                  color: "rgba(255,255,255,0.9)",
+                  fontWeight: 600,
+                  letterSpacing: "0.08em",
+                  color: "rgba(232,237,245,0.92)",
                   fontFamily: "var(--font-mono)",
-                  fontSize: "0.8rem",
+                  fontSize: "0.75rem",
                 }}
               >
-                {d("footer_status", "TERSEDIA UNTUK KERJA SAMA")}
+                {d("footer_status", "TERBUKA UNTUK MAGANG & KOLABORASI")}
               </span>
-            </div>
+            </Link>
             <button
               type="button"
               className="btt-btn"

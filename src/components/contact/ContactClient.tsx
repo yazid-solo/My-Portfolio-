@@ -223,10 +223,12 @@ export default function ContactClient() {
         <div className="glow-blob" style={{ width: "400px", height: "400px", background: "radial-gradient(circle, rgba(139,92,246,0.05) 0%, transparent 60%)", bottom: "-100px", left: "-100px", animation: "floatStat 15s ease-in-out infinite reverse" }} />
 
         <div className="container" style={{ position: "relative", zIndex: 1, textAlign: "center" }}>
-          <div className="reveal" style={{ display: "inline-block", padding: "0.4rem 1rem", background: "rgba(15,23,42,0.85)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "99px", marginBottom: "1.5rem" }}>
-            <span style={{ fontFamily: "var(--font-main)", fontSize: "0.75rem", color: "var(--text-muted)", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 600 }}>
+          <div className="reveal editorial-eyebrow" style={{ marginBottom: "1.35rem", justifyContent: "center" }}>
+            <span className="editorial-eyebrow-rule" aria-hidden="true" />
+            <span className="editorial-eyebrow-text">
               {d("abt_cta_btn", "Mari Berkolaborasi")}
             </span>
+            <span className="editorial-eyebrow-rule" aria-hidden="true" />
           </div>
           <h1
             className="section-title reveal"
@@ -248,9 +250,9 @@ export default function ContactClient() {
             {/* LEFT: Info & Social Links */}
             <div style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
               <div className="glass-card reveal" style={{ padding: "1.5rem", borderLeft: "3px solid #10b981", background: "rgba(255,255,255,0.02)" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.5rem" }}>
-                  <span style={{ position: "relative", width: "10px", height: "10px", borderRadius: "50%", background: "#10b981", boxShadow: "0 0 10px #10b981" }} />
-                  <span style={{ fontSize: "0.85rem", fontWeight: 600, color: "#10b981", letterSpacing: "0.05em", textTransform: "uppercase" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", marginBottom: "0.55rem" }}>
+                  <span aria-hidden="true" style={{ width: "2px", height: "13px", background: "#10b981", flexShrink: 0 }} />
+                  <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.74rem", fontWeight: 700, color: "#34d399", letterSpacing: "0.14em", textTransform: "uppercase" }}>
                     {d("con_status_avail", "Tersedia")}
                   </span>
                 </div>

@@ -245,15 +245,12 @@ export default function ResumeClient() {
               <div className="cv-deco-zone reveal">
                 <div className="cv-info-stack">
                   <div className="cv-badge">
-                    <span className="badge-dot" />
                     <span>{d("res_cv_label", "File CV (PDF)")}</span>
                   </div>
                   <div className="cv-badge">
-                    <span className="badge-dot" />
                     <span>{d("res_cv_update", "Diperbarui 2026")}</span>
                   </div>
                   <div className="cv-badge">
-                    <span className="badge-dot" />
                     <span>{d("res_cv_click", "Klik untuk Pratinjau")}</span>
                   </div>
                 </div>
@@ -895,7 +892,7 @@ export default function ResumeClient() {
             <div style={{ display: "flex", flexDirection: "column", gap: "3rem" }}>
               {PROFILE.education.map((edu, i) => (
                 <div key={i} className="reveal resume-edu-item" style={{ position: "relative", paddingLeft: "3.5rem" }}>
-                  <div className="resume-edu-node" style={{ position: "absolute", top: "2.5rem", left: "8px", width: "20px", height: "20px", background: "var(--bg)", border: "4px solid var(--accent)", borderRadius: "50%", boxShadow: "0 0 15px var(--accent)", zIndex: 2, animation: "pulse-dot 3s infinite" }} />
+                  <div className="resume-edu-node" style={{ position: "absolute", top: "2.5rem", left: "8px", width: "20px", height: "20px", background: "var(--bg)", border: "4px solid var(--accent)", borderRadius: "50%", boxShadow: "0 0 12px rgba(var(--accent-rgb), 0.55)", zIndex: 2 }} />
                   <div className="resume-edu-connector" style={{ position: "absolute", top: "3rem", left: "28px", width: "1.5rem", height: "2px", background: "linear-gradient(to right, var(--accent), transparent)", opacity: 0.6, zIndex: 1 }} />
 
                   <div className="glass-card tilt-card resume-edu-card" style={{ display: "flex", flexWrap: "wrap", overflow: "hidden", background: "var(--surface2)", padding: 0, border: "1px solid rgba(255,255,255,0.08)", boxShadow: "0 10px 24px rgba(0,0,0,0.38)" }}>
@@ -930,7 +927,7 @@ export default function ResumeClient() {
                       <div style={{ position: "relative", zIndex: 1 }}>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.75rem" }}>
                           <h3 style={{ fontSize: "1.4rem", fontWeight: 800, lineHeight: 1.3 }}>{t(edu.institution)}</h3>
-                          <span style={{ fontSize: "0.75rem", color: "var(--accent)", background: "rgba(var(--accent-rgb),0.1)", padding: "5px 14px", borderRadius: "99px", border: "1px solid rgba(var(--accent-rgb),0.3)", whiteSpace: "nowrap", fontWeight: 700 }}>
+                          <span style={{ fontSize: "0.74rem", fontFamily: "var(--font-mono)", color: "var(--accent)", background: "rgba(var(--accent-rgb),0.09)", padding: "5px 11px", borderRadius: "5px", border: "1px solid rgba(var(--accent-rgb),0.3)", whiteSpace: "nowrap", fontWeight: 700 }}>
                             {t(edu.period)}
                           </span>
                         </div>
@@ -940,20 +937,19 @@ export default function ResumeClient() {
                         <p style={{ fontSize: "0.925rem", color: "var(--text-dim)", lineHeight: 1.75, marginBottom: "1.5rem" }}>
                           {t(edu.desc)}
                         </p>
-                        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "1rem" }}>
+                        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.85rem" }}>
                           {edu.current ? (
-                            <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "0.75rem", color: "#10b981", background: "rgba(16,185,129,0.1)", padding: "6px 14px", borderRadius: "99px", fontWeight: 700, border: "1px solid rgba(16,185,129,0.3)" }}>
-                              <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#10b981", animation: "pulse-dot 2s infinite" }} />
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "0.73rem", fontFamily: "var(--font-mono)", letterSpacing: "0.06em", textTransform: "uppercase", color: "#34d399", background: "rgba(16,185,129,0.1)", padding: "6px 12px", borderRadius: "5px", fontWeight: 700, border: "1px solid rgba(16,185,129,0.28)", borderLeft: "2px solid #10b981" }}>
                               {d("lbl_in_progress", "Sedang Ditempuh")}
                             </span>
                           ) : (
-                            <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "0.75rem", color: "var(--text-dim)", fontWeight: 600, padding: "6px 14px", background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "99px" }}>
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "0.73rem", fontFamily: "var(--font-mono)", letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--text-dim)", fontWeight: 600, padding: "6px 12px", background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: "5px" }}>
                               <CheckIcon size={13} strokeWidth={2.5} />
                               <span>{d("lbl_graduated", "Lulus / Selesai")}</span>
                             </span>
                           )}
                           {edu.mapUrl && (
-                            <a href={edu.mapUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "0.75rem", color: "var(--accent)", border: "1px solid var(--border-accent)", padding: "6px 14px", borderRadius: "99px", textDecoration: "none", fontWeight: 600 }}>
+                            <a href={edu.mapUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "0.74rem", fontFamily: "var(--font-mono)", color: "var(--accent)", border: "1px solid var(--border-accent)", padding: "6px 12px", borderRadius: "5px", textDecoration: "none", fontWeight: 600 }}>
                               <MapPinIcon size={13} strokeWidth={2.2} />
                               <span>{d("lbl_view_location", "Lihat Lokasi")}</span>
                             </a>
