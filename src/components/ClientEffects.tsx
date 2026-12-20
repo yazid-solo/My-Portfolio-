@@ -87,6 +87,13 @@ export default function ClientEffects() {
     let resetRaf = 0;
     let scrollSweepTimer = 0;
 
+    // ── 3. Background Tab Battery Guard (pauses shimmers only when tab is hidden; never freezes visible cards!) ──
+    const onVisibilityChange = () => {
+      document.documentElement.classList.toggle("shimmer-paused", document.hidden);
+    };
+    onVisibilityChange();
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
     const revealNow = (el: HTMLElement) => {
       el.classList.remove("sr-resetting");
       el.classList.add("visible", "sr-visible");
@@ -227,6 +234,7 @@ export default function ClientEffects() {
       cancelAnimationFrame(resetRaf);
       enterObserver.disconnect();
       sectionWakeObserver.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("scroll", onScrollScheduleSweep);
       window.removeEventListener("portfolio:dom-updated", onDomUpdated);
     };

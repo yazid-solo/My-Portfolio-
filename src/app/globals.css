@@ -5780,3 +5780,444 @@ body {
     grid-template-columns: 1fr !important;
   }
 }
+
+/* =========================================================
+   GLOBAL GPU SPECULAR SHIMMER SYSTEM (All Routes, 60-120 FPS)
+   - Pure GPU compositor (transform + opacity ONLY, zero repaint/blur)
+   - Strictly clipped inside border-radius (overflow: hidden + isolation)
+   - Starts & ends at opacity: 0 so zero stray white stripes ever appear
+   - Negative stagger delays so motion is fluid immediately on view
+   - Never freezes mid-scroll; pauses only far off-screen or hidden tab
+   ========================================================= */
+
+@keyframes gpuCardSheen {
+  0% {
+    opacity: 0;
+    transform: translate3d(-150%, 0, 0) skewX(-18deg);
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  52% {
+    opacity: 1;
+  }
+
+  64% {
+    opacity: 0;
+    transform: translate3d(330%, 0, 0) skewX(-18deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(330%, 0, 0) skewX(-18deg);
+  }
+}
+
+@keyframes gpuPillSheen {
+  0% {
+    opacity: 0;
+    transform: translate3d(-160%, 0, 0) skewX(-20deg);
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  54% {
+    opacity: 1;
+  }
+
+  68% {
+    opacity: 0;
+    transform: translate3d(340%, 0, 0) skewX(-20deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(340%, 0, 0) skewX(-20deg);
+  }
+}
+
+@keyframes gpuBtnGloss {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  28% {
+    opacity: 0.38;
+  }
+
+  56% {
+    opacity: 0;
+  }
+}
+
+@keyframes gpuLineGlint {
+  0% {
+    opacity: 0;
+    transform: translate3d(-130%, 0, 0);
+  }
+
+  18% {
+    opacity: 1;
+  }
+
+  68% {
+    opacity: 1;
+  }
+
+  84% {
+    opacity: 0;
+    transform: translate3d(280%, 0, 0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(280%, 0, 0);
+  }
+}
+
+/* Tier 1: Clipped Specular Glass Sweep on Cards across Home, About, Projects, Resume, Contact, Footer, 404 */
+.glass-card,
+.project-card,
+.hl-card-new,
+.proj-card-4d,
+.about-stat-card,
+.about-hero-stat,
+.bio-para-card,
+.edu-card-3d,
+.org-card-premium,
+.cta-3d-card,
+.cs-3d-card,
+.comp-card,
+.resume-stat-pill,
+.footer-bento,
+.hero-tagline-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.glass-card::after,
+.project-card::after,
+.hl-card-new::after,
+.proj-card-4d::after,
+.about-stat-card::after,
+.about-hero-stat::after,
+.bio-para-card::after,
+.edu-card-3d::after,
+.org-card-premium::after,
+.cta-3d-card::after,
+.cs-3d-card::after,
+.comp-card::after,
+.resume-stat-pill::after,
+.footer-bento::after,
+.hero-tagline-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 46%;
+  pointer-events: none;
+  z-index: 6;
+  border-radius: inherit;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(var(--accent-rgb), 0.05) 22%,
+    rgba(255, 255, 255, 0.14) 47%,
+    rgba(var(--accent-rgb), 0.17) 53%,
+    rgba(255, 255, 255, 0.05) 78%,
+    transparent 100%
+  );
+  animation: gpuCardSheen 4.4s linear infinite;
+  animation-play-state: running;
+}
+
+/* Subtle metallic sheen inside Tools Marquee tiles on hover */
+.tool-item {
+  isolation: isolate;
+}
+
+.tool-item::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 55%;
+  pointer-events: none;
+  z-index: 4;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.18) 50%,
+    transparent 100%
+  );
+  transform: translate3d(-150%, 0, 0) skewX(-18deg);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tool-item:hover::after {
+    opacity: 1;
+    transform: translate3d(260%, 0, 0) skewX(-18deg);
+  }
+}
+
+/* Negative phase offsets so shimmers are immediately flowing in a calm wave across siblings (zero stall!) */
+.glass-card:nth-child(4n + 1)::after,
+.project-card:nth-child(4n + 1)::after,
+.hl-card-new:nth-child(4n + 1)::after,
+.about-stat-card:nth-child(4n + 1)::after,
+.about-hero-stat:nth-child(4n + 1)::after,
+.bio-para-card:nth-child(4n + 1)::after,
+.edu-card-3d:nth-child(4n + 1)::after,
+.org-card-premium:nth-child(4n + 1)::after,
+.comp-card:nth-child(4n + 1)::after,
+.resume-stat-pill:nth-child(4n + 1)::after {
+  animation-delay: -0.35s;
+}
+
+.glass-card:nth-child(4n + 2)::after,
+.project-card:nth-child(4n + 2)::after,
+.hl-card-new:nth-child(4n + 2)::after,
+.about-stat-card:nth-child(4n + 2)::after,
+.about-hero-stat:nth-child(4n + 2)::after,
+.bio-para-card:nth-child(4n + 2)::after,
+.edu-card-3d:nth-child(4n + 2)::after,
+.org-card-premium:nth-child(4n + 2)::after,
+.comp-card:nth-child(4n + 2)::after,
+.resume-stat-pill:nth-child(4n + 2)::after {
+  animation-delay: -1.45s;
+}
+
+.glass-card:nth-child(4n + 3)::after,
+.project-card:nth-child(4n + 3)::after,
+.hl-card-new:nth-child(4n + 3)::after,
+.about-stat-card:nth-child(4n + 3)::after,
+.about-hero-stat:nth-child(4n + 3)::after,
+.bio-para-card:nth-child(4n + 3)::after,
+.edu-card-3d:nth-child(4n + 3)::after,
+.org-card-premium:nth-child(4n + 3)::after,
+.comp-card:nth-child(4n + 3)::after,
+.resume-stat-pill:nth-child(4n + 3)::after {
+  animation-delay: -2.55s;
+}
+
+.glass-card:nth-child(4n + 4)::after,
+.project-card:nth-child(4n + 4)::after,
+.hl-card-new:nth-child(4n + 4)::after,
+.about-stat-card:nth-child(4n + 4)::after,
+.about-hero-stat:nth-child(4n + 4)::after,
+.bio-para-card:nth-child(4n + 4)::after,
+.edu-card-3d:nth-child(4n + 4)::after,
+.org-card-premium:nth-child(4n + 4)::after,
+.comp-card:nth-child(4n + 4)::after,
+.resume-stat-pill:nth-child(4n + 4)::after {
+  animation-delay: -3.65s;
+}
+
+/* Hero cards run smoothly right away */
+.hero-id-card::after {
+  animation-duration: 4.2s;
+  animation-delay: -0.5s;
+}
+
+.hero-tagline-card::after {
+  animation-duration: 5.0s;
+  animation-delay: -2.1s;
+}
+
+/* Pause Highlights cards only while the entire Highlights section is completely off-screen */
+.hl-paused .hl-card-new::after {
+  animation-play-state: paused;
+}
+
+/* Tier 2: Badges, Status Pills, Active Filter Pills & Major CTA Buttons */
+.hero-badge,
+.nav-status-badge,
+.footer-status-pill,
+.filter-pill,
+.btn-footer-collab,
+.cta-btn-primary,
+.cs-btn-github {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.hero-badge::after,
+.nav-status-badge::after,
+.footer-status-pill::after,
+.filter-pill.active::after,
+.btn-footer-collab::after,
+.cta-btn-primary::after,
+.cs-btn-github::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 44%;
+  pointer-events: none;
+  z-index: 4;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.3) 50%,
+    transparent 100%
+  );
+  animation: gpuPillSheen 3.6s linear infinite;
+  animation-play-state: running;
+}
+
+/* Non-overflowing diagonal crystal gloss on .btn-primary so floating hover stars stay unclipped */
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  opacity: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.42) 50%,
+    transparent 76%
+  );
+  animation: gpuBtnGloss 3.6s ease-in-out infinite;
+  animation-play-state: running;
+}
+
+/* Tier 3: Traveling Specular Highlight on Section Accent Lines (all pages) */
+.accent-line {
+  position: relative;
+  overflow: hidden;
+}
+
+.accent-line::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 55%;
+  pointer-events: none;
+  border-radius: inherit;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.85) 50%,
+    transparent 100%
+  );
+  animation: gpuLineGlint 2.8s ease-in-out infinite;
+  animation-play-state: running;
+}
+
+/* Desktop interactive hover boost: slightly brighter glass reflection without restarting animation */
+@media (hover: hover) and (pointer: fine) {
+  .glass-card:hover::after,
+  .project-card:hover::after,
+  .hl-card-new:hover::after,
+  .about-stat-card:hover::after,
+  .about-hero-stat:hover::after,
+  .edu-card-3d:hover::after,
+  .org-card-premium:hover::after,
+  .comp-card:hover::after,
+  .footer-bento:hover::after,
+  .cta-3d-card:hover::after,
+  .cs-3d-card:hover::after {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(var(--accent-rgb), 0.08) 22%,
+      rgba(255, 255, 255, 0.22) 48%,
+      rgba(var(--accent-rgb), 0.24) 54%,
+      rgba(255, 255, 255, 0.07) 78%,
+      transparent 100%
+    );
+  }
+}
+
+/* Keep interactive embedded Google Map crisp and unobstructed */
+.contact-map-card::after {
+  display: none;
+}
+
+/* Zero idle battery cost when tab is in background (NEVER pause during scroll!) */
+html.shimmer-paused .glass-card::after,
+html.shimmer-paused .project-card::after,
+html.shimmer-paused .hl-card-new::after,
+html.shimmer-paused .proj-card-4d::after,
+html.shimmer-paused .about-stat-card::after,
+html.shimmer-paused .about-hero-stat::after,
+html.shimmer-paused .bio-para-card::after,
+html.shimmer-paused .edu-card-3d::after,
+html.shimmer-paused .org-card-premium::after,
+html.shimmer-paused .cta-3d-card::after,
+html.shimmer-paused .cs-3d-card::after,
+html.shimmer-paused .comp-card::after,
+html.shimmer-paused .resume-stat-pill::after,
+html.shimmer-paused .footer-bento::after,
+html.shimmer-paused .hero-tagline-card::after,
+html.shimmer-paused .hero-badge::after,
+html.shimmer-paused .nav-status-badge::after,
+html.shimmer-paused .footer-status-pill::after,
+html.shimmer-paused .filter-pill.active::after,
+html.shimmer-paused .btn-footer-collab::after,
+html.shimmer-paused .cta-btn-primary::after,
+html.shimmer-paused .cs-btn-github::after,
+html.shimmer-paused .btn-primary::after,
+html.shimmer-paused .accent-line::after {
+  animation-play-state: paused !important;
+}
+
+/* Full accessibility compliance: disable all shimmer motion when prefers-reduced-motion is active */
+@media (prefers-reduced-motion: reduce) {
+  .glass-card::after,
+  .project-card::after,
+  .hl-card-new::after,
+  .proj-card-4d::after,
+  .about-stat-card::after,
+  .about-hero-stat::after,
+  .bio-para-card::after,
+  .edu-card-3d::after,
+  .org-card-premium::after,
+  .cta-3d-card::after,
+  .cs-3d-card::after,
+  .comp-card::after,
+  .resume-stat-pill::after,
+  .footer-bento::after,
+  .hero-tagline-card::after,
+  .hero-badge::after,
+  .nav-status-badge::after,
+  .footer-status-pill::after,
+  .filter-pill.active::after,
+  .btn-footer-collab::after,
+  .cta-btn-primary::after,
+  .cs-btn-github::after,
+  .btn-primary::after,
+  .accent-line::after,
+  .tool-item::after {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}
