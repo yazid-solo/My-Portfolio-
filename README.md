@@ -15,7 +15,6 @@ Dibangun dengan **Next.js 16 (App Router) + React 19 + TypeScript (Strict) + Tai
 | [**`BLUEPRINT.md`**](./BLUEPRINT.md) | **Dokumen Acuan Utama** — spesifikasi arsitektur, prinsip anti-regresi, arah desain editorial, motion lifecycle, WCAG 2.1 AA, SEO teknis, dan keamanan web |
 | [**`AGENTS.md`**](./AGENTS.md) | Konstitusi operasional wajib bagi AI Coding Agent + aturan terkelola resmi Next.js 16 |
 | [**`CREDITS.md`**](./CREDITS.md) | Daftar atribusi jujur dan lisensi font, ikon, media latar, serta pustaka perangkat lunak |
-| [**`CV_IMPROVEMENT_GUIDE.md`**](./CV_IMPROVEMENT_GUIDE.md) | Catatan panduan penulisan dan penyempurnaan dokumen CV pemilik |
 
 ---
 
@@ -39,7 +38,6 @@ portfolio/
 ├── AGENTS.md                    ← Panduan & batasan wajib AI Coding Agent
 ├── README.md                    ← Dokumentasi proyek & panduan operasional
 ├── CREDITS.md                   ← Atribusi lisensi font, ikon, media & pustaka
-├── CV_IMPROVEMENT_GUIDE.md      ← Panduan editorial CV pemilik
 ├── next.config.ts               ← Konfigurasi AVIF/WebP, redirect .html lama & HTTP Security Headers
 ├── postcss.config.mjs
 ├── tsconfig.json

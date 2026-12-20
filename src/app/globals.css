@@ -144,20 +144,6 @@ select:focus-visible,
   border: 0;
 }
 
-@keyframes ambient-float {
-  0% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-6px);
-  }
-
-  100% {
-    transform: translateY(0);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
 
   *,
@@ -235,17 +221,6 @@ h5 {
 
 .font-mono {
   font-family: var(--font-mono);
-}
-
-/* === NOISE TEXTURE OVERLAY === */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  /* SVG noise causes massive scroll lag on many GPUs, disabling for 60fps performance */
-  /* background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); */
-  pointer-events: none;
-  z-index: 0;
 }
 
 /* === SCROLL PROGRESS (Pure GPU scaleX — zero layout/paint on scroll) === */
@@ -868,7 +843,7 @@ body::before {
   justify-content: center;
   opacity: 0;
   transform: translateY(8px) scale(0.8);
-  transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.4s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.4s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.4s cubic-bezier(0.23, 1, 0.32, 1), color 0.4s cubic-bezier(0.23, 1, 0.32, 1);
   box-shadow: 0 4px 16px rgba(var(--accent-rgb), 0.5);
   color: #fff;
   font-size: 1rem;
@@ -922,7 +897,7 @@ body::before {
   background: var(--accent-dim);
   color: var(--accent);
   border: 1px solid var(--border-accent);
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
 .project-card:hover .project-tag {
@@ -965,7 +940,7 @@ body::before {
   font-family: var(--font-display);
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s var(--ease);
+  transition: transform 0.2s var(--ease), opacity 0.2s var(--ease), border-color 0.2s var(--ease), background-color 0.2s var(--ease), color 0.2s var(--ease);
   background: transparent;
   color: var(--text-muted);
 }
@@ -1127,7 +1102,7 @@ body::before {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+  transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.3s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.3s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.3s cubic-bezier(0.23, 1, 0.32, 1), color 0.3s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .modal-close-btn:hover {
@@ -1206,7 +1181,7 @@ body::before {
   gap: 0.6rem;
   padding: 0.3rem 0.5rem;
   border-radius: 8px;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
   cursor: default;
 }
 
@@ -1223,7 +1198,7 @@ body::before {
   background: var(--accent);
   flex-shrink: 0;
   box-shadow: 0 0 6px var(--accent-glow);
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
 .modal-feature-item:hover .fi-dot {
@@ -1250,7 +1225,7 @@ body::before {
   background: rgba(var(--accent-rgb), 0.1);
   color: var(--accent);
   border: 1px solid rgba(var(--accent-rgb), 0.25);
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
   cursor: default;
 }
 
@@ -1836,7 +1811,7 @@ footer {
   text-decoration: none;
   font-size: 0.875rem;
   font-weight: 500;
-  transition: all 0.2s var(--ease);
+  transition: transform 0.2s var(--ease), opacity 0.2s var(--ease), border-color 0.2s var(--ease), background-color 0.2s var(--ease), color 0.2s var(--ease);
 }
 
 .social-link:hover {
@@ -1916,7 +1891,7 @@ footer {
   justify-content: center;
   font-size: 1.25rem;
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
-  transition: all 0.3s var(--ease);
+  transition: transform 0.3s var(--ease), opacity 0.3s var(--ease), border-color 0.3s var(--ease), background-color 0.3s var(--ease), color 0.3s var(--ease);
 }
 
 .org-card-premium:hover .org-icon-inner {
@@ -2021,18 +1996,6 @@ footer {
     radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.01) 0%, transparent 60%);
 }
 
-@keyframes drift4D {
-  0% {
-    transform: rotate(0deg) scale(1) translate(0, 0);
-    opacity: 0.7;
-  }
-
-  100% {
-    transform: rotate(3deg) scale(1.1) translate(-2%, 3%);
-    opacity: 1;
-  }
-}
-
 /* 2. Global Idle Floating — dihapus karena memperberat GPU */
 /* Hover effect tetap bekerja via CSS :hover di masing-masing class */
 
@@ -2096,7 +2059,7 @@ footer {
   justify-content: center;
   cursor: pointer;
   z-index: 10;
-  transition: all 0.3s var(--ease);
+  transition: transform 0.3s var(--ease), opacity 0.3s var(--ease), border-color 0.3s var(--ease), background-color 0.3s var(--ease), color 0.3s var(--ease);
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
 }
 
@@ -2122,28 +2085,6 @@ footer {
 }
 
 /* Ken Burns: continuous slow zoom + pan on idle */
-@keyframes kenBurns {
-  0% {
-    transform: scale(1.0) translate(0%, 0%);
-  }
-
-  25% {
-    transform: scale(1.06) translate(-1%, 0.5%);
-  }
-
-  50% {
-    transform: scale(1.04) translate(0.5%, -0.5%);
-  }
-
-  75% {
-    transform: scale(1.07) translate(-0.5%, 1%);
-  }
-
-  100% {
-    transform: scale(1.0) translate(0%, 0%);
-  }
-}
-
 .proj-img-4d {
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -3177,7 +3118,7 @@ body {
   text-decoration: none;
   padding: 4px 10px 4px 6px;
   border-radius: 12px;
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease, opacity 0.3s ease, border-color 0.3s ease, background-color 0.3s ease, color 0.3s ease;
   flex-shrink: 0;
 }
 
@@ -3276,19 +3217,6 @@ body {
   background: transparent;
   text-shadow: 0 0 15px rgba(0, 212, 255, 0.6), 0 0 30px rgba(139, 92, 246, 0.6);
   -webkit-text-fill-color: transparent;
-}
-
-@keyframes trail-uiverse {
-
-  0%,
-  100% {
-    opacity: 0;
-  }
-
-  30%,
-  70% {
-    opacity: 1;
-  }
 }
 
 @media (max-width: 768px) {
@@ -3611,7 +3539,7 @@ body {
   align-items: center;
   justify-content: center;
   color: var(--text-muted);
-  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
 }
 
@@ -3635,7 +3563,7 @@ body {
   color: var(--text-muted);
   text-decoration: none;
   font-size: 0.95rem;
-  transition: all 0.3s var(--ease);
+  transition: transform 0.3s var(--ease), opacity 0.3s var(--ease), border-color 0.3s var(--ease), background-color 0.3s var(--ease), color 0.3s var(--ease);
   display: inline-flex;
   align-items: center;
   width: fit-content;
@@ -3667,7 +3595,7 @@ body {
   padding: 2.5rem;
   position: relative;
   overflow: hidden;
-  transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+  transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.5s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.5s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.5s cubic-bezier(0.23, 1, 0.32, 1), color 0.5s cubic-bezier(0.23, 1, 0.32, 1);
   box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
@@ -3701,7 +3629,7 @@ body {
   padding: 0.85rem 1.75rem;
   border-radius: 14px;
   text-decoration: none;
-  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
   box-shadow: 0 6px 20px rgba(var(--accent-rgb), 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.5);
   border: 1px solid rgba(255, 255, 255, 0.4);
 }
@@ -3783,7 +3711,7 @@ body {
   color: var(--text-muted);
   cursor: pointer;
   overflow: hidden;
-  transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
   box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
 }
 
@@ -3792,7 +3720,7 @@ body {
   width: 18px;
   fill: var(--text-muted);
   z-index: 9;
-  transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
   transform: rotate(-90deg);
 }
 
@@ -3814,14 +3742,14 @@ body {
   background: var(--accent);
   border-radius: 50%;
   opacity: 0;
-  transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .btt-btn .text {
   position: relative;
   z-index: 1;
   transform: translateX(-14px);
-  transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .btt-btn:hover {
@@ -3892,18 +3820,6 @@ body {
   background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.1), transparent);
 }
 
-@keyframes hlCardIn {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 16px, 0);
-  }
-
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
 @keyframes hlParticleFloat {
 
   0%,
@@ -3920,16 +3836,6 @@ body {
   66% {
     transform: translate3d(-4px, -4px, 0);
     opacity: 0.7;
-  }
-}
-
-@keyframes hlBarFill {
-  from {
-    transform: scaleX(0);
-  }
-
-  to {
-    transform: scaleX(1);
   }
 }
 
@@ -4216,18 +4122,6 @@ body {
 }
 
 /* Card pulse glow */
-@keyframes pulseGlow {
-  0% {
-    opacity: 0.15;
-    transform: scale(0.9);
-  }
-
-  100% {
-    opacity: 0.3;
-    transform: scale(1.05);
-  }
-}
-
 /* Drop & Swing animation untuk ID Card (Pure 2D GPU damped pendulum — zero 3D perspective re-rasterization) */
 @keyframes dropSwing {
   0% {
@@ -4266,18 +4160,6 @@ body {
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
-  }
-}
-
-@keyframes blink {
-
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: 0;
   }
 }
 
@@ -4363,18 +4245,6 @@ body {
   animation: heroFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards 0.45s;
 }
 
-@keyframes robotFadeIn {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -48%) scale(0.96);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
-}
-
 @keyframes heroFadeUp {
   from {
     opacity: 0;
@@ -4406,48 +4276,6 @@ body {
   }
 }
 
-@keyframes orbitSpin {
-  from {
-    transform: rotateZ(0deg);
-  }
-
-  to {
-    transform: rotateZ(360deg);
-  }
-}
-
-@keyframes orbitSpinH {
-  from {
-    transform: rotateX(70deg) rotateZ(0deg);
-  }
-
-  to {
-    transform: rotateX(70deg) rotateZ(360deg);
-  }
-}
-
-@keyframes scanSweep {
-  0% {
-    transform: translate3d(0, -100%, 0);
-  }
-
-  100% {
-    transform: translate3d(0, 200%, 0);
-  }
-}
-
-@keyframes haloBreath {
-  from {
-    transform: scale(0.9);
-    opacity: 0.6;
-  }
-
-  to {
-    transform: scale(1.2);
-    opacity: 1;
-  }
-}
-
 /* ===== CINEMATIC BOOT KEYFRAMES (Pure GPU opacity + transform3d — zero clip-path software raster) ===== */
 @keyframes robotMaterialize {
   0% {
@@ -4458,50 +4286,6 @@ body {
   100% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-@keyframes orbitRingUnfurl {
-  0% {
-    opacity: 0;
-    transform: scale(0.05);
-  }
-
-  60% {
-    opacity: 0.9;
-    transform: scale(1.06);
-  }
-
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes orbitRingUnfurlH {
-  0% {
-    opacity: 0;
-    transform: rotateX(70deg) scale(0.05);
-  }
-
-  60% {
-    opacity: 0.9;
-    transform: rotateX(70deg) scale(1.05);
-  }
-
-  100% {
-    opacity: 1;
-    transform: rotateX(70deg) scale(1);
-  }
-}
-
-@keyframes bootOverlayFade {
-  0% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
   }
 }
 
@@ -4708,7 +4492,6 @@ body {
 }
 
 .orb-icon {
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.8));
   position: relative;
   z-index: 2;
 }
@@ -4782,7 +4565,7 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.25);
   border-top: 1px solid rgba(255, 255, 255, 0.5);
   box-shadow: 0 10px 25px rgba(var(--accent-rgb), 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.3);
-  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .cta-btn-primary:hover {
@@ -4803,7 +4586,7 @@ body {
   text-decoration: none;
   border: 1px solid rgba(255, 255, 255, 0.2);
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3), inset 0 2px 4px rgba(255, 255, 255, 0.05);
-  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .cta-btn-ghost:hover {
@@ -4843,9 +4626,8 @@ body {
   background-position: center;
   z-index: 0;
   opacity: 0.25;
-  mix-blend-mode: luminosity;
   filter: grayscale(50%) contrast(120%);
-  transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .cta-3d-card:hover .cta-real-bg {
@@ -4922,7 +4704,6 @@ body {
   -webkit-text-fill-color: transparent;
   background-clip: text;
   display: inline;
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
 }
 
 .bio-para-card {
@@ -4983,7 +4764,7 @@ body {
   font-size: 0.85rem;
   min-width: 220px;
   outline: none;
-  transition: all 0.3s var(--ease);
+  transition: transform 0.3s var(--ease), opacity 0.3s var(--ease), border-color 0.3s var(--ease), background-color 0.3s var(--ease), color 0.3s var(--ease);
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2), inset 0 2px 4px rgba(255, 255, 255, 0.02);
 }
 
@@ -5006,7 +4787,7 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 50%;
-  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
   cursor: pointer;
   transform: rotate(45deg);
@@ -5047,9 +4828,8 @@ body {
   background-position: center;
   z-index: 0;
   opacity: 0.2;
-  mix-blend-mode: luminosity;
   filter: grayscale(50%) contrast(120%);
-  transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .cs-3d-card:hover .cs-real-bg {
@@ -5116,7 +4896,6 @@ body {
 }
 
 .cs-orb-icon {
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.8));
   position: relative;
   z-index: 2;
 }
@@ -5475,13 +5254,6 @@ body {
   }
 }
 
-@keyframes cvBadgeSlide {
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
 @keyframes cvDotBlink {
 
   0%,
@@ -5649,18 +5421,6 @@ body {
   border-radius: 16px 16px 0 0;
 }
 
-@keyframes compFadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(28px) scale(0.97);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 .comp-card:nth-child(1) {
   animation-delay: 0.05s;
 }
@@ -5704,7 +5464,7 @@ body {
 .social-3d {
   position: relative;
   overflow: hidden;
-  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), border-color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), background-color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
   border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
@@ -6186,7 +5946,8 @@ html.shimmer-paused .btn-footer-collab::after,
 html.shimmer-paused .cta-btn-primary::after,
 html.shimmer-paused .cs-btn-github::after,
 html.shimmer-paused .btn-primary::after,
-html.shimmer-paused .accent-line::after {
+html.shimmer-paused .accent-line::after,
+html.shimmer-paused .avatar-spin-ring {
   animation-play-state: paused !important;
 }
 
@@ -6216,7 +5977,8 @@ html.shimmer-paused .accent-line::after {
   .cs-btn-github::after,
   .btn-primary::after,
   .accent-line::after,
-  .tool-item::after {
+  .tool-item::after,
+  .avatar-spin-ring {
     animation: none !important;
     opacity: 0 !important;
   }

@@ -17,7 +17,6 @@ Hierarki dokumen acuan di repositori ini:
 2. **`AGENTS.md`:** Aturan operasional wajib bagi AI Agent (termasuk blok terkelola resmi Next.js 16 + protokol eksekusi 2 tahap tanpa regresi).
 3. **`README.md`:** Panduan ringkas instalasi, struktur proyek, perintah *build/lint/typecheck*, dan cara memperbarui data konten.
 4. **`CREDITS.md`:** Daftar atribusi jujur dan lisensi seluruh aset pihak ketiga, font, ikon, serta pustaka perangkat lunak yang benar-benar digunakan.
-5. **`CV_IMPROVEMENT_GUIDE.md`:** Referensi editorial penulisan CV personal pemilik portofolio.
 
 ---
 
@@ -157,7 +156,6 @@ portfolio/
 ├── AGENTS.md                    ← Aturan AI Agent + blok terkelola resmi Next.js 16
 ├── README.md                    ← Dokumentasi proyek, perintah kerja & panduan update data
 ├── CREDITS.md                   ← Atribusi lisensi font, ikon, media & library aktual
-├── CV_IMPROVEMENT_GUIDE.md      ← Catatan editorial penulisan CV pemilik
 ├── next.config.ts               ← Optimasi gambar AVIF/WebP, redirect .html & Security Headers
 ├── scripts/
 │   └── lint-audit.mjs           ← Gerbang audit statis: kode bersih, keamanan link, aset & a11y

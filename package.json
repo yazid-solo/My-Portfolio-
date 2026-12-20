@@ -2,7 +2,7 @@
   "name": "portfolio-yazid-nextjs",
   "version": "2.0.0",
   "private": true,
-  "description": "Portofolio Personal Muchamad Yazid Ardani — Next.js + React + TypeScript + Tailwind CSS",
+  "description": "Portofolio Personal Muchamad Yazid Ardani | Next.js + React + TypeScript + Tailwind CSS",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -21,7 +21,6 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "postcss": "^8.4.49",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.7.0"
   }

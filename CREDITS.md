@@ -22,9 +22,8 @@ Seluruh aset utama portofolio merupakan dokumentasi asli milik **Muchamad Yazid 
 | [Next.js](https://nextjs.org/) | `^16.0.0` | MIT License | App Router, Static Prerendering, Image & Font Optimization, Metadata/Sitemap |
 | [React](https://react.dev/) & `react-dom` | `^19.0.0` | MIT License | Arsitektur komponen antarmuka pengguna |
 | [TypeScript](https://www.typescriptlang.org/) | `^5.7.0` | Apache-2.0 | Validasi tipe statis ketat (*strict mode*) |
-| [Tailwind CSS](https://tailwindcss.com/) & `@tailwindcss/postcss` | `^4.0.0` | MIT License | Sistem *theme* & *utility classes* terkompilasi via PostCSS |
+| [Tailwind CSS](https://tailwindcss.com/) & `@tailwindcss/postcss` | `^4.0.0` | MIT License | Sistem *theme*, *utility classes*, dan pemrosesan PostCSS terkompilasi |
 | [Lenis](https://lenis.darkroom.engineering/) | `^1.3.30` | MIT License | *Smooth wheel scroll* tunggal berbasis native `requestAnimationFrame` (`autoRaf: false`, pause otomatis saat tab tersembunyi) |
-| [PostCSS](https://postcss.org/) | `^8.4.49` | MIT License | Pemrosesan stylesheet produksi |
 
 ---
 

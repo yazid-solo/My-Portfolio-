@@ -235,7 +235,7 @@ export default function AboutClient() {
             {/* Avatar & Info Card */}
             <div className="reveal about-avatar-col" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "2rem", minWidth: "min(100%, 300px)" }}>
               <div className="avatar-ring about-avatar-outer" style={{ width: "240px", height: "240px", position: "relative" }}>
-                <div style={{ position: "absolute", inset: "-6px", borderRadius: "50%", background: "conic-gradient(from 0deg, transparent 0%, var(--accent) 50%, transparent 100%)", animation: "spin 4s linear infinite", opacity: 0.6, zIndex: 0 }} />
+                <div className="avatar-spin-ring" style={{ position: "absolute", inset: "-6px", borderRadius: "50%", background: "conic-gradient(from 0deg, transparent 0%, var(--accent) 50%, transparent 100%)", animation: "spin 4s linear infinite", opacity: 0.6, zIndex: 0 }} />
                 <div className="about-avatar-inner" style={{ position: "relative", zIndex: 1, width: "240px", height: "240px", borderRadius: "50%", background: "linear-gradient(135deg,var(--bg3),var(--bg2))", border: "4px solid rgba(var(--accent-rgb),0.8)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", boxShadow: "0 15px 40px rgba(0,0,0,0.6), inset 0 0 30px rgba(var(--accent-rgb),0.4)" }}>
                   <Image
                     src="/assets/Foto_Profil/foto yazid.jpeg"
@@ -583,7 +583,7 @@ export default function AboutClient() {
               >
                 <div className="org-hover-glow" style={{ position: "absolute", inset: 0, background: "linear-gradient(135deg, rgba(var(--accent-rgb),0.25) 0%, transparent 70%)", opacity: 0, zIndex: 0, transition: "opacity 0.6s ease", pointerEvents: "none" }} />
                 {o.image && (
-                  <div className="org-bg-img" style={{ position: "absolute", inset: 0, backgroundImage: `url('${o.image}')`, backgroundSize: "cover", backgroundPosition: "center", opacity: 0.3, zIndex: 0, transition: "transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease", filter: "grayscale(40%)", mixBlendMode: "screen" }} />
+                  <div className="org-bg-img" style={{ position: "absolute", inset: 0, backgroundImage: `url('${o.image}')`, backgroundSize: "cover", backgroundPosition: "center", opacity: 0.24, zIndex: 0, transition: "transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease" }} />
                 )}
                 <div className="org-gradient-overlay" style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(8,13,26,0.98) 5%, rgba(15,22,41,0.85) 40%, rgba(15,23,42,0.4) 100%)", zIndex: 1, pointerEvents: "none" }} />
 
@@ -593,7 +593,7 @@ export default function AboutClient() {
                       <div className="org-icon-wrap about-org-icon-box" style={{ width: "68px", height: "68px", borderRadius: "18px", background: "linear-gradient(135deg, rgba(30,41,59,0.9), rgba(10,15,25,0.95))", border: "1px solid rgba(255,255,255,0.1)", borderTopColor: "rgba(255,255,255,0.3)", borderLeftColor: "rgba(255,255,255,0.2)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 12px 25px rgba(0,0,0,0.6), 0 0 15px rgba(var(--accent-rgb),0.3)", position: "relative", overflow: "hidden" }}>
                         {o.icon ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={o.icon} alt={t(o.org)} width={44} height={44} loading="lazy" decoding="async" style={{ width: "65%", height: "65%", objectFit: "contain", filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.8))" }} />
+                          <img src={o.icon} alt={t(o.org)} width={44} height={44} loading="lazy" decoding="async" style={{ width: "65%", height: "65%", objectFit: "contain" }} />
                         ) : (
                           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />

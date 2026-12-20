@@ -352,7 +352,7 @@ export default function ResumeClient() {
           <div className="glass-card reveal resume-summary-card" style={{ padding: 0, overflow: "hidden", border: "1px solid rgba(var(--accent-rgb),0.25)", boxShadow: "0 8px 40px rgba(0,0,0,0.3)" }}>
             <div className="resume-summary-header" style={{ padding: "1.8rem 2rem", background: "linear-gradient(110deg,rgba(var(--accent-rgb),0.18) 0%,rgba(var(--accent-rgb),0.04) 60%,transparent 100%)", borderBottom: "1px solid rgba(var(--accent-rgb),0.15)", display: "flex", alignItems: "center", gap: "1.2rem" }}>
               <div style={{ position: "relative", flexShrink: 0 }}>
-                <div style={{ position: "absolute", inset: "-4px", borderRadius: "50%", background: "conic-gradient(from 0deg,var(--accent),transparent 60%,var(--accent))", animation: "spin 4s linear infinite", zIndex: 0 }} />
+                <div className="avatar-spin-ring" style={{ position: "absolute", inset: "-4px", borderRadius: "50%", background: "conic-gradient(from 0deg,var(--accent),transparent 60%,var(--accent))", animation: "spin 4s linear infinite", zIndex: 0 }} />
                 <div style={{ position: "relative", zIndex: 1, width: "62px", height: "62px", borderRadius: "50%", background: "var(--bg2)", border: "2.5px solid var(--bg)", overflow: "hidden", boxShadow: "0 0 18px rgba(var(--accent-rgb),0.35)" }}>
                   <Image
                     src="/assets/Foto_Profil/foto profile.jpeg"
@@ -512,7 +512,7 @@ export default function ResumeClient() {
                               height: "20px",
                               objectFit: "contain",
                               flexShrink: 0,
-                              filter: s.filter || "drop-shadow(0 1px 3px rgba(0,0,0,0.5))",
+                              filter: s.filter || undefined,
                             }}
                           />
                         )}
