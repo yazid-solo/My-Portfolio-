@@ -83,13 +83,20 @@ export default function RobotScene({ isMobileLayout }: RobotSceneProps) {
 
     const io = new IntersectionObserver(
       (entries) => {
-        isVisible = entries[0]?.isIntersecting ?? false;
+        const latest = entries[entries.length - 1];
+        if (!latest) return;
+        let visible = latest.isIntersecting;
+        if (!visible) {
+          const rect = scene.getBoundingClientRect();
+          visible = rect.bottom > -180 && rect.top < window.innerHeight + 180;
+        }
+        isVisible = visible;
         syncFloatState();
         if (!isVisible) {
           stopLoop();
         }
       },
-      { threshold: 0.01 }
+      { rootMargin: "240px 0px", threshold: 0 }
     );
     io.observe(scene);
 

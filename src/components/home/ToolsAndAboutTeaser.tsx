@@ -55,10 +55,17 @@ function MarqueeRow({ items, direction }: { items: ToolItem[]; direction: "left"
 
     const io = new IntersectionObserver(
       (entries) => {
-        inView = entries[0]?.isIntersecting ?? false;
+        const latest = entries[entries.length - 1];
+        if (!latest) return;
+        let visible = latest.isIntersecting;
+        if (!visible) {
+          const rect = el.getBoundingClientRect();
+          visible = rect.bottom > -120 && rect.top < window.innerHeight + 120;
+        }
+        inView = visible;
         syncState();
       },
-      { threshold: 0 }
+      { rootMargin: "200px 0px", threshold: 0 }
     );
     io.observe(el);
 
@@ -124,12 +131,10 @@ export function ToolsMarqueeSection() {
       style={{
         position: "relative",
         overflow: "hidden",
-        background:
-          "url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=40&w=800&auto=format&fit=crop&fm=webp') center/cover no-repeat",
+        background: "linear-gradient(180deg, var(--bg) 0%, #0b1326 24%, #0b1326 76%, var(--bg) 100%)",
       }}
     >
-      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, var(--bg) 0%, rgba(8, 13, 26, 0.75) 50%, var(--bg) 100%)" }} />
-      <div style={{ position: "absolute", inset: 0, background: "radial-gradient(circle at center, transparent 0%, var(--bg) 100%)" }} />
+      <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 68% 54% at 50% 45%, rgba(var(--accent-rgb), 0.07) 0%, transparent 72%)", pointerEvents: "none", zIndex: 0 }} />
 
       <div className="container" style={{ position: "relative", zIndex: 2 }}>
         <div className="reveal" style={{ textAlign: "center", marginBottom: "3.5rem" }}>
@@ -219,7 +224,8 @@ export function AboutTeaserSection() {
 
     const enterIo = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting && !active) {
+        const latest = entries[entries.length - 1];
+        if (latest?.isIntersecting && !active) {
           active = true;
           runCount();
           enterIo.disconnect();
@@ -239,12 +245,14 @@ export function AboutTeaserSection() {
   return (
     <section
       className="section-pad about-teaser-section below-fold-section"
-      style={{ position: "relative", overflow: "hidden", background: "var(--bg2)" }}
+      style={{
+        position: "relative",
+        overflow: "hidden",
+        background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 18%, var(--bg2) 82%, var(--bg) 100%)",
+      }}
     >
-      <div style={{ position: "absolute", inset: 0, background: "url('https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?q=40&w=800&auto=format&fit=crop&fm=webp') center/cover no-repeat", opacity: 0.12, pointerEvents: "none", zIndex: 0 }} />
-      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, var(--bg2) 0%, rgba(3, 7, 18, 0.8) 50%, var(--bg2) 100%)", zIndex: 0 }} />
-      <div style={{ position: "absolute", top: "-100px", left: "-100px", width: "450px", height: "450px", background: "radial-gradient(circle, rgba(var(--accent-rgb),0.1) 0%, transparent 70%)", pointerEvents: "none", zIndex: 0 }} />
-      <div style={{ position: "absolute", bottom: "-80px", right: "-80px", width: "400px", height: "400px", background: "radial-gradient(circle, rgba(var(--accent-rgb),0.08) 0%, transparent 70%)", pointerEvents: "none", zIndex: 0 }} />
+      <div style={{ position: "absolute", top: "-100px", left: "-100px", width: "460px", height: "460px", background: "radial-gradient(circle, rgba(var(--accent-rgb),0.09) 0%, transparent 68%)", pointerEvents: "none", zIndex: 0 }} />
+      <div style={{ position: "absolute", bottom: "-80px", right: "-80px", width: "420px", height: "420px", background: "radial-gradient(circle, rgba(var(--accent-rgb),0.07) 0%, transparent 68%)", pointerEvents: "none", zIndex: 0 }} />
 
       <div className="container" style={{ position: "relative", zIndex: 1 }}>
         <div className="about-teaser-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "5rem", alignItems: "center" }}>

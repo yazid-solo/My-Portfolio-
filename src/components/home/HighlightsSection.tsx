@@ -33,10 +33,17 @@ export default function HighlightsSection() {
 
     const io = new IntersectionObserver(
       (entries) => {
-        inView = entries[0]?.isIntersecting ?? false;
+        const latest = entries[entries.length - 1];
+        if (!latest) return;
+        let visible = latest.isIntersecting;
+        if (!visible) {
+          const rect = el.getBoundingClientRect();
+          visible = rect.bottom > -120 && rect.top < window.innerHeight + 120;
+        }
+        inView = visible;
         syncState();
       },
-      { rootMargin: "120px 0px" }
+      { rootMargin: "200px 0px", threshold: 0 }
     );
     io.observe(el);
 
@@ -58,11 +65,8 @@ export default function HighlightsSection() {
       className="section-pad below-fold-section hl-paused"
       style={{ position: "relative", overflow: "hidden", background: "var(--bg)" }}
     >
-      <div style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "1px", background: "linear-gradient(90deg, transparent 0%, rgba(var(--accent-rgb), 0.2) 50%, transparent 100%)", zIndex: 5 }} />
-      <div style={{ position: "absolute", top: 0, left: "50%", transform: "translateX(-50%)", width: "30%", height: "1px", background: "linear-gradient(90deg, transparent 0%, rgba(var(--accent-rgb), 0.6) 50%, transparent 100%)", zIndex: 5, boxShadow: "0 0 15px rgba(var(--accent-rgb), 0.6)" }} />
-      <div style={{ position: "absolute", inset: 0, backgroundImage: "linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px)", backgroundSize: "50px 50px", backgroundPosition: "center center", zIndex: 0, maskImage: "linear-gradient(to bottom, transparent 0%, black 15%, transparent 85%)", WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 15%, transparent 85%)", pointerEvents: "none" }} />
-      <div style={{ position: "absolute", top: "-150px", left: "-100px", width: "500px", height: "500px", background: "radial-gradient(circle, rgba(var(--accent-rgb), 0.06) 0%, transparent 70%)", zIndex: 0, pointerEvents: "none" }} />
-      <div style={{ position: "absolute", bottom: "-100px", right: "-50px", width: "400px", height: "400px", background: "radial-gradient(circle, rgba(var(--accent-rgb), 0.03) 0%, transparent 70%)", zIndex: 0, pointerEvents: "none" }} />
+      <div style={{ position: "absolute", top: "-120px", left: "-80px", width: "520px", height: "520px", background: "radial-gradient(circle, rgba(var(--accent-rgb), 0.06) 0%, transparent 68%)", zIndex: 0, pointerEvents: "none" }} />
+      <div style={{ position: "absolute", bottom: "-100px", right: "-50px", width: "440px", height: "440px", background: "radial-gradient(circle, rgba(var(--accent-rgb), 0.04) 0%, transparent 68%)", zIndex: 0, pointerEvents: "none" }} />
 
       <div className="container" style={{ position: "relative", zIndex: 2 }}>
         <div className="reveal" style={{ marginBottom: "4.5rem", display: "flex", flexDirection: "column", alignItems: "flex-start", position: "relative" }}>

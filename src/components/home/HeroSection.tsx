@@ -186,14 +186,53 @@ export default function HeroSection() {
       typeRaf = requestAnimationFrame(tickType);
     };
 
-    playHeroEntrance();
+    let hasPlayedTypewriter = false;
+
+    const triggerHeroArrival = () => {
+      heroEl.classList.add("hero-in-view");
+      if (!hasPlayedTypewriter) {
+        hasPlayedTypewriter = true;
+        playHeroEntrance();
+      }
+    };
+
+    if (prefersReduced) {
+      triggerHeroArrival();
+    } else {
+      const initialRect = heroEl.getBoundingClientRect();
+      if (initialRect.top < window.innerHeight * 0.85 && initialRect.bottom > 0) {
+        triggerHeroArrival();
+      }
+    }
+
+    // Smooth "keluar masuk" arrival when scrolling down from #splash-intro into #hero (and graceful reset if scrolled back up to splash)
+    const arrivalIo = new IntersectionObserver(
+      (entries) => {
+        const latest = entries[entries.length - 1];
+        if (!latest) return;
+        if (latest.isIntersecting) {
+          triggerHeroArrival();
+        } else if (latest.boundingClientRect.top > window.innerHeight * 0.72) {
+          heroEl.classList.remove("hero-in-view");
+        }
+      },
+      { threshold: 0.14 }
+    );
+    arrivalIo.observe(heroEl);
 
     const enterIo = new IntersectionObserver(
       (entries) => {
-        isHeroVisible = entries[0]?.isIntersecting ?? false;
+        const latest = entries[entries.length - 1];
+        if (!latest) return;
+        let nextVisible = latest.isIntersecting;
+        if (!nextVisible) {
+          const rect = heroEl.getBoundingClientRect();
+          nextVisible = rect.bottom > -240 && rect.top < window.innerHeight + 240;
+        }
+        isHeroVisible = nextVisible;
         syncHeroAmbientState();
       },
-      { threshold: 0.01 }
+      { rootMargin: "320px 0px", threshold: 0 }
     );
     enterIo.observe(heroEl);
 
@@ -202,6 +241,7 @@ export default function HeroSection() {
 
     return () => {
       stopAllTimers();
+      arrivalIo.disconnect();
       enterIo.disconnect();
       document.removeEventListener("visibilitychange", onVis);
     };
@@ -256,7 +296,8 @@ export default function HeroSection() {
 
     const enterIo = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting && !hasCounted) {
+        const latest = entries[entries.length - 1];
+        if (latest?.isIntersecting && !hasCounted) {
           hasCounted = true;
           runCountUp();
           enterIo.disconnect();
@@ -273,30 +314,22 @@ export default function HeroSection() {
     };
   }, []);
 
-  // Hero nocturnal breeze petals & starlight motes canvas (DPR capped <= 1.5, pauses on scroll, off-screen & hidden tab)
+  // Continuous 60-120fps Hero nocturnal petals, twinkling stars & valley fireflies canvas
+  // Never stops during scroll; pauses strictly when Hero is >320px off-screen or tab is hidden
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const heroEl = heroRef.current;
+    if (!canvas || !heroEl) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let cssW = window.innerWidth;
-    let cssH = window.innerHeight;
-
-    const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      cssW = canvas.clientWidth || window.innerWidth;
-      cssH = canvas.clientHeight || window.innerHeight;
-      canvas.width = Math.floor(cssW * dpr);
-      canvas.height = Math.floor(cssH * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    window.addEventListener("resize", resize, { passive: true });
+    let cssW = heroEl.clientWidth || window.innerWidth;
+    let cssH = heroEl.clientHeight || window.innerHeight;
 
     const readAccent = () =>
       getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#00d4ff";
-    let accent = "#00d4ff";
+    let accent = readAccent();
     const mo = new MutationObserver(() => {
       accent = readAccent();
     });
@@ -306,75 +339,152 @@ export default function HeroSection() {
     });
 
     const isNarrow = cssW < 768;
-    const starCount = isNarrow ? 18 : 32;
+    const starCount = isNarrow ? 22 : 42;
     const stars = Array.from({ length: starCount }, (_, idx) => ({
       x: Math.random() * cssW,
-      y: Math.random() * cssH * 0.55,
-      r: Math.random() * 1.3 + 0.5,
-      baseAlpha: Math.random() * 0.45 + 0.22,
+      y: Math.random() * cssH * 0.62,
+      r: Math.random() * 1.45 + 0.55,
+      baseAlpha: Math.random() * 0.5 + 0.3,
       phase: Math.random() * Math.PI * 2,
-      speed: Math.random() * 0.016 + 0.008,
+      speed: Math.random() * 0.032 + 0.016,
+      sparkle: idx % 4 === 0,
       tinted: idx % 5 === 0,
     }));
 
-    const petalCount = isNarrow ? 14 : 26;
+    const petalCount = isNarrow ? 18 : 34;
     const petals = Array.from({ length: petalCount }, (_, idx) => {
       const depth = 0.55 + Math.random() * 0.85;
       return {
         x: Math.random() * cssW,
         y: Math.random() * cssH,
-        size: (isNarrow ? 4.8 : 6.2) * depth + Math.random() * 3.2,
-        vx: (0.55 + Math.random() * 0.65) * depth,
-        vy: (0.16 + Math.random() * 0.3) * depth,
-        swayAmp: (0.26 + Math.random() * 0.36) * depth,
+        size: (isNarrow ? 5.2 : 6.6) * depth + Math.random() * 3.4,
+        vx: (0.95 + Math.random() * 0.95) * depth,
+        vy: (0.28 + Math.random() * 0.42) * depth,
+        swayAmp: (0.35 + Math.random() * 0.45) * depth,
         swayPhase: Math.random() * Math.PI * 2,
-        swaySpeed: 0.02 + Math.random() * 0.016,
+        swaySpeed: 0.026 + Math.random() * 0.022,
         rot: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.024,
+        rotSpeed: (Math.random() - 0.5) * 0.032,
         flipPhase: Math.random() * Math.PI * 2,
-        flipSpeed: 0.024 + Math.random() * 0.02,
-        alpha: Math.min(0.84, 0.34 + Math.random() * 0.36 * depth),
+        flipSpeed: 0.032 + Math.random() * 0.026,
+        alpha: Math.min(0.92, 0.44 + Math.random() * 0.42 * depth),
         tone: idx % 4 === 0 ? "accent" : idx % 2 === 0 ? "silver" : "periwinkle",
       };
     });
 
-    let inViewport = true;
-    let tabVisible = !document.hidden;
-    let isScrolling = false;
-    let scrollTimer = 0;
-    let lastDraw = 0;
-    let rafId: number | null = null;
+    // Soft luminous fireflies drifting continuously across the lower misty valley
+    const fireflyCount = isNarrow ? 10 : 18;
+    const fireflies = Array.from({ length: fireflyCount }, (_, idx) => ({
+      x: Math.random() * cssW,
+      y: cssH * (0.45 + Math.random() * 0.52),
+      r: Math.random() * 1.7 + 1.15,
+      vx: (Math.random() - 0.3) * 0.34,
+      vy: -(0.14 + Math.random() * 0.26),
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.032 + Math.random() * 0.028,
+      warm: idx % 3 === 0,
+    }));
 
-    const renderFrame = (advance: boolean) => {
+    const resize = () => {
+      const prevW = cssW;
+      const prevH = cssH;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      cssW = heroEl.clientWidth || canvas.clientWidth || window.innerWidth;
+      cssH = heroEl.clientHeight || canvas.clientHeight || window.innerHeight;
+      canvas.width = Math.max(1, Math.floor(cssW * dpr));
+      canvas.height = Math.max(1, Math.floor(cssH * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Rescale particle coordinates smoothly whenever Hero height/width changes after hydration/fonts
+      if (prevW > 0 && prevH > 0 && (Math.abs(cssW - prevW) > 4 || Math.abs(cssH - prevH) > 4)) {
+        const sx = cssW / prevW;
+        const sy = cssH / prevH;
+        for (const s of stars) {
+          s.x *= sx;
+          s.y *= sy;
+        }
+        for (const p of petals) {
+          p.x *= sx;
+          p.y *= sy;
+        }
+        for (const f of fireflies) {
+          f.x *= sx;
+          f.y *= sy;
+        }
+      }
+    };
+
+    const renderFrame = (dtScale: number) => {
       ctx.clearRect(0, 0, cssW, cssH);
 
-      // 1. Subtle twinkling night sky starlight motes
+      // 1. Twinkling night sky stars & 4-point starlight glints
       for (const s of stars) {
-        if (advance) s.phase += s.speed;
-        const alpha = s.baseAlpha * (0.55 + 0.45 * Math.sin(s.phase));
-        ctx.fillStyle = s.tinted ? accent : "#dbeafe";
+        if (dtScale > 0) s.phase += s.speed * dtScale;
+        const twinkle = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(s.phase));
+        const alpha = s.baseAlpha * twinkle;
+        ctx.fillStyle = s.tinted ? accent : "#eef6ff";
         ctx.globalAlpha = alpha;
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         ctx.fill();
+
+        if (s.sparkle && twinkle > 0.62) {
+          const arm = s.r * (2.6 + twinkle * 2.1);
+          ctx.strokeStyle = s.tinted ? accent : "#ffffff";
+          ctx.lineWidth = 0.7;
+          ctx.globalAlpha = alpha * 0.7;
+          ctx.beginPath();
+          ctx.moveTo(s.x - arm, s.y);
+          ctx.lineTo(s.x + arm, s.y);
+          ctx.moveTo(s.x, s.y - arm);
+          ctx.lineTo(s.x, s.y + arm);
+          ctx.stroke();
+        }
       }
 
-      // 2. Wind-swept dark nocturnal botanical petals drifting on a night breeze
+      // 2. Soft luminous valley fireflies (2-ring alpha glow — zero shadowBlur, ultra-fast)
+      for (const f of fireflies) {
+        if (dtScale > 0) {
+          f.phase += f.speed * dtScale;
+          f.x += (f.vx + Math.sin(f.phase * 0.75) * 0.24) * dtScale;
+          f.y += f.vy * dtScale;
+          if (f.y < cssH * 0.42) {
+            f.y = cssH * (0.9 + Math.random() * 0.08);
+            f.x = Math.random() * cssW;
+          }
+          if (f.x < -12) f.x = cssW + 10;
+          else if (f.x > cssW + 12) f.x = -10;
+        }
+        const pulse = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(f.phase));
+        const glowColor = f.warm ? "#fef08a" : "#bae6fd";
+        ctx.fillStyle = glowColor;
+        ctx.globalAlpha = pulse * 0.24;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r * 3.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = f.warm ? "#fef9c3" : "#f0f9ff";
+        ctx.globalAlpha = pulse * 0.9;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3. Wind-swept nocturnal botanical petals drifting nonstop on a night breeze
       for (const p of petals) {
-        if (advance) {
-          p.swayPhase += p.swaySpeed;
-          p.flipPhase += p.flipSpeed;
-          p.rot += p.rotSpeed;
-          p.x += p.vx;
-          p.y += p.vy + Math.sin(p.swayPhase) * p.swayAmp;
+        if (dtScale > 0) {
+          p.swayPhase += p.swaySpeed * dtScale;
+          p.flipPhase += p.flipSpeed * dtScale;
+          p.rot += p.rotSpeed * dtScale;
+          p.x += p.vx * dtScale;
+          p.y += (p.vy + Math.sin(p.swayPhase) * p.swayAmp) * dtScale;
 
           if (p.x > cssW + 24) {
             p.x = -20;
-            p.y = Math.random() * cssH * 0.85;
+            p.y = Math.random() * cssH * 0.9;
           }
           if (p.y > cssH + 24) {
             p.y = -18;
-            p.x = Math.random() * cssW * 0.85;
+            p.x = Math.random() * cssW * 0.9;
           } else if (p.y < -28) {
             p.y = cssH + 16;
           }
@@ -392,8 +502,8 @@ export default function HeroSection() {
           p.tone === "accent"
             ? accent
             : p.tone === "silver"
-              ? "#e8f2ff"
-              : "#b4d2f5";
+              ? "#eff6ff"
+              : "#bfd9fa";
         ctx.beginPath();
         ctx.moveTo(0, -r * 0.65);
         ctx.quadraticCurveTo(r * 0.95, -r * 0.25, r * 0.65, r * 0.55);
@@ -406,81 +516,94 @@ export default function HeroSection() {
       ctx.globalAlpha = 1;
     };
 
+    let inViewport = true;
+    let tabVisible = !document.hidden;
+    let lastTime = 0;
+    let rafId: number | null = null;
+
+    const isHeroOnScreen = () => {
+      const rect = heroEl.getBoundingClientRect();
+      return rect.bottom > -240 && rect.top < window.innerHeight + 240;
+    };
+
+    // Continuous vsync-locked 60-120fps delta-normalized loop (NEVER pauses during scroll)
     const draw = (now: number) => {
-      if (!inViewport || !tabVisible || isScrolling || prefersReduced) {
+      if (!inViewport || !tabVisible || prefersReduced) {
         rafId = null;
         return;
       }
-      if (now - lastDraw >= 32) {
-        lastDraw = now;
-        renderFrame(true);
-      }
+      if (lastTime === 0) lastTime = now;
+      const dtScale = Math.min(Math.max(now - lastTime, 0), 48) / 32;
+      lastTime = now;
+      renderFrame(dtScale);
       rafId = requestAnimationFrame(draw);
     };
 
     const syncLoop = () => {
-      if (inViewport && tabVisible && !isScrolling && !prefersReduced) {
-        if (rafId === null) rafId = requestAnimationFrame(draw);
+      if (inViewport && tabVisible && !prefersReduced) {
+        if (rafId === null) {
+          lastTime = 0;
+          rafId = requestAnimationFrame(draw);
+        }
       } else if (rafId !== null) {
         cancelAnimationFrame(rafId);
         rafId = null;
       }
     };
 
-    const onPageScroll = () => {
-      if (!isScrolling) {
-        isScrolling = true;
-        syncLoop();
-      }
-      window.clearTimeout(scrollTimer);
-      scrollTimer = window.setTimeout(() => {
-        isScrolling = false;
-        syncLoop();
-      }, 150);
-    };
-
     const onVisibilityChange = () => {
       tabVisible = !document.hidden;
+      if (tabVisible) inViewport = isHeroOnScreen();
       syncLoop();
+    };
+
+    // Passive wake-up guard: zero work while running; immediately revives loop if user scrolls back toward Hero
+    const onScrollWake = () => {
+      if (rafId !== null || prefersReduced || !tabVisible) return;
+      if (isHeroOnScreen()) {
+        inViewport = true;
+        syncLoop();
+      }
     };
 
     const io = new IntersectionObserver(
       (entries) => {
-        inViewport = entries[0]?.isIntersecting ?? false;
+        const latest = entries[entries.length - 1];
+        if (!latest) return;
+        inViewport = latest.isIntersecting || isHeroOnScreen();
         syncLoop();
       },
-      { threshold: 0 }
+      { rootMargin: "320px 0px", threshold: 0 }
     );
-    io.observe(canvas);
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    window.addEventListener("scroll", onPageScroll, { passive: true });
+    io.observe(heroEl);
 
-    // Defer canvas sizing & startup until after Hero entrance settles so Frame 1 animations have 0 sync layout/reflow
-    let canvasStartTimer = 0;
-    let bootStaticTimer = 0;
-    const initCanvasFrame = () => {
+    const ro = new ResizeObserver(() => {
+      resize();
+      if (prefersReduced || rafId === null) renderFrame(0);
+    });
+    ro.observe(heroEl);
+
+    window.addEventListener("resize", resize, { passive: true });
+    window.addEventListener("scroll", onScrollWake, { passive: true });
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    // Initialize crisp full-height canvas immediately on next animation frame and keep running smoothly
+    const bootRaf = requestAnimationFrame(() => {
       accent = readAccent();
       resize();
-      renderFrame(false);
-    };
-    if (prefersReduced) {
-      bootStaticTimer = window.setTimeout(initCanvasFrame, 120);
-    } else {
-      bootStaticTimer = window.setTimeout(initCanvasFrame, 260);
-      canvasStartTimer = window.setTimeout(() => {
-        syncLoop();
-      }, 750);
-    }
+      renderFrame(0);
+      inViewport = isHeroOnScreen();
+      syncLoop();
+    });
 
     return () => {
+      cancelAnimationFrame(bootRaf);
       io.disconnect();
+      ro.disconnect();
       mo.disconnect();
-      window.clearTimeout(bootStaticTimer);
-      window.clearTimeout(canvasStartTimer);
-      window.clearTimeout(scrollTimer);
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      window.removeEventListener("scroll", onPageScroll);
       window.removeEventListener("resize", resize);
+      window.removeEventListener("scroll", onScrollWake);
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
   }, []);
@@ -490,13 +613,13 @@ export default function HeroSection() {
       id="hero"
       ref={heroRef}
       className="hero-scenic start-hero"
-      style={{ minHeight: "100svh", display: "flex", alignItems: "center", position: "relative", overflow: "hidden", contain: "layout style paint" }}
+      style={{ minHeight: "100svh", display: "flex", alignItems: "center", position: "relative", overflow: "hidden", contain: "layout style" }}
     >
       {/* Cinematic Dark Nocturnal Landscape Backdrop (GPU-composited drift + mist + readability scrim) */}
       <div className="hero-backdrop" aria-hidden="true">
         <div className="hero-backdrop-media">
           <Image
-            src="/assets/hero-twilight-landscape.webp"
+            src="/assets/hero-radiant-night-left.webp"
             alt=""
             fill
             preload

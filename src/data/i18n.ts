@@ -627,6 +627,26 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
   "res_skill_adapt": {
     "id": "Adaptif & Proaktif",
     "en": "Adaptive & Proactive"
+  },
+  "splash_kicker": {
+    "id": "PORTOFOLIO · YOGYAKARTA",
+    "en": "PORTFOLIO · YOGYAKARTA"
+  },
+  "splash_role_line": {
+    "id": "Web Developer & UI/UX",
+    "en": "Web Developer & UI/UX"
+  },
+  "splash_desc": {
+    "id": "Mahasiswa Teknik Informatika UNU Yogyakarta yang membangun aplikasi web modern, API & database terstruktur, serta antarmuka yang bersih dan responsif.",
+    "en": "Informatics student at UNU Yogyakarta crafting modern web applications, structured APIs & databases, and clean, responsive user interfaces."
+  },
+  "splash_enter_cta": {
+    "id": "Masuk ke Beranda",
+    "en": "Enter Portfolio"
+  },
+  "splash_scroll_hint": {
+    "id": "Scroll ke bawah",
+    "en": "Scroll down"
   }
 };
 

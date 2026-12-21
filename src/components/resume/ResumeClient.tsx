@@ -110,7 +110,6 @@ const COMPETENCIES = [
 export default function ResumeClient() {
   const { d, t, lang, openImageModal } = usePortfolio();
   const lenisRef = useLenisInstance();
-  const cvParticlesRef = useRef<HTMLDivElement>(null);
   const cvInnerRef = useRef<HTMLDivElement>(null);
   const trainingSectionRef = useRef<HTMLHeadingElement>(null);
   const certsSectionRef = useRef<HTMLHeadingElement>(null);
@@ -135,61 +134,15 @@ export default function ResumeClient() {
     }
   };
 
-  // Spawn floating particles around CV card ONLY when hero is in viewport, tab is visible, & reduced motion is off
-  useEffect(() => {
-    const container = cvParticlesRef.current;
-    if (!container) return;
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
-
-    let visible = true;
-    let tabVisible = !document.hidden;
-    const io = new IntersectionObserver(
-      (entries) => {
-        visible = entries[0]?.isIntersecting ?? false;
-      },
-      { threshold: 0.05 }
-    );
-    io.observe(container);
-
-    const onVisibilityChange = () => {
-      tabVisible = !document.hidden;
-    };
-    document.addEventListener("visibilitychange", onVisibilityChange);
-
-    const colors = ["var(--accent)", "#ffffff", "rgba(var(--accent-rgb),0.6)"];
-    const particleTimers = new Set<number>();
-    const timer = window.setInterval(() => {
-      if (!visible || !tabVisible || !cvParticlesRef.current) return;
-      if (cvParticlesRef.current.childElementCount >= 10) return;
-      const p = document.createElement("div");
-      p.className = "cv-particle";
-      const size = Math.random() * 4 + 2;
-      p.style.cssText = `
-        width:${size}px; height:${size}px;
-        left:${Math.random() * 100}%;
-        bottom:${Math.random() * 30}%;
-        background:${colors[Math.floor(Math.random() * colors.length)]};
-        animation-duration:${Math.random() * 2 + 2}s;
-        animation-delay:${Math.random() * 2}s;
-      `;
-      cvParticlesRef.current.appendChild(p);
-      const tid = window.setTimeout(() => {
-        p.remove();
-        particleTimers.delete(tid);
-      }, 4200);
-      particleTimers.add(tid);
-    }, 550);
-
-    return () => {
-      io.disconnect();
-      document.removeEventListener("visibilitychange", onVisibilityChange);
-      clearInterval(timer);
-      particleTimers.forEach((tid) => window.clearTimeout(tid));
-      particleTimers.clear();
-      container.replaceChildren();
-    };
-  }, []);
+  // Pure declarative GPU particles (0 DOM mutations/sec, 0 GC stutters, auto-paused off-screen via .sec-offscreen)
+  const cvAmbientParticles = [
+    { size: 4, left: "16%", bottom: "10%", color: "var(--accent)", dur: "3.1s", delay: "-0.4s" },
+    { size: 3, left: "34%", bottom: "18%", color: "#ffffff", dur: "2.7s", delay: "-1.2s" },
+    { size: 5, left: "54%", bottom: "8%", color: "rgba(var(--accent-rgb),0.75)", dur: "3.5s", delay: "-2.1s" },
+    { size: 3, left: "72%", bottom: "22%", color: "var(--accent)", dur: "2.9s", delay: "-0.8s" },
+    { size: 4, left: "84%", bottom: "12%", color: "#ffffff", dur: "3.3s", delay: "-1.7s" },
+    { size: 3, left: "44%", bottom: "24%", color: "rgba(var(--accent-rgb),0.7)", dur: "2.6s", delay: "-2.4s" },
+  ];
 
   const certCounts = useMemo(() => {
     const counts = { all: PROFILE.certificates.length, bootcamp: 0, organization: 0, workshop: 0 };
@@ -227,7 +180,7 @@ export default function ResumeClient() {
   return (
     <main id="main-content">
       {/* ========== PAGE HERO ========== */}
-      <section style={{ padding: "calc(5rem + 68px) 0 3rem", background: "var(--bg2)", position: "relative", overflow: "hidden" }}>
+      <section style={{ padding: "calc(5rem + 68px) 0 3rem", background: "linear-gradient(180deg, var(--bg2) 0%, var(--bg2) 78%, var(--bg) 100%)", position: "relative", overflow: "hidden" }}>
         <div className="glow-blob" style={{ width: "450px", height: "450px", background: "rgba(var(--accent-rgb),0.07)", bottom: "-100px", right: "-100px" }} />
         <div className="glow-blob" style={{ width: "300px", height: "300px", background: "rgba(var(--accent-rgb),0.04)", top: "-50px", left: "30%" }} />
 
@@ -302,7 +255,23 @@ export default function ResumeClient() {
                       <div className="cv-line" />
                     </div>
                   </div>
-                  <div className="cv-particles" id="cvParticles" ref={cvParticlesRef} />
+                  <div className="cv-particles" id="cvParticles" aria-hidden="true">
+                    {cvAmbientParticles.map((pt, idx) => (
+                      <span
+                        key={idx}
+                        className="cv-particle"
+                        style={{
+                          width: `${pt.size}px`,
+                          height: `${pt.size}px`,
+                          left: pt.left,
+                          bottom: pt.bottom,
+                          background: pt.color,
+                          animationDuration: pt.dur,
+                          animationDelay: pt.delay,
+                        }}
+                      />
+                    ))}
+                  </div>
                 </div>
               </div>
 
@@ -446,7 +415,7 @@ export default function ResumeClient() {
       </section>
 
       {/* ========== SKILLS & COMPETENCIES ========== */}
-      <section className="section-pad" style={{ background: "var(--bg2)" }}>
+      <section className="section-pad" style={{ background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 16%, var(--bg2) 84%, var(--bg) 100%)" }}>
         <div className="container">
           <div className="reveal" style={{ marginBottom: "2.5rem" }}>
             <p className="section-label">{d("res_sec_kemampuan", "Kemampuan")}</p>
@@ -715,7 +684,7 @@ export default function ResumeClient() {
       </section>
 
       {/* ========== CERTIFICATES ========== */}
-      <section className="section-pad" style={{ background: "var(--bg2)" }}>
+      <section className="section-pad" style={{ background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 16%, var(--bg2) 84%, var(--bg) 100%)" }}>
         <div className="container" style={{ maxWidth: "1300px", margin: "0 auto" }}>
           <div className="reveal" style={{ marginBottom: "1.75rem" }}>
             <p className="section-label">{d("res_sec_pencapaian", "Pencapaian")}</p>

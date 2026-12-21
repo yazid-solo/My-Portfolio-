@@ -24,7 +24,7 @@ Every AI coding agent working in this repository MUST read **`BLUEPRINT.md`** an
 
 ## 1. Non-Negotiable Safety & Anti-Regression Rules
 
-1. **Zero Regression on Approved Work:** NEVER delete, simplify, rewrite from scratch, or remove existing routes (`/`, `/about`, `/projects`, `/resume`, `/contact`, `not-found`), verified projects (15), trainings (16), certificates & PDFs (27), bilingual ID/EN support, theme/accent switchers, interactive modals, or contact workflows unless explicitly instructed by the owner.
+1. **Zero Regression on Approved Work:** NEVER delete, simplify, rewrite from scratch, or remove existing routes (`/`, `/about`, `/projects`, `/resume`, `/contact`, `not-found`), verified projects (15), trainings (16), certificates & PDFs (27), bilingual ID/EN support, theme/accent switchers, interactive modals, contact workflows, or approved animations (including the left-focused radiant moonlit Hero backdrop `public/assets/hero-radiant-night-left.webp`, GPU mist/camera drift, continuous `#hero-canvas` petals/stars/fireflies, GPU specular shimmer, RobotScene, Hanging ID Card, and any additional animations requested by the owner) unless explicitly instructed by the owner. Adding a new animation MUST preserve all existing animations intact.
 2. **Verify All References Before Deleting:** Before deleting any file, export, CSS rule, `i18n.ts` key, or `public/assets/` media file, search for **both literal and dynamic references** (e.g., template literals like `` `abt_val${i + 1}_title` ``). Never delete speculatively.
 3. **Never Weaken Checks:** Never disable TypeScript strict mode, suppress failing checks, or weaken `scripts/lint-audit.mjs` just to make a build appear green.
 
@@ -46,7 +46,7 @@ Every AI coding agent working in this repository MUST read **`BLUEPRINT.md`** an
 ## 4. Motion, Accessibility (WCAG 2.1 AA), SEO & Security Rules
 
 - **Lifecycle Safety:**
-  - Any continuous `requestAnimationFrame` or interval animation MUST pause off-screen via `IntersectionObserver` and clean up on unmount.
+  - Any continuous `requestAnimationFrame` or interval animation MUST remain smooth and uninterrupted while visible (NEVER pause visible Hero/ambient animations during scroll), read the **latest** `IntersectionObserver` entry (`entries[entries.length - 1]`) with a generous `rootMargin` (e.g. `120px-320px`) + viewport rect safety check so fast up-and-down scrolling never freezes animations, pause only when genuinely off-screen or when `document.hidden` is true, and clean up on unmount.
   - Card tilt effects must use centralized event delegation (`src/components/ClientEffects.tsx`), never per-card duplicate listeners.
   - If adding `GSAP` + `ScrollTrigger` + `Lenis`: initialize a single `Lenis` instance, remove the **exact same** ticker callback reference (`gsap.ticker.remove(update)`) + `lenis.destroy()` on unmount, wrap animations in `gsap.context(..., ref)` with `ctx.revert()`, add `clearProps: "transform"` on cards, put full-sentence `aria-label` on split-text parents, and keep `data-lenis-prevent` on internal scroll containers (`#mobile-menu`, `#project-modal`, `#global-image-modal`).
   - Always respect `prefers-reduced-motion: reduce`.

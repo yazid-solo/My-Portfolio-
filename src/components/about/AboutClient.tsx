@@ -122,7 +122,8 @@ export default function AboutClient() {
 
     const enterIo = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting && !active) {
+        const latest = entries[entries.length - 1];
+        if (latest?.isIntersecting && !active) {
           startTyping();
           enterIo.disconnect();
         }
@@ -157,7 +158,7 @@ export default function AboutClient() {
         id="about-hero"
         style={{
           padding: "calc(5.5rem + 68px) 0 4rem",
-          background: "var(--bg2)",
+          background: "linear-gradient(180deg, var(--bg2) 0%, var(--bg2) 78%, var(--bg) 100%)",
           position: "relative",
           overflow: "hidden",
           minHeight: "320px",
@@ -172,7 +173,6 @@ export default function AboutClient() {
         <div style={{ position: "absolute", top: "30%", right: "18%", width: "10px", height: "10px", borderRadius: "50%", background: "var(--accent)", opacity: 0.5, animation: "heroOrb1 5s ease-in-out infinite", zIndex: 0, boxShadow: "0 0 12px var(--accent)" }} />
         <div style={{ position: "absolute", top: "60%", right: "30%", width: "6px", height: "6px", borderRadius: "50%", background: "#8b5cf6", opacity: 0.4, animation: "heroOrb2 7s ease-in-out infinite", zIndex: 0, boxShadow: "0 0 8px #8b5cf6" }} />
         <div style={{ position: "absolute", top: "20%", left: "40%", width: "4px", height: "4px", borderRadius: "50%", background: "#10b981", opacity: 0.5, animation: "heroOrb1 6s ease-in-out infinite reverse", zIndex: 0, boxShadow: "0 0 6px #10b981" }} />
-        <div style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: "1px", background: "linear-gradient(180deg,transparent,rgba(var(--accent-rgb),0.3),transparent)", zIndex: 0 }} />
 
         <div className="container" style={{ position: "relative", zIndex: 1, width: "100%" }}>
           <div className="reveal" style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "1.5rem", fontFamily: "var(--font-mono)", fontSize: "0.75rem", color: "var(--text-dim)" }}>
@@ -402,7 +402,7 @@ export default function AboutClient() {
       </section>
 
       {/* ========== VALUES ========== */}
-      <section className="section-pad" style={{ background: "var(--bg2)" }}>
+      <section className="section-pad" style={{ background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 16%, var(--bg2) 84%, var(--bg) 100%)" }}>
         <div className="container">
           <div className="reveal" style={{ marginBottom: "3rem" }}>
             <p className="section-label">{d("abt_prin_lbl", "Prinsip Saya")}</p>
@@ -548,7 +548,7 @@ export default function AboutClient() {
       </section>
 
       {/* ========== ORGANIZATION ========== */}
-      <section className="section-pad" style={{ background: "var(--bg2)" }}>
+      <section className="section-pad" style={{ background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 16%, var(--bg2) 84%, var(--bg) 100%)" }}>
         <div className="container">
           <div style={{ maxWidth: "720px", margin: "0 auto", textAlign: "center" }}>
             <div className="reveal" style={{ marginBottom: "3rem" }}>

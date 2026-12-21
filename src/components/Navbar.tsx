@@ -25,6 +25,7 @@ export default function Navbar() {
   const pathname = usePathname();
   const { lang, toggleLang, setAccent, d } = usePortfolio();
   const [scrolled, setScrolled] = useState(false);
+  const [onSplash, setOnSplash] = useState(() => pathname === "/");
   const [accentOpen, setAccentOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const progressRef = useRef<HTMLDivElement>(null);
@@ -33,6 +34,7 @@ export default function Navbar() {
   const hamburgerRef = useRef<HTMLButtonElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const scrolledRef = useRef(false);
+  const onSplashRef = useRef(pathname === "/");
 
   // Close menus on route change
   useEffect(() => {
@@ -51,13 +53,29 @@ export default function Navbar() {
     return () => mq.removeEventListener("change", handleChange);
   }, []);
 
-  // Threshold-only navbar scrolled state (zero continuous re-renders, zero double-RAF, zero scrollHeight thrashing)
+  // Threshold-only navbar scrolled & splash visibility state (zero continuous re-renders)
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isHome = pathname === "/";
 
     const onScroll = () => {
       const scrollY = window.scrollY;
-      const nextScrolled = scrollY > 50;
+      const splashEl = isHome ? document.getElementById("splash-intro") : null;
+      const splashThreshold = splashEl
+        ? Math.max(240, (splashEl.offsetHeight || window.innerHeight) * 0.68)
+        : 0;
+      const nextOnSplash = Boolean(isHome && splashEl && scrollY < splashThreshold);
+
+      if (onSplashRef.current !== nextOnSplash) {
+        onSplashRef.current = nextOnSplash;
+        setOnSplash(nextOnSplash);
+        if (nextOnSplash) {
+          setMobileOpen(false);
+          setAccentOpen(false);
+        }
+      }
+
+      const nextScrolled = isHome ? scrollY > splashThreshold + 40 : scrollY > 50;
       if (scrolledRef.current !== nextScrolled) {
         scrolledRef.current = nextScrolled;
         setScrolled(nextScrolled);
@@ -71,8 +89,10 @@ export default function Navbar() {
 
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
   }, [pathname]);
 
@@ -118,9 +138,18 @@ export default function Navbar() {
 
   return (
     <header>
-      <div id="scroll-progress" ref={progressRef} />
+      <div
+        id="scroll-progress"
+        ref={progressRef}
+        className={onSplash ? "progress-splash-hidden" : ""}
+      />
 
-      <nav id="navbar" aria-label={lang === "en" ? "Main navigation" : "Navigasi utama"} className={scrolled ? "scrolled" : ""}>
+      <nav
+        id="navbar"
+        aria-label={lang === "en" ? "Main navigation" : "Navigasi utama"}
+        aria-hidden={onSplash || undefined}
+        className={`${scrolled ? "scrolled" : ""} ${onSplash ? "navbar-splash-hidden" : ""}`.trim()}
+      >
         <div className="nav-wrapper">
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: "64px", gap: "1rem" }}>
             {/* Logo */}

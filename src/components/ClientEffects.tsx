@@ -176,7 +176,147 @@ export default function ClientEffects() {
       : null;
 
     const observedSections = new WeakSet<Element>();
+    interface CrossfadeEntry {
+      el: HTMLElement;
+      inner: HTMLElement | null;
+      isTopPageHeader: boolean;
+      top: number;
+      height: number;
+    }
+    let crossfadeEntries: CrossfadeEntry[] = [];
+    let crossfadeCache = new WeakMap<HTMLElement, { vis: number; dy: number }>();
+    const sectionRevealedSet = new WeakSet<HTMLElement>();
+    let crossfadeRaf = 0;
+    let layoutMeasureTimer = 0;
+    let cachedVh = window.innerHeight || 1;
+    let cachedDocH = document.documentElement.scrollHeight;
+
+    const smoothstep = (t: number) => {
+      const c = Math.min(1, Math.max(0, t));
+      return c * c * (3 - 2 * c);
+    };
+
+    // Walk offsetParent chain (immune to CSS transforms — 0 feedback jitter!)
+    const getDocumentTop = (el: HTMLElement): number => {
+      let top = 0;
+      let node: HTMLElement | null = el;
+      while (node) {
+        top += node.offsetTop;
+        node = node.offsetParent as HTMLElement | null;
+      }
+      return top;
+    };
+
+    const measureCrossfadeLayouts = () => {
+      cachedVh = window.innerHeight || 1;
+      cachedDocH = document.documentElement.scrollHeight;
+      // Clear cache on layout re-measure so filter/expand changes always recompute crisp section states
+      crossfadeCache = new WeakMap<HTMLElement, { vis: number; dy: number }>();
+      const hasSplash = Boolean(document.getElementById("splash-intro"));
+      const targets = Array.from(
+        document.querySelectorAll<HTMLElement>(
+          "main > section:not(#splash-intro):not(.projects-filter-bar), footer"
+        )
+      );
+      crossfadeEntries = targets.map((el, idx) => {
+        const inner = el.querySelector<HTMLElement>(":scope > .container, :scope > .footer-inner");
+        return {
+          el,
+          inner,
+          isTopPageHeader: !hasSplash && idx === 0,
+          top: getDocumentTop(el),
+          height: el.offsetHeight,
+        };
+      });
+    };
+
+    // Seamless zero-gap bidirectional scroll crossfade (0 layout reads on scroll, 0 React re-renders):
+    // - Sticky #splash-intro manages its own single-RAF dissolve cleanly.
+    // - Outer <section> crossfades via pure opacity (never shifts/shrinks outer background box — 0 horizontal cracks!).
+    // - Inner .container glides subtly in Y and auto-reveals inner .reveal/.sr4d cards in sync (0 double-fade stutter!).
+    const updateSectionCrossfade = () => {
+      crossfadeRaf = 0;
+      if (prefersReduced || crossfadeEntries.length === 0) return;
+
+      const vh = cachedVh;
+      const scrollY = window.scrollY;
+      const remainingBottom = Math.max(0, cachedDocH - (scrollY + vh));
+
+      for (let i = 0; i < crossfadeEntries.length; i++) {
+        const { el, inner, isTopPageHeader, top: docTop, height } = crossfadeEntries[i];
+        const top = docTop - scrollY;
+        const bottom = top + height;
+
+        let vis = 1;
+        let dy = 0;
+
+        if (!(isTopPageHeader && scrollY <= 4)) {
+          // Short top page headers on subpages stay bright longer before fading out upward
+          const exitStart = isTopPageHeader ? vh * 0.56 : vh * 0.8;
+          const exitSpan = isTopPageHeader ? vh * 0.46 : vh * 0.48;
+          const exitUp = smoothstep((exitStart - bottom) / exitSpan);
+
+          // Entering from bottom (scroll DOWN) / Leaving downward (scroll UP)
+          let exitDown = isTopPageHeader ? 0 : smoothstep((top - vh * 0.2) / (vh * 0.54));
+
+          // Ensure final sections & Footer always reach 100% crisp visibility at the bottom of the page
+          if (bottom <= vh + 48 && remainingBottom < vh * 0.44) {
+            const endFactor = smoothstep(1 - remainingBottom / (vh * 0.44));
+            exitDown *= 1 - endFactor;
+          }
+
+          vis = Math.max(0, Math.min(1, (1 - exitUp) * (1 - exitDown)));
+          dy = exitDown * 26 - exitUp * 22;
+        }
+
+        // Sync inner card reveal as soon as section emerges so cards never double-fade late after the section
+        if (vis > 0.16 && !sectionRevealedSet.has(el)) {
+          sectionRevealedSet.add(el);
+          el.querySelectorAll<HTMLElement>(
+            ".reveal:not(.visible), .sr4d:not(.sr-visible), .sr4d-left:not(.sr-visible), .sr4d-right:not(.sr-visible), .sr4d-zoom:not(.sr-visible)"
+          ).forEach(revealNow);
+        }
+
+        const prev = crossfadeCache.get(el);
+        if (prev && Math.abs(prev.vis - vis) < 0.002 && Math.abs(prev.dy - dy) < 0.1) {
+          continue;
+        }
+        crossfadeCache.set(el, { vis, dy });
+
+        if (vis >= 0.996 && Math.abs(dy) < 0.2) {
+          el.style.opacity = "";
+          el.style.pointerEvents = "";
+          if (inner) inner.style.transform = "";
+        } else {
+          el.style.opacity = vis.toFixed(3);
+          el.style.pointerEvents = vis < 0.08 ? "none" : "";
+          if (inner) {
+            inner.style.transform = `translate3d(0, ${dy.toFixed(2)}px, 0)`;
+          }
+        }
+      }
+    };
+
+    const scheduleCrossfade = () => {
+      if (prefersReduced || crossfadeRaf) return;
+      crossfadeRaf = requestAnimationFrame(updateSectionCrossfade);
+    };
+
+    const scheduleLayoutRemeasure = () => {
+      if (prefersReduced) return;
+      window.clearTimeout(layoutMeasureTimer);
+      layoutMeasureTimer = window.setTimeout(() => {
+        measureCrossfadeLayouts();
+        scheduleCrossfade();
+      }, 60);
+    };
+
+    const bodyResizeObserver = !prefersReduced
+      ? new ResizeObserver(scheduleLayoutRemeasure)
+      : null;
+
     const observeSections = () => {
+      if (!prefersReduced) measureCrossfadeLayouts();
       if (!sectionVisibilityObserver) return;
       document.querySelectorAll<HTMLElement>("main section, footer").forEach((sec) => {
         if (!observedSections.has(sec)) {
@@ -186,6 +326,12 @@ export default function ClientEffects() {
       });
     };
     observeSections();
+    if (!prefersReduced) {
+      updateSectionCrossfade();
+      bodyResizeObserver?.observe(document.body);
+      window.addEventListener("scroll", scheduleCrossfade, { passive: true });
+      window.addEventListener("resize", scheduleLayoutRemeasure, { passive: true });
+    }
 
     function onScrollScheduleSweep() {
       window.clearTimeout(scrollSweepTimer);
@@ -235,6 +381,7 @@ export default function ClientEffects() {
       injectStars();
       registerAndPlay(resetAll);
       observeSections();
+      scheduleCrossfade();
       attachScrollSweep();
     };
     window.addEventListener("portfolio:dom-updated", onDomUpdated);
@@ -246,6 +393,7 @@ export default function ClientEffects() {
     const safetyTimer = window.setTimeout(() => {
       registerAndPlay(false);
       observeSections();
+      scheduleCrossfade();
       runViewportSafetySweep();
     }, 650);
 
@@ -253,7 +401,18 @@ export default function ClientEffects() {
       window.clearTimeout(starsTimer);
       window.clearTimeout(safetyTimer);
       window.clearTimeout(scrollSweepTimer);
+      window.clearTimeout(layoutMeasureTimer);
       cancelAnimationFrame(resetRaf);
+      cancelAnimationFrame(crossfadeRaf);
+      bodyResizeObserver?.disconnect();
+      window.removeEventListener("scroll", scheduleCrossfade);
+      window.removeEventListener("resize", scheduleLayoutRemeasure);
+      crossfadeEntries.forEach(({ el, inner }) => {
+        el.style.opacity = "";
+        el.style.transform = "";
+        el.style.pointerEvents = "";
+        if (inner) inner.style.transform = "";
+      });
       enterObserver.disconnect();
       sectionVisibilityObserver?.disconnect();
       document.querySelectorAll<HTMLElement>(".sec-offscreen").forEach((sec) => {

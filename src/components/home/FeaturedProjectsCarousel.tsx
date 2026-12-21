@@ -75,12 +75,11 @@ export default function FeaturedProjectsCarousel() {
     let dragStartX = 0;
     let dragStartRot = 0;
     let paused = false;
-    let isScrollingPage = false;
     let isVisible = false;
     let isTabVisible = !document.hidden;
     let resumeTimer = 0;
-    let scrollResumeTimer = 0;
     let dragResetTimer = 0;
+    let lastTime = 0;
     let rafId: number | null = null;
 
     const updateCards = () => {
@@ -112,13 +111,23 @@ export default function FeaturedProjectsCarousel() {
       }
     };
 
-    const tick = () => {
-      if (!isVisible || !isTabVisible || isScrollingPage) {
+    const isCarouselOnScreen = () => {
+      const rect = el.getBoundingClientRect();
+      return rect.bottom > -260 && rect.top < window.innerHeight + 260;
+    };
+
+    // Continuous 60-120fps delta-normalized loop (NEVER pauses during scroll; identical smooth velocity on 60Hz/120Hz/144Hz!)
+    const tick = (now: number) => {
+      if (!isVisible || !isTabVisible) {
         rafId = null;
         return;
       }
+      if (lastTime === 0) lastTime = now;
+      const dtScale = Math.min(Math.max(now - lastTime, 0), 48) / 16.6667;
+      lastTime = now;
+
       if (!paused && !dragging && !prefersReduced) {
-        targetRotRef.current -= 0.18;
+        targetRotRef.current -= 0.14 * dtScale;
       }
       const diff = targetRotRef.current - currentRotRef.current;
       if (prefersReduced && !dragging && Math.abs(diff) < 0.02) {
@@ -127,52 +136,46 @@ export default function FeaturedProjectsCarousel() {
         rafId = null;
         return;
       }
-      currentRotRef.current += diff * 0.1;
+      const lerpFactor = 1 - Math.pow(0.9, Math.max(dtScale, 0.25));
+      currentRotRef.current += diff * lerpFactor;
       updateCards();
       rafId = requestAnimationFrame(tick);
     };
 
     const syncLoop = () => {
-      if (isVisible && isTabVisible && !isScrollingPage) {
-        if (rafId === null) rafId = requestAnimationFrame(tick);
+      if (isVisible && isTabVisible) {
+        if (rafId === null) {
+          lastTime = 0;
+          rafId = requestAnimationFrame(tick);
+        }
       } else if (rafId !== null) {
         cancelAnimationFrame(rafId);
         rafId = null;
       }
     };
 
-    const onPageScroll = () => {
-      if (!isScrollingPage) {
-        isScrollingPage = true;
-        syncLoop();
-      }
-      window.clearTimeout(scrollResumeTimer);
-      scrollResumeTimer = window.setTimeout(() => {
-        isScrollingPage = false;
-        syncLoop();
-      }, 140);
-    };
-
     const onVisibilityChange = () => {
       isTabVisible = !document.hidden;
+      if (isTabVisible) isVisible = isCarouselOnScreen();
       syncLoop();
     };
 
     // Defer 3D cylinder geometry & RAF loop until carousel approaches viewport (0ms layout/GPU cost on Hero first load!)
     const io = new IntersectionObserver(
       (entries) => {
-        isVisible = entries[0]?.isIntersecting ?? false;
+        const latest = entries[entries.length - 1];
+        if (!latest) return;
+        isVisible = latest.isIntersecting || isCarouselOnScreen();
         if (isVisible && !radiusApplied) {
           applyRadius();
           updateCards();
         }
         syncLoop();
       },
-      { rootMargin: "250px 0px", threshold: 0.01 }
+      { rootMargin: "320px 0px", threshold: 0 }
     );
     io.observe(el);
     document.addEventListener("visibilitychange", onVisibilityChange);
-    window.addEventListener("scroll", onPageScroll, { passive: true });
 
     rotateByRef.current = (delta: number) => {
       if (!radiusApplied) applyRadius();
@@ -265,9 +268,7 @@ export default function FeaturedProjectsCarousel() {
     return () => {
       io.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      window.removeEventListener("scroll", onPageScroll);
       clearTimeout(resumeTimer);
-      clearTimeout(scrollResumeTimer);
       clearTimeout(dragResetTimer);
       if (rafId !== null) cancelAnimationFrame(rafId);
       el.removeEventListener("mousedown", onMouseDown);
@@ -286,13 +287,11 @@ export default function FeaturedProjectsCarousel() {
       style={{
         position: "relative",
         overflow: "hidden",
-        background: "linear-gradient(180deg,var(--bg) 0%,var(--bg2) 50%,var(--bg) 100%)",
+        background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 22%, var(--bg2) 78%, var(--bg) 100%)",
       }}
     >
-      <div style={{ position: "absolute", inset: 0, backgroundImage: "linear-gradient(rgba(var(--accent-rgb),0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--accent-rgb),0.02) 1px,transparent 1px)", backgroundSize: "56px 56px", maskImage: "linear-gradient(to bottom,transparent,black 20%,black 80%,transparent)", WebkitMaskImage: "linear-gradient(to bottom,transparent,black 20%,black 80%,transparent)", pointerEvents: "none" }} />
-      <div style={{ position: "absolute", top: "-80px", right: "10%", width: "500px", height: "500px", background: "radial-gradient(circle,rgba(var(--accent-rgb),0.07),transparent 65%)", pointerEvents: "none" }} />
+      <div style={{ position: "absolute", top: "-80px", right: "10%", width: "500px", height: "500px", background: "radial-gradient(circle,rgba(var(--accent-rgb),0.06),transparent 65%)", pointerEvents: "none" }} />
       <div style={{ position: "absolute", bottom: "-60px", left: "5%", width: "400px", height: "400px", background: "radial-gradient(circle,rgba(139,92,246,0.05),transparent 65%)", pointerEvents: "none" }} />
-      <div style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "1px", background: "linear-gradient(90deg,transparent,rgba(var(--accent-rgb),0.5),transparent)" }} />
 
       <div className="container" style={{ position: "relative", zIndex: 2 }}>
         <div className="reveal" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "1.5rem", marginBottom: "3rem" }}>
@@ -322,8 +321,8 @@ export default function FeaturedProjectsCarousel() {
         </div>
 
         <div className="reveal" style={{ position: "relative" }}>
-          <div className="featured-fade-mask left" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: "80px", background: "linear-gradient(to right,var(--bg2),transparent)", zIndex: 5, pointerEvents: "none" }} />
-          <div className="featured-fade-mask right" style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: "80px", background: "linear-gradient(to left,var(--bg),transparent)", zIndex: 5, pointerEvents: "none" }} />
+          <div className="featured-fade-mask left" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: "76px", background: "linear-gradient(to right, rgba(14, 21, 39, 0.92), transparent)", zIndex: 5, pointerEvents: "none" }} />
+          <div className="featured-fade-mask right" style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: "76px", background: "linear-gradient(to left, rgba(14, 21, 39, 0.92), transparent)", zIndex: 5, pointerEvents: "none" }} />
 
           <div className="gallery-nav-wrapper">
             <div
