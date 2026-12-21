@@ -44,7 +44,8 @@ export default function FeaturedProjectsCarousel() {
     const numItems = PROJECTS.length;
     const stepAngle = 360 / numItems;
     const getRadius = () => {
-      const cardWidthWithGap = window.innerWidth < 768 ? 340 : 400;
+      const vw = window.innerWidth;
+      const cardWidthWithGap = vw < 480 ? 308 : vw < 768 ? 344 : 400;
       return Math.max(380, Math.round(cardWidthWithGap / 2 / Math.tan(Math.PI / numItems)));
     };
     let radius = getRadius();
@@ -179,7 +180,15 @@ export default function FeaturedProjectsCarousel() {
 
     rotateByRef.current = (delta: number) => {
       if (!radiusApplied) applyRadius();
-      targetRotRef.current += delta;
+      // Snap cleanly to the exact centered card index so Prev/Next never stop mid-gap with clipped cards
+      const nearestIdx = Math.round(targetRotRef.current / stepAngle);
+      const dir = delta >= 0 ? 1 : -1;
+      targetRotRef.current = (nearestIdx + dir) * stepAngle;
+      paused = true;
+      clearTimeout(resumeTimer);
+      resumeTimer = window.setTimeout(() => {
+        paused = false;
+      }, 2400);
       if (prefersReduced) {
         currentRotRef.current = targetRotRef.current;
         updateCards();
@@ -320,9 +329,9 @@ export default function FeaturedProjectsCarousel() {
           </Link>
         </div>
 
-        <div className="reveal" style={{ position: "relative" }}>
-          <div className="featured-fade-mask left" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: "76px", background: "linear-gradient(to right, rgba(14, 21, 39, 0.92), transparent)", zIndex: 5, pointerEvents: "none" }} />
-          <div className="featured-fade-mask right" style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: "76px", background: "linear-gradient(to left, rgba(14, 21, 39, 0.92), transparent)", zIndex: 5, pointerEvents: "none" }} />
+        <div className="reveal featured-carousel-bleed" style={{ position: "relative" }}>
+          <div className="featured-fade-mask left" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: "76px", background: "linear-gradient(to right, rgba(14, 21, 39, 0.94), transparent)", zIndex: 5, pointerEvents: "none" }} />
+          <div className="featured-fade-mask right" style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: "76px", background: "linear-gradient(to left, rgba(14, 21, 39, 0.94), transparent)", zIndex: 5, pointerEvents: "none" }} />
 
           <div className="gallery-nav-wrapper">
             <div
@@ -346,7 +355,7 @@ export default function FeaturedProjectsCarousel() {
                 position: "relative",
                 overflow: "hidden",
                 width: "100%",
-                height: "550px",
+                height: "560px",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -361,7 +370,7 @@ export default function FeaturedProjectsCarousel() {
                 style={{
                   position: "relative",
                   width: "320px",
-                  height: "420px",
+                  height: "456px",
                   transformStyle: "preserve-3d",
                 }}
               >
@@ -417,6 +426,8 @@ export default function FeaturedProjectsCarousel() {
                           height: "100%",
                           cursor: "pointer",
                           position: "relative",
+                          display: "flex",
+                          flexDirection: "column",
                           borderRadius: "20px",
                           overflow: "hidden",
                           background: "#0a101f",
@@ -437,7 +448,7 @@ export default function FeaturedProjectsCarousel() {
                         }}
                       >
                         <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "2px", background: `linear-gradient(90deg,transparent,${glow},transparent)`, zIndex: 5 }} />
-                        <div style={{ position: "relative", height: "200px", overflow: "hidden" }}>
+                        <div className="proj-card-img-box" style={{ position: "relative", height: "194px", flexShrink: 0, overflow: "hidden" }}>
                           <Image
                             src={p.image}
                             alt={t(p.title)}
@@ -446,50 +457,51 @@ export default function FeaturedProjectsCarousel() {
                             sizes="320px"
                             style={{ objectFit: "cover" }}
                           />
-                          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom,transparent 30%,rgba(4,8,18,0.85) 75%,rgba(4,8,18,1) 100%)", zIndex: 1 }} />
-                          <div style={{ position: "absolute", top: "12px", left: "14px", zIndex: 3, fontFamily: "var(--font-mono)", fontSize: "0.75rem", fontWeight: 700, color: "rgba(255,255,255,0.6)", letterSpacing: "0.08em" }}>
+                          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom,rgba(4,8,18,0.22) 0%,transparent 34%,rgba(4,8,18,0.85) 78%,rgba(4,8,18,1) 100%)", zIndex: 1 }} />
+                          <div style={{ position: "absolute", top: "12px", left: "12px", zIndex: 3, fontFamily: "var(--font-mono)", fontSize: "0.72rem", fontWeight: 700, color: "rgba(241,245,249,0.92)", letterSpacing: "0.08em", padding: "3px 8px", borderRadius: "99px", background: "rgba(8, 13, 26, 0.78)", border: "1px solid rgba(255,255,255,0.14)" }}>
                             {num}
                           </div>
                           <div style={{ position: "absolute", top: "12px", right: "12px", zIndex: 3 }}>
-                            <span className={`status-badge ${isDone ? "status-done" : "status-wip"}`} style={{ background: "rgba(15, 23, 42, 0.85)", fontSize: "0.75rem" }}>
+                            <span className={`status-badge ${isDone ? "status-done" : "status-wip"}`} style={{ background: "rgba(15, 23, 42, 0.88)", fontSize: "0.74rem" }}>
                               {t(p.status)}
                             </span>
                           </div>
-                          <div style={{ position: "absolute", bottom: "14px", left: "14px", zIndex: 3 }}>
-                            <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.72rem", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", padding: "3px 9px", borderRadius: "99px", background: "rgba(15, 23, 42, 0.85)", border: "1px solid rgba(255,255,255,0.12)", color: "rgba(255,255,255,0.85)" }}>
+                          <div style={{ position: "absolute", bottom: "12px", left: "14px", zIndex: 3 }}>
+                            <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.7rem", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", padding: "3px 9px", borderRadius: "99px", background: "rgba(15, 23, 42, 0.88)", border: "1px solid rgba(255,255,255,0.12)", color: "rgba(255,255,255,0.88)" }}>
                               {p.category || "web"}
                             </span>
                           </div>
                         </div>
 
-                        <div style={{ padding: "1.1rem 1.25rem 1.25rem", position: "relative", zIndex: 2 }}>
-                          <h3 style={{ fontSize: "1.1rem", fontWeight: 800, lineHeight: 1.3, color: "#fff", marginBottom: "0.5rem", letterSpacing: "-0.01em" }}>
+                        <div className="proj-card-body" style={{ padding: "1.05rem 1.2rem 1.15rem", position: "relative", zIndex: 2, flex: "1 1 auto", minHeight: 0, display: "flex", flexDirection: "column" }}>
+                          <h3 style={{ fontSize: "1.05rem", fontWeight: 800, lineHeight: 1.3, color: "#fff", marginBottom: "0.45rem", letterSpacing: "-0.01em", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
                             {t(p.title)}
                           </h3>
-                          <p style={{ fontSize: "0.82rem", color: "#8da3c4", lineHeight: 1.65, marginBottom: "0.9rem" }}>
-                            {t(p.desc).substring(0, 90)}...
+                          <p style={{ fontSize: "0.82rem", color: "#8da3c4", lineHeight: 1.6, marginBottom: "0.75rem", display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+                            {t(p.desc)}
                           </p>
-                          <div style={{ display: "flex", flexWrap: "wrap", gap: "5px", alignItems: "center" }}>
+                          <div style={{ display: "flex", flexWrap: "wrap", gap: "5px", alignItems: "center", marginTop: "auto", paddingTop: "0.25rem" }}>
                             {p.tags.slice(0, 3).map((tag, ti) => (
                               <span
                                 key={ti}
                                 style={{
                                   fontFamily: "var(--font-mono)",
-                                  fontSize: "0.72rem",
+                                  fontSize: "0.69rem",
                                   fontWeight: 600,
-                                  padding: "3px 8px",
+                                  padding: "3px 7px",
                                   borderRadius: "6px",
                                   background: "rgba(255,255,255,0.05)",
                                   border: "1px solid rgba(255,255,255,0.1)",
                                   color: "#cbd5e1",
-                                  letterSpacing: "0.04em",
+                                  letterSpacing: "0.03em",
                                   textTransform: "uppercase",
+                                  whiteSpace: "nowrap",
                                 }}
                               >
                                 {t(tag)}
                               </span>
                             ))}
-                            <span style={{ marginLeft: "auto", fontSize: "0.75rem", color: "#94a3b8", fontWeight: 700 }}>
+                            <span style={{ marginLeft: "auto", fontSize: "0.74rem", color: "#94a3b8", fontWeight: 700, flexShrink: 0, whiteSpace: "nowrap" }}>
                               {p.year}
                             </span>
                           </div>

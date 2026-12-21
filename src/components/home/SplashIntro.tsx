@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useLenisInstance } from "@/components/SmoothScrollProvider";
 
@@ -86,12 +85,12 @@ export default function SplashIntro() {
       return c * c * (3 - 2 * c);
     };
 
-    // Single atomic RAF curtain for sticky #splash-intro (zero dual-RAF conflict with ClientEffects!)
+    // Single atomic RAF curtain for sticky #splash-intro (completes cleanly before #hero emerges — zero double-vision text!)
     const updateScrollCurtain = () => {
       rafId = 0;
       const h = sectionEl.offsetHeight || window.innerHeight || 1;
       const y = window.scrollY;
-      const raw = Math.min(1, Math.max(0, y / (h * 0.56)));
+      const raw = Math.min(1, Math.max(0, y / (h * 0.44)));
       if (Math.abs(raw - lastProgress) < 0.0005) return;
       lastProgress = raw;
 
@@ -174,48 +173,49 @@ export default function SplashIntro() {
     });
 
     const isNarrow = cssW < 768;
+    let isPortrait = cssH > cssW;
 
-    // 1. Horizontal shimmering moonlight water ripples along the glowing bay reflection path (y: 57%..98%)
-    const rippleCount = isNarrow ? 26 : 46;
+    // 1. Horizontal shimmering moonlight water ripples (normalized offsets around the dynamic moonlight reflection center)
+    const rippleCount = isNarrow ? 24 : 44;
     const ripples = Array.from({ length: rippleCount }, (_, idx) => {
       const depth = idx / Math.max(1, rippleCount - 1); // 0 = near horizon, 1 = close foreground water
-      const centerRatio = isNarrow ? 0.62 : 0.705;
-      const spread = (0.04 + depth * 0.14) * (idx % 3 === 0 ? 1.35 : 0.85);
+      const spread = (0.04 + depth * 0.13) * (idx % 3 === 0 ? 1.25 : 0.82);
       return {
-        xRatio: centerRatio + (Math.random() - 0.5) * spread * 2,
-        yRatio: 0.575 + depth * 0.39 + (Math.random() - 0.5) * 0.015,
-        width: (10 + depth * 46) * (0.65 + Math.random() * 0.7),
-        height: 1.1 + depth * 1.9,
+        xOffset: (Math.random() - 0.5) * spread * 2,
+        depth,
+        yJitter: (Math.random() - 0.5) * 0.014,
+        width: (8 + depth * 36) * (0.65 + Math.random() * 0.65),
+        height: 1.0 + depth * 1.6,
         phase: Math.random() * Math.PI * 2,
         speed: 0.036 + Math.random() * 0.038,
-        driftAmp: 4 + depth * 11,
-        baseAlpha: 0.24 + (1 - Math.abs(depth - 0.55)) * 0.45,
+        driftAmp: 3.5 + depth * 9,
+        baseAlpha: 0.24 + (1 - Math.abs(depth - 0.55)) * 0.42,
         tone: idx % 5 === 0 ? "accent" : idx % 2 === 0 ? "white" : "cyan",
       };
     });
 
     // 2. Diamond-bright 4-point specular water sparkles flashing across the moonlit bay waves
-    const glintCount = isNarrow ? 14 : 26;
+    const glintCount = isNarrow ? 12 : 24;
     const waterGlints = Array.from({ length: glintCount }, (_, idx) => {
       const depth = Math.random();
-      const centerRatio = isNarrow ? 0.62 : 0.705;
-      const spread = 0.045 + depth * 0.16;
+      const spread = 0.04 + depth * 0.14;
       return {
-        xRatio: centerRatio + (Math.random() - 0.5) * spread * 2,
-        yRatio: 0.59 + depth * 0.36,
-        size: (isNarrow ? 2.4 : 3.1) + depth * 3.6,
+        xOffset: (Math.random() - 0.5) * spread * 2,
+        depth,
+        size: (isNarrow ? 2.1 : 2.9) + depth * 3.1,
         phase: Math.random() * Math.PI * 2,
         speed: 0.045 + Math.random() * 0.055,
         tinted: idx % 4 === 0,
       };
     });
 
-    // 3. Distant warm coastal village lantern reflections shimmering vertically on calm cove water
+    // 3. Distant warm coastal village lantern reflections shimmering on calm cove water
     const lanternCount = isNarrow ? 4 : 7;
     const lanterns = Array.from({ length: lanternCount }, (_, idx) => ({
-      xRatio: (isNarrow ? 0.32 : 0.41) + idx * (isNarrow ? 0.045 : 0.024) + (Math.random() - 0.5) * 0.01,
-      yRatio: 0.66 + (idx % 3) * 0.028 + Math.random() * 0.025,
-      width: 5 + Math.random() * 9,
+      idx,
+      jitterX: (Math.random() - 0.5) * 0.01,
+      jitterY: (idx % 3) * 0.022 + Math.random() * 0.018,
+      width: 4.5 + Math.random() * 8,
       phase: Math.random() * Math.PI * 2,
       speed: 0.03 + Math.random() * 0.025,
     }));
@@ -223,9 +223,9 @@ export default function SplashIntro() {
     // 4. Twinkling night sky stars in the open sapphire sky
     const starCount = isNarrow ? 16 : 28;
     const stars = Array.from({ length: starCount }, (_, idx) => ({
-      xRatio: 0.28 + Math.random() * 0.7,
-      yRatio: 0.04 + Math.random() * 0.44,
-      r: Math.random() * 1.25 + 0.45,
+      xSeed: Math.random(),
+      ySeed: Math.random(),
+      r: Math.random() * 1.2 + 0.45,
       baseAlpha: Math.random() * 0.45 + 0.25,
       phase: Math.random() * Math.PI * 2,
       speed: 0.022 + Math.random() * 0.02,
@@ -233,13 +233,13 @@ export default function SplashIntro() {
     }));
 
     // 5. Gentle moonlit petals drifting softly from the stone archway vines toward the bay
-    const petalCount = isNarrow ? 8 : 14;
+    const petalCount = isNarrow ? 7 : 14;
     const petals = Array.from({ length: petalCount }, (_, idx) => {
       const depth = 0.6 + Math.random() * 0.75;
       return {
         x: Math.random() * cssW * 0.55,
         y: Math.random() * cssH * 0.85,
-        size: (isNarrow ? 4.2 : 5.4) * depth + Math.random() * 2.2,
+        size: (isNarrow ? 3.8 : 5.2) * depth + Math.random() * 2,
         vx: (0.45 + Math.random() * 0.55) * depth,
         vy: (0.14 + Math.random() * 0.26) * depth,
         swayAmp: (0.22 + Math.random() * 0.3) * depth,
@@ -260,6 +260,7 @@ export default function SplashIntro() {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       cssW = sectionEl.clientWidth || canvas.clientWidth || window.innerWidth;
       cssH = sectionEl.clientHeight || canvas.clientHeight || window.innerHeight;
+      isPortrait = cssH > cssW;
       canvas.width = Math.max(1, Math.floor(cssW * dpr));
       canvas.height = Math.max(1, Math.floor(cssH * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -277,13 +278,24 @@ export default function SplashIntro() {
     const renderFrame = (dtScale: number) => {
       ctx.clearRect(0, 0, cssW, cssH);
 
+      // Dynamically align water shimmer & sky stars with Portrait (mobile/tablet) vs Landscape (desktop) artwork
+      const waterCenterX = isPortrait ? 0.74 : 0.705;
+      const waterTopY = isPortrait ? 0.605 : 0.575;
+      const waterSpanY = isPortrait ? 0.28 : 0.39;
+      const lanternBaseX = isPortrait ? 0.44 : 0.41;
+      const lanternStepX = isPortrait ? 0.032 : 0.024;
+      const lanternBaseY = isPortrait ? 0.625 : 0.66;
+      const starMinX = isPortrait ? 0.06 : 0.28;
+      const starSpanX = isPortrait ? 0.88 : 0.7;
+      const starSpanY = isPortrait ? 0.38 : 0.44;
+
       // 1. Twinkling night sky stars
       for (const s of stars) {
         if (dtScale > 0) s.phase += s.speed * dtScale;
         const twinkle = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(s.phase));
         const alpha = s.baseAlpha * twinkle;
-        const sx = s.xRatio * cssW;
-        const sy = s.yRatio * cssH;
+        const sx = (starMinX + s.xSeed * starSpanX) * cssW;
+        const sy = (0.04 + s.ySeed * starSpanY) * cssH;
         ctx.fillStyle = "#eef6ff";
         ctx.globalAlpha = alpha;
         ctx.beginPath();
@@ -309,9 +321,9 @@ export default function SplashIntro() {
         if (dtScale > 0) r.phase += r.speed * dtScale;
         const wave = Math.sin(r.phase);
         const glow = 0.25 + 0.75 * (0.5 + 0.5 * wave);
-        const rx = r.xRatio * cssW + Math.cos(r.phase * 0.75) * r.driftAmp;
-        const ry = r.yRatio * cssH;
-        const halfW = r.width * (0.72 + 0.35 * glow) * 0.5;
+        const rx = (waterCenterX + r.xOffset * (isPortrait ? 0.72 : 1)) * cssW + Math.cos(r.phase * 0.75) * r.driftAmp;
+        const ry = (waterTopY + r.depth * waterSpanY + r.yJitter) * cssH;
+        const halfW = r.width * (isPortrait ? 0.78 : 1) * (0.72 + 0.35 * glow) * 0.5;
 
         ctx.fillStyle =
           r.tone === "accent"
@@ -329,22 +341,22 @@ export default function SplashIntro() {
       for (const g of waterGlints) {
         if (dtScale > 0) g.phase += g.speed * dtScale;
         const raw = 0.5 + 0.5 * Math.sin(g.phase);
-        if (raw < 0.38) continue;
-        const sparkle = Math.pow((raw - 0.38) / 0.62, 1.6);
-        const gx = g.xRatio * cssW + Math.sin(g.phase * 0.5) * 5;
-        const gy = g.yRatio * cssH;
-        const armH = g.size * (1.8 + sparkle * 2.1);
-        const armV = g.size * (0.85 + sparkle * 1.15);
+        if (raw < 0.4) continue;
+        const sparkle = Math.pow((raw - 0.4) / 0.6, 1.6);
+        const gx = (waterCenterX + g.xOffset * (isPortrait ? 0.72 : 1)) * cssW + Math.sin(g.phase * 0.5) * 4;
+        const gy = (waterTopY + 0.015 + g.depth * (waterSpanY - 0.03)) * cssH;
+        const armH = g.size * (1.7 + sparkle * 1.9);
+        const armV = g.size * (0.8 + sparkle * 1.05);
 
         ctx.fillStyle = g.tinted ? accent : "#e0f2fe";
-        ctx.globalAlpha = sparkle * 0.28;
+        ctx.globalAlpha = sparkle * 0.26;
         ctx.beginPath();
-        ctx.arc(gx, gy, g.size * 1.8, 0, Math.PI * 2);
+        ctx.arc(gx, gy, g.size * 1.65, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.strokeStyle = g.tinted ? "#bae6fd" : "#ffffff";
-        ctx.lineWidth = 0.9;
-        ctx.globalAlpha = sparkle * 0.92;
+        ctx.lineWidth = 0.85;
+        ctx.globalAlpha = sparkle * 0.9;
         ctx.beginPath();
         ctx.moveTo(gx - armH, gy);
         ctx.lineTo(gx + armH, gy);
@@ -355,7 +367,7 @@ export default function SplashIntro() {
         ctx.fillStyle = "#ffffff";
         ctx.globalAlpha = sparkle;
         ctx.beginPath();
-        ctx.arc(gx, gy, Math.max(0.9, g.size * 0.35), 0, Math.PI * 2);
+        ctx.arc(gx, gy, Math.max(0.85, g.size * 0.34), 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -363,8 +375,8 @@ export default function SplashIntro() {
       for (const l of lanterns) {
         if (dtScale > 0) l.phase += l.speed * dtScale;
         const pulse = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(l.phase));
-        const lx = l.xRatio * cssW + Math.sin(l.phase * 0.9) * 3;
-        const ly = l.yRatio * cssH;
+        const lx = (lanternBaseX + l.idx * lanternStepX + l.jitterX) * cssW + Math.sin(l.phase * 0.9) * 2.5;
+        const ly = (lanternBaseY + l.jitterY) * cssH;
         ctx.fillStyle = "#fde68a";
         ctx.globalAlpha = pulse * 0.42;
         ctx.beginPath();
@@ -526,20 +538,25 @@ export default function SplashIntro() {
       aria-label={t({ id: "Layar pembuka portofolio Muchamad Yazid Ardani", en: "Muchamad Yazid Ardani portfolio opening splash screen" })}
       className={`splash-intro-section ${entered ? "splash-entered" : ""}`}
     >
-      {/* Moonlit Coastal Archway & Shimmering Bay Artwork (Pure GPU drift + scroll parallax) */}
+      {/* Moonlit Coastal Archway & Shimmering Bay Artwork (Art-Directed Portrait & Landscape WebP — Zero Cropping!) */}
       <div className="splash-backdrop" aria-hidden="true">
         <div ref={mediaParallaxRef} className="splash-backdrop-parallax">
           <div className="splash-backdrop-drift">
-            <Image
-              src="/assets/splash-moonlit-bay.webp"
-              alt=""
-              fill
-              preload
-              fetchPriority="high"
-              sizes="100vw"
-              quality={75}
-              className="splash-backdrop-img"
-            />
+            <picture className="splash-backdrop-picture">
+              <source
+                media="(orientation: portrait)"
+                srcSet="/assets/splash-moonlit-bay-mobile.webp"
+                type="image/webp"
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/assets/splash-moonlit-bay.webp"
+                alt=""
+                fetchPriority="high"
+                decoding="async"
+                className="splash-backdrop-img"
+              />
+            </picture>
           </div>
         </div>
         <div className="splash-moonbeam-veil" />
@@ -555,7 +572,7 @@ export default function SplashIntro() {
         className="splash-canvas"
       />
 
-      {/* Editorial Typography & Rolling Pill Navigation (Upper-Right Starry Sky on Desktop, Clean Stack on Mobile) */}
+      {/* Editorial Typography & Rolling Pill Navigation (In-Flow Flex Column so Scroll Cue NEVER overlaps Pills on any screen!) */}
       <div className="container splash-stage">
         <div ref={contentRef} className="splash-content-block">
           <div className="splash-reveal" style={{ transitionDelay: "80ms" }}>
@@ -598,20 +615,20 @@ export default function SplashIntro() {
             <SplashPill href="/contact">{d("nav_contact", "Kontak")}</SplashPill>
           </div>
         </div>
-      </div>
 
-      {/* Bottom Scroll-to-Hero Cue */}
-      <button
-        type="button"
-        onClick={handleEnterHero}
-        aria-label={d("splash_enter_cta", "Masuk ke Beranda")}
-        className="splash-scroll-cue-btn"
-      >
-        <span ref={cueRef} className="splash-scroll-cue">
-          <span className="splash-scroll-cue-text">{d("splash_scroll_hint", "Scroll ke bawah")}</span>
-          <span className="splash-scroll-cue-line" aria-hidden="true" />
-        </span>
-      </button>
+        {/* Bottom Scroll-to-Hero Cue (Flex-aligned below content — mathematically impossible to overlap pills!) */}
+        <button
+          type="button"
+          onClick={handleEnterHero}
+          aria-label={d("splash_enter_cta", "Masuk ke Beranda")}
+          className="splash-scroll-cue-btn"
+        >
+          <span ref={cueRef} className="splash-scroll-cue">
+            <span className="splash-scroll-cue-text">{d("splash_scroll_hint", "Scroll ke bawah")}</span>
+            <span className="splash-scroll-cue-line" aria-hidden="true" />
+          </span>
+        </button>
+      </div>
     </section>
   );
 }

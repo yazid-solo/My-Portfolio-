@@ -180,39 +180,24 @@ export default function ClientEffects() {
       el: HTMLElement;
       inner: HTMLElement | null;
       isTopPageHeader: boolean;
-      top: number;
-      height: number;
+      isHeroAfterSplash: boolean;
     }
     let crossfadeEntries: CrossfadeEntry[] = [];
+    let splashElRef: HTMLElement | null = null;
     let crossfadeCache = new WeakMap<HTMLElement, { vis: number; dy: number }>();
     const sectionRevealedSet = new WeakSet<HTMLElement>();
     let crossfadeRaf = 0;
     let layoutMeasureTimer = 0;
-    let cachedVh = window.innerHeight || 1;
-    let cachedDocH = document.documentElement.scrollHeight;
 
     const smoothstep = (t: number) => {
       const c = Math.min(1, Math.max(0, t));
       return c * c * (3 - 2 * c);
     };
 
-    // Walk offsetParent chain (immune to CSS transforms — 0 feedback jitter!)
-    const getDocumentTop = (el: HTMLElement): number => {
-      let top = 0;
-      let node: HTMLElement | null = el;
-      while (node) {
-        top += node.offsetTop;
-        node = node.offsetParent as HTMLElement | null;
-      }
-      return top;
-    };
-
-    const measureCrossfadeLayouts = () => {
-      cachedVh = window.innerHeight || 1;
-      cachedDocH = document.documentElement.scrollHeight;
-      // Clear cache on layout re-measure so filter/expand changes always recompute crisp section states
+    const collectCrossfadeTargets = () => {
       crossfadeCache = new WeakMap<HTMLElement, { vis: number; dy: number }>();
-      const hasSplash = Boolean(document.getElementById("splash-intro"));
+      splashElRef = document.getElementById("splash-intro");
+      const hasSplash = Boolean(splashElRef);
       const targets = Array.from(
         document.querySelectorAll<HTMLElement>(
           "main > section:not(#splash-intro):not(.projects-filter-bar), footer"
@@ -224,53 +209,64 @@ export default function ClientEffects() {
           el,
           inner,
           isTopPageHeader: !hasSplash && idx === 0,
-          top: getDocumentTop(el),
-          height: el.offsetHeight,
+          isHeroAfterSplash: hasSplash && el.id === "hero",
         };
       });
     };
 
-    // Seamless zero-gap bidirectional scroll crossfade (0 layout reads on scroll, 0 React re-renders):
-    // - Sticky #splash-intro manages its own single-RAF dissolve cleanly.
-    // - Outer <section> crossfades via pure opacity (never shifts/shrinks outer background box — 0 horizontal cracks!).
-    // - Inner .container glides subtly in Y and auto-reveals inner .reveal/.sr4d cards in sync (0 double-fade stutter!).
+    // Seamless zero-gap bidirectional scroll crossfade (strict Read-Then-Write batch — 0 layout thrashing, 0 stale heights!):
+    // - Sticky #splash-intro manages its own dissolve cleanly before #hero emerges (zero double-vision text overlap).
+    // - Outer <section> crossfades via pure opacity (never shifts outer background box — 0 horizontal cracks!).
+    // - Inner .container glides subtly in Y and auto-reveals inner .reveal/.sr4d cards in sync (0 blank dark screens!).
     const updateSectionCrossfade = () => {
       crossfadeRaf = 0;
       if (prefersReduced || crossfadeEntries.length === 0) return;
 
-      const vh = cachedVh;
+      // Batch 1: Read all live viewport metrics BEFORE any DOM writes (immune to dynamic accordions/filters/mobile URL bar)
+      const vh = window.innerHeight || 1;
       const scrollY = window.scrollY;
-      const remainingBottom = Math.max(0, cachedDocH - (scrollY + vh));
+      const docH = document.documentElement.scrollHeight;
+      const remainingBottom = Math.max(0, docH - (scrollY + vh));
+      const splashH = splashElRef ? splashElRef.offsetHeight || vh : 0;
+      const rects = crossfadeEntries.map((entry) => entry.el.getBoundingClientRect());
 
+      // Batch 2: Compute & apply pure GPU opacity + inner Y glide
       for (let i = 0; i < crossfadeEntries.length; i++) {
-        const { el, inner, isTopPageHeader, top: docTop, height } = crossfadeEntries[i];
-        const top = docTop - scrollY;
-        const bottom = top + height;
+        const { el, inner, isTopPageHeader, isHeroAfterSplash } = crossfadeEntries[i];
+        const rect = rects[i];
+        const top = rect.top;
+        const bottom = rect.bottom;
 
         let vis = 1;
         let dy = 0;
 
-        if (!(isTopPageHeader && scrollY <= 4)) {
-          // Short top page headers on subpages stay bright longer before fading out upward
-          const exitStart = isTopPageHeader ? vh * 0.56 : vh * 0.8;
-          const exitSpan = isTopPageHeader ? vh * 0.46 : vh * 0.48;
-          const exitUp = smoothstep((exitStart - bottom) / exitSpan);
+        if (isHeroAfterSplash && splashH > 0) {
+          // Wait until #splash-intro has cleanly dissolved before bringing #hero in (zero text ghosting)
+          const heroIn = smoothstep((scrollY - splashH * 0.28) / Math.max(1, splashH * 0.36));
+          const exitUp = smoothstep((vh * 0.34 - bottom) / Math.max(1, vh * 0.32));
+          vis = Math.max(0, Math.min(1, heroIn * (1 - exitUp)));
+          dy = (1 - heroIn) * 24 - exitUp * 18;
+        } else if (!(isTopPageHeader && scrollY <= 4)) {
+          // Outgoing upward: stay 100% crisp while readable, then dissolve cleanly as bottom exits top edge
+          const exitStart = isTopPageHeader ? vh * 0.44 : vh * 0.36;
+          const exitSpan = isTopPageHeader ? vh * 0.42 : vh * 0.34;
+          const exitUp = smoothstep((exitStart - bottom) / Math.max(1, exitSpan));
 
-          // Entering from bottom (scroll DOWN) / Leaving downward (scroll UP)
-          let exitDown = isTopPageHeader ? 0 : smoothstep((top - vh * 0.2) / (vh * 0.54));
+          // Incoming from bottom / leaving downward: 100% bright once top rises past 72% of viewport (never dims initial page content!)
+          let exitDown = isTopPageHeader ? 0 : smoothstep((top - vh * 0.72) / Math.max(1, vh * 0.3));
 
-          // Ensure final sections & Footer always reach 100% crisp visibility at the bottom of the page
-          if (bottom <= vh + 48 && remainingBottom < vh * 0.44) {
-            const endFactor = smoothstep(1 - remainingBottom / (vh * 0.44));
+          // Ensure final sections & Footer always reach 100% crisp visibility near the bottom of the document
+          if (bottom <= vh + 64 && remainingBottom < vh * 0.38) {
+            const endFactor = smoothstep(1 - remainingBottom / Math.max(1, vh * 0.38));
             exitDown *= 1 - endFactor;
           }
 
           vis = Math.max(0, Math.min(1, (1 - exitUp) * (1 - exitDown)));
-          dy = exitDown * 26 - exitUp * 22;
+          dy = exitDown * 22 - exitUp * 18;
         }
 
-        // Sync inner card reveal as soon as section emerges so cards never double-fade late after the section
-        if (vis > 0.16 && !sectionRevealedSet.has(el)) {
+        // Sync inner card reveal as soon as section emerges so cards never double-fade late
+        if (vis > 0.08 && !sectionRevealedSet.has(el)) {
           sectionRevealedSet.add(el);
           el.querySelectorAll<HTMLElement>(
             ".reveal:not(.visible), .sr4d:not(.sr-visible), .sr4d-left:not(.sr-visible), .sr4d-right:not(.sr-visible), .sr4d-zoom:not(.sr-visible)"
@@ -306,7 +302,7 @@ export default function ClientEffects() {
       if (prefersReduced) return;
       window.clearTimeout(layoutMeasureTimer);
       layoutMeasureTimer = window.setTimeout(() => {
-        measureCrossfadeLayouts();
+        collectCrossfadeTargets();
         scheduleCrossfade();
       }, 60);
     };
@@ -316,7 +312,7 @@ export default function ClientEffects() {
       : null;
 
     const observeSections = () => {
-      if (!prefersReduced) measureCrossfadeLayouts();
+      if (!prefersReduced) collectCrossfadeTargets();
       if (!sectionVisibilityObserver) return;
       document.querySelectorAll<HTMLElement>("main section, footer").forEach((sec) => {
         if (!observedSections.has(sec)) {

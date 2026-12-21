@@ -62,7 +62,7 @@ export default function Navbar() {
       const scrollY = window.scrollY;
       const splashEl = isHome ? document.getElementById("splash-intro") : null;
       const splashThreshold = splashEl
-        ? Math.max(240, (splashEl.offsetHeight || window.innerHeight) * 0.68)
+        ? Math.max(180, (splashEl.offsetHeight || window.innerHeight) * 0.56)
         : 0;
       const nextOnSplash = Boolean(isHome && splashEl && scrollY < splashThreshold);
 

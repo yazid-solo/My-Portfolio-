@@ -324,8 +324,9 @@ export default function HeroSection() {
     if (!ctx) return;
 
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let cssW = heroEl.clientWidth || window.innerWidth;
-    let cssH = heroEl.clientHeight || window.innerHeight;
+    const measureFrame = () => canvas.parentElement || heroEl;
+    let cssW = measureFrame().clientWidth || window.innerWidth;
+    let cssH = measureFrame().clientHeight || window.innerHeight;
 
     const readAccent = () =>
       getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#00d4ff";
@@ -389,8 +390,9 @@ export default function HeroSection() {
       const prevW = cssW;
       const prevH = cssH;
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      cssW = heroEl.clientWidth || canvas.clientWidth || window.innerWidth;
-      cssH = heroEl.clientHeight || canvas.clientHeight || window.innerHeight;
+      const frame = measureFrame();
+      cssW = frame.clientWidth || canvas.clientWidth || window.innerWidth;
+      cssH = frame.clientHeight || canvas.clientHeight || window.innerHeight;
       canvas.width = Math.max(1, Math.floor(cssW * dpr));
       canvas.height = Math.max(1, Math.floor(cssH * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -581,7 +583,7 @@ export default function HeroSection() {
       resize();
       if (prefersReduced || rafId === null) renderFrame(0);
     });
-    ro.observe(heroEl);
+    ro.observe(measureFrame());
 
     window.addEventListener("resize", resize, { passive: true });
     window.addEventListener("scroll", onScrollWake, { passive: true });
@@ -613,28 +615,37 @@ export default function HeroSection() {
       id="hero"
       ref={heroRef}
       className="hero-scenic start-hero"
-      style={{ minHeight: "100svh", display: "flex", alignItems: "center", position: "relative", overflow: "hidden", contain: "layout style" }}
+      style={{ minHeight: "100svh", display: "flex", alignItems: "center", position: "relative" }}
     >
-      {/* Cinematic Dark Nocturnal Landscape Backdrop (GPU-composited drift + mist + readability scrim) */}
-      <div className="hero-backdrop" aria-hidden="true">
-        <div className="hero-backdrop-media">
-          <Image
-            src="/assets/hero-radiant-night-left.webp"
-            alt=""
-            fill
-            preload
-            fetchPriority="high"
-            sizes="100vw"
-            quality={75}
-            className="hero-backdrop-img"
-          />
+      {/* Cinematic Dark Nocturnal Landscape Backdrop (Sticky 100svh on mobile/tablet so 9:16 portrait artwork NEVER stretches 9x!) */}
+      <div className="hero-backdrop-track" aria-hidden="true">
+        <div className="hero-backdrop-sticky">
+          <div className="hero-backdrop">
+            <div className="hero-backdrop-media">
+              <picture className="hero-backdrop-picture">
+                <source
+                  media="(orientation: portrait)"
+                  srcSet="/assets/hero-radiant-night-mobile.webp"
+                  type="image/webp"
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/assets/hero-radiant-night-left.webp"
+                  alt=""
+                  fetchPriority="high"
+                  decoding="async"
+                  className="hero-backdrop-img"
+                />
+              </picture>
+            </div>
+            <div className="hero-mist-layer hero-mist-a" />
+            <div className="hero-mist-layer hero-mist-b" />
+            <div className="hero-backdrop-scrim" />
+          </div>
+          <canvas id="hero-canvas" ref={canvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 2, pointerEvents: "none" }} />
         </div>
-        <div className="hero-mist-layer hero-mist-a" />
-        <div className="hero-mist-layer hero-mist-b" />
-        <div className="hero-backdrop-scrim" />
+        <div className="hero-bottom-blend" />
       </div>
-
-      <canvas id="hero-canvas" ref={canvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 2, pointerEvents: "none" }} />
 
       {!isMobileRobot && (
         <div className="robot-desktop-slot">
