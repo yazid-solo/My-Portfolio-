@@ -273,7 +273,7 @@ export default function HeroSection() {
     };
   }, []);
 
-  // Hero particle constellation canvas (DPR capped <= 1.5, cached accent color, pauses off-screen & on hidden tab)
+  // Hero nocturnal breeze petals & starlight motes canvas (DPR capped <= 1.5, pauses on scroll, off-screen & hidden tab)
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -305,15 +305,38 @@ export default function HeroSection() {
       attributeFilter: ["data-accent", "class"],
     });
 
-    const particleCount = cssW < 768 ? 18 : 26;
-    const particles = Array.from({ length: particleCount }, () => ({
+    const isNarrow = cssW < 768;
+    const starCount = isNarrow ? 18 : 32;
+    const stars = Array.from({ length: starCount }, (_, idx) => ({
       x: Math.random() * cssW,
-      y: Math.random() * cssH,
-      r: Math.random() * 1.5 + 0.5,
-      vx: (Math.random() - 0.5) * 0.35,
-      vy: (Math.random() - 0.5) * 0.35,
-      opacity: Math.random() * 0.4 + 0.12,
+      y: Math.random() * cssH * 0.55,
+      r: Math.random() * 1.3 + 0.5,
+      baseAlpha: Math.random() * 0.45 + 0.22,
+      phase: Math.random() * Math.PI * 2,
+      speed: Math.random() * 0.016 + 0.008,
+      tinted: idx % 5 === 0,
     }));
+
+    const petalCount = isNarrow ? 14 : 26;
+    const petals = Array.from({ length: petalCount }, (_, idx) => {
+      const depth = 0.55 + Math.random() * 0.85;
+      return {
+        x: Math.random() * cssW,
+        y: Math.random() * cssH,
+        size: (isNarrow ? 4.8 : 6.2) * depth + Math.random() * 3.2,
+        vx: (0.55 + Math.random() * 0.65) * depth,
+        vy: (0.16 + Math.random() * 0.3) * depth,
+        swayAmp: (0.26 + Math.random() * 0.36) * depth,
+        swayPhase: Math.random() * Math.PI * 2,
+        swaySpeed: 0.02 + Math.random() * 0.016,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.024,
+        flipPhase: Math.random() * Math.PI * 2,
+        flipSpeed: 0.024 + Math.random() * 0.02,
+        alpha: Math.min(0.84, 0.34 + Math.random() * 0.36 * depth),
+        tone: idx % 4 === 0 ? "accent" : idx % 2 === 0 ? "silver" : "periwinkle",
+      };
+    });
 
     let inViewport = true;
     let tabVisible = !document.hidden;
@@ -324,40 +347,62 @@ export default function HeroSection() {
 
     const renderFrame = (advance: boolean) => {
       ctx.clearRect(0, 0, cssW, cssH);
-      ctx.fillStyle = accent;
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 0.6;
 
-      for (const p of particles) {
-        if (advance) {
-          p.x += p.vx;
-          p.y += p.vy;
-          if (p.x < 0) p.x = cssW;
-          else if (p.x > cssW) p.x = 0;
-          if (p.y < 0) p.y = cssH;
-          else if (p.y > cssH) p.y = 0;
-        }
+      // 1. Subtle twinkling night sky starlight motes
+      for (const s of stars) {
+        if (advance) s.phase += s.speed;
+        const alpha = s.baseAlpha * (0.55 + 0.45 * Math.sin(s.phase));
+        ctx.fillStyle = s.tinted ? accent : "#dbeafe";
+        ctx.globalAlpha = alpha;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.globalAlpha = p.opacity;
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const distSq = dx * dx + dy * dy;
-          if (distSq < 10000) {
-            const dist = Math.sqrt(distSq);
-            ctx.beginPath();
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.globalAlpha = (1 - dist / 100) * 0.1;
-            ctx.stroke();
+      // 2. Wind-swept dark nocturnal botanical petals drifting on a night breeze
+      for (const p of petals) {
+        if (advance) {
+          p.swayPhase += p.swaySpeed;
+          p.flipPhase += p.flipSpeed;
+          p.rot += p.rotSpeed;
+          p.x += p.vx;
+          p.y += p.vy + Math.sin(p.swayPhase) * p.swayAmp;
+
+          if (p.x > cssW + 24) {
+            p.x = -20;
+            p.y = Math.random() * cssH * 0.85;
+          }
+          if (p.y > cssH + 24) {
+            p.y = -18;
+            p.x = Math.random() * cssW * 0.85;
+          } else if (p.y < -28) {
+            p.y = cssH + 16;
           }
         }
+
+        const scaleY = 0.34 + 0.66 * Math.abs(Math.cos(p.flipPhase));
+        const r = p.size;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.scale(1, scaleY);
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle =
+          p.tone === "accent"
+            ? accent
+            : p.tone === "silver"
+              ? "#e8f2ff"
+              : "#b4d2f5";
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.65);
+        ctx.quadraticCurveTo(r * 0.95, -r * 0.25, r * 0.65, r * 0.55);
+        ctx.quadraticCurveTo(0, r * 0.85, -r * 0.65, r * 0.45);
+        ctx.quadraticCurveTo(-r * 0.95, -r * 0.25, 0, -r * 0.65);
+        ctx.fill();
+        ctx.restore();
       }
+
       ctx.globalAlpha = 1;
     };
 
@@ -444,19 +489,35 @@ export default function HeroSection() {
     <section
       id="hero"
       ref={heroRef}
-      className="grid-bg start-hero"
+      className="hero-scenic start-hero"
       style={{ minHeight: "100svh", display: "flex", alignItems: "center", position: "relative", overflow: "hidden", contain: "layout style paint" }}
     >
-      <canvas id="hero-canvas" ref={canvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 0 }} />
+      {/* Cinematic Dark Nocturnal Landscape Backdrop (GPU-composited drift + mist + readability scrim) */}
+      <div className="hero-backdrop" aria-hidden="true">
+        <div className="hero-backdrop-media">
+          <Image
+            src="/assets/hero-twilight-landscape.webp"
+            alt=""
+            fill
+            preload
+            fetchPriority="high"
+            sizes="100vw"
+            quality={75}
+            className="hero-backdrop-img"
+          />
+        </div>
+        <div className="hero-mist-layer hero-mist-a" />
+        <div className="hero-mist-layer hero-mist-b" />
+        <div className="hero-backdrop-scrim" />
+      </div>
+
+      <canvas id="hero-canvas" ref={canvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 2, pointerEvents: "none" }} />
 
       {!isMobileRobot && (
         <div className="robot-desktop-slot">
           <RobotScene isMobileLayout={false} />
         </div>
       )}
-
-      <div className="glow-blob" style={{ width: "600px", height: "600px", background: "rgba(var(--accent-rgb),0.08)", top: "-100px", right: "-150px", zIndex: 1 }} />
-      <div className="glow-blob" style={{ width: "400px", height: "400px", background: "rgba(var(--accent-rgb),0.05)", bottom: "-100px", left: "-100px", zIndex: 1 }} />
 
       <div className="container hero-content" style={{ position: "relative", zIndex: 10, paddingTop: "calc(5rem + 68px)", paddingBottom: "8rem" }}>
         <div className="hero-main-layout" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: "3rem" }}>
@@ -589,7 +650,7 @@ export default function HeroSection() {
             <div
               className="hero-tagline-card"
               style={{
-                background: "rgba(10,16,32,0.92)",
+                background: "rgba(10,16,32,0.86)",
                 borderRadius: "18px",
                 border: "1px solid rgba(255,255,255,0.07)",
                 borderLeft: "3px solid var(--accent)",
@@ -747,8 +808,8 @@ export default function HeroSection() {
         </div>
       </div>
 
-      <div id="hero-scroll-indicator" style={{ position: "absolute", bottom: "2rem", left: "50%", transform: "translateX(-50%)", display: "flex", flexDirection: "column", alignItems: "center", gap: "0.5rem", zIndex: 2, opacity: 0 }}>
-        <span style={{ fontSize: "0.75rem", color: "var(--text-dim)", fontFamily: "var(--font-mono)" }}>scroll</span>
+      <div id="hero-scroll-indicator" style={{ position: "absolute", bottom: "2rem", left: "50%", transform: "translateX(-50%)", display: "flex", flexDirection: "column", alignItems: "center", gap: "0.5rem", zIndex: 10, opacity: 0 }}>
+        <span style={{ fontSize: "0.75rem", color: "#cbd5e1", fontFamily: "var(--font-mono)", textShadow: "0 2px 10px rgba(4, 8, 20, 0.85)" }}>scroll</span>
         <div style={{ width: "1px", height: "40px", background: "linear-gradient(to bottom, var(--accent), transparent)", animation: "fadeDown 2s ease infinite" }} />
       </div>
     </section>
