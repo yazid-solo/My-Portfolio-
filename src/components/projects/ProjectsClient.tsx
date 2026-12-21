@@ -117,7 +117,7 @@ export default function ProjectsClient() {
     <>
       <main id="main-content">
         {/* ========== PAGE HERO ========== */}
-        <section style={{ padding: "calc(5rem + 68px) 0 3rem", background: "var(--bg2)", position: "relative", overflow: "hidden" }}>
+        <section style={{ padding: "calc(5rem + 68px) 0 3rem", background: "linear-gradient(180deg, var(--bg2) 0%, var(--bg2) 78%, var(--bg) 100%)", position: "relative", overflow: "hidden" }}>
           <div className="glow-blob" style={{ width: "500px", height: "500px", background: "rgba(var(--accent-rgb),0.07)", top: "-150px", left: "-100px" }} />
           <div className="container" style={{ position: "relative", zIndex: 1 }}>
             <p className="section-label reveal">{d("prj_karya_label", "Karya Saya")}</p>
