@@ -303,7 +303,7 @@ export default function ProjectsClient() {
                             {t(p.status)}
                           </span>
                         </div>
-                        <p className="pc-desc">{t(p.desc).substring(0, 110)}...</p>
+                        <p className="pc-desc">{t(p.desc)}</p>
                         <div className="pc-tags">
                           {p.tags.slice(0, 4).map((tag, ti) => (
                             <span key={ti} className="project-tag">
