@@ -5,7 +5,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
-import { MailIcon, MapPinIcon } from "@/components/Icons";
+import { useLenisInstance } from "@/components/SmoothScrollProvider";
+import { ChevronDownIcon, MailIcon, MapPinIcon } from "@/components/Icons";
+import DropdownMenu from "@/components/ui/DropdownMenu";
 
 const CORE_VALUES = [
   {
@@ -75,9 +77,50 @@ const CORE_VALUES = [
 
 export default function AboutClient() {
   const { d, t, lang, openImageModal } = usePortfolio();
+  const lenisRef = useLenisInstance();
   const bioHeadingWrapRef = useRef<HTMLDivElement>(null);
   const bioHeadingTextRef = useRef<HTMLSpanElement>(null);
   const [bioTypingDone, setBioTypingDone] = useState(false);
+
+  const jumpToAboutSection = (sectionId: string) => {
+    const target = document.getElementById(sectionId);
+    if (!target) return;
+    if (lenisRef?.current) {
+      lenisRef.current.scrollTo(target, { offset: -90 });
+    } else {
+      target.scrollIntoView({ block: "start" });
+    }
+  };
+
+  const aboutSectionOptions = [
+    {
+      id: "bio",
+      label: d("abt_hello_yazid", "Latar Belakang"),
+      description: t({ id: "Profil singkat & kemampuan bahasa", en: "Bio narrative & languages" }),
+      onSelect: () => jumpToAboutSection("about-bio-section"),
+    },
+    {
+      id: "values",
+      label: d("abt_prin_h2", "Nilai yang Saya Pegang"),
+      description: t({ id: "Prinsip kerja & pola kolaborasi", en: "Core engineering principles" }),
+      badge: `${CORE_VALUES.length}`,
+      onSelect: () => jumpToAboutSection("about-values-section"),
+    },
+    {
+      id: "education",
+      label: d("abt_edu_h2", "Riwayat Pendidikan"),
+      description: t({ id: "UNU Yogyakarta & SMK vokasi", en: "University & vocational track" }),
+      badge: `${PROFILE.education.length}`,
+      onSelect: () => jumpToAboutSection("about-education-section"),
+    },
+    {
+      id: "org",
+      label: d("abt_org_h2", "Pengalaman Organisasi"),
+      description: t({ id: "Kepemimpinan IPNU & UKM", en: "Leadership in IPNU & UKM" }),
+      badge: `${PROFILE.organization.length}`,
+      onSelect: () => jumpToAboutSection("about-org-section"),
+    },
+  ];
 
   const targetGreeting = d("abt_hello_yazid", "Halo, saya Yazid").trim();
 
@@ -175,14 +218,57 @@ export default function AboutClient() {
         <div style={{ position: "absolute", top: "20%", left: "40%", width: "4px", height: "4px", borderRadius: "50%", background: "#10b981", opacity: 0.5, animation: "heroOrb1 6s ease-in-out infinite reverse", zIndex: 0, boxShadow: "0 0 6px #10b981" }} />
 
         <div className="container" style={{ position: "relative", zIndex: 1, width: "100%" }}>
-          <div className="reveal" style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "1.5rem", fontFamily: "var(--font-mono)", fontSize: "0.75rem", color: "var(--text-dim)" }}>
-            <Link href="/" className="editorial-inline-link" style={{ color: "var(--text-dim)", textDecoration: "none" }}>
-              {d("nav_home", "Beranda")}
-            </Link>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M9 18l6-6-6-6" />
-            </svg>
-            <span style={{ color: "var(--accent)" }}>{d("nav_about", "Tentang")}</span>
+          <div
+            className="reveal"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              flexWrap: "wrap",
+              gap: "0.75rem",
+              marginBottom: "1.5rem",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontFamily: "var(--font-mono)", fontSize: "0.75rem", color: "var(--text-dim)" }}>
+              <Link href="/" className="editorial-inline-link" style={{ color: "var(--text-dim)", textDecoration: "none" }}>
+                {d("nav_home", "Beranda")}
+              </Link>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M9 18l6-6-6-6" />
+              </svg>
+              <span style={{ color: "var(--accent)" }}>{d("nav_about", "Tentang")}</span>
+            </div>
+
+            <DropdownMenu
+              triggerId="about-jump-btn"
+              menuId="about-jump-dropdown"
+              ariaLabel={t({ id: "Lompat ke bagian profil", en: "Jump to about section" })}
+              triggerClassName="dd4d-pill-trigger"
+              heading={t({ id: "Bagian Profil", en: "Profile Sections" })}
+              align="right"
+              minWidth={254}
+              portal
+              roleVariant="menu"
+              options={aboutSectionOptions}
+              renderTrigger={() => (
+                <>
+                  <span className="dd4d-trigger-lead">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <line x1="8" y1="6" x2="21" y2="6" />
+                      <line x1="8" y1="12" x2="21" y2="12" />
+                      <line x1="8" y1="18" x2="21" y2="18" />
+                      <line x1="3" y1="6" x2="3.01" y2="6" />
+                      <line x1="3" y1="12" x2="3.01" y2="12" />
+                      <line x1="3" y1="18" x2="3.01" y2="18" />
+                    </svg>
+                    <span className="dd4d-trigger-value">
+                      {t({ id: "Navigasi Cepat", en: "Quick Jump" })}
+                    </span>
+                  </span>
+                  <ChevronDownIcon size={13} className="dd4d-chevron" />
+                </>
+              )}
+            />
           </div>
 
           <div className="reveal editorial-eyebrow" style={{ marginBottom: "1.25rem" }}>
@@ -229,7 +315,7 @@ export default function AboutClient() {
       </section>
 
       {/* ========== BIO SECTION ========== */}
-      <section className="section-pad">
+      <section id="about-bio-section" className="section-pad">
         <div className="container">
           <div className="about-grid" style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "4rem", alignItems: "start" }}>
             {/* Avatar & Info Card */}
@@ -402,7 +488,7 @@ export default function AboutClient() {
       </section>
 
       {/* ========== VALUES ========== */}
-      <section className="section-pad" style={{ background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 16%, var(--bg2) 84%, var(--bg) 100%)" }}>
+      <section id="about-values-section" className="section-pad" style={{ background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 16%, var(--bg2) 84%, var(--bg) 100%)" }}>
         <div className="container">
           <div className="reveal" style={{ marginBottom: "3rem" }}>
             <p className="section-label">{d("abt_prin_lbl", "Prinsip Saya")}</p>
@@ -459,7 +545,7 @@ export default function AboutClient() {
       </section>
 
       {/* ========== EDUCATION TIMELINE ========== */}
-      <section className="section-pad">
+      <section id="about-education-section" className="section-pad">
         <div className="container">
           <div style={{ maxWidth: "720px", margin: "0 auto" }}>
             <div className="reveal" style={{ marginBottom: "3rem" }}>
@@ -548,7 +634,7 @@ export default function AboutClient() {
       </section>
 
       {/* ========== ORGANIZATION ========== */}
-      <section className="section-pad" style={{ background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 16%, var(--bg2) 84%, var(--bg) 100%)" }}>
+      <section id="about-org-section" className="section-pad" style={{ background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 16%, var(--bg2) 84%, var(--bg) 100%)" }}>
         <div className="container">
           <div style={{ maxWidth: "720px", margin: "0 auto", textAlign: "center" }}>
             <div className="reveal" style={{ marginBottom: "3rem" }}>

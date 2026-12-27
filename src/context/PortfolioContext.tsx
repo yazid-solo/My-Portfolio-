@@ -10,6 +10,7 @@ interface PortfolioContextValue {
   accent: AccentColor;
   lightboxSrc: string | null;
   toggleLang: () => void;
+  setLang: (lang: Lang) => void;
   toggleTheme: () => void;
   setAccent: (accent: AccentColor) => void;
   openImageModal: (src: string) => void;
@@ -21,7 +22,7 @@ interface PortfolioContextValue {
 const PortfolioContext = createContext<PortfolioContextValue | null>(null);
 
 export function PortfolioProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLang] = useState<Lang>("id");
+  const [lang, setLangState] = useState<Lang>("id");
   const [theme, setTheme] = useState<ThemeMode>("dark");
   const [accent, setAccentState] = useState<AccentColor>("cyan");
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
@@ -32,7 +33,7 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
       document.documentElement.classList.remove("light");
       const savedLang = localStorage.getItem("portfolio_lang") as Lang | null;
       if (savedLang === "id" || savedLang === "en") {
-        setLang(savedLang);
+        setLangState(savedLang);
         document.documentElement.lang = savedLang;
       }
       const savedAccent = localStorage.getItem("pf-accent") as AccentColor | null;
@@ -45,8 +46,16 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const setLang = useCallback((next: Lang) => {
+    setLangState(next);
+    try {
+      localStorage.setItem("portfolio_lang", next);
+    } catch {}
+    document.documentElement.lang = next;
+  }, []);
+
   const toggleLang = useCallback(() => {
-    setLang((prev) => {
+    setLangState((prev) => {
       const next: Lang = prev === "id" ? "en" : "id";
       try {
         localStorage.setItem("portfolio_lang", next);
@@ -100,6 +109,7 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
       accent,
       lightboxSrc,
       toggleLang,
+      setLang,
       toggleTheme,
       setAccent,
       openImageModal,
@@ -107,7 +117,7 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
       t,
       d,
     }),
-    [lang, theme, accent, lightboxSrc, toggleLang, toggleTheme, setAccent, openImageModal, closeImageModal, t, d]
+    [lang, theme, accent, lightboxSrc, toggleLang, setLang, toggleTheme, setAccent, openImageModal, closeImageModal, t, d]
   );
 
   return <PortfolioContext.Provider value={value}>{children}</PortfolioContext.Provider>;

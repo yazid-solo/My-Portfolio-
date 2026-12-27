@@ -168,3 +168,23 @@ export function CalendarIcon({ size = 13, strokeWidth = 2, style, className }: I
     </svg>
   );
 }
+
+export function ChevronDownIcon({ size = 14, strokeWidth = 2.2, style, className }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      style={style}
+      className={className}
+    >
+      <polyline points="6 9 12 15 18 9" />
+    </svg>
+  );
+}

@@ -1,11 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useModalA11y } from "@/hooks/useModalA11y";
-import type { AccentColor } from "@/types/portfolio";
+import DropdownMenu from "@/components/ui/DropdownMenu";
+import { ChevronDownIcon } from "@/components/Icons";
+import type { AccentColor, Lang } from "@/types/portfolio";
 
 const NAV_LINKS = [
   { href: "/", key: "nav_home", fallback: "Beranda" },
@@ -15,22 +17,29 @@ const NAV_LINKS = [
   { href: "/contact", key: "nav_contact", fallback: "Kontak" },
 ] as const;
 
-const ACCENT_OPTIONS: { id: AccentColor; label: string; color: string }[] = [
-  { id: "cyan", label: "Cyan", color: "#00d4ff" },
-  { id: "violet", label: "Violet", color: "#8b5cf6" },
-  { id: "emerald", label: "Emerald", color: "#10b981" },
+const ACCENT_OPTIONS: {
+  id: AccentColor;
+  label: string;
+  desc: { id: string; en: string };
+  color: string;
+}[] = [
+  { id: "cyan", label: "Cyan", desc: { id: "Cahaya Elektrik", en: "Electric Cyan" }, color: "#00d4ff" },
+  { id: "violet", label: "Violet", desc: { id: "Nuansa Aurora", en: "Aurora Violet" }, color: "#8b5cf6" },
+  { id: "emerald", label: "Emerald", desc: { id: "Zamrud Tenang", en: "Calm Emerald" }, color: "#10b981" },
+];
+
+const LANG_OPTIONS: { id: Lang; code: string; label: string; desc: string }[] = [
+  { id: "id", code: "ID", label: "Indonesia", desc: "Bahasa Indonesia" },
+  { id: "en", code: "EN", label: "English", desc: "International" },
 ];
 
 export default function Navbar() {
   const pathname = usePathname();
-  const { lang, toggleLang, setAccent, d } = usePortfolio();
+  const { lang, setLang, accent, setAccent, d } = usePortfolio();
   const [scrolled, setScrolled] = useState(false);
   const [onSplash, setOnSplash] = useState(() => pathname === "/");
-  const [accentOpen, setAccentOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const progressRef = useRef<HTMLDivElement>(null);
-  const dropdownWrapRef = useRef<HTMLDivElement>(null);
-  const accentBtnRef = useRef<HTMLButtonElement>(null);
   const hamburgerRef = useRef<HTMLButtonElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const navLinksWrapRef = useRef<HTMLDivElement>(null);
@@ -97,10 +106,9 @@ export default function Navbar() {
     [movePillTo]
   );
 
-  // Close menus on route change
+  // Close mobile drawer on route change
   useEffect(() => {
     setMobileOpen(false);
-    setAccentOpen(false);
   }, [pathname]);
 
   // Sync sliding pill indicator on mount, route/language change, font load, and resize
@@ -155,7 +163,6 @@ export default function Navbar() {
         setOnSplash(nextOnSplash);
         if (nextOnSplash) {
           setMobileOpen(false);
-          setAccentOpen(false);
         }
       }
 
@@ -193,30 +200,33 @@ export default function Navbar() {
     restoreFocusRef: hamburgerRef,
   });
 
-  // Close accent dropdown via Escape key and restore focus to trigger
-  useEffect(() => {
-    if (!accentOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setAccentOpen(false);
-        accentBtnRef.current?.focus();
-      }
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [accentOpen]);
+  const langDropdownOptions = useMemo(
+    () =>
+      LANG_OPTIONS.map((opt) => ({
+        id: opt.id,
+        label: opt.label,
+        description: opt.desc,
+        icon: opt.code,
+        active: lang === opt.id,
+        onSelect: () => setLang(opt.id),
+      })),
+    [lang, setLang]
+  );
 
-  // Close accent dropdown on outside click
-  useEffect(() => {
-    if (!accentOpen) return;
-    const onDocClick = (e: MouseEvent) => {
-      if (dropdownWrapRef.current && !dropdownWrapRef.current.contains(e.target as Node)) {
-        setAccentOpen(false);
-      }
-    };
-    document.addEventListener("click", onDocClick);
-    return () => document.removeEventListener("click", onDocClick);
-  }, [accentOpen]);
+  const accentDropdownOptions = useMemo(
+    () =>
+      ACCENT_OPTIONS.map((opt) => ({
+        id: opt.id,
+        label: opt.label,
+        description: opt.desc[lang],
+        swatchColor: opt.color,
+        active: accent === opt.id,
+        itemClassName: "accent-opt",
+        dataAccent: opt.id,
+        onSelect: () => setAccent(opt.id),
+      })),
+    [accent, lang, setAccent]
+  );
 
   // Pure-GPU cursor-tracked horizon glint on desktop mouse hover (zero gradient repaint, 0 idle CPU)
   const handleNavPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -307,65 +317,56 @@ export default function Navbar() {
                 <span>{d("nav_open_to_work", "OPEN TO WORK")}</span>
               </Link>
 
-              {/* Language Switcher */}
-              <button
-                id="lang-btn"
-                type="button"
-                onClick={toggleLang}
-                className="icon-btn nav-lang-btn"
-                title={lang === "en" ? "Switch to Indonesian" : "Ganti ke Bahasa Inggris"}
-                aria-label={lang === "en" ? "Switch language to Indonesian" : "Ganti bahasa ke Inggris"}
-              >
-                {lang.toUpperCase()}
-              </button>
+              {/* Language 4D Dropdown */}
+              <DropdownMenu
+                triggerId="lang-btn"
+                menuId="lang-dropdown"
+                ariaLabel={lang === "en" ? "Select language" : "Pilih bahasa"}
+                triggerTitle={lang === "en" ? "Select language" : "Pilih bahasa"}
+                triggerClassName="icon-btn nav-lang-btn"
+                heading={lang === "en" ? "Language" : "Bahasa"}
+                align="right"
+                minWidth={206}
+                closeWhen={onSplash || mobileOpen}
+                options={langDropdownOptions}
+                renderTrigger={() => (
+                  <>
+                    <span>{lang.toUpperCase()}</span>
+                    <ChevronDownIcon size={11} strokeWidth={2.5} className="dd4d-chevron" />
+                  </>
+                )}
+              />
 
-              {/* Accent Switcher */}
-              <div ref={dropdownWrapRef} style={{ position: "relative" }}>
-                <button
-                  ref={accentBtnRef}
-                  id="accent-btn"
-                  type="button"
-                  onClick={() => setAccentOpen((o) => !o)}
-                  className="icon-btn"
-                  title={lang === "en" ? "Change accent color" : "Ganti warna aksen"}
-                  aria-label={lang === "en" ? "Change accent color" : "Ganti warna aksen"}
-                  aria-expanded={accentOpen}
-                  aria-haspopup="menu"
-                  aria-controls="accent-dropdown"
-                >
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              {/* Accent Theme 4D Dropdown */}
+              <DropdownMenu
+                triggerId="accent-btn"
+                menuId="accent-dropdown"
+                ariaLabel={lang === "en" ? "Change accent color" : "Ganti warna aksen"}
+                triggerTitle={lang === "en" ? "Change accent color" : "Ganti warna aksen"}
+                triggerClassName="icon-btn"
+                heading={lang === "en" ? "Accent Theme" : "Warna Aksen"}
+                align="right"
+                minWidth={216}
+                closeWhen={onSplash || mobileOpen}
+                options={accentDropdownOptions}
+                renderTrigger={() => (
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                    className="nav-accent-wheel"
+                  >
                     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" fill="none" stroke="currentColor" strokeWidth="1.8" />
                     <path d="M12 2v10M12 12l7.07-7.07" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                    <circle cx="12" cy="12" r="2.5" fill="currentColor" />
+                    <circle cx="12" cy="12" r="2.5" fill="var(--accent)" />
                     <circle cx="12" cy="2" r="1.5" fill="#00d4ff" />
                     <circle cx="19.07" cy="4.93" r="1.5" fill="#8b5cf6" />
                   </svg>
-                </button>
-                <div
-                  id="accent-dropdown"
-                  role="menu"
-                  aria-hidden={!accentOpen}
-                  data-lenis-prevent
-                  className={accentOpen ? "open" : ""}
-                >
-                  {ACCENT_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      role="menuitem"
-                      tabIndex={accentOpen ? 0 : -1}
-                      className="accent-opt"
-                      data-accent={opt.id}
-                      onClick={() => {
-                        setAccent(opt.id);
-                        setAccentOpen(false);
-                      }}
-                    >
-                      <span className="accent-swatch" style={{ background: opt.color }} /> {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
+                )}
+              />
 
               {/* Mobile / Tablet Hamburger (controlled by pure CSS @media <= 900px so it works immediately from SSR!) */}
               <button

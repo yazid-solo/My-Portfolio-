@@ -510,11 +510,21 @@ h5 {
   text-decoration: none;
 }
 
-.nav-lang-btn {
+.icon-btn.nav-lang-btn {
+  width: auto;
+  min-width: 52px;
+  padding: 0 10px;
+  gap: 5px;
+  white-space: nowrap;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 0.85rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
   color: var(--text);
+}
+
+.icon-btn.nav-lang-btn .dd4d-chevron {
+  opacity: 0.65;
 }
 
 /* === LOGO === */
@@ -543,9 +553,15 @@ h5 {
   transition: color 0.2s var(--ease), border-color 0.2s var(--ease), background-color 0.2s var(--ease), transform 0.2s var(--ease);
 }
 
-.icon-btn:hover {
+.icon-btn:hover,
+.icon-btn.open {
   color: var(--accent);
   border-color: var(--border-accent);
+}
+
+.icon-btn.open {
+  background: rgba(var(--accent-rgb), 0.12);
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.22), 0 8px 20px rgba(0, 0, 0, 0.35);
 }
 
 .icon-btn:focus-visible {
@@ -553,49 +569,12 @@ h5 {
   outline-offset: 2px;
 }
 
-/* === ACCENT SWITCHER DROPDOWN === */
-#accent-dropdown {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  background: rgba(12, 18, 34, 0.96);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 8px;
-  display: none;
-  gap: 6px;
-  flex-direction: column;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-  z-index: 200;
+.nav-accent-wheel {
+  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-#accent-dropdown.open {
-  display: flex;
-}
-
-.accent-opt {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 8px 12px;
-  border: none;
-  background: transparent;
-  font-family: inherit;
-  text-align: left;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  transition: background 0.15s, color 0.15s;
-  white-space: nowrap;
-}
-
-.accent-opt:hover,
-.accent-opt:focus-visible {
-  background: var(--accent-dim);
-  color: var(--text);
-  outline: none;
+#accent-btn.open .nav-accent-wheel {
+  transform: rotate(90deg) scale(1.06);
 }
 
 .nav-hamburger-btn {
@@ -603,9 +582,10 @@ h5 {
 }
 
 .accent-swatch {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
+  flex-shrink: 0;
 }
 
 /* === MOBILE MENU === */
@@ -3126,6 +3106,12 @@ body {
   .icon-btn {
     width: 44px;
     height: 44px;
+  }
+
+  .icon-btn.nav-lang-btn {
+    width: auto;
+    min-width: 50px;
+    padding: 0 10px;
   }
 
   .logo-link-hover {
@@ -7060,7 +7046,12 @@ html.shimmer-paused .avatar-spin-ring {
   .skill-chip-pill,
   .skill-chip-pill img,
   .contact-icon-box,
-  .social-icon-box {
+  .social-icon-box,
+  .dd4d-panel,
+  .dd4d-item,
+  .dd4d-hover-band,
+  .dd4d-chevron,
+  .nav-accent-wheel {
     transition: none !important;
   }
 
@@ -7182,7 +7173,8 @@ html.shimmer-paused .avatar-spin-ring {
   .editorial-inline-link,
   .footer-links a,
   .mobile-nav-link,
-  .accent-opt,
+  .dd4d-trigger,
+  .dd4d-item,
   .media-zoom-trigger,
   .project-card,
   .contact-item,
@@ -7202,8 +7194,9 @@ html.shimmer-paused .avatar-spin-ring {
   .social-icon:active,
   .filter-pill:active,
   .action-chip-link:active,
-  .accent-opt:active {
-    transform: scale3d(0.96, 0.96, 1);
+  .dd4d-trigger:active,
+  .dd4d-item:active {
+    transform: scale3d(0.97, 0.97, 1);
   }
 
   .project-card:active,
@@ -7496,7 +7489,7 @@ html.shimmer-paused .avatar-spin-ring {
   outline-offset: 2px;
 }
 
-.accent-opt:focus-visible {
+.dd4d-item:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
@@ -7591,16 +7584,484 @@ html.shimmer-paused .avatar-spin-ring {
   .btn-footer-collab:hover svg {
     transform: translate3d(3.5px, 0, 0);
   }
+}
 
-  /* Dropdown Item Subtle Glide */
-  .accent-opt {
-    transition:
-      background-color 0.2s ease,
-      color 0.2s ease,
-      transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+/* ============================================================
+   3D / 4D ARCHITECTURAL DROPDOWN MENU SYSTEM (.dd4d-*)
+   Pure GPU Compositor (perspective + rotateX + translate3d + opacity)
+   Zero backdrop-filter blur, Zero layout thrashing, Desktop + Touch
+   ============================================================ */
+.dd4d-root {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.dd4d-root.dd4d-full {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.contact-grid > div {
+  min-width: 0;
+}
+
+.dd4d-chevron {
+  flex-shrink: 0;
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease, opacity 0.2s ease;
+}
+
+.dd4d-trigger.open .dd4d-chevron {
+  transform: rotate(180deg);
+  color: var(--accent);
+  opacity: 1;
+}
+
+/* Architectural editorial pill trigger (used on /projects Sort, /resume Jump, /about Jump) */
+.dd4d-pill-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  min-height: 40px;
+  padding: 0.45rem 0.9rem;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: linear-gradient(145deg, rgba(16, 24, 46, 0.92), rgba(9, 15, 31, 0.95));
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition:
+    transform 0.26s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.24s ease,
+    background-color 0.24s ease,
+    box-shadow 0.26s ease,
+    color 0.22s ease;
+}
+
+.dd4d-pill-trigger .dd4d-trigger-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--accent);
+}
+
+.dd4d-pill-trigger .dd4d-trigger-kicker {
+  color: var(--text-dim);
+  font-weight: 500;
+}
+
+.dd4d-pill-trigger .dd4d-trigger-value {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.dd4d-pill-trigger.open {
+  border-color: rgba(var(--accent-rgb), 0.58);
+  background: linear-gradient(145deg, rgba(19, 31, 58, 0.96), rgba(10, 17, 36, 0.98));
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.24), 0 10px 26px rgba(0, 0, 0, 0.42);
+}
+
+.dd4d-pill-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Contact form full-width select-style 4D dropdown trigger */
+.dd4d-field-trigger {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 0.85rem 1.1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.92rem;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.28s ease,
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dd4d-field-trigger.open {
+  border-color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.05);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14);
+}
+
+.dd4d-field-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.dd4d-field-placeholder {
+  color: var(--text-dim);
+}
+
+.dd4d-field-val {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.dd4d-field-val > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Floating 3D/4D Dropdown Panel */
+.dd4d-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(var(--dd-w, 224px), calc(100vw - 24px));
+  max-height: min(440px, calc(100vh - 110px));
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+  padding: 7px;
+  border-radius: 15px;
+  background: linear-gradient(165deg, rgba(13, 21, 42, 0.985) 0%, rgba(7, 12, 26, 0.99) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 22px 52px rgba(0, 0, 0, 0.68),
+    0 0 0 1px rgba(var(--accent-rgb), 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  z-index: 260;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform-origin: top right;
+  transform: perspective(900px) translate3d(0, -10px, 0) rotateX(-8deg) scale3d(0.96, 0.96, 1);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition:
+    opacity 0.2s ease,
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.24s;
+}
+
+.dd4d-panel[data-align="left"] {
+  left: 0;
+  right: auto;
+  transform-origin: top left;
+}
+
+.dd4d-panel[data-placement="top"] {
+  transform-origin: bottom center;
+  transform: perspective(900px) translate3d(0, 10px, 0) rotateX(8deg) scale3d(0.96, 0.96, 1);
+}
+
+.dd4d-panel[data-portal="true"] {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: auto;
+  z-index: 320;
+}
+
+.dd4d-panel.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg) scale3d(1, 1, 1);
+  transition:
+    opacity 0.24s ease,
+    transform 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 0s;
+}
+
+/* Precision specular highlight hairline across top border */
+.dd4d-specular-edge {
+  position: absolute;
+  top: 0;
+  left: 14%;
+  right: 14%;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.22) 26%,
+    rgba(var(--accent-rgb), 0.8) 50%,
+    rgba(255, 255, 255, 0.22) 74%,
+    transparent 100%
+  );
+  opacity: 0.9;
+}
+
+.dd4d-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px 7px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.dd4d-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* 4D luminous cursor-tracked sliding highlight band (desktop fine pointer only) */
+.dd4d-hover-band {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(
+    135deg,
+    rgba(var(--accent-rgb), 0.17) 0%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  border: 1px solid rgba(var(--accent-rgb), 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 0.26s cubic-bezier(0.16, 1, 0.3, 1),
+    height 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.2s ease;
+}
+
+.dd4d-item {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text-muted);
+  opacity: 0;
+  transform: translate3d(0, 5px, 0);
+  transition:
+    opacity 0.18s ease 0ms,
+    transform 0.2s ease 0ms,
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.dd4d-panel.open .dd4d-item {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 0.26s ease calc(var(--dd-i, 0) * 24ms + 30ms),
+    transform 0.32s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--dd-i, 0) * 24ms + 30ms),
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.dd4d-item.active {
+  color: #ffffff;
+  background: rgba(var(--accent-rgb), 0.1);
+  border-color: rgba(var(--accent-rgb), 0.22);
+}
+
+.dd4d-swatch {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.14), 0 0 10px var(--sw-color, var(--accent));
+  transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dd4d-item.active .dd4d-swatch {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.4), 0 0 14px var(--sw-color, var(--accent));
+}
+
+.dd4d-item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
+}
+
+.dd4d-item.active .dd4d-item-icon {
+  background: rgba(var(--accent-rgb), 0.18);
+  border-color: rgba(var(--accent-rgb), 0.4);
+}
+
+.dd4d-item-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+
+.dd4d-item-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dd4d-item-desc {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--text-dim);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dd4d-item-badge {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.dd4d-item.active .dd4d-item-badge {
+  background: rgba(var(--accent-rgb), 0.16);
+  border-color: rgba(var(--accent-rgb), 0.35);
+  color: var(--accent);
+}
+
+.dd4d-item-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+/* Projects tools row (Search + Sort 4D dropdown grouped cleanly) */
+.projects-tools-group {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dd4d-pill-trigger:hover {
+    transform: translate3d(0, -1.5px, 0);
+    border-color: rgba(var(--accent-rgb), 0.45);
+    color: #ffffff;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38), 0 0 14px rgba(var(--accent-rgb), 0.12);
   }
 
-  .accent-opt:hover {
-    transform: translate3d(2px, 0, 0);
+  .dd4d-field-trigger:hover:not(.open) {
+    border-color: rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.048);
+  }
+
+  .dd4d-item:hover {
+    color: #ffffff;
+  }
+
+  .dd4d-item:hover .dd4d-swatch,
+  .dd4d-item:hover .dd4d-item-icon {
+    transform: scale3d(1.12, 1.12, 1);
+  }
+}
+
+@media (hover: none) {
+  .dd4d-hover-band {
+    display: none !important;
+  }
+
+  .dd4d-item {
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+
+  .dd4d-pill-trigger {
+    min-height: 44px;
+  }
+
+  .dd4d-item:active {
+    background: rgba(var(--accent-rgb), 0.15);
+    color: #ffffff;
+  }
+}
+
+@media (max-width: 768px) {
+  .projects-tools-group {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .projects-tools-group .premium-search-wrapper {
+    flex: 1 1 200px;
+  }
+
+  .projects-tools-group .dd4d-root {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .projects-tools-group .dd4d-root,
+  .projects-tools-group .dd4d-pill-trigger {
+    width: 100%;
   }
 }

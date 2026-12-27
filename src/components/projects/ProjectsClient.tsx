@@ -6,8 +6,18 @@ import Image from "next/image";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useModalA11y } from "@/hooks/useModalA11y";
-import { GitHubIcon } from "@/components/Icons";
+import { ChevronDownIcon, GitHubIcon } from "@/components/Icons";
+import DropdownMenu from "@/components/ui/DropdownMenu";
 import type { ProjectItem } from "@/types/portfolio";
+
+type ProjectSortMode = "featured" | "newest" | "oldest" | "alpha";
+
+function parseProjectYear(raw?: string, bound: "max" | "min" = "max"): number {
+  const matches = String(raw || "").match(/\d{4}/g);
+  if (!matches || matches.length === 0) return 0;
+  const nums = matches.map(Number);
+  return bound === "max" ? Math.max(...nums) : Math.min(...nums);
+}
 
 const ALLOWED_EMBED_HOSTS = new Set(["embed.figma.com", "www.canva.com"]);
 
@@ -41,6 +51,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 export default function ProjectsClient() {
   const { d, t } = usePortfolio();
   const [filter, setFilter] = useState<string>("all");
+  const [sortBy, setSortBy] = useState<ProjectSortMode>("featured");
   const [search, setSearch] = useState<string>("");
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [mounted, setMounted] = useState(false);
@@ -56,7 +67,23 @@ export default function ProjectsClient() {
   const filteredProjects = useMemo(() => {
     const q = trimmedQuery.toLowerCase();
     const byCategory = PROJECTS.filter((p) => filter === "all" || p.category === filter);
-    if (!q) return byCategory;
+
+    const compareBySort = (a: ProjectItem, b: ProjectItem): number => {
+      if (sortBy === "newest") {
+        const diff = parseProjectYear(b.year, "max") - parseProjectYear(a.year, "max");
+        if (diff !== 0) return diff;
+      } else if (sortBy === "oldest") {
+        const diff = parseProjectYear(a.year, "min") - parseProjectYear(b.year, "min");
+        if (diff !== 0) return diff;
+      } else if (sortBy === "alpha") {
+        return t(a.title).localeCompare(t(b.title), undefined, { sensitivity: "base" });
+      }
+      return 0;
+    };
+
+    if (!q) {
+      return sortBy === "featured" ? byCategory : [...byCategory].sort(compareBySort);
+    }
 
     const scored = byCategory
       .map((p) => {
@@ -87,16 +114,54 @@ export default function ProjectsClient() {
       })
       .filter((item) => item.score > 0);
 
-    scored.sort((a, b) => b.score - a.score);
+    scored.sort((a, b) => b.score - a.score || compareBySort(a.project, b.project));
     return scored.map((item) => item.project);
-  }, [filter, trimmedQuery, t]);
+  }, [filter, sortBy, trimmedQuery, t]);
 
-  // Re-trigger fresh staggered entrance when category filter or search query changes
+  // Re-trigger fresh staggered entrance when category filter, sort order, or search query changes
   useEffect(() => {
     window.dispatchEvent(
       new CustomEvent("portfolio:dom-updated", { detail: { resetVisible: false } })
     );
-  }, [filter, search]);
+  }, [filter, sortBy, search]);
+
+  const sortLabels: Record<ProjectSortMode, string> = {
+    featured: t({ id: "Unggulan", en: "Featured" }),
+    newest: t({ id: "Terbaru", en: "Newest" }),
+    oldest: t({ id: "Terlama", en: "Oldest" }),
+    alpha: t({ id: "Judul A-Z", en: "Title A-Z" }),
+  };
+
+  const sortOptions = [
+    {
+      id: "featured",
+      label: sortLabels.featured,
+      description: t({ id: "Urutan pilihan kurasi", en: "Curated showcase order" }),
+      active: sortBy === "featured",
+      onSelect: () => setSortBy("featured"),
+    },
+    {
+      id: "newest",
+      label: sortLabels.newest,
+      description: t({ id: "Tahun pengerjaan terbaru", en: "Latest project year first" }),
+      active: sortBy === "newest",
+      onSelect: () => setSortBy("newest"),
+    },
+    {
+      id: "oldest",
+      label: sortLabels.oldest,
+      description: t({ id: "Urutan kronologis awal", en: "Earliest project year first" }),
+      active: sortBy === "oldest",
+      onSelect: () => setSortBy("oldest"),
+    },
+    {
+      id: "alpha",
+      label: sortLabels.alpha,
+      description: t({ id: "Urutkan berdasarkan abjad", en: "Alphabetical by title" }),
+      active: sortBy === "alpha",
+      onSelect: () => setSortBy("alpha"),
+    },
+  ];
 
   // Unified modal Escape, focus trap, scroll lock, and focus restoration
   useModalA11y({
@@ -151,30 +216,57 @@ export default function ProjectsClient() {
                 ))}
               </div>
 
-              <div className="premium-search-wrapper" style={{ position: "relative", display: "flex", alignItems: "center", gap: "0.5rem", zIndex: 10 }}>
-                <input
-                  ref={searchInputRef}
-                  id="project-search"
-                  type="search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder={d("prj_search_placeholder", "Search here...")}
-                  className="premium-search-input"
-                  aria-label={t({ id: "Cari proyek", en: "Search projects" })}
-                  autoComplete="off"
+              <div className="projects-tools-group">
+                <div className="premium-search-wrapper" style={{ position: "relative", display: "flex", alignItems: "center", gap: "0.5rem", zIndex: 10 }}>
+                  <input
+                    ref={searchInputRef}
+                    id="project-search"
+                    type="search"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder={d("prj_search_placeholder", "Search here...")}
+                    className="premium-search-input"
+                    aria-label={t({ id: "Cari proyek", en: "Search projects" })}
+                    autoComplete="off"
+                  />
+                  <button
+                    type="button"
+                    className="premium-search-btn"
+                    aria-label={t({ id: "Fokus pencarian proyek", en: "Focus project search" })}
+                    onClick={() => searchInputRef.current?.focus()}
+                    style={{ cursor: "pointer" }}
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2.2" style={{ transform: "rotate(-45deg)" }}>
+                      <circle cx="11" cy="11" r="7" />
+                      <line x1="20" y1="20" x2="16.3" y2="16.3" />
+                    </svg>
+                  </button>
+                </div>
+
+                <DropdownMenu
+                  triggerId="projects-sort-btn"
+                  menuId="projects-sort-dropdown"
+                  ariaLabel={t({ id: "Urutkan daftar proyek", en: "Sort projects" })}
+                  triggerClassName="dd4d-pill-trigger"
+                  heading={t({ id: "Urutkan Proyek", en: "Sort Projects" })}
+                  align="right"
+                  minWidth={232}
+                  options={sortOptions}
+                  renderTrigger={() => (
+                    <>
+                      <span className="dd4d-trigger-lead">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M3 6h18" />
+                          <path d="M7 12h10" />
+                          <path d="M10 18h4" />
+                        </svg>
+                        <span className="dd4d-trigger-kicker">{t({ id: "Urut:", en: "Sort:" })}</span>
+                        <span className="dd4d-trigger-value">{sortLabels[sortBy]}</span>
+                      </span>
+                      <ChevronDownIcon size={13} className="dd4d-chevron" />
+                    </>
+                  )}
                 />
-                <button
-                  type="button"
-                  className="premium-search-btn"
-                  aria-label={t({ id: "Fokus pencarian proyek", en: "Focus project search" })}
-                  onClick={() => searchInputRef.current?.focus()}
-                  style={{ cursor: "pointer" }}
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2.2" style={{ transform: "rotate(-45deg)" }}>
-                    <circle cx="11" cy="11" r="7" />
-                    <line x1="20" y1="20" x2="16.3" y2="16.3" />
-                  </svg>
-                </button>
               </div>
             </div>
           </div>

@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { PROFILE } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
-import { AlertCircleIcon, CheckCircleIcon, GitHubIcon, MailIcon, MapPinIcon } from "@/components/Icons";
+import { AlertCircleIcon, CheckCircleIcon, ChevronDownIcon, GitHubIcon, MailIcon, MapPinIcon } from "@/components/Icons";
+import DropdownMenu from "@/components/ui/DropdownMenu";
 
 const COOLDOWN_MS = 30_000;
 const COOLDOWN_STORAGE_KEY = "pf-contact-last-sent";
@@ -20,9 +21,10 @@ function neutralizeFormulaPrefix(value: string): string {
 }
 
 export default function ContactClient() {
-  const { d, lang } = usePortfolio();
+  const { d, t, lang } = usePortfolio();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [selectedTopic, setSelectedTopic] = useState("");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [honeypot, setHoneypot] = useState("");
@@ -127,10 +129,41 @@ export default function ContactClient() {
   const resetForm = () => {
     setName("");
     setEmail("");
+    setSelectedTopic("");
     setSubject("");
     setMessage("");
     setHoneypot("");
   };
+
+  const inquiryTopics = [
+    {
+      id: "internship",
+      label: t({ id: "Peluang Magang (Internship)", en: "Internship Opportunity" }),
+      description: t({ id: "Posisi magang Web Dev / UI-UX", en: "Web Dev or UI/UX internship role" }),
+    },
+    {
+      id: "entry-level",
+      label: t({ id: "Posisi Entry-Level / Junior Web Dev", en: "Entry-Level / Junior Web Dev" }),
+      description: t({ id: "Rekrutmen tim produk atau software", en: "Product or software team hiring" }),
+    },
+    {
+      id: "collab",
+      label: t({ id: "Kolaborasi Proyek Web", en: "Web Project Collaboration" }),
+      description: t({ id: "Pengembangan aplikasi atau API", en: "Web application or API build" }),
+    },
+    {
+      id: "uiux",
+      label: t({ id: "Desain UI/UX & Prototype", en: "UI/UX Design & Prototyping" }),
+      description: t({ id: "Wireframe, Figma, atau redesign UI", en: "Wireframes, Figma, or UI redesign" }),
+    },
+    {
+      id: "general",
+      label: t({ id: "Diskusi Umum / Lainnya", en: "General Inquiry / Other" }),
+      description: t({ id: "Pertanyaan teknis atau jejaring", en: "Technical questions or networking" }),
+    },
+  ];
+
+  const activeTopicLabel = inquiryTopics.find((item) => item.id === selectedTopic)?.label || "";
 
   const handleSendWhatsApp = () => {
     const data = validate();
@@ -368,12 +401,71 @@ export default function ContactClient() {
                     </div>
                   </div>
 
+                  <div style={{ display: "flex", flexDirection: "column", gap: "0.45rem" }}>
+                    <span
+                      style={{
+                        fontFamily: "var(--font-mono)",
+                        fontSize: "0.7rem",
+                        fontWeight: 600,
+                        letterSpacing: "0.08em",
+                        textTransform: "uppercase",
+                        color: "var(--text-dim)",
+                      }}
+                    >
+                      {t({ id: "Pilih Topik Cepat (Opsional)", en: "Quick Topic Selector (Optional)" })}
+                    </span>
+                    <DropdownMenu
+                      triggerId="contact-topic-btn"
+                      menuId="contact-topic-dropdown"
+                      ariaLabel={t({ id: "Pilih topik pesan", en: "Select inquiry topic" })}
+                      wrapperClassName="dd4d-full"
+                      triggerClassName="dd4d-field-trigger"
+                      heading={t({ id: "Kategori Keperluan", en: "Inquiry Category" })}
+                      align="left"
+                      minWidth={260}
+                      matchTriggerWidth
+                      portal
+                      options={inquiryTopics.map((topic) => ({
+                        id: topic.id,
+                        label: topic.label,
+                        description: topic.description,
+                        active: selectedTopic === topic.id,
+                        onSelect: () => {
+                          setSelectedTopic(topic.id);
+                          setSubject(topic.label);
+                        },
+                      }))}
+                      renderTrigger={() => (
+                        <>
+                          <span className="dd4d-field-val">
+                            {activeTopicLabel ? (
+                              <span>{activeTopicLabel}</span>
+                            ) : (
+                              <span className="dd4d-field-placeholder">
+                                {t({
+                                  id: "Pilih topik magang, proyek, atau diskusi...",
+                                  en: "Choose internship, project, or general topic...",
+                                })}
+                              </span>
+                            )}
+                          </span>
+                          <ChevronDownIcon size={15} className="dd4d-chevron" />
+                        </>
+                      )}
+                    />
+                  </div>
+
                   <div className="modern-input-group">
                     <input
                       type="text"
                       id="f-subject"
                       value={subject}
-                      onChange={(e) => setSubject(e.target.value)}
+                      onChange={(e) => {
+                        setSubject(e.target.value);
+                        if (selectedTopic && e.target.value !== activeTopicLabel) {
+                          setSelectedTopic("");
+                        }
+                      }}
                       className="modern-input"
                       placeholder=" "
                     />

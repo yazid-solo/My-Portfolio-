@@ -5,7 +5,8 @@ import Image from "next/image";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useLenisInstance } from "@/components/SmoothScrollProvider";
-import { BuildingIcon, CalendarIcon, CheckIcon, MapPinIcon } from "@/components/Icons";
+import { BuildingIcon, CalendarIcon, CheckIcon, ChevronDownIcon, MapPinIcon } from "@/components/Icons";
+import DropdownMenu from "@/components/ui/DropdownMenu";
 import type { CertificateCategory } from "@/types/portfolio";
 
 const COMPETENCIES = [
@@ -134,6 +135,62 @@ export default function ResumeClient() {
     }
   };
 
+  const jumpToSectionId = (sectionId: string) => {
+    const target = document.getElementById(sectionId);
+    if (target) scrollToElement(target);
+  };
+
+  const resumeSectionOptions = [
+    {
+      id: "summary",
+      label: d("res_prof_title", "Ringkasan Profil"),
+      description: t({ id: "Ikhtisar & sorotan karier", en: "Overview & highlights" }),
+      onSelect: () => jumpToSectionId("resume-summary-section"),
+    },
+    {
+      id: "skills",
+      label: d("res_chart_t1", "Skill & Tools"),
+      description: t({ id: "Teknologi & perangkat aktif", en: "Active stack & tools" }),
+      badge: `${PROFILE.skills.reduce((sum, g) => sum + g.items.length, 0)}`,
+      onSelect: () => jumpToSectionId("resume-skills-section"),
+    },
+    {
+      id: "competencies",
+      label: d("res_core_competencies", "Kompetensi Inti"),
+      description: t({ id: "Pilar teknis & kolaborasi", en: "Core engineering pillars" }),
+      badge: `${COMPETENCIES.length}`,
+      onSelect: () => jumpToSectionId("competency-grid"),
+    },
+    {
+      id: "experience",
+      label: d("res_hist_work", "Riwayat Kerja & Magang"),
+      description: t({ id: "Pengalaman praktik lapangan", en: "Field & internship history" }),
+      badge: `${PROFILE.experience.length}`,
+      onSelect: () => jumpToSectionId("resume-experience-section"),
+    },
+    {
+      id: "training",
+      label: d("res_hist_train", "Riwayat Pelatihan"),
+      description: t({ id: "Bootcamp & kursus terstruktur", en: "Bootcamps & structured courses" }),
+      badge: `${PROFILE.training.length}`,
+      onSelect: () => jumpToSectionId("training-section"),
+    },
+    {
+      id: "certs",
+      label: d("res_hist_cert", "Sertifikat & Penghargaan"),
+      description: t({ id: "Pratinjau & dokumen PDF", en: "Previews & PDF credentials" }),
+      badge: `${PROFILE.certificates.length}`,
+      onSelect: () => jumpToSectionId("certs-section"),
+    },
+    {
+      id: "education",
+      label: d("res_title_pendidikan", "Pendidikan"),
+      description: t({ id: "Riwayat akademik formal", en: "Formal academic background" }),
+      badge: `${PROFILE.education.length}`,
+      onSelect: () => jumpToSectionId("resume-education-section"),
+    },
+  ];
+
   // Pure declarative GPU particles (0 DOM mutations/sec, 0 GC stutters, auto-paused off-screen via .sec-offscreen)
   const cvAmbientParticles = [
     { size: 4, left: "16%", bottom: "10%", color: "var(--accent)", dur: "3.1s", delay: "-0.4s" },
@@ -192,6 +249,38 @@ export default function ResumeClient() {
                 Resume
               </h1>
               <div className="accent-line reveal" />
+              <div className="reveal" style={{ marginTop: "1.1rem" }}>
+                <DropdownMenu
+                  triggerId="resume-jump-btn"
+                  menuId="resume-jump-dropdown"
+                  ariaLabel={t({ id: "Lompat ke bagian resume", en: "Jump to resume section" })}
+                  triggerClassName="dd4d-pill-trigger"
+                  heading={t({ id: "Navigasi Bagian", en: "Jump to Section" })}
+                  align="left"
+                  minWidth={264}
+                  portal
+                  roleVariant="menu"
+                  options={resumeSectionOptions}
+                  renderTrigger={() => (
+                    <>
+                      <span className="dd4d-trigger-lead">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <line x1="8" y1="6" x2="21" y2="6" />
+                          <line x1="8" y1="12" x2="21" y2="12" />
+                          <line x1="8" y1="18" x2="21" y2="18" />
+                          <line x1="3" y1="6" x2="3.01" y2="6" />
+                          <line x1="3" y1="12" x2="3.01" y2="12" />
+                          <line x1="3" y1="18" x2="3.01" y2="18" />
+                        </svg>
+                        <span className="dd4d-trigger-value">
+                          {t({ id: "Lompat ke Bagian", en: "Jump to Section" })}
+                        </span>
+                      </span>
+                      <ChevronDownIcon size={13} className="dd4d-chevron" />
+                    </>
+                  )}
+                />
+              </div>
             </div>
 
             <div className="resume-cv-col" style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "1.2rem" }}>
@@ -313,7 +402,7 @@ export default function ResumeClient() {
       </section>
 
       {/* ========== SUMMARY ========== */}
-      <section style={{ padding: "3rem 0" }}>
+      <section id="resume-summary-section" style={{ padding: "3rem 0" }}>
         <div className="container">
           <div className="glass-card reveal resume-summary-card" style={{ padding: 0, overflow: "hidden", border: "1px solid rgba(var(--accent-rgb),0.25)", boxShadow: "0 10px 24px rgba(0,0,0,0.32)" }}>
             <div className="resume-summary-header" style={{ padding: "1.8rem 2rem", background: "linear-gradient(110deg,rgba(var(--accent-rgb),0.18) 0%,rgba(var(--accent-rgb),0.04) 60%,transparent 100%)", borderBottom: "1px solid rgba(var(--accent-rgb),0.15)", display: "flex", alignItems: "center", gap: "1.2rem" }}>
@@ -415,7 +504,7 @@ export default function ResumeClient() {
       </section>
 
       {/* ========== SKILLS & COMPETENCIES ========== */}
-      <section className="section-pad" style={{ background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 16%, var(--bg2) 84%, var(--bg) 100%)" }}>
+      <section id="resume-skills-section" className="section-pad" style={{ background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 16%, var(--bg2) 84%, var(--bg) 100%)" }}>
         <div className="container">
           <div className="reveal" style={{ marginBottom: "2.5rem" }}>
             <p className="section-label">{d("res_sec_kemampuan", "Kemampuan")}</p>
@@ -524,7 +613,7 @@ export default function ResumeClient() {
       </section>
 
       {/* ========== EXPERIENCE ========== */}
-      <section className="section-pad">
+      <section id="resume-experience-section" className="section-pad">
         <div className="container" style={{ maxWidth: "1300px", margin: "0 auto" }}>
           <div className="reveal" style={{ marginBottom: "2.5rem" }}>
             <p className="section-label">{d("res_stat_exp", "Pengalaman")}</p>
@@ -685,7 +774,7 @@ export default function ResumeClient() {
       </section>
 
       {/* ========== CERTIFICATES ========== */}
-      <section className="section-pad" style={{ background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 16%, var(--bg2) 84%, var(--bg) 100%)" }}>
+      <section id="certs-section" className="section-pad" style={{ background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 16%, var(--bg2) 84%, var(--bg) 100%)" }}>
         <div className="container" style={{ maxWidth: "1300px", margin: "0 auto" }}>
           <div className="reveal" style={{ marginBottom: "1.75rem" }}>
             <p className="section-label">{d("res_sec_pencapaian", "Pencapaian")}</p>
@@ -851,7 +940,7 @@ export default function ResumeClient() {
       </section>
 
       {/* ========== EDUCATION QUICK VIEW ========== */}
-      <section className="section-pad">
+      <section id="resume-education-section" className="section-pad">
         <div className="container" style={{ maxWidth: "1300px", margin: "0 auto" }}>
           <div className="reveal" style={{ marginBottom: "2.5rem" }}>
             <p className="section-label">{d("res_sec_akademik", "Akademik")}</p>
