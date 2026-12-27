@@ -8,6 +8,14 @@
  *   + cursor-tracked GPU radial glint (never breaks existing `::before`/`::after`, `.btn-star`, or `.gallery-nav-btn`).
  */
 
+import {
+  canRunDesktopMotion,
+  computeDtScale,
+  isElementRevealed,
+  NOOP_MOTION_CONTROLLER,
+  type MotionController,
+} from "./motionGuards";
+
 interface MagneticProfile {
   maxX: number;
   maxY: number;
@@ -139,10 +147,8 @@ function isDisabledControl(el: HTMLElement): boolean {
 }
 
 function isElementInteractiveNow(el: HTMLElement): boolean {
-  if (!el.isConnected || isDisabledControl(el)) return false;
-  if (el.closest("[aria-hidden='true']")) return false;
-  if (el.classList.contains("reveal") && !el.classList.contains("visible")) return false;
-  return true;
+  if (isDisabledControl(el)) return false;
+  return isElementRevealed(el);
 }
 
 function ensureGlintNode(el: HTMLElement, profile: MagneticProfile): void {
@@ -195,18 +201,10 @@ function clearElementStyles(state: MagneticSpringState): void {
   state.tGlow = 0;
 }
 
-export interface MagneticController {
-  refresh: () => void;
-  destroy: () => void;
-}
+export type MagneticController = MotionController;
 
 export function initMagneticButtons(): MagneticController {
-  const noop: MagneticController = { refresh: () => {}, destroy: () => {} };
-  if (typeof window === "undefined") return noop;
-
-  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  if (prefersReduced || !finePointer) return noop;
+  if (!canRunDesktopMotion()) return NOOP_MOTION_CONTROLLER;
 
   const stateMap = new Map<HTMLElement, MagneticSpringState>();
   const runningSet = new Set<MagneticSpringState>();
@@ -346,7 +344,7 @@ export function initMagneticButtons(): MagneticController {
     }
 
     if (lastTime === 0) lastTime = now;
-    const dtScale = Math.min(Math.max(now - lastTime, 4), 48) / 16.6667;
+    const dtScale = computeDtScale(now, lastTime);
     lastTime = now;
 
     // Frame-rate-independent elastic spring constants (identical feel on 60Hz, 120Hz, 144Hz)

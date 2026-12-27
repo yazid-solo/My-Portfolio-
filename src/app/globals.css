@@ -6799,6 +6799,10 @@ html.shimmer-paused .avatar-spin-ring {
   .spot-rig {
     display: none !important;
   }
+
+  .tilt-ready[data-tilt-active="true"] {
+    transform: none !important;
+  }
 }
 
 /* ============================================================
@@ -7024,5 +7028,57 @@ html.shimmer-paused .avatar-spin-ring {
   .spotlight-card[data-spot-active="true"] > .spot-rig .spot-orb-key,
   .spotlight-card[data-spot-active="true"] > .spot-rig .spot-orb-caustic {
     will-change: transform, opacity;
+  }
+}
+
+/* ============================================================
+   3D / 4D FLAT-CLIPPED GYROSCOPIC TILT CARD SYSTEM
+   Zero preserve-3d white seams, zero idle GPU/VRAM, O(1) hover
+   ============================================================ */
+@media (hover: hover) and (pointer: fine) {
+  .tilt-ready {
+    transform-style: flat;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  /* Spring-driven 3D spatial tilt + integrated elevation (beats .sr4d.sr-visible and :hover cleanly) */
+  .tilt-ready.tilt-ready[data-tilt-active="true"] {
+    transform: perspective(var(--tilt-p, 980px))
+      rotateX(var(--tilt-rx, 0deg))
+      rotateY(var(--tilt-ry, 0deg))
+      translate3d(0, var(--tilt-y, 0px), 0)
+      scale3d(var(--tilt-s, 1), var(--tilt-s, 1), 1);
+    transition-property: border-color, box-shadow, opacity !important;
+    will-change: transform;
+  }
+
+  /* Override forwards-filled heroFadeUp transform on #hero-stats without restarting its entrance animation */
+  #hero-stats.tilt-ready[data-tilt-active="true"] {
+    transform: perspective(var(--tilt-p, 860px))
+      rotateX(var(--tilt-rx, 0deg))
+      rotateY(var(--tilt-ry, 0deg))
+      translate3d(0, var(--tilt-y, 0px), 0)
+      scale3d(var(--tilt-s, 1), var(--tilt-s, 1), 1) !important;
+  }
+
+  /* 4D layered inner micro-parallax (uses CSS individual `translate` so existing :hover `transform` composes additively) */
+  .tilt-ready .hl-icon-new,
+  .tilt-ready .comp-icon-wrap,
+  .tilt-ready .org-icon-wrap,
+  .tilt-ready .stat-number,
+  .tilt-ready .about-hero-stat-num,
+  .tilt-ready .pc-arrow-hint,
+  .tilt-ready .pc-category,
+  .tilt-ready .pc-year {
+    translate: var(--tilt-px, 0px) var(--tilt-py, 0px);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  /* Subtle inverse-depth counter-parallax on project card image wrapper when tilted for authentic 4D lens feel */
+  .tilt-ready.project-card .pc-category,
+  .tilt-ready.project-card .pc-year {
+    translate: calc(var(--tilt-px, 0px) * 0.7) calc(var(--tilt-py, 0px) * 0.7);
   }
 }

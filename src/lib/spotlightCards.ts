@@ -10,6 +10,14 @@
  * - Lazily injects `.spot-rig` ONLY on first mouse proximity (0 extra DOM nodes on First Load & 0 on mobile).
  */
 
+import {
+  canRunDesktopMotion,
+  computeDtScale,
+  isElementRevealed,
+  NOOP_MOTION_CONTROLLER,
+  type MotionController,
+} from "./motionGuards";
+
 interface SpotlightTier {
   halo: number;
   rimSize: number;
@@ -188,22 +196,6 @@ function extractCardAccentRgb(el: HTMLElement): string | null {
   return null;
 }
 
-function isCardVisibleNow(el: HTMLElement): boolean {
-  if (!el.isConnected) return false;
-  if (el.closest("[aria-hidden='true']")) return false;
-  if (el.classList.contains("reveal") && !el.classList.contains("visible")) return false;
-  if (
-    (el.classList.contains("sr4d") ||
-      el.classList.contains("sr4d-left") ||
-      el.classList.contains("sr4d-right") ||
-      el.classList.contains("sr4d-zoom")) &&
-    !el.classList.contains("sr-visible")
-  ) {
-    return false;
-  }
-  return true;
-}
-
 function ensureRigNode(state: SpotlightCardState): void {
   if (state.rigInjected) return;
   const { el, tier, accentRgb } = state;
@@ -273,18 +265,10 @@ function clearCardStyles(state: SpotlightCardState): void {
   state.tRimO = 0;
 }
 
-export interface SpotlightController {
-  refresh: () => void;
-  destroy: () => void;
-}
+export type SpotlightController = MotionController;
 
 export function initSpotlightCards(): SpotlightController {
-  const noop: SpotlightController = { refresh: () => {}, destroy: () => {} };
-  if (typeof window === "undefined") return noop;
-
-  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  if (prefersReduced || !finePointer) return noop;
+  if (!canRunDesktopMotion()) return NOOP_MOTION_CONTROLLER;
 
   const stateMap = new Map<HTMLElement, SpotlightCardState>();
   const runningSet = new Set<SpotlightCardState>();
@@ -347,7 +331,7 @@ export function initSpotlightCards(): SpotlightController {
         stateMap.delete(el);
         continue;
       }
-      if (!isCardVisibleNow(el)) {
+      if (!isElementRevealed(el)) {
         state.width = 0;
         state.height = 0;
         continue;
@@ -405,7 +389,7 @@ export function initSpotlightCards(): SpotlightController {
     }
 
     if (lastTime === 0) lastTime = now;
-    const dtScale = Math.min(Math.max(now - lastTime, 4), 48) / 16.6667;
+    const dtScale = computeDtScale(now, lastTime);
     lastTime = now;
 
     // Silky frame-rate-independent optical lag (60Hz / 120Hz / 144Hz identical liquid glide)
@@ -520,7 +504,7 @@ export function initSpotlightCards(): SpotlightController {
 
     for (const state of stateMap.values()) {
       if (state.width <= 0 || state.height <= 0) continue;
-      if (!isCardVisibleNow(state.el)) continue;
+      if (!isElementRevealed(state.el)) continue;
 
       const halo = state.tier.halo;
       if (
