@@ -560,7 +560,7 @@ export default function ProjectsClient() {
                       {isSafeEmbedUrl(p.embed) && (
                         <div className="modal-stagger" style={{ marginBottom: "1.4rem" }}>
                           <div className="modal-section-label">{t({ id: "Pratinjau Interaktif", en: "Interactive Preview" })}</div>
-                          <div style={{ position: "relative", width: "100%", paddingBottom: "56.25%", height: 0, overflow: "hidden", borderRadius: "14px", border: "1px solid rgba(255,255,255,0.1)", background: "#070b13", boxShadow: "0 12px 40px rgba(0,0,0,0.55)" }}>
+                          <div className="embed-iframe-frame" style={{ position: "relative", width: "100%", paddingBottom: "56.25%", height: 0, overflow: "hidden", borderRadius: "14px", border: "1px solid rgba(255,255,255,0.1)", background: "#070b13", boxShadow: "0 12px 40px rgba(0,0,0,0.55)" }}>
                             <iframe
                               src={p.embed}
                               title={`Preview ${t(p.title)}`}

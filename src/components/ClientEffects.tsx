@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { initMagneticButtons } from "@/lib/magneticButtons";
 import { initSpotlightCards } from "@/lib/spotlightCards";
 import { initTiltCards } from "@/lib/tiltCards";
 import { initScrollReveal } from "@/lib/scrollReveal";
+import { initCustomCursor } from "@/lib/customCursor";
+import type { MotionController } from "@/lib/motionGuards";
 
 const STAR_SVG = `<svg viewBox="0 0 784.11 815.53"><path class="fil0" d="M392.05 0c-20.9,210.08 -184.06,378.41 -392.05,407.78 207.96,29.37 371.12,197.68 392.05,407.74 20.93,-210.06 184.09,-378.37 392.05,-407.74 -207.98,-29.38 -371.16,-197.69 -392.06,-407.78z"></path></svg>`;
 const STARS_HTML = `
@@ -21,6 +23,21 @@ const STARS_HTML = `
 export default function ClientEffects() {
   const pathname = usePathname();
   const { lang } = usePortfolio();
+  const cursorControllerRef = useRef<MotionController | null>(null);
+
+  // Persistent 4D companion cursor across route transitions (zero flash or teleport on navigation)
+  useEffect(() => {
+    const controller = initCustomCursor();
+    cursorControllerRef.current = controller;
+    return () => {
+      controller.destroy();
+      cursorControllerRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    cursorControllerRef.current?.refresh();
+  }, [pathname, lang]);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
