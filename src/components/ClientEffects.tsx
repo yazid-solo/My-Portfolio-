@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { usePortfolio } from "@/context/PortfolioContext";
+import { initMagneticButtons } from "@/lib/magneticButtons";
 
 const STAR_SVG = `<svg viewBox="0 0 784.11 815.53"><path class="fil0" d="M392.05 0c-20.9,210.08 -184.06,378.41 -392.05,407.78 207.96,29.37 371.12,197.68 392.05,407.74 20.93,-210.06 184.09,-378.37 392.05,-407.74 -207.98,-29.38 -371.16,-197.69 -392.06,-407.78z"></path></svg>`;
 const STARS_HTML = `
@@ -371,6 +372,7 @@ export default function ClientEffects() {
     // Observe cleanly without touching layout properties during Frame 1 hydration!
     registerAndPlay(true);
     attachScrollSweep();
+    const magneticController = initMagneticButtons();
 
     const onDomUpdated = (e: Event) => {
       const resetAll = Boolean((e as CustomEvent<{ resetVisible?: boolean }>).detail?.resetVisible);
@@ -379,11 +381,13 @@ export default function ClientEffects() {
       observeSections();
       scheduleCrossfade();
       attachScrollSweep();
+      magneticController.refresh();
     };
     window.addEventListener("portfolio:dom-updated", onDomUpdated);
 
     const starsTimer = window.setTimeout(() => {
       injectStars();
+      magneticController.refresh();
     }, 550);
 
     const safetyTimer = window.setTimeout(() => {
@@ -391,9 +395,11 @@ export default function ClientEffects() {
       observeSections();
       scheduleCrossfade();
       runViewportSafetySweep();
+      magneticController.refresh();
     }, 650);
 
     return () => {
+      magneticController.destroy();
       window.clearTimeout(starsTimer);
       window.clearTimeout(safetyTimer);
       window.clearTimeout(scrollSweepTimer);
