@@ -6795,7 +6795,8 @@ html.shimmer-paused .avatar-spin-ring {
     translate: 0 0 !important;
   }
 
-  .mag-glint-clip {
+  .mag-glint-clip,
+  .spot-rig {
     display: none !important;
   }
 }
@@ -6907,5 +6908,121 @@ html.shimmer-paused .avatar-spin-ring {
   .icon-btn:active,
   .social-icon:active {
     transform: scale3d(0.965, 0.965, 1);
+  }
+
+  .project-card:active,
+  .contact-item:active,
+  .social-3d:active,
+  a.about-stat-card:active {
+    transform: scale3d(0.985, 0.985, 1);
+  }
+}
+
+/* ============================================================
+   3D / 4D ARCHITECTURAL SPOTLIGHT CARD SYSTEM
+   Pure GPU Compositor (translate3d + opacity — Zero Gradient Repaint)
+   ============================================================ */
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-card:not(#hero-stats) {
+    position: relative;
+  }
+
+  .spotlight-card > .spot-rig {
+    position: absolute !important;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 5 !important;
+    contain: layout style;
+  }
+
+  .spotlight-card > .spot-rig > .spot-surface {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Key surface crystal wash (pre-painted once, composited via GPU translate3d) */
+  .spotlight-card > .spot-rig > .spot-surface > .spot-orb-key {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: var(--spot-o, 0);
+    transform: translate3d(var(--spot-kx, -999px), var(--spot-ky, -999px), 0);
+    background: radial-gradient(
+      circle,
+      rgba(255, 255, 255, 0.085) 0%,
+      rgba(var(--spot-rgb, var(--accent-rgb)), 0.145) 30%,
+      rgba(var(--spot-rgb, var(--accent-rgb)), 0.042) 56%,
+      transparent 72%
+    );
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  /* 4D counter-phase optical caustic refraction across opposite quadrant */
+  .spotlight-card > .spot-rig > .spot-surface > .spot-orb-caustic {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: calc(var(--spot-o, 0) * 0.78);
+    transform: translate3d(var(--spot-cx, -999px), var(--spot-cy, -999px), 0);
+    background: radial-gradient(
+      circle,
+      rgba(var(--spot-rgb, var(--accent-rgb)), 0.095) 0%,
+      rgba(255, 255, 255, 0.03) 38%,
+      transparent 68%
+    );
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  /* Precision 1.5px masked perimeter light (Linear/Raycast multi-card grid rim illumination) */
+  .spotlight-card > .spot-rig > .spot-rim {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 2;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+
+  .spotlight-card > .spot-rig > .spot-rim > .spot-rim-orb {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: var(--spot-ro, 0);
+    transform: translate3d(var(--spot-rx, -999px), var(--spot-ry, -999px), 0);
+    background: radial-gradient(
+      circle,
+      rgba(255, 255, 255, 0.92) 0%,
+      rgba(var(--spot-rgb, var(--accent-rgb)), 0.88) 26%,
+      rgba(var(--spot-rgb, var(--accent-rgb)), 0.28) 54%,
+      transparent 72%
+    );
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  /* Promote GPU layers strictly while card is actively illuminated (0 idle VRAM overhead) */
+  .spotlight-card[data-spot-active="true"] > .spot-rig .spot-rim-orb,
+  .spotlight-card[data-spot-active="true"] > .spot-rig .spot-orb-key,
+  .spotlight-card[data-spot-active="true"] > .spot-rig .spot-orb-caustic {
+    will-change: transform, opacity;
   }
 }
