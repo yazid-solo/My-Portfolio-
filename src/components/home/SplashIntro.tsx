@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePortfolio } from "@/context/PortfolioContext";
-import { useLenisInstance } from "@/components/SmoothScrollProvider";
+import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 
 interface SplashPillProps {
   href?: string;
@@ -44,7 +44,7 @@ function SplashPill({ href, onClick, primary = false, children }: SplashPillProp
 
 export default function SplashIntro() {
   const { d, t } = usePortfolio();
-  const lenisRef = useLenisInstance();
+  const smoothScrollTo = useSmoothScroll();
   const sectionRef = useRef<HTMLElement>(null);
   const mediaParallaxRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -521,14 +521,7 @@ export default function SplashIntro() {
   }, []);
 
   const handleEnterHero = () => {
-    const heroEl = document.getElementById("hero");
-    if (!heroEl) return;
-    const lenis = lenisRef?.current;
-    if (lenis) {
-      lenis.scrollTo(heroEl, { duration: 1.25 });
-    } else {
-      heroEl.scrollIntoView({ block: "start" });
-    }
+    smoothScrollTo("hero", { offset: 0, duration: 1.2 });
   };
 
   return (

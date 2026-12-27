@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
-import { useLenisInstance } from "@/components/SmoothScrollProvider";
+import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import { BuildingIcon, CalendarIcon, CheckIcon, ChevronDownIcon, MapPinIcon } from "@/components/Icons";
 import DropdownMenu from "@/components/ui/DropdownMenu";
 import type { CertificateCategory } from "@/types/portfolio";
@@ -110,7 +110,7 @@ const COMPETENCIES = [
 
 export default function ResumeClient() {
   const { d, t, lang, openImageModal } = usePortfolio();
-  const lenisRef = useLenisInstance();
+  const smoothScrollTo = useSmoothScroll();
   const cvInnerRef = useRef<HTMLDivElement>(null);
   const trainingSectionRef = useRef<HTMLHeadingElement>(null);
   const certsSectionRef = useRef<HTMLHeadingElement>(null);
@@ -128,16 +128,11 @@ export default function ResumeClient() {
 
   const scrollToElement = (el: HTMLElement | null) => {
     if (!el) return;
-    if (lenisRef?.current) {
-      lenisRef.current.scrollTo(el, { offset: -90 });
-    } else {
-      el.scrollIntoView({ block: "start" });
-    }
+    smoothScrollTo(el);
   };
 
   const jumpToSectionId = (sectionId: string) => {
-    const target = document.getElementById(sectionId);
-    if (target) scrollToElement(target);
+    smoothScrollTo(sectionId);
   };
 
   const resumeSectionOptions = [

@@ -223,21 +223,42 @@ h5 {
   font-family: var(--font-mono);
 }
 
-/* === SCROLL PROGRESS (Pure GPU scaleX — zero layout/paint on scroll) === */
+/* Ensure all anchor/hash jump targets clear the fixed adaptive sticky header across desktop, tablet, and mobile */
+main section[id],
+main h2[id],
+main div[id="competency-grid"] {
+  scroll-margin-top: 108px;
+}
+
+#hero,
+#splash-intro {
+  scroll-margin-top: 0;
+}
+
+/* === 4D OPTICAL HORIZON SCROLL PROGRESS (Pure GPU scaleX + velocity scaleY — zero layout/paint) === */
 #scroll-progress {
   position: fixed;
   top: 0;
   left: 0;
-  height: 3px;
+  height: 2.5px;
   width: 100%;
-  transform-origin: left center;
-  transform: scaleX(0);
+  transform-origin: left top;
+  transform: scaleX(0) scaleY(1);
   will-change: transform;
   pointer-events: none;
-  background: linear-gradient(90deg, var(--accent), rgba(var(--accent-rgb), 0.4));
+  background: linear-gradient(
+    90deg,
+    rgba(var(--accent-rgb), 0.35) 0%,
+    var(--accent) 78%,
+    #ffffff 100%
+  );
   z-index: 9999;
-  box-shadow: 0 0 10px var(--accent-glow);
-  transition: opacity 0.35s ease;
+  box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.52);
+  transition: opacity 0.35s ease, box-shadow 0.25s ease;
+}
+
+#scroll-progress[data-scrolling="true"] {
+  box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.85), 0 1px 6px rgba(255, 255, 255, 0.28);
 }
 
 #scroll-progress.progress-splash-hidden {

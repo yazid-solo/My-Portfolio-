@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
-import { useLenisInstance } from "@/components/SmoothScrollProvider";
+import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import { ChevronDownIcon, MailIcon, MapPinIcon } from "@/components/Icons";
 import DropdownMenu from "@/components/ui/DropdownMenu";
 
@@ -77,19 +77,13 @@ const CORE_VALUES = [
 
 export default function AboutClient() {
   const { d, t, lang, openImageModal } = usePortfolio();
-  const lenisRef = useLenisInstance();
+  const smoothScrollTo = useSmoothScroll();
   const bioHeadingWrapRef = useRef<HTMLDivElement>(null);
   const bioHeadingTextRef = useRef<HTMLSpanElement>(null);
   const [bioTypingDone, setBioTypingDone] = useState(false);
 
   const jumpToAboutSection = (sectionId: string) => {
-    const target = document.getElementById(sectionId);
-    if (!target) return;
-    if (lenisRef?.current) {
-      lenisRef.current.scrollTo(target, { offset: -90 });
-    } else {
-      target.scrollIntoView({ block: "start" });
-    }
+    smoothScrollTo(sectionId);
   };
 
   const aboutSectionOptions = [

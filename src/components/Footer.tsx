@@ -3,19 +3,15 @@
 import Link from "next/link";
 import { PROFILE } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
-import { useLenisInstance } from "@/components/SmoothScrollProvider";
+import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 
 export default function Footer() {
   const { d, t } = usePortfolio();
-  const lenisRef = useLenisInstance();
+  const smoothScrollTo = useSmoothScroll();
   const year = new Date().getFullYear();
 
   const handleBackToTop = () => {
-    if (lenisRef?.current) {
-      lenisRef.current.scrollTo(0);
-    } else {
-      window.scrollTo(0, 0);
-    }
+    smoothScrollTo(0, { duration: 1.15 });
   };
 
   return (

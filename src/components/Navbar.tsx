@@ -39,7 +39,6 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [onSplash, setOnSplash] = useState(() => pathname === "/");
   const [mobileOpen, setMobileOpen] = useState(false);
-  const progressRef = useRef<HTMLDivElement>(null);
   const hamburgerRef = useRef<HTMLButtonElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const navLinksWrapRef = useRef<HTMLDivElement>(null);
@@ -146,17 +145,21 @@ export default function Navbar() {
     return () => mq.removeEventListener("change", handleChange);
   }, []);
 
-  // Threshold-only sticky compaction & splash visibility state (zero continuous re-renders on scroll)
+  // Threshold-only sticky compaction & splash visibility state (cached splash height — 0 layout reads per scroll tick)
   useEffect(() => {
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isHome = pathname === "/";
+    let cachedSplashH = 0;
+
+    const measureSplash = () => {
+      const splashEl = isHome ? document.getElementById("splash-intro") : null;
+      cachedSplashH = splashEl ? splashEl.offsetHeight || window.innerHeight : 0;
+    };
 
     const onScroll = () => {
       const scrollY = window.scrollY;
-      const splashEl = isHome ? document.getElementById("splash-intro") : null;
-      const splashH = splashEl ? splashEl.offsetHeight || window.innerHeight : 0;
-      const splashThreshold = splashEl ? Math.max(180, splashH * 0.56) : 0;
-      const nextOnSplash = Boolean(isHome && splashEl && scrollY < splashThreshold);
+      const hasSplash = isHome && cachedSplashH > 0;
+      const splashThreshold = hasSplash ? Math.max(180, cachedSplashH * 0.56) : 0;
+      const nextOnSplash = Boolean(hasSplash && scrollY < splashThreshold);
 
       if (onSplashRef.current !== nextOnSplash) {
         onSplashRef.current = nextOnSplash;
@@ -167,26 +170,26 @@ export default function Navbar() {
       }
 
       // Compact into sleek floating island after leaving Hero (on /) or scrolling past 48px (on subpages)
-      const compactThreshold = isHome && splashEl ? splashH + 40 : 48;
+      const compactThreshold = hasSplash ? cachedSplashH + 40 : 48;
       const nextScrolled = scrollY > compactThreshold;
       if (scrolledRef.current !== nextScrolled) {
         scrolledRef.current = nextScrolled;
         setScrolled(nextScrolled);
       }
-
-      if (prefersReduced && progressRef.current) {
-        const total = document.documentElement.scrollHeight - window.innerHeight;
-        const ratio = total > 0 ? Math.min(1, Math.max(0, scrollY / total)) : 0;
-        progressRef.current.style.transform = `scaleX(${ratio})`;
-      }
     };
 
+    const onResize = () => {
+      measureSplash();
+      onScroll();
+    };
+
+    measureSplash();
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", onResize);
     };
   }, [pathname]);
 
@@ -250,7 +253,6 @@ export default function Navbar() {
     <header>
       <div
         id="scroll-progress"
-        ref={progressRef}
         className={onSplash ? "progress-splash-hidden" : ""}
       />
 

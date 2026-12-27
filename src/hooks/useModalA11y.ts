@@ -17,6 +17,10 @@ const FOCUSABLE_SELECTOR =
 
 let activeScrollLocks = 0;
 
+export function hasActiveScrollLock(): boolean {
+  return activeScrollLocks > 0;
+}
+
 /**
  * Unified modal/drawer accessibility lifecycle:
  * - Ref-counted body scroll lock & Lenis pause while open (never leaks overflow:hidden)
