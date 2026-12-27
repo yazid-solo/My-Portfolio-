@@ -393,7 +393,7 @@ export function AboutTeaserSection() {
                     <div className="stat-number about-count" id="stat-training" ref={(el) => { statRefs.current[4] = el; }}>{targets[4]}</div>
                     <div className="about-stat-label">{d("idx_stat_train", "Pelatihan yang Diikuti")}</div>
                   </div>
-                  <div style={{ background: "rgba(239, 68, 68, 0.1)", border: "1px solid rgba(239, 68, 68, 0.2)", borderRadius: "99px", padding: "4px 12px", fontSize: "0.75rem", fontWeight: 700, color: "#fca5a5", display: "flex", alignItems: "center", gap: "4px", marginTop: "0.5rem", position: "relative", zIndex: 2 }}>
+                  <div className="stat-detail-chip" style={{ background: "rgba(239, 68, 68, 0.1)", border: "1px solid rgba(239, 68, 68, 0.2)", borderRadius: "99px", padding: "4px 12px", fontSize: "0.75rem", fontWeight: 700, color: "#fca5a5", display: "flex", alignItems: "center", gap: "4px", marginTop: "0.5rem", position: "relative", zIndex: 2 }}>
                     <span>{d("idx_stat_detail", "Lihat Detail")}</span>
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                       <path d="M5 12h14M12 5l7 7-7 7" />

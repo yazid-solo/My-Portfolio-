@@ -213,6 +213,7 @@ export default function ProjectsClient() {
                 </span>
                 <button
                   type="button"
+                  className="action-chip-link"
                   onClick={() => {
                     setSearch("");
                     searchInputRef.current?.focus();

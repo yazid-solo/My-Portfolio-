@@ -176,7 +176,7 @@ export default function AboutClient() {
 
         <div className="container" style={{ position: "relative", zIndex: 1, width: "100%" }}>
           <div className="reveal" style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "1.5rem", fontFamily: "var(--font-mono)", fontSize: "0.75rem", color: "var(--text-dim)" }}>
-            <Link href="/" style={{ color: "var(--text-dim)", textDecoration: "none" }}>
+            <Link href="/" className="editorial-inline-link" style={{ color: "var(--text-dim)", textDecoration: "none" }}>
               {d("nav_home", "Beranda")}
             </Link>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -477,7 +477,7 @@ export default function AboutClient() {
 
                     <div className="edu-card-3d">
                       <div
-                        className="edu-image-wrap"
+                        className="edu-image-wrap media-zoom-trigger"
                         role="button"
                         tabIndex={0}
                         aria-label={t({ id: `Perbesar foto ${t(edu.institution)}`, en: `Enlarge photo of ${t(edu.institution)}` })}
@@ -530,7 +530,7 @@ export default function AboutClient() {
                               </span>
                             )}
                             {edu.mapUrl && (
-                              <a href={edu.mapUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "0.8rem", fontFamily: "var(--font-mono)", color: "var(--accent)", border: "1px solid rgba(var(--accent-rgb),0.35)", background: "rgba(var(--accent-rgb),0.08)", padding: "8px 14px", borderRadius: "5px", textDecoration: "none", fontWeight: 700 }}>
+                              <a href={edu.mapUrl} target="_blank" rel="noopener noreferrer" className="action-chip-link" style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "0.8rem", fontFamily: "var(--font-mono)", color: "var(--accent)", border: "1px solid rgba(var(--accent-rgb),0.35)", background: "rgba(var(--accent-rgb),0.08)", padding: "8px 14px", borderRadius: "5px", textDecoration: "none", fontWeight: 700 }}>
                                 <MapPinIcon size={15} strokeWidth={2.2} />
                                 {d("lbl_view_location", "Lihat Lokasi")}
                               </a>

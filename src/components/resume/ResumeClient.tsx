@@ -454,6 +454,7 @@ export default function ResumeClient() {
                     {group.items.map((s) => (
                       <div
                         key={s.name}
+                        className="skill-chip-pill"
                         style={{
                           display: "inline-flex",
                           alignItems: "center",
@@ -559,7 +560,7 @@ export default function ResumeClient() {
                       {t(exp.type)}
                     </span>
                     {exp.mapUrl && (
-                      <a href={exp.mapUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "0.75rem", fontWeight: 600, color: "var(--accent)", border: "1px solid rgba(255,255,255,0.15)", padding: "3px 10px", borderRadius: "99px", textDecoration: "none", background: "rgba(0,0,0,0.6)" }}>
+                      <a href={exp.mapUrl} target="_blank" rel="noopener noreferrer" className="action-chip-link" style={{ display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "0.75rem", fontWeight: 600, color: "var(--accent)", border: "1px solid rgba(255,255,255,0.15)", padding: "3px 10px", borderRadius: "99px", textDecoration: "none", background: "rgba(0,0,0,0.6)" }}>
                         <MapPinIcon size={13} strokeWidth={2.2} />
                         <span>{d("lbl_view_location", "Lihat Lokasi")}</span>
                       </a>
@@ -749,6 +750,7 @@ export default function ResumeClient() {
                 style={{ display: "flex", background: "var(--surface2)", flexDirection: "column", height: "100%", cursor: "default" }}
               >
                 <div
+                  className="media-zoom-trigger"
                   role="button"
                   tabIndex={0}
                   aria-label={t({ id: `Perbesar sertifikat ${t(c.name)}`, en: `Enlarge certificate ${t(c.name)}` })}
@@ -792,6 +794,7 @@ export default function ResumeClient() {
                         href={c.pdfUrl}
                         target="_blank"
                         rel="noopener noreferrer"
+                        className="action-chip-link"
                         style={{
                           display: "inline-flex",
                           alignItems: "center",
@@ -866,7 +869,7 @@ export default function ResumeClient() {
 
                   <div className="glass-card tilt-card resume-edu-card" style={{ display: "flex", flexWrap: "wrap", overflow: "hidden", background: "var(--surface2)", padding: 0, border: "1px solid rgba(255,255,255,0.08)", boxShadow: "0 10px 24px rgba(0,0,0,0.38)" }}>
                     <div
-                      className="resume-edu-img"
+                      className="resume-edu-img media-zoom-trigger"
                       role="button"
                       tabIndex={0}
                       aria-label={t({ id: `Perbesar foto ${t(edu.institution)}`, en: `Enlarge photo of ${t(edu.institution)}` })}
@@ -918,7 +921,7 @@ export default function ResumeClient() {
                             </span>
                           )}
                           {edu.mapUrl && (
-                            <a href={edu.mapUrl} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "0.74rem", fontFamily: "var(--font-mono)", color: "var(--accent)", border: "1px solid var(--border-accent)", padding: "6px 12px", borderRadius: "5px", textDecoration: "none", fontWeight: 600 }}>
+                            <a href={edu.mapUrl} target="_blank" rel="noopener noreferrer" className="action-chip-link" style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "0.74rem", fontFamily: "var(--font-mono)", color: "var(--accent)", border: "1px solid var(--border-accent)", padding: "6px 12px", borderRadius: "5px", textDecoration: "none", fontWeight: 600 }}>
                               <MapPinIcon size={13} strokeWidth={2.2} />
                               <span>{d("lbl_view_location", "Lihat Lokasi")}</span>
                             </a>
