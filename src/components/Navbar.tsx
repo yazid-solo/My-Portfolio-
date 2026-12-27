@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { usePortfolio } from "@/context/PortfolioContext";
@@ -33,14 +33,99 @@ export default function Navbar() {
   const accentBtnRef = useRef<HTMLButtonElement>(null);
   const hamburgerRef = useRef<HTMLButtonElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const navLinksWrapRef = useRef<HTMLDivElement>(null);
+  const pillSliderRef = useRef<HTMLSpanElement>(null);
+  const navGlintRef = useRef<HTMLSpanElement>(null);
+  const navWrapperRef = useRef<HTMLDivElement>(null);
   const scrolledRef = useRef(false);
   const onSplashRef = useRef(pathname === "/");
+  const pillInitRef = useRef(false);
+
+  const isActive = useCallback(
+    (href: string) => {
+      if (href === "/") return pathname === "/";
+      return pathname === href || pathname.startsWith(`${href}/`);
+    },
+    [pathname]
+  );
+
+  // Move the liquid-crystal sliding capsule cleanly beneath a target desktop nav link (0 React re-renders)
+  const movePillTo = useCallback((target: HTMLElement | null, instant: boolean, isHovering: boolean) => {
+    const slider = pillSliderRef.current;
+    const wrap = navLinksWrapRef.current;
+    if (!slider || !wrap) return;
+
+    if (!target || target.offsetWidth === 0) {
+      slider.style.opacity = "0";
+      wrap.removeAttribute("data-pill-ready");
+      return;
+    }
+
+    const left = target.offsetLeft;
+    const width = target.offsetWidth;
+
+    if (instant) {
+      slider.style.transition = "none";
+      slider.style.transform = `translate3d(${left}px, 0, 0)`;
+      slider.style.width = `${width}px`;
+      slider.style.opacity = "1";
+      slider.dataset.hovering = isHovering ? "true" : "false";
+      wrap.setAttribute("data-pill-ready", "true");
+      // Force transition re-enable strictly on next frame so initial mount never slides from x=0
+      requestAnimationFrame(() => {
+        if (pillSliderRef.current) {
+          pillSliderRef.current.style.transition = "";
+        }
+      });
+      return;
+    }
+
+    slider.dataset.hovering = isHovering ? "true" : "false";
+    slider.style.transform = `translate3d(${left}px, 0, 0)`;
+    slider.style.width = `${width}px`;
+    slider.style.opacity = "1";
+    wrap.setAttribute("data-pill-ready", "true");
+  }, []);
+
+  const syncActivePill = useCallback(
+    (instant = false) => {
+      const wrap = navLinksWrapRef.current;
+      if (!wrap) return;
+      const activeEl = wrap.querySelector<HTMLElement>(".nav-link.active");
+      movePillTo(activeEl, instant, false);
+    },
+    [movePillTo]
+  );
 
   // Close menus on route change
   useEffect(() => {
     setMobileOpen(false);
     setAccentOpen(false);
   }, [pathname]);
+
+  // Sync sliding pill indicator on mount, route/language change, font load, and resize
+  useEffect(() => {
+    let rafId = 0;
+    const instant = !pillInitRef.current;
+    pillInitRef.current = true;
+    rafId = requestAnimationFrame(() => syncActivePill(instant));
+
+    const onResize = () => syncActivePill(true);
+    window.addEventListener("resize", onResize, { passive: true });
+
+    let cancelled = false;
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) syncActivePill(true);
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [pathname, lang, scrolled, syncActivePill]);
 
   // Auto-close mobile drawer when resizing up to desktop (> 900px)
   useEffect(() => {
@@ -53,7 +138,7 @@ export default function Navbar() {
     return () => mq.removeEventListener("change", handleChange);
   }, []);
 
-  // Threshold-only navbar scrolled & splash visibility state (zero continuous re-renders)
+  // Threshold-only sticky compaction & splash visibility state (zero continuous re-renders on scroll)
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isHome = pathname === "/";
@@ -61,9 +146,8 @@ export default function Navbar() {
     const onScroll = () => {
       const scrollY = window.scrollY;
       const splashEl = isHome ? document.getElementById("splash-intro") : null;
-      const splashThreshold = splashEl
-        ? Math.max(180, (splashEl.offsetHeight || window.innerHeight) * 0.56)
-        : 0;
+      const splashH = splashEl ? splashEl.offsetHeight || window.innerHeight : 0;
+      const splashThreshold = splashEl ? Math.max(180, splashH * 0.56) : 0;
       const nextOnSplash = Boolean(isHome && splashEl && scrollY < splashThreshold);
 
       if (onSplashRef.current !== nextOnSplash) {
@@ -75,11 +159,14 @@ export default function Navbar() {
         }
       }
 
-      const nextScrolled = isHome ? scrollY > splashThreshold + 40 : scrollY > 50;
+      // Compact into sleek floating island after leaving Hero (on /) or scrolling past 48px (on subpages)
+      const compactThreshold = isHome && splashEl ? splashH + 40 : 48;
+      const nextScrolled = scrollY > compactThreshold;
       if (scrolledRef.current !== nextScrolled) {
         scrolledRef.current = nextScrolled;
         setScrolled(nextScrolled);
       }
+
       if (prefersReduced && progressRef.current) {
         const total = document.documentElement.scrollHeight - window.innerHeight;
         const ratio = total > 0 ? Math.min(1, Math.max(0, scrollY / total)) : 0;
@@ -131,9 +218,22 @@ export default function Navbar() {
     return () => document.removeEventListener("click", onDocClick);
   }, [accentOpen]);
 
-  const isActive = (href: string) => {
-    if (href === "/") return pathname === "/";
-    return pathname === href || pathname.startsWith(`${href}/`);
+  // Pure-GPU cursor-tracked horizon glint on desktop mouse hover (zero gradient repaint, 0 idle CPU)
+  const handleNavPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const glint = navGlintRef.current;
+    const wrap = navWrapperRef.current;
+    if (!glint || !wrap) return;
+    const rect = wrap.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    glint.style.transform = `translate3d(${(x - 130).toFixed(1)}px, 0, 0)`;
+    glint.style.opacity = "1";
+  };
+
+  const handleNavPointerLeave = () => {
+    if (navGlintRef.current) {
+      navGlintRef.current.style.opacity = "0";
+    }
   };
 
   return (
@@ -150,8 +250,19 @@ export default function Navbar() {
         aria-hidden={onSplash || undefined}
         className={`${scrolled ? "scrolled" : ""} ${onSplash ? "navbar-splash-hidden" : ""}`.trim()}
       >
-        <div className="nav-wrapper">
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: "64px", gap: "1rem" }}>
+        <div
+          ref={navWrapperRef}
+          className="nav-wrapper"
+          onPointerMove={handleNavPointerMove}
+          onPointerLeave={handleNavPointerLeave}
+        >
+          {/* Clipped specular optics layer (keeps .nav-wrapper overflow:visible so #accent-dropdown is never clipped!) */}
+          <div className="nav-optic-clip" aria-hidden="true">
+            <span className="nav-top-specular" />
+            <span className="nav-cursor-glint" ref={navGlintRef} />
+          </div>
+
+          <div className="nav-bar-row">
             {/* Logo */}
             <Link href="/" className="logo-link-hover">
               <div className="logo-4d-wrapper">
@@ -167,32 +278,22 @@ export default function Navbar() {
               <span className="logo-text-gahar">&lt;Yazid /&gt;</span>
             </Link>
 
-            {/* Desktop Nav (pill group — hidden <= 900px via CSS so tablets never clip!) */}
+            {/* Desktop Nav with liquid-crystal sliding capsule (hidden <= 900px via CSS) */}
             <div
+              ref={navLinksWrapRef}
               className="hide-mobile nav-desktop-links"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "2px",
-                background: "rgba(255,255,255,0.04)",
-                border: "1px solid rgba(255,255,255,0.08)",
-                borderRadius: "99px",
-                padding: "4px",
-              }}
+              onMouseLeave={() => syncActivePill(false)}
             >
+              <span ref={pillSliderRef} className="nav-pill-slider" aria-hidden="true" />
               {NAV_LINKS.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
                   aria-current={isActive(link.href) ? "page" : undefined}
                   className={`nav-link ${isActive(link.href) ? "active" : ""}`}
-                  style={{
-                    borderRadius: "99px",
-                    padding: "6px 16px",
-                    fontSize: "0.82rem",
-                    letterSpacing: "0.02em",
-                    whiteSpace: "nowrap",
-                  }}
+                  onMouseEnter={(e) => movePillTo(e.currentTarget, false, true)}
+                  onFocus={(e) => movePillTo(e.currentTarget, false, true)}
+                  onBlur={() => syncActivePill(false)}
                 >
                   <span>{d(link.key, link.fallback)}</span>
                 </Link>
@@ -200,29 +301,9 @@ export default function Navbar() {
             </div>
 
             {/* Right Controls */}
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
+            <div className="nav-right-controls">
               {/* Architectural editorial status link (hidden <= 1080px via CSS so tablet landscape never squeezes) */}
-              <Link
-                href="/contact"
-                className="hide-mobile nav-status-badge"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "7px",
-                  background: "rgba(15,22,41,0.85)",
-                  border: "1px solid rgba(255,255,255,0.12)",
-                  borderLeft: "2px solid #10b981",
-                  borderRadius: "5px",
-                  padding: "5px 11px",
-                  fontFamily: "var(--font-mono)",
-                  fontSize: "0.7rem",
-                  fontWeight: 700,
-                  color: "#e2e8f0",
-                  letterSpacing: "0.08em",
-                  whiteSpace: "nowrap",
-                  textDecoration: "none",
-                }}
-              >
+              <Link href="/contact" className="hide-mobile nav-status-badge">
                 <span>{d("nav_open_to_work", "OPEN TO WORK")}</span>
               </Link>
 
@@ -231,15 +312,9 @@ export default function Navbar() {
                 id="lang-btn"
                 type="button"
                 onClick={toggleLang}
-                className="icon-btn"
+                className="icon-btn nav-lang-btn"
                 title={lang === "en" ? "Switch to Indonesian" : "Ganti ke Bahasa Inggris"}
                 aria-label={lang === "en" ? "Switch language to Indonesian" : "Ganti bahasa ke Inggris"}
-                style={{
-                  fontFamily: "var(--font-display)",
-                  fontWeight: 800,
-                  fontSize: "0.85rem",
-                  color: "var(--text)",
-                }}
               >
                 {lang.toUpperCase()}
               </button>
@@ -347,4 +422,3 @@ export default function Navbar() {
     </header>
   );
 }
-
