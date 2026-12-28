@@ -877,6 +877,7 @@ export default function ResumeClient() {
         const certTabsBar = (
           <div
             role="tablist"
+            className="mobile-snap-pills resume-cert-tabs"
             aria-label={t({ id: "Filter kategori sertifikat", en: "Filter certificates by category" })}
             style={{
               display: "flex",
@@ -951,7 +952,7 @@ export default function ResumeClient() {
             style={{ display: "flex", background: "var(--surface2)", flexDirection: "column", height: "100%", cursor: "default" }}
           >
             <div
-              className="media-zoom-trigger"
+              className="media-zoom-trigger skel-media"
               role="button"
               tabIndex={0}
               aria-label={t({ id: `Perbesar sertifikat ${t(c.name)}`, en: `Enlarge certificate ${t(c.name)}` })}
@@ -973,6 +974,7 @@ export default function ResumeClient() {
                 loading={i < 3 ? "eager" : "lazy"}
                 sizes="(max-width: 640px) 84vw, (max-width: 1024px) 50vw, 340px"
                 style={{ objectFit: "cover", opacity: 0.92 }}
+                onLoad={(e) => e.currentTarget.parentElement?.setAttribute("data-loaded", "true")}
               />
               <div style={{ position: "absolute", top: "12px", right: "12px", background: "rgba(8,13,26,0.9)", padding: "4px 10px", borderRadius: "99px", fontSize: "0.74rem", fontFamily: "var(--font-mono)", fontWeight: 600, color: "#fff", border: "1px solid rgba(255,255,255,0.14)", display: "inline-flex", alignItems: "center", gap: "5px", pointerEvents: "none" }}>
                 <CalendarIcon size={12} style={{ color: "var(--accent)", flexShrink: 0 }} />
@@ -1104,7 +1106,7 @@ export default function ResumeClient() {
 
                   <div className="glass-card tilt-card resume-edu-card" style={{ display: "flex", flexWrap: "wrap", overflow: "hidden", background: "var(--surface2)", padding: 0, border: "1px solid rgba(255,255,255,0.08)", boxShadow: "0 10px 24px rgba(0,0,0,0.38)" }}>
                     <div
-                      className="resume-edu-img media-zoom-trigger"
+                      className="resume-edu-img media-zoom-trigger skel-media"
                       role="button"
                       tabIndex={0}
                       aria-label={t({ id: `Perbesar foto ${t(edu.institution)}`, en: `Enlarge photo of ${t(edu.institution)}` })}
@@ -1124,6 +1126,7 @@ export default function ResumeClient() {
                         fill
                         sizes="240px"
                         style={{ objectFit: "cover", opacity: 0.85 }}
+                        onLoad={(e) => e.currentTarget.parentElement?.setAttribute("data-loaded", "true")}
                       />
                     </div>
 

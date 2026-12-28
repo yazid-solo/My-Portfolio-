@@ -31,6 +31,7 @@ export default function ContactClient() {
   const [sendingEmail, setSendingEmail] = useState(false);
   const [feedback, setFeedback] = useState<{ text: string; type: "error" | "success" } | null>(null);
   const [mapInView, setMapInView] = useState(false);
+  const [mapLoaded, setMapLoaded] = useState(false);
   const lastSubmittedAtRef = useRef<number>(0);
   const feedbackTimerRef = useRef<number>(0);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -49,6 +50,11 @@ export default function ContactClient() {
       abortControllerRef.current?.abort();
     };
   }, []);
+
+  // Reset map skeleton cleanly when language switches map locale
+  useEffect(() => {
+    setMapLoaded(false);
+  }, [lang]);
 
   // Lazy-mount heavy Google Maps iframe only when approaching viewport (rootMargin: 250px, CLS = 0)
   useEffect(() => {
@@ -604,12 +610,14 @@ export default function ContactClient() {
               </div>
             </div>
             <div ref={mapWrapRef} className="contact-map-frame" style={{ borderRadius: "14px", overflow: "hidden", height: "350px", border: "1px solid rgba(255,255,255,0.03)", position: "relative", background: "var(--bg)" }}>
-              {mapInView ? (
+              {mapInView && (
                 <iframe
                   id="gmap-iframe"
                   src={mapSrc}
                   width="100%"
                   height="350"
+                  onLoad={() => setMapLoaded(true)}
+                  className={`contact-map-iframe ${mapLoaded ? "is-loaded" : ""}`}
                   style={{ border: 0, filter: "invert(100%) hue-rotate(180deg) brightness(0.85) contrast(1.15) grayscale(20%)" }}
                   sandbox="allow-scripts allow-same-origin allow-popups"
                   allowFullScreen
@@ -621,22 +629,20 @@ export default function ContactClient() {
                       : "Lokasi: Banyuraden, Gamping, Sleman, Yogyakarta"
                   }
                 />
-              ) : (
-                <div
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: "var(--text-dim)",
-                    fontFamily: "var(--font-mono)",
-                    fontSize: "0.82rem",
-                  }}
-                >
-                  {lang === "en" ? "Loading map..." : "Memuat peta lokasi..."}
-                </div>
               )}
+              <div
+                className={`contact-map-skeleton skel-surface ${mapLoaded ? "is-hidden" : ""}`}
+                data-loaded={mapLoaded ? "true" : "false"}
+                aria-hidden={mapLoaded}
+              >
+                <div className="contact-map-skel-grid" aria-hidden="true" />
+                <div className="contact-map-skel-pin" aria-hidden="true">
+                  <MapPinIcon size={22} />
+                </div>
+                <span className="contact-map-skel-text">
+                  {lang === "en" ? "Loading location map..." : "Memuat peta lokasi..."}
+                </span>
+              </div>
             </div>
           </div>
         </div>

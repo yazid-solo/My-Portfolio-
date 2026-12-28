@@ -5,17 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useModalA11y } from "@/hooks/useModalA11y";
+import { NAV_LINKS, isNavActive } from "@/data/navigation";
 import DropdownMenu from "@/components/ui/DropdownMenu";
 import { ChevronDownIcon } from "@/components/Icons";
 import type { AccentColor, Lang } from "@/types/portfolio";
-
-const NAV_LINKS = [
-  { href: "/", key: "nav_home", fallback: "Beranda" },
-  { href: "/about", key: "nav_about", fallback: "Tentang" },
-  { href: "/projects", key: "nav_projects", fallback: "Proyek" },
-  { href: "/resume", key: "nav_resume", fallback: "Resume" },
-  { href: "/contact", key: "nav_contact", fallback: "Kontak" },
-] as const;
 
 const ACCENT_OPTIONS: {
   id: AccentColor;
@@ -49,13 +42,7 @@ export default function Navbar() {
   const onSplashRef = useRef(pathname === "/");
   const pillInitRef = useRef(false);
 
-  const isActive = useCallback(
-    (href: string) => {
-      if (href === "/") return pathname === "/";
-      return pathname === href || pathname.startsWith(`${href}/`);
-    },
-    [pathname]
-  );
+  const isActive = useCallback((href: string) => isNavActive(pathname, href), [pathname]);
 
   // Move the liquid-crystal sliding capsule cleanly beneath a target desktop nav link (0 React re-renders)
   const movePillTo = useCallback((target: HTMLElement | null, instant: boolean, isHovering: boolean) => {
@@ -134,29 +121,43 @@ export default function Navbar() {
     };
   }, [pathname, lang, scrolled, syncActivePill]);
 
-  // Auto-close mobile drawer when resizing up to desktop (> 900px)
+  // Auto-close tablet drawer when leaving tablet breakpoint (<= 768px uses MobileBottomNav, > 900px uses desktop nav)
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 900px)");
+    const mqTablet = window.matchMedia("(min-width: 769px) and (max-width: 900px)");
     const handleChange = (e: MediaQueryListEvent | MediaQueryList) => {
       if (!e.matches) setMobileOpen(false);
     };
-    handleChange(mq);
-    mq.addEventListener("change", handleChange);
-    return () => mq.removeEventListener("change", handleChange);
+    handleChange(mqTablet);
+    mqTablet.addEventListener("change", handleChange);
+    return () => mqTablet.removeEventListener("change", handleChange);
   }, []);
 
-  // Threshold-only sticky compaction & splash visibility state (cached splash height — 0 layout reads per scroll tick)
+  // Single passive scroll controller: sticky compaction, splash visibility, & smart mobile chrome auto-hide (0 layout reads per tick)
   useEffect(() => {
     const isHome = pathname === "/";
+    const root = document.documentElement;
     let cachedSplashH = 0;
+    let cachedMaxScroll = 0;
+    let lastScrollY = window.scrollY;
+    let accumDelta = 0;
+    let mobileHidden = false;
 
-    const measureSplash = () => {
+    const setMobileChrome = (hidden: boolean) => {
+      if (mobileHidden === hidden) return;
+      mobileHidden = hidden;
+      root.dataset.mobileChrome = hidden ? "hidden" : "visible";
+    };
+
+    root.dataset.mobileChrome = "visible";
+
+    const measureBounds = () => {
       const splashEl = isHome ? document.getElementById("splash-intro") : null;
       cachedSplashH = splashEl ? splashEl.offsetHeight || window.innerHeight : 0;
+      cachedMaxScroll = Math.max(0, root.scrollHeight - window.innerHeight);
     };
 
     const onScroll = () => {
-      const scrollY = window.scrollY;
+      const scrollY = Math.max(0, window.scrollY);
       const hasSplash = isHome && cachedSplashH > 0;
       const splashThreshold = hasSplash ? Math.max(180, cachedSplashH * 0.56) : 0;
       const nextOnSplash = Boolean(hasSplash && scrollY < splashThreshold);
@@ -168,6 +169,10 @@ export default function Navbar() {
           setMobileOpen(false);
         }
       }
+      const nextSplashAttr = nextOnSplash ? "true" : "false";
+      if (root.dataset.onSplash !== nextSplashAttr) {
+        root.dataset.onSplash = nextSplashAttr;
+      }
 
       // Compact into sleek floating island after leaving Hero (on /) or scrolling past 48px (on subpages)
       const compactThreshold = hasSplash ? cachedSplashH + 40 : 48;
@@ -176,20 +181,47 @@ export default function Navbar() {
         scrolledRef.current = nextScrolled;
         setScrolled(nextScrolled);
       }
+
+      // Smart mobile header & bottom-nav auto-hide with directional hysteresis deadzone
+      const dy = scrollY - lastScrollY;
+      lastScrollY = scrollY;
+      const safeTopZone = hasSplash ? cachedSplashH + 140 : 72;
+      const nearBottom = cachedMaxScroll > 160 && scrollY >= cachedMaxScroll - 48;
+      const activeTag = document.activeElement?.tagName;
+      const typingInField = activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT";
+
+      if (nextOnSplash || scrollY <= safeTopZone || nearBottom || typingInField || root.dataset.scrollLocked === "true") {
+        accumDelta = 0;
+        setMobileChrome(false);
+      } else if (dy !== 0) {
+        if ((dy > 0 && accumDelta < 0) || (dy < 0 && accumDelta > 0)) {
+          accumDelta = 0;
+        }
+        accumDelta += dy;
+        if (accumDelta > 22) {
+          setMobileChrome(true);
+          accumDelta = 0;
+        } else if (accumDelta < -12) {
+          setMobileChrome(false);
+          accumDelta = 0;
+        }
+      }
     };
 
-    const onResize = () => {
-      measureSplash();
+    const onResizeOrDom = () => {
+      measureBounds();
       onScroll();
     };
 
-    measureSplash();
+    measureBounds();
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("resize", onResizeOrDom, { passive: true });
+    window.addEventListener("portfolio:dom-updated", onResizeOrDom);
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onResize);
+      window.removeEventListener("resize", onResizeOrDom);
+      window.removeEventListener("portfolio:dom-updated", onResizeOrDom);
     };
   }, [pathname]);
 

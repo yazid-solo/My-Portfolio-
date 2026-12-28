@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { PortfolioProvider } from "@/context/PortfolioContext";
 import Navbar from "@/components/Navbar";
+import MobileBottomNav from "@/components/MobileBottomNav";
 import Footer from "@/components/Footer";
 import BackToTopOrb from "@/components/BackToTopOrb";
 import LazyLightbox from "@/components/LazyLightbox";
@@ -90,6 +91,9 @@ const THEME_INIT_SCRIPT = `
     document.documentElement.classList.remove('light');
     document.documentElement.setAttribute('data-accent', a);
     document.documentElement.lang = l;
+    if (window.location.pathname === '/' && (window.scrollY || 0) < 180) {
+      document.documentElement.setAttribute('data-on-splash', 'true');
+    }
   } catch (e) {}
 })();
 `;
@@ -163,6 +167,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Navbar />
             <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>{children}</div>
             <Footer />
+            <MobileBottomNav />
             <RouteRobotCompanion />
             <BackToTopOrb />
             <LazyLightbox />

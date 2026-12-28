@@ -4,6 +4,9 @@ import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { CheckIcon } from "@/components/Icons";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { useModalA11y } from "@/hooks/useModalA11y";
+import { useSheetDrag } from "@/hooks/useSheetDrag";
 
 export interface DropdownOption {
   id: string;
@@ -69,10 +72,12 @@ export default function DropdownMenu({
   const [mounted, setMounted] = useState(false);
   const [placement, setPlacement] = useState<"bottom" | "top">("bottom");
   const [portalStyle, setPortalStyle] = useState<React.CSSProperties>({});
+  const isMobileSheet = useMediaQuery("(max-width: 768px)");
 
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const sheetBackdropRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const hoverBandRef = useRef<HTMLSpanElement>(null);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -146,9 +151,9 @@ export default function DropdownMenu({
     band.style.opacity = "1";
   }, []);
 
-  // Compute clamped portal coordinates & auto-flip placement (only active while open & portal=true)
+  // Compute clamped portal coordinates & auto-flip placement (only active on desktop while open & portal=true)
   const syncPortalPosition = useCallback(() => {
-    if (!portal || !triggerRef.current) return;
+    if (!portal || isMobileSheet || !triggerRef.current) return;
     const rect = triggerRef.current.getBoundingClientRect();
     const vw = window.innerWidth;
     const vh = window.innerHeight;
@@ -192,13 +197,13 @@ export default function DropdownMenu({
   }, [portal, align, minWidth, matchTriggerWidth, options.length, heading]);
 
   useLayoutEffect(() => {
-    if (!open || !portal) return;
+    if (!open || !portal || isMobileSheet) return;
     syncPortalPosition();
-  }, [open, portal, syncPortalPosition]);
+  }, [open, portal, isMobileSheet, syncPortalPosition]);
 
-  // Attach scroll/resize position sync strictly while portal dropdown is open (0 idle overhead)
+  // Attach scroll/resize position sync strictly while desktop portal dropdown is open (0 idle overhead)
   useEffect(() => {
-    if (!open || !portal) return;
+    if (!open || !portal || isMobileSheet) return;
     let rafId = 0;
     const schedule = () => {
       if (rafId) return;
@@ -214,7 +219,25 @@ export default function DropdownMenu({
       window.removeEventListener("scroll", schedule, true);
       window.removeEventListener("resize", schedule);
     };
-  }, [open, portal, syncPortalPosition]);
+  }, [open, portal, isMobileSheet, syncPortalPosition]);
+
+  // Mobile Bottom Sheet modal lifecycle (scroll lock, Escape, Tab trap, focus restore)
+  useModalA11y({
+    isOpen: open && isMobileSheet,
+    onClose: () => closeMenu(true),
+    containerRef: panelRef,
+    initialFocusSelector: ".dd4d-item.active, .dd4d-item",
+    restoreFocusRef: triggerRef,
+  });
+
+  // Mobile Bottom Sheet touch drag-to-dismiss physics (zero impact on mouse/desktop)
+  useSheetDrag({
+    enabled: open && isMobileSheet,
+    sheetRef: panelRef,
+    backdropRef: sheetBackdropRef,
+    onDismiss: () => closeMenu(false),
+    axis: "sheet",
+  });
 
   // Apply deferred keyboard focus when opening via ArrowDown / ArrowUp
   useEffect(() => {
@@ -245,6 +268,7 @@ export default function DropdownMenu({
     if (!open) return;
 
     const onPointerDown = (e: PointerEvent) => {
+      if (isMobileSheet) return;
       const target = e.target as Node | null;
       if (!target) return;
       if (rootRef.current?.contains(target) || panelRef.current?.contains(target)) {
@@ -254,14 +278,16 @@ export default function DropdownMenu({
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        closeMenu(true);
-        return;
-      }
-      if (e.key === "Tab") {
-        closeMenu(false);
-        return;
+      if (!isMobileSheet) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeMenu(true);
+          return;
+        }
+        if (e.key === "Tab") {
+          closeMenu(false);
+          return;
+        }
       }
 
       const items = itemRefs.current.filter(Boolean) as HTMLButtonElement[];
@@ -295,7 +321,7 @@ export default function DropdownMenu({
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [open, closeMenu, moveHoverBand]);
+  }, [open, isMobileSheet, closeMenu, moveHoverBand]);
 
   const handleTriggerKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
     if (e.key === "ArrowDown") {
@@ -312,34 +338,59 @@ export default function DropdownMenu({
 
   itemRefs.current.length = options.length;
 
-  const inlinePanelStyle: React.CSSProperties = portal
-    ? portalStyle
-    : {
-        ["--dd-w" as string]: `${minWidth}px`,
-      };
+  const inlinePanelStyle: React.CSSProperties = isMobileSheet
+    ? {}
+    : portal
+      ? portalStyle
+      : {
+          ["--dd-w" as string]: `${minWidth}px`,
+        };
 
   const panelNode = (
     <div
       ref={panelRef}
       id={resolvedMenuId}
-      role="menu"
+      role={isMobileSheet ? (open ? "dialog" : undefined) : "menu"}
+      aria-modal={isMobileSheet && open ? true : undefined}
       aria-label={ariaLabel}
       aria-hidden={!open}
       data-lenis-prevent
       data-align={align}
       data-placement={placement}
-      data-portal={portal ? "true" : "false"}
-      className={`dd4d-panel ${open ? "open" : ""} ${panelClassName}`.trim()}
+      data-portal={portal && !isMobileSheet ? "true" : "false"}
+      data-sheet={isMobileSheet ? "true" : "false"}
+      className={`dd4d-panel ${isMobileSheet ? "dd4d-sheet" : ""} ${open ? "open" : ""} ${panelClassName}`.trim()}
       style={inlinePanelStyle}
     >
       <span className="dd4d-specular-edge" aria-hidden="true" />
-      {heading && (
-        <div className="dd4d-heading" aria-hidden="true">
-          <span>{heading}</span>
+      {isMobileSheet && (
+        <div className="sheet-grab-area" data-sheet-handle="" aria-hidden="true">
+          <span className="sheet-grab-pill" />
+        </div>
+      )}
+      {(heading || isMobileSheet) && (
+        <div className="dd4d-heading" data-sheet-handle={isMobileSheet ? "" : undefined} aria-hidden={!isMobileSheet}>
+          <span>{heading || ariaLabel}</span>
+          {isMobileSheet && (
+            <button
+              type="button"
+              className="sheet-close-btn"
+              tabIndex={open ? 0 : -1}
+              aria-label={`Close ${heading || ariaLabel}`}
+              onClick={() => closeMenu(true)}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          )}
         </div>
       )}
       <div
         ref={listRef}
+        role={isMobileSheet ? "menu" : undefined}
+        aria-label={isMobileSheet ? ariaLabel : undefined}
         className="dd4d-list"
         onMouseLeave={() => moveHoverBand(null)}
       >
@@ -400,6 +451,20 @@ export default function DropdownMenu({
     </div>
   );
 
+  const mobileSheetPortal = (
+    <div
+      ref={sheetBackdropRef}
+      className={`dd4d-sheet-backdrop ${open ? "open" : ""}`}
+      aria-hidden={!open}
+      data-lenis-prevent
+      onClick={(e) => {
+        if (e.target === e.currentTarget) closeMenu(true);
+      }}
+    >
+      {panelNode}
+    </div>
+  );
+
   return (
     <div
       ref={rootRef}
@@ -415,7 +480,7 @@ export default function DropdownMenu({
         title={triggerTitle}
         aria-label={ariaLabel}
         aria-expanded={open}
-        aria-haspopup="menu"
+        aria-haspopup={isMobileSheet ? "dialog" : "menu"}
         aria-controls={resolvedMenuId}
         onClick={toggleMenu}
         onKeyDown={handleTriggerKeyDown}
@@ -423,7 +488,15 @@ export default function DropdownMenu({
         {renderTrigger({ open })}
       </button>
 
-      {portal ? (mounted ? createPortal(panelNode, document.body) : null) : panelNode}
+      {isMobileSheet
+        ? mounted
+          ? createPortal(mobileSheetPortal, document.body)
+          : null
+        : portal
+          ? mounted
+            ? createPortal(panelNode, document.body)
+            : null
+          : panelNode}
     </div>
   );
 }

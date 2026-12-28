@@ -32,6 +32,7 @@ interface PinnedSectionTrack {
   stickyEl: HTMLElement | null;
   stickyOverflowsViewport: boolean;
   dockEl: HTMLElement | null;
+  dockTop: number;
   progressEls: Array<{ el: HTMLElement; vertical: boolean }>;
   currentEls: HTMLElement[];
   totalEls: HTMLElement[];
@@ -107,9 +108,11 @@ export function initPinnedSections(): MotionController {
       if (!inWindow && tr.lastActiveIdx !== -1) continue;
 
       // 1. Sticky engagement state (active while user is travelling inside the pinned section)
+      const triggerTop = tr.dockEl ? tr.dockTop : tr.secTop;
+      const triggerOffset = tr.dockEl ? 74 : STICKY_TOP_OFFSET;
       const stuck =
-        scrollY + STICKY_TOP_OFFSET >= tr.secTop &&
-        scrollY + STICKY_TOP_OFFSET < secBottom - 120;
+        scrollY + triggerOffset >= triggerTop &&
+        scrollY + triggerOffset < secBottom - 120;
 
       if (tr.lastStuck !== stuck) {
         tr.lastStuck = stuck;
@@ -242,6 +245,10 @@ export function initPinnedSections(): MotionController {
 
       const stepNodes = Array.from(section.querySelectorAll<HTMLElement>("[data-pin-step]"));
       const secRect = section.getBoundingClientRect();
+      // Compute natural non-sticky top from the normal-flow section immediately below so re-measuring while stuck stays exact
+      const dockTop = dockEl
+        ? Math.max(0, secRect.top + scrollY - dockEl.offsetHeight)
+        : secRect.top + scrollY;
       const stickyHeight = stickyEl ? stickyEl.offsetHeight : 0;
       const stickyTopPx = stickyEl
         ? Number.parseFloat(window.getComputedStyle(stickyEl).top) || STICKY_TOP_OFFSET
@@ -269,6 +276,7 @@ export function initPinnedSections(): MotionController {
         stickyEl,
         stickyOverflowsViewport,
         dockEl,
+        dockTop,
         progressEls,
         currentEls: Array.from(section.querySelectorAll<HTMLElement>("[data-pin-current]")),
         totalEls: Array.from(section.querySelectorAll<HTMLElement>("[data-pin-total]")),

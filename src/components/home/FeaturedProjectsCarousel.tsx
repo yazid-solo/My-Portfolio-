@@ -237,12 +237,17 @@ export default function FeaturedProjectsCarousel() {
     let touchStartX = 0;
     let touchStartY = 0;
     let touchStartRot = 0;
+    let touchStartTime = 0;
+    let touchLastDelta = 0;
     let isScrolling: boolean | null = null;
 
     const onTouchStart = (e: TouchEvent) => {
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
       touchStartRot = targetRotRef.current;
+      touchStartTime = e.timeStamp;
+      touchLastDelta = 0;
+      dragMoved = false;
       isScrolling = null;
       pause();
     };
@@ -250,14 +255,32 @@ export default function FeaturedProjectsCarousel() {
       if (isScrolling === null) {
         const dx = Math.abs(e.touches[0].clientX - touchStartX);
         const dy = Math.abs(e.touches[0].clientY - touchStartY);
-        if (dx > dy) isScrolling = false;
-        else if (dy > dx) isScrolling = true;
+        if (dx > dy && dx > 4) isScrolling = false;
+        else if (dy > dx && dy > 4) isScrolling = true;
       }
       if (isScrolling === false) {
         const delta = e.touches[0].clientX - touchStartX;
+        touchLastDelta = delta;
+        if (Math.abs(delta) > 8) dragMoved = true;
         targetRotRef.current = touchStartRot + delta * 0.4;
         syncLoop();
       }
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      if (isScrolling === false) {
+        const dt = Math.max(1, e.timeStamp - touchStartTime);
+        const flickBias =
+          Math.abs(touchLastDelta) > 26 && dt < 280
+            ? Math.sign(touchLastDelta) * 0.35 * stepAngle
+            : 0;
+        targetRotRef.current = Math.round((targetRotRef.current + flickBias) / stepAngle) * stepAngle;
+        syncLoop();
+      }
+      resume();
+      window.clearTimeout(dragResetTimer);
+      dragResetTimer = window.setTimeout(() => {
+        dragMoved = false;
+      }, 60);
     };
 
     const onResize = () => {
@@ -269,7 +292,8 @@ export default function FeaturedProjectsCarousel() {
     document.addEventListener("mouseup", onMouseUp);
     el.addEventListener("touchstart", onTouchStart, { passive: true });
     el.addEventListener("touchmove", onTouchMove, { passive: true });
-    el.addEventListener("touchend", resume);
+    el.addEventListener("touchend", onTouchEnd, { passive: true });
+    el.addEventListener("touchcancel", onTouchEnd, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
 
     (el as HTMLDivElement & { __wasDragged?: () => boolean }).__wasDragged = () => dragMoved;
@@ -285,7 +309,8 @@ export default function FeaturedProjectsCarousel() {
       document.removeEventListener("mouseup", onMouseUp);
       el.removeEventListener("touchstart", onTouchStart);
       el.removeEventListener("touchmove", onTouchMove);
-      el.removeEventListener("touchend", resume);
+      el.removeEventListener("touchend", onTouchEnd);
+      el.removeEventListener("touchcancel", onTouchEnd);
       window.removeEventListener("resize", onResize);
     };
   }, []);
@@ -462,7 +487,7 @@ export default function FeaturedProjectsCarousel() {
                         }}
                       >
                         <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "2px", background: `linear-gradient(90deg,transparent,${glow},transparent)`, zIndex: 5 }} />
-                        <div className="proj-card-img-box" style={{ position: "relative", height: "194px", flexShrink: 0, overflow: "hidden" }}>
+                        <div className="proj-card-img-box skel-media" style={{ position: "relative", height: "194px", flexShrink: 0, overflow: "hidden" }}>
                           <Image
                             src={p.image}
                             alt={t(p.title)}
@@ -470,6 +495,7 @@ export default function FeaturedProjectsCarousel() {
                             quality={70}
                             sizes="320px"
                             style={{ objectFit: "cover" }}
+                            onLoad={(e) => e.currentTarget.parentElement?.setAttribute("data-loaded", "true")}
                           />
                           <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom,rgba(4,8,18,0.22) 0%,transparent 34%,rgba(4,8,18,0.85) 78%,rgba(4,8,18,1) 100%)", zIndex: 1 }} />
                           <div style={{ position: "absolute", top: "12px", left: "12px", zIndex: 3, fontFamily: "var(--font-mono)", fontSize: "0.72rem", fontWeight: 700, color: "rgba(241,245,249,0.92)", letterSpacing: "0.08em", padding: "3px 8px", borderRadius: "99px", background: "rgba(8, 13, 26, 0.78)", border: "1px solid rgba(255,255,255,0.14)" }}>

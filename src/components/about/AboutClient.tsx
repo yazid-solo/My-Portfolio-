@@ -674,7 +674,7 @@ export default function AboutClient() {
 
                     <div className="edu-card-3d">
                       <div
-                        className="edu-image-wrap media-zoom-trigger"
+                        className="edu-image-wrap media-zoom-trigger skel-media"
                         role="button"
                         tabIndex={0}
                         aria-label={t({ id: `Perbesar foto ${t(edu.institution)}`, en: `Enlarge photo of ${t(edu.institution)}` })}
@@ -694,6 +694,7 @@ export default function AboutClient() {
                           fill
                           sizes="270px"
                           style={{ objectFit: "cover", opacity: 0.9 }}
+                          onLoad={(e) => e.currentTarget.parentElement?.setAttribute("data-loaded", "true")}
                         />
                       </div>
 

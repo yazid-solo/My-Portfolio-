@@ -6,6 +6,7 @@ import Image from "next/image";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useModalA11y } from "@/hooks/useModalA11y";
+import { useSheetDrag } from "@/hooks/useSheetDrag";
 import { ChevronDownIcon, GitHubIcon } from "@/components/Icons";
 import DropdownMenu from "@/components/ui/DropdownMenu";
 import HorizontalScrollExhibition from "@/components/ui/HorizontalScrollExhibition";
@@ -58,6 +59,7 @@ export default function ProjectsClient() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [mounted, setMounted] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const modalOverlayRef = useRef<HTMLDivElement>(null);
   const modalBoxRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -173,6 +175,15 @@ export default function ProjectsClient() {
     initialFocusSelector: ".modal-close-btn",
   });
 
+  // Mobile bottom-sheet touch swipe-to-dismiss (handle or top scroll edge, zero desktop impact)
+  useSheetDrag({
+    enabled: Boolean(selectedProject),
+    sheetRef: modalBoxRef,
+    backdropRef: modalOverlayRef,
+    onDismiss: () => setSelectedProject(null),
+    axis: "sheet",
+  });
+
   const pills = [
     { id: "all", key: "prj_filter_all", fallback: "Semua" },
     { id: "web", key: "prj_filter_web", fallback: "Web Dev" },
@@ -234,7 +245,7 @@ export default function ProjectsClient() {
         <section id="projects-filter-bar" className="projects-filter-bar">
           <div className="container">
             <div className="projects-filter-inner">
-              <div id="filter-bar" className="projects-filter-pills">
+              <div id="filter-bar" className="projects-filter-pills mobile-snap-pills">
                 {pills.map((pill) => (
                   <button
                     key={pill.id}
@@ -351,7 +362,7 @@ export default function ProjectsClient() {
                 role="button"
                 aria-label={t({ id: `Lihat detail ${t(p.title)}`, en: `View details for ${t(p.title)}` })}
               >
-                <div className="pc-img-wrapper">
+                <div className="pc-img-wrapper skel-media">
                   <Image
                     src={p.image}
                     alt={t(p.title)}
@@ -360,6 +371,7 @@ export default function ProjectsClient() {
                     loading={idx < 3 ? "eager" : "lazy"}
                     sizes="(max-width: 640px) 84vw, (max-width: 1024px) 50vw, 360px"
                     style={{ objectFit: "cover" }}
+                    onLoad={(e) => e.currentTarget.parentElement?.setAttribute("data-loaded", "true")}
                   />
                   <span className="pc-category">{categoryLabel}</span>
                   <span className="pc-year">{p.year}</span>
@@ -553,6 +565,7 @@ export default function ProjectsClient() {
       {mounted &&
         createPortal(
           <div
+            ref={modalOverlayRef}
             id="project-modal"
             data-lenis-prevent
             className={selectedProject ? "open" : ""}
@@ -575,7 +588,10 @@ export default function ProjectsClient() {
 
                 return (
                   <>
-                    <div className="modal-img-header">
+                    <div className="modal-sheet-handle" data-sheet-handle="" aria-hidden="true">
+                      <span className="sheet-grab-pill" />
+                    </div>
+                    <div className="modal-img-header skel-media">
                       <Image
                         src={p.image}
                         alt={t(p.title)}
@@ -583,6 +599,7 @@ export default function ProjectsClient() {
                         quality={75}
                         sizes="(max-width: 768px) 100vw, 760px"
                         style={{ objectFit: "cover" }}
+                        onLoad={(e) => e.currentTarget.parentElement?.setAttribute("data-loaded", "true")}
                       />
                       <span className="modal-category-chip">{categoryLabel}</span>
                       <span className="modal-year-chip">{p.year}</span>
@@ -623,10 +640,10 @@ export default function ProjectsClient() {
                               color: "var(--text)",
                             }}
                           >
-                            <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--accent)", fontWeight: 700 }}>
+                            <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--accent)", fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0 }}>
                               {t({ id: "Peran", en: "Role" })}
                             </span>
-                            <span aria-hidden="true" style={{ width: "1px", height: "12px", background: "rgba(var(--accent-rgb), 0.35)" }} />
+                            <span aria-hidden="true" style={{ width: "1px", height: "12px", background: "rgba(var(--accent-rgb), 0.35)", flexShrink: 0 }} />
                             <span>{t(p.role)}</span>
                           </span>
                         </div>

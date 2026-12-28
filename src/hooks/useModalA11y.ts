@@ -50,6 +50,8 @@ export function useModalA11y({
     activeScrollLocks += 1;
     if (activeScrollLocks === 1) {
       document.body.style.overflow = "hidden";
+      // Lets mobile chrome (bottom navigation) tuck away while any sheet, modal, or preview is open
+      document.documentElement.setAttribute("data-scroll-locked", "true");
       lenisRef?.current?.stop();
     }
 
@@ -98,10 +100,11 @@ export function useModalA11y({
       if (activeScrollLocks === 0) {
         document.body.style.removeProperty("overflow");
         document.documentElement.style.removeProperty("overflow");
+        document.documentElement.removeAttribute("data-scroll-locked");
         lenisRef?.current?.start();
       }
       const target = restoreFocusRef?.current || prevFocusRef.current;
-      target?.focus();
+      target?.focus({ preventScroll: true });
     };
     // extraFocusables & refs are stable container references; only re-run on open/close toggle
     // eslint-disable-next-line react-hooks/exhaustive-deps
