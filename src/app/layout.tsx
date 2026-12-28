@@ -4,6 +4,7 @@ import "./globals.css";
 import { PortfolioProvider } from "@/context/PortfolioContext";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import BackToTopOrb from "@/components/BackToTopOrb";
 import LazyLightbox from "@/components/LazyLightbox";
 import ClientEffects from "@/components/ClientEffects";
 import SmoothScrollProvider from "@/components/SmoothScrollProvider";
@@ -161,6 +162,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Navbar />
             <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>{children}</div>
             <Footer />
+            <BackToTopOrb />
             <LazyLightbox />
             <ClientEffects />
           </SmoothScrollProvider>

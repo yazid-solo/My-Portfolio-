@@ -4804,7 +4804,7 @@ body {
   color: var(--text-muted);
   cursor: pointer;
   overflow: hidden;
-  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease, border-color 0.35s ease, color 0.35s ease, box-shadow 0.4s ease;
   box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
 }
 
@@ -4813,62 +4813,69 @@ body {
   width: 18px;
   fill: var(--text-muted);
   z-index: 9;
-  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-  transform: rotate(-90deg);
+  transition: transform 0.52s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease, fill 0.3s ease;
 }
 
 .btt-btn .arr-1 {
   right: 14px;
+  transform: translate3d(0, 0, 0) rotate(-90deg);
+  opacity: 1;
 }
 
 .btt-btn .arr-2 {
-  left: -30%;
+  left: 14px;
+  transform: translate3d(-44px, 0, 0) rotate(-90deg);
+  opacity: 0;
 }
 
 .btt-btn .circle {
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
-  width: 24px;
-  height: 24px;
+  width: 260px;
+  height: 260px;
   background: var(--accent);
   border-radius: 50%;
   opacity: 0;
-  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+  transform: translate3d(-50%, -50%, 0) scale3d(0.08, 0.08, 1);
+  transition: transform 0.56s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
 }
 
 .btt-btn .text {
   position: relative;
   z-index: 1;
-  transform: translateX(-14px);
-  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform: translate3d(-14px, 0, 0);
+  transition: transform 0.52s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s ease;
 }
 
-.btt-btn:hover {
-  border-color: rgba(var(--accent-rgb), 0.5);
-  color: #000;
-  box-shadow: 0 10px 25px rgba(var(--accent-rgb), 0.3);
-  transform: translateY(-3px);
-}
+@media (hover: hover) and (pointer: fine) {
+  .btt-btn:hover {
+    border-color: rgba(var(--accent-rgb), 0.55);
+    color: #030712;
+    box-shadow: 0 10px 25px rgba(var(--accent-rgb), 0.32);
+    transform: translate3d(0, -3px, 0);
+  }
 
-.btt-btn:hover .arr-1 {
-  right: -30%;
-}
+  .btt-btn:hover .arr-1 {
+    transform: translate3d(44px, 0, 0) rotate(-90deg);
+    opacity: 0;
+  }
 
-.btt-btn:hover .arr-2 {
-  left: 14px;
-  fill: #000;
-}
+  .btt-btn:hover .arr-2 {
+    transform: translate3d(0, 0, 0) rotate(-90deg);
+    opacity: 1;
+    fill: #030712;
+  }
 
-.btt-btn:hover .text {
-  transform: translateX(14px);
-}
+  .btt-btn:hover .text {
+    transform: translate3d(14px, 0, 0);
+  }
 
-.btt-btn:hover .circle {
-  width: 350px;
-  height: 350px;
-  opacity: 1;
+  .btt-btn:hover .circle {
+    transform: translate3d(-50%, -50%, 0) scale3d(1.35, 1.35, 1);
+    opacity: 1;
+  }
 }
 
 /* ── Dynamic Component Styles (from main.js) ── */
@@ -7072,7 +7079,15 @@ html.shimmer-paused .avatar-spin-ring {
   .dd4d-item,
   .dd4d-hover-band,
   .dd4d-chevron,
-  .nav-accent-wheel {
+  .nav-accent-wheel,
+  .btt-orb-dock,
+  .btt-orb,
+  .btt-orb-arrow,
+  .btt-orb-tooltip,
+  .btt-btn,
+  .btt-btn .circle,
+  .btt-btn .text,
+  .btt-btn svg {
     transition: none !important;
   }
 
@@ -7187,6 +7202,7 @@ html.shimmer-paused .avatar-spin-ring {
   .btn-footer-collab,
   .cs-btn-github,
   .btt-btn,
+  .btt-orb,
   .icon-btn,
   .social-icon,
   .filter-pill,
@@ -7211,6 +7227,7 @@ html.shimmer-paused .avatar-spin-ring {
   .btn-footer-collab:active,
   .cs-btn-github:active,
   .btt-btn:active,
+  .btt-orb:active,
   .icon-btn:active,
   .social-icon:active,
   .filter-pill:active,
@@ -8353,5 +8370,213 @@ html.shimmer-paused .avatar-spin-ring {
 @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
   #c4d-cursor-layer {
     display: none !important;
+  }
+}
+
+/* ============================================================
+   4D ORBITAL BACK-TO-TOP FLOATING CONTROL (.btt-orb-*)
+   Live SVG Scroll Progress Ring + Dual-Arrow Elevator
+   Pure GPU Compositor, Zero Duplicate Footer Overlap, >= 44px Touch
+   ============================================================ */
+.btt-orb-dock {
+  position: fixed;
+  right: 1.5rem;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  z-index: 85;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: perspective(620px) translate3d(0, 18px, 0) rotateX(18deg) scale3d(0.84, 0.84, 1);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition:
+    opacity 0.28s ease,
+    transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 0.42s;
+}
+
+.btt-orb-dock.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: perspective(620px) translate3d(0, 0, 0) rotateX(0deg) scale3d(1, 1, 1);
+  transition:
+    opacity 0.28s ease,
+    transform 0.46s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 0s;
+}
+
+.btt-orb {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: linear-gradient(155deg, rgba(14, 23, 46, 0.96) 0%, rgba(7, 12, 26, 0.98) 100%);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.56),
+    0 0 0 1px rgba(var(--accent-rgb), 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition:
+    transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.24s ease,
+    box-shadow 0.28s ease,
+    color 0.22s ease;
+}
+
+.btt-orb:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.btt-orb.is-launching {
+  transform: translate3d(0, -6px, 0) scale3d(0.94, 1.06, 1);
+  border-color: rgba(var(--accent-rgb), 0.85);
+  box-shadow:
+    0 18px 36px rgba(0, 0, 0, 0.62),
+    0 0 22px rgba(var(--accent-rgb), 0.42);
+}
+
+.btt-orb-ring {
+  position: absolute;
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.btt-orb-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.09);
+  stroke-width: 2;
+}
+
+.btt-orb-progress {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  transition: stroke 0.25s ease;
+}
+
+.btt-orb-arrows {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.btt-orb-arrow {
+  position: absolute;
+  transition:
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.28s ease,
+    color 0.22s ease;
+}
+
+.btt-orb-arrow-primary {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+.btt-orb-arrow-echo {
+  transform: translate3d(0, 145%, 0);
+  opacity: 0;
+  color: var(--accent);
+}
+
+/* Desktop hover percentage/label micro-tooltip */
+.btt-orb-tooltip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 5px 10px;
+  border-radius: 99px;
+  background: linear-gradient(155deg, rgba(13, 21, 42, 0.96), rgba(7, 12, 26, 0.98));
+  border: 1px solid rgba(var(--accent-rgb), 0.36);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(8px, 0, 0) scale3d(0.94, 0.94, 1);
+  transition:
+    opacity 0.24s ease,
+    transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btt-orb-tooltip-kicker {
+  color: var(--accent);
+}
+
+.btt-orb-tooltip-sep {
+  width: 1px;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.btt-orb-tooltip-pct {
+  color: rgba(226, 232, 240, 0.88);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btt-orb-dock:hover .btt-orb-tooltip,
+  .btt-orb-dock:focus-within .btt-orb-tooltip {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+
+  .btt-orb:hover {
+    border-color: rgba(var(--accent-rgb), 0.65);
+    box-shadow:
+      0 18px 36px rgba(0, 0, 0, 0.62),
+      0 0 20px rgba(var(--accent-rgb), 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+
+  .btt-orb:hover .btt-orb-arrow-primary {
+    transform: translate3d(0, -145%, 0);
+    opacity: 0;
+  }
+
+  .btt-orb:hover .btt-orb-arrow-echo {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .btt-orb-tooltip {
+    display: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .btt-orb-dock {
+    right: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .btt-orb {
+    width: 46px;
+    height: 46px;
   }
 }

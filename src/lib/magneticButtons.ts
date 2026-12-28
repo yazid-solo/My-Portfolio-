@@ -69,6 +69,7 @@ export const MAGNETIC_BUTTON_SELECTOR = [
   ".btn-footer-collab",
   ".cs-btn-github",
   ".btt-btn",
+  ".btt-orb",
   ".splash-pill",
   ".filter-pill",
   ".gallery-nav-btn",
@@ -124,6 +125,7 @@ function resolveProfile(el: HTMLElement): MagneticProfile {
     el.classList.contains("gallery-nav-btn") ||
     el.classList.contains("social-icon") ||
     el.classList.contains("icon-btn") ||
+    el.classList.contains("btt-orb") ||
     el.classList.contains("premium-search-btn") ||
     el.classList.contains("modal-close-btn")
   ) {
@@ -153,8 +155,8 @@ function isElementInteractiveNow(el: HTMLElement): boolean {
 
 function ensureGlintNode(el: HTMLElement, profile: MagneticProfile): void {
   if (!profile.allowGlint) return;
-  // .btt-btn has its own circular animated background expansion; keep its DOM clean
-  if (el.classList.contains("btt-btn")) return;
+  // .btt-btn & .btt-orb render dedicated circular visuals; keep their DOM clean
+  if (el.classList.contains("btt-btn") || el.classList.contains("btt-orb")) return;
   if (el.querySelector(":scope > .mag-glint-clip")) return;
 
   const clip = document.createElement("span");
@@ -328,7 +330,7 @@ export function initMagneticButtons(): MagneticController {
     el.style.setProperty("--mag-ix", `${(s.x * profile.innerRatio).toFixed(2)}px`);
     el.style.setProperty("--mag-iy", `${(s.y * profile.innerRatio).toFixed(2)}px`);
 
-    if (profile.allowGlint && !el.classList.contains("btt-btn")) {
+    if (profile.allowGlint && !el.classList.contains("btt-btn") && !el.classList.contains("btt-orb")) {
       const half = profile.glintSize * 0.5;
       el.style.setProperty("--mag-gx", `${(s.gx - half).toFixed(1)}px`);
       el.style.setProperty("--mag-gy", `${(s.gy - half).toFixed(1)}px`);
