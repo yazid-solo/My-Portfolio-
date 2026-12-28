@@ -11,8 +11,10 @@ export interface SheetDragOptions {
   /** Element that receives touches. Defaults to `sheetRef`. */
   gestureRef?: React.RefObject<HTMLElement | null>;
   onDismiss: () => void;
-  /** `sheet`: pull down only. `free`: swipe up or down (image previews). */
+  /** `sheet`: pull down only. `free`: swipe up or down (image previews, toasts). */
   axis?: "sheet" | "free";
+  /** Minimum drag distance in px required to dismiss without a fast flick. Defaults to 96. */
+  dismissDistance?: number;
   /** Gesture is ignored unless this query matches at touch start. */
   activeQuery?: string;
 }
@@ -53,6 +55,7 @@ export function useSheetDrag({
   gestureRef,
   onDismiss,
   axis = "sheet",
+  dismissDistance = 96,
   activeQuery = "(max-width: 768px)",
 }: SheetDragOptions) {
   const onDismissRef = useRef(onDismiss);
@@ -195,8 +198,8 @@ export function useSheetDrag({
       raf = 0;
 
       const travelled = Math.abs(dy);
-      const flung = Math.abs(velocity) > DISMISS_VELOCITY && travelled > 24 && (axis === "free" || velocity > 0);
-      const shouldDismiss = allowDismiss && (travelled > Math.max(96, height * 0.24) || flung);
+      const flung = Math.abs(velocity) > DISMISS_VELOCITY && travelled > Math.min(24, dismissDistance * 0.6) && (axis === "free" || velocity > 0);
+      const shouldDismiss = allowDismiss && (travelled > Math.max(dismissDistance, height * 0.24) || flung);
       const dir = axis === "sheet" ? 1 : dy >= 0 ? 1 : -1;
       const from = `translate3d(0, ${dy.toFixed(1)}px, 0)`;
       const currentFade = fadeFor(dy);
@@ -261,5 +264,5 @@ export function useSheetDrag({
     };
     // Refs are stable containers; re-arm only when the sheet opens/closes or the gesture mode changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, axis, activeQuery]);
+  }, [enabled, axis, dismissDistance, activeQuery]);
 }

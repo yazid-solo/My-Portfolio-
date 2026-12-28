@@ -5,6 +5,8 @@ import Image from "next/image";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
+import { useCountUpGroup } from "@/hooks/useCountUpGroup";
+import { useSlidingPill } from "@/hooks/useSlidingPill";
 import { BuildingIcon, CalendarIcon, CheckIcon, ChevronDownIcon, MapPinIcon } from "@/components/Icons";
 import DropdownMenu from "@/components/ui/DropdownMenu";
 import PinnedStageMonitor from "@/components/ui/PinnedStageMonitor";
@@ -116,11 +118,30 @@ export default function ResumeClient() {
   const cvInnerRef = useRef<HTMLDivElement>(null);
   const trainingSectionRef = useRef<HTMLHeadingElement>(null);
   const certsSectionRef = useRef<HTMLHeadingElement>(null);
+  const resumeStatsRef = useRef<HTMLDivElement>(null);
+  const resumeStatNumRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const certTabsRef = useRef<HTMLDivElement>(null);
+  const certTabsPillRef = useRef<HTMLSpanElement>(null);
 
   const [trainingExpanded, setTrainingExpanded] = useState(false);
   const [certsExpanded, setCertsExpanded] = useState(false);
   const [certCategory, setCertCategory] = useState<"all" | CertificateCategory>("all");
   const [certViewMode, setCertViewMode] = useState<"gallery" | "grid">("gallery");
+
+  useCountUpGroup({
+    containerRef: resumeStatsRef,
+    itemRefs: resumeStatNumRefs,
+    targets: [PROJECTS.length, PROFILE.certificates.length, PROFILE.experience.length],
+    duration: 760,
+    threshold: 0.1,
+  });
+
+  useSlidingPill({
+    containerRef: certTabsRef,
+    pillRef: certTabsPillRef,
+    activeKey: certCategory,
+    deps: [lang, certViewMode, certsExpanded],
+  });
 
   // Trigger fresh staggered reveal & horizontal/pinned recalculation on view or filter changes
   useEffect(() => {
@@ -473,9 +494,14 @@ export default function ResumeClient() {
                   <span dangerouslySetInnerHTML={{ __html: d("res_prof_p2") }} />
                 </p>
 
-                <div className="resume-summary-stats" style={{ display: "flex", flexDirection: "column", gap: "0.75rem", minWidth: "150px", flexShrink: 0 }}>
+                <div ref={resumeStatsRef} className="resume-summary-stats" style={{ display: "flex", flexDirection: "column", gap: "0.75rem", minWidth: "150px", flexShrink: 0 }}>
                   <div className="resume-stat-pill" style={{ textAlign: "center", padding: "0.9rem 1.2rem", borderRadius: "14px", background: "rgba(var(--accent-rgb),0.08)", border: "1px solid rgba(var(--accent-rgb),0.2)" }}>
-                    <div id="resume-stat-proyek" style={{ fontSize: "1.6rem", fontWeight: 800, color: "var(--accent)", lineHeight: 1 }}>
+                    <div
+                      id="resume-stat-proyek"
+                      ref={(el) => { resumeStatNumRefs.current[0] = el; }}
+                      className="tabular-num"
+                      style={{ fontSize: "1.6rem", fontWeight: 800, color: "var(--accent)", lineHeight: 1 }}
+                    >
                       {PROJECTS.length}
                     </div>
                     <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "4px", fontWeight: 500 }}>
@@ -483,7 +509,12 @@ export default function ResumeClient() {
                     </div>
                   </div>
                   <div className="resume-stat-pill" style={{ textAlign: "center", padding: "0.9rem 1.2rem", borderRadius: "14px", background: "rgba(139,92,246,0.09)", border: "1px solid rgba(139,92,246,0.2)" }}>
-                    <div id="resume-stat-sertifikat" style={{ fontSize: "1.6rem", fontWeight: 800, color: "#a78bfa", lineHeight: 1 }}>
+                    <div
+                      id="resume-stat-sertifikat"
+                      ref={(el) => { resumeStatNumRefs.current[1] = el; }}
+                      className="tabular-num"
+                      style={{ fontSize: "1.6rem", fontWeight: 800, color: "#a78bfa", lineHeight: 1 }}
+                    >
                       {PROFILE.certificates.length}
                     </div>
                     <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "4px", fontWeight: 500 }}>
@@ -491,7 +522,12 @@ export default function ResumeClient() {
                     </div>
                   </div>
                   <div className="resume-stat-pill" style={{ textAlign: "center", padding: "0.9rem 1.2rem", borderRadius: "14px", background: "rgba(34,197,94,0.08)", border: "1px solid rgba(34,197,94,0.2)" }}>
-                    <div id="resume-stat-pengalaman" style={{ fontSize: "1.6rem", fontWeight: 800, color: "#4ade80", lineHeight: 1 }}>
+                    <div
+                      id="resume-stat-pengalaman"
+                      ref={(el) => { resumeStatNumRefs.current[2] = el; }}
+                      className="tabular-num"
+                      style={{ fontSize: "1.6rem", fontWeight: 800, color: "#4ade80", lineHeight: 1 }}
+                    >
                       {PROFILE.experience.length}
                     </div>
                     <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "4px", fontWeight: 500 }}>
@@ -876,8 +912,9 @@ export default function ResumeClient() {
 
         const certTabsBar = (
           <div
+            ref={certTabsRef}
             role="tablist"
-            className="mobile-snap-pills resume-cert-tabs"
+            className="mobile-snap-pills resume-cert-tabs sliding-pill-group"
             aria-label={t({ id: "Filter kategori sertifikat", en: "Filter certificates by category" })}
             style={{
               display: "flex",
@@ -886,6 +923,7 @@ export default function ResumeClient() {
               marginTop: "1.15rem",
             }}
           >
+            <span ref={certTabsPillRef} className="filter-pill-slider" aria-hidden="true" />
             {certTabs.map((tab) => {
               const active = certCategory === tab.id;
               return (
@@ -948,8 +986,15 @@ export default function ResumeClient() {
           <div
             key={`${certCategory}-${t(c.name)}-${i}`}
             data-hscroll-card={isHorizontal ? "" : undefined}
-            className="project-card tilt-card cert-card-item"
-            style={{ display: "flex", background: "var(--surface2)", flexDirection: "column", height: "100%", cursor: "default" }}
+            className={`project-card tilt-card cert-card-item ${!isHorizontal ? "catalog-stagger-item" : ""}`.trim()}
+            style={{
+              display: "flex",
+              background: "var(--surface2)",
+              flexDirection: "column",
+              height: "100%",
+              cursor: "default",
+              ["--stagger-i" as string]: Math.min(i, 7),
+            }}
           >
             <div
               className="media-zoom-trigger skel-media"

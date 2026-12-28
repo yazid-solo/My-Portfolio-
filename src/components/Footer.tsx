@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PROFILE } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
+import CopyButton from "@/components/ui/CopyButton";
 
 export default function Footer() {
   const { d, t } = usePortfolio();
@@ -64,6 +65,17 @@ export default function Footer() {
                   <rect x="2" y="4" width="20" height="16" rx="3" stroke="#e5e7eb" strokeWidth="1.5" fill="none" />
                 </svg>
               </a>
+            </div>
+            <div className="footer-copy-row">
+              <span className="footer-copy-email">{PROFILE.email}</span>
+              <CopyButton
+                id="copy-footer-email"
+                value={PROFILE.email}
+                label={t({ id: "Salin", en: "Copy" })}
+                copiedLabel={t({ id: "Tersalin", en: "Copied" })}
+                ariaLabel={t({ id: "Salin alamat email", en: "Copy email address" })}
+                toastMessage={t({ id: "Email tersalin ke clipboard", en: "Email copied to clipboard" })}
+              />
             </div>
           </div>
 

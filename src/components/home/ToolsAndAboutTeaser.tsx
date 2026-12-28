@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
+import { useCountUpGroup } from "@/hooks/useCountUpGroup";
 import type { ToolItem } from "@/types/portfolio";
 
 const TECH_STACK_NAMES = new Set([
@@ -190,63 +191,15 @@ export function AboutTeaserSection() {
     PROFILE.training.length,
   ];
 
-  // Zero-re-render viewport stat count-up via direct refs (0 React re-renders during scroll!)
-  useEffect(() => {
-    const el = statsWrapRef.current;
-    if (!el) return;
-
-    const writeCounts = (vals: number[]) => {
-      vals.forEach((v, i) => {
-        const node = statRefs.current[i];
-        if (node) node.textContent = String(v);
-      });
-    };
-
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) {
-      writeCounts(targets);
-      return;
-    }
-
-    let rafId = 0;
-    let active = false;
-
-    const runCount = () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      const start = performance.now();
-      const duration = 1350;
-      const tick = (now: number) => {
-        const p = Math.min((now - start) / duration, 1);
-        const ease = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
-        writeCounts(targets.map((v) => Math.round(v * ease)));
-        if (p < 1) {
-          rafId = requestAnimationFrame(tick);
-        } else {
-          rafId = 0;
-        }
-      };
-      rafId = requestAnimationFrame(tick);
-    };
-
-    const enterIo = new IntersectionObserver(
-      (entries) => {
-        const latest = entries[entries.length - 1];
-        if (latest?.isIntersecting && !active) {
-          active = true;
-          runCount();
-          enterIo.disconnect();
-        }
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
-    );
-
-    enterIo.observe(el);
-    return () => {
-      enterIo.disconnect();
-      if (rafId) cancelAnimationFrame(rafId);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // Shared zero-re-render viewport stat count-up (0 React re-renders during scroll)
+  useCountUpGroup({
+    containerRef: statsWrapRef,
+    itemRefs: statRefs,
+    targets,
+    duration: 1200,
+    threshold: 0.12,
+    rootMargin: "0px 0px -40px 0px",
+  });
 
   return (
     <section

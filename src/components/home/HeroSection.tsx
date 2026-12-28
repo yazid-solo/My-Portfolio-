@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
+import { useCountUpGroup } from "@/hooks/useCountUpGroup";
 import RobotScene from "./RobotScene";
 
 const ROLES = [
@@ -247,72 +248,19 @@ export default function HeroSection() {
     };
   }, []);
 
-  // Zero-re-render Hero stats count-up via direct refs (0 React re-renders during RAF!)
-  useEffect(() => {
-    const el = statsRef.current;
-    if (!el) return;
-    let rafId = 0;
-    let hasCounted = false;
-    const targets = [
+  // Shared zero-re-render viewport stat count-up (0 React re-renders during RAF)
+  useCountUpGroup({
+    containerRef: statsRef,
+    itemRefs: statNumRefs,
+    targets: [
       PROFILE.semester || 5,
       PROJECTS.length,
       PROFILE.training.length,
       PROFILE.certificates.length,
-    ];
-
-    const lastWritten = [-1, -1, -1, -1];
-    const writeNumbers = (vals: number[]) => {
-      vals.forEach((v, i) => {
-        if (lastWritten[i] === v) return;
-        lastWritten[i] = v;
-        const node = statNumRefs.current[i];
-        if (node) node.textContent = String(v);
-      });
-    };
-
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) {
-      writeNumbers(targets);
-      return;
-    }
-
-    const runCountUp = () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      const start = performance.now();
-      const duration = 900;
-      const step = (now: number) => {
-        const progress = Math.min((now - start) / duration, 1);
-        const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-        writeNumbers(targets.map((v) => Math.floor(v * ease)));
-        if (progress < 1) {
-          rafId = requestAnimationFrame(step);
-        } else {
-          writeNumbers(targets);
-          rafId = 0;
-        }
-      };
-      rafId = requestAnimationFrame(step);
-    };
-
-    const enterIo = new IntersectionObserver(
-      (entries) => {
-        const latest = entries[entries.length - 1];
-        if (latest?.isIntersecting && !hasCounted) {
-          hasCounted = true;
-          runCountUp();
-          enterIo.disconnect();
-        }
-      },
-      { threshold: 0.05 }
-    );
-
-    enterIo.observe(el);
-
-    return () => {
-      enterIo.disconnect();
-      if (rafId) cancelAnimationFrame(rafId);
-    };
-  }, []);
+    ],
+    duration: 900,
+    threshold: 0.05,
+  });
 
   // Continuous 60-120fps Hero nocturnal petals, twinkling stars & valley fireflies canvas
   // Never stops during scroll; pauses strictly when Hero is >320px off-screen or tab is hidden

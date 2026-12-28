@@ -1,20 +1,29 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { AccentColor, Lang, LocalizedText, ThemeMode } from "@/types/portfolio";
 import { dictText, translateText } from "@/data/i18n";
+
+export interface ToastNotice {
+  id: number;
+  message: string;
+  tone: "success" | "info";
+}
 
 interface PortfolioContextValue {
   lang: Lang;
   theme: ThemeMode;
   accent: AccentColor;
   lightboxSrc: string | null;
+  toast: ToastNotice | null;
   toggleLang: () => void;
   setLang: (lang: Lang) => void;
   toggleTheme: () => void;
   setAccent: (accent: AccentColor) => void;
   openImageModal: (src: string) => void;
   closeImageModal: () => void;
+  showToast: (message: string, tone?: "success" | "info") => void;
+  dismissToast: () => void;
   t: (content: LocalizedText | undefined | null) => string;
   d: (key: string, fallback?: string) => string;
 }
@@ -26,6 +35,15 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<ThemeMode>("dark");
   const [accent, setAccentState] = useState<AccentColor>("cyan");
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastNotice | null>(null);
+  const toastTimerRef = useRef(0);
+  const toastSeqRef = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   // Hydrate saved preferences once on client mount (lock to Signature Dark Mode so legacy pf-theme="light" never traps users)
   useEffect(() => {
@@ -92,6 +110,20 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
     setLightboxSrc(null);
   }, []);
 
+  const dismissToast = useCallback(() => {
+    window.clearTimeout(toastTimerRef.current);
+    setToast(null);
+  }, []);
+
+  const showToast = useCallback((message: string, tone: "success" | "info" = "success") => {
+    window.clearTimeout(toastTimerRef.current);
+    const id = ++toastSeqRef.current;
+    setToast({ id, message, tone });
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast((prev) => (prev?.id === id ? null : prev));
+    }, 3200);
+  }, []);
+
   const t = useCallback(
     (content: LocalizedText | undefined | null) => translateText(content, lang),
     [lang]
@@ -108,16 +140,19 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
       theme,
       accent,
       lightboxSrc,
+      toast,
       toggleLang,
       setLang,
       toggleTheme,
       setAccent,
       openImageModal,
       closeImageModal,
+      showToast,
+      dismissToast,
       t,
       d,
     }),
-    [lang, theme, accent, lightboxSrc, toggleLang, setLang, toggleTheme, setAccent, openImageModal, closeImageModal, t, d]
+    [lang, theme, accent, lightboxSrc, toast, toggleLang, setLang, toggleTheme, setAccent, openImageModal, closeImageModal, showToast, dismissToast, t, d]
   );
 
   return <PortfolioContext.Provider value={value}>{children}</PortfolioContext.Provider>;

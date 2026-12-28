@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
+import { useCountUpGroup } from "@/hooks/useCountUpGroup";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import { ChevronDownIcon, MailIcon, MapPinIcon } from "@/components/Icons";
 import DropdownMenu from "@/components/ui/DropdownMenu";
@@ -82,7 +83,18 @@ export default function AboutClient() {
   const smoothScrollTo = useSmoothScroll();
   const bioHeadingWrapRef = useRef<HTMLDivElement>(null);
   const bioHeadingTextRef = useRef<HTMLSpanElement>(null);
+  const aboutStatsRef = useRef<HTMLDivElement>(null);
+  const aboutStatNumRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const [bioTypingDone, setBioTypingDone] = useState(false);
+
+  useCountUpGroup({
+    containerRef: aboutStatsRef,
+    itemRefs: aboutStatNumRefs,
+    targets: [PROFILE.semester || 5, PROJECTS.length, PROFILE.certificates.length],
+    prefixes: ["Sem. ", "", ""],
+    duration: 760,
+    threshold: 0.1,
+  });
 
   const jumpToAboutSection = (sectionId: string) => {
     smoothScrollTo(sectionId);
@@ -355,6 +367,7 @@ export default function AboutClient() {
           />
 
           <div
+            ref={aboutStatsRef}
             className="reveal about-hero-stats-row"
             data-parallax="0.05"
             data-parallax-max="14"
@@ -364,15 +377,33 @@ export default function AboutClient() {
             style={{ display: "flex", flexWrap: "wrap", gap: "1.2rem" }}
           >
             <div className="about-hero-stat tilt-card" style={{ "--sc": "#00d4ff" } as React.CSSProperties}>
-              <span className="about-hero-stat-num" style={{ color: "#00d4ff" }}>Sem. {PROFILE.semester}</span>
+              <span
+                ref={(el) => { aboutStatNumRefs.current[0] = el; }}
+                className="about-hero-stat-num tabular-num"
+                style={{ color: "#00d4ff" }}
+              >
+                Sem. {PROFILE.semester}
+              </span>
               <span className="about-hero-stat-label">{d("abt_stat1_lbl", "Informatika")}</span>
             </div>
             <div className="about-hero-stat tilt-card" style={{ "--sc": "#8b5cf6" } as React.CSSProperties}>
-              <span className="about-hero-stat-num" style={{ color: "#8b5cf6" }}>{PROJECTS.length}</span>
+              <span
+                ref={(el) => { aboutStatNumRefs.current[1] = el; }}
+                className="about-hero-stat-num tabular-num"
+                style={{ color: "#8b5cf6" }}
+              >
+                {PROJECTS.length}
+              </span>
               <span className="about-hero-stat-label">{d("abt_stat2_lbl", "Proyek Portofolio")}</span>
             </div>
             <div className="about-hero-stat tilt-card" style={{ "--sc": "#10b981" } as React.CSSProperties}>
-              <span className="about-hero-stat-num" style={{ color: "#10b981" }}>{PROFILE.certificates.length}</span>
+              <span
+                ref={(el) => { aboutStatNumRefs.current[2] = el; }}
+                className="about-hero-stat-num tabular-num"
+                style={{ color: "#10b981" }}
+              >
+                {PROFILE.certificates.length}
+              </span>
               <span className="about-hero-stat-label">{d("abt_stat3_lbl", "Sertifikat Terverifikasi")}</span>
             </div>
             <div className="about-hero-stat tilt-card" style={{ "--sc": "#f59e0b" } as React.CSSProperties}>

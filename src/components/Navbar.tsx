@@ -7,7 +7,8 @@ import { usePortfolio } from "@/context/PortfolioContext";
 import { useModalA11y } from "@/hooks/useModalA11y";
 import { NAV_LINKS, isNavActive } from "@/data/navigation";
 import DropdownMenu from "@/components/ui/DropdownMenu";
-import { ChevronDownIcon } from "@/components/Icons";
+import { ChevronDownIcon, SearchIcon } from "@/components/Icons";
+import { COMMAND_PALETTE_EVENT } from "@/components/LazyCommandPalette";
 import type { AccentColor, Lang } from "@/types/portfolio";
 
 const ACCENT_OPTIONS: {
@@ -350,6 +351,19 @@ export default function Navbar() {
               <Link href="/contact" className="hide-mobile nav-status-badge">
                 <span>{d("nav_open_to_work", "OPEN TO WORK")}</span>
               </Link>
+
+              {/* Desktop Command Palette quick launcher (hidden <= 1080px, lazy-loads only on first click/Ctrl+K) */}
+              <button
+                id="cmd-palette-trigger"
+                type="button"
+                className="hide-mobile nav-cmd-btn"
+                aria-label={lang === "en" ? "Quick search (Ctrl+K)" : "Pencarian cepat (Ctrl+K)"}
+                title="Ctrl+K"
+                onClick={() => window.dispatchEvent(new CustomEvent(COMMAND_PALETTE_EVENT))}
+              >
+                <SearchIcon size={13} strokeWidth={2.2} />
+                <kbd className="nav-cmd-kbd">Ctrl K</kbd>
+              </button>
 
               {/* Language 4D Dropdown */}
               <DropdownMenu

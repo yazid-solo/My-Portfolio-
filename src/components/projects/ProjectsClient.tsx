@@ -7,6 +7,7 @@ import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useModalA11y } from "@/hooks/useModalA11y";
 import { useSheetDrag } from "@/hooks/useSheetDrag";
+import { useSlidingPill } from "@/hooks/useSlidingPill";
 import { ChevronDownIcon, GitHubIcon } from "@/components/Icons";
 import DropdownMenu from "@/components/ui/DropdownMenu";
 import HorizontalScrollExhibition from "@/components/ui/HorizontalScrollExhibition";
@@ -51,7 +52,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 export default function ProjectsClient() {
-  const { d, t } = usePortfolio();
+  const { d, t, lang } = usePortfolio();
   const [filter, setFilter] = useState<string>("all");
   const [sortBy, setSortBy] = useState<ProjectSortMode>("featured");
   const [viewMode, setViewMode] = useState<"grid" | "gallery">("grid");
@@ -59,12 +60,46 @@ export default function ProjectsClient() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [mounted, setMounted] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const filterBarRef = useRef<HTMLDivElement>(null);
+  const filterPillSliderRef = useRef<HTMLSpanElement>(null);
   const modalOverlayRef = useRef<HTMLDivElement>(null);
   const modalBoxRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Support deep-opening a project modal via `?open=<id>` or Command Palette custom event
+  useEffect(() => {
+    const openById = (rawId: string | null) => {
+      if (!rawId) return;
+      const found = PROJECTS.find((p) => String(p.id) === rawId);
+      if (found) setSelectedProject(found);
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const initialId = params.get("open");
+    if (initialId) {
+      openById(initialId);
+      params.delete("open");
+      const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ""}${window.location.hash}`;
+      window.history.replaceState(null, "", nextUrl);
+    }
+
+    const onOpenEvent = (e: Event) => {
+      const detail = (e as CustomEvent<{ id?: string | number }>).detail;
+      if (detail?.id !== undefined) openById(String(detail.id));
+    };
+    window.addEventListener("portfolio:open-project", onOpenEvent);
+    return () => window.removeEventListener("portfolio:open-project", onOpenEvent);
+  }, []);
+
+  useSlidingPill({
+    containerRef: filterBarRef,
+    pillRef: filterPillSliderRef,
+    activeKey: filter,
+    deps: [lang],
+  });
 
   const trimmedQuery = search.trim();
 
@@ -245,7 +280,8 @@ export default function ProjectsClient() {
         <section id="projects-filter-bar" className="projects-filter-bar">
           <div className="container">
             <div className="projects-filter-inner">
-              <div id="filter-bar" className="projects-filter-pills mobile-snap-pills">
+              <div id="filter-bar" ref={filterBarRef} className="projects-filter-pills mobile-snap-pills sliding-pill-group">
+                <span ref={filterPillSliderRef} className="filter-pill-slider" aria-hidden="true" />
                 {pills.map((pill) => (
                   <button
                     key={pill.id}
@@ -348,9 +384,10 @@ export default function ProjectsClient() {
 
             return (
               <div
-                key={`${filter}-${p.id}`}
+                key={`${filter}-${sortBy}-${p.id}`}
                 data-hscroll-card={isHorizontal ? "" : undefined}
-                className="project-card tilt-card"
+                className={`project-card tilt-card ${!isHorizontal ? "catalog-stagger-item" : ""}`.trim()}
+                style={!isHorizontal ? ({ ["--stagger-i" as string]: Math.min(idx, 7) } as React.CSSProperties) : undefined}
                 onClick={() => setSelectedProject(p)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {

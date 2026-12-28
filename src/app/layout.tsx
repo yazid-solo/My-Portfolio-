@@ -7,6 +7,8 @@ import MobileBottomNav from "@/components/MobileBottomNav";
 import Footer from "@/components/Footer";
 import BackToTopOrb from "@/components/BackToTopOrb";
 import LazyLightbox from "@/components/LazyLightbox";
+import LazyCommandPalette from "@/components/LazyCommandPalette";
+import ToastHost from "@/components/ui/ToastHost";
 import ClientEffects from "@/components/ClientEffects";
 import SmoothScrollProvider from "@/components/SmoothScrollProvider";
 import RouteRobotCompanion from "@/components/RouteRobotCompanion";
@@ -171,6 +173,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <RouteRobotCompanion />
             <BackToTopOrb />
             <LazyLightbox />
+            <LazyCommandPalette />
+            <ToastHost />
             <ClientEffects />
           </SmoothScrollProvider>
         </PortfolioProvider>
