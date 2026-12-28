@@ -8,6 +8,7 @@ import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import { BuildingIcon, CalendarIcon, CheckIcon, ChevronDownIcon, MapPinIcon } from "@/components/Icons";
 import DropdownMenu from "@/components/ui/DropdownMenu";
 import PinnedStageMonitor from "@/components/ui/PinnedStageMonitor";
+import HorizontalScrollExhibition from "@/components/ui/HorizontalScrollExhibition";
 import type { CertificateCategory } from "@/types/portfolio";
 
 const COMPETENCIES = [
@@ -119,13 +120,14 @@ export default function ResumeClient() {
   const [trainingExpanded, setTrainingExpanded] = useState(false);
   const [certsExpanded, setCertsExpanded] = useState(false);
   const [certCategory, setCertCategory] = useState<"all" | CertificateCategory>("all");
+  const [certViewMode, setCertViewMode] = useState<"gallery" | "grid">("gallery");
 
-  // Trigger fresh staggered reveal on newly expanded or filtered training/certificate cards
+  // Trigger fresh staggered reveal & horizontal/pinned recalculation on view or filter changes
   useEffect(() => {
     window.dispatchEvent(
       new CustomEvent("portfolio:dom-updated", { detail: { resetVisible: false } })
     );
-  }, [trainingExpanded, certsExpanded, certCategory]);
+  }, [trainingExpanded, certsExpanded, certCategory, certViewMode]);
 
   const scrollToElement = (el: HTMLElement | null) => {
     if (!el) return;
@@ -844,17 +846,34 @@ export default function ResumeClient() {
         </div>
       </section>
 
-      {/* ========== CERTIFICATES ========== */}
-      <section id="certs-section" className="section-pad" style={{ background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 16%, var(--bg2) 84%, var(--bg) 100%)" }}>
-        <div className="container" style={{ maxWidth: "1300px", margin: "0 auto" }}>
-          <div className="reveal" style={{ marginBottom: "1.75rem" }}>
-            <p className="section-label">{d("res_sec_pencapaian", "Pencapaian")}</p>
-            <h2 className="section-title" ref={certsSectionRef}>
-              {d("res_hist_cert", "Sertifikat & Penghargaan")}
-            </h2>
-            <div className="accent-line" />
+      {/* ========== CERTIFICATES (Horizontal Exhibition + Full Grid Toggle) ========== */}
+      {(() => {
+        const useCertHorizontal = certViewMode === "gallery" && !certsExpanded && visibleCerts.length > 1;
+        const certViewSwitch = (
+          <div className="view-mode-switch" role="group" aria-label={t({ id: "Mode tampilan sertifikat", en: "Certificate display mode" })}>
+            <button
+              type="button"
+              className={`view-mode-btn ${useCertHorizontal ? "active" : ""}`}
+              aria-pressed={useCertHorizontal}
+              onClick={() => {
+                setCertsExpanded(false);
+                setCertViewMode("gallery");
+              }}
+            >
+              {t({ id: "Galeri", en: "Reel" })}
+            </button>
+            <button
+              type="button"
+              className={`view-mode-btn ${!useCertHorizontal ? "active" : ""}`}
+              aria-pressed={!useCertHorizontal}
+              onClick={() => setCertViewMode("grid")}
+            >
+              Grid
+            </button>
           </div>
+        );
 
+        const certTabsBar = (
           <div
             role="tablist"
             aria-label={t({ id: "Filter kategori sertifikat", en: "Filter certificates by category" })}
@@ -862,7 +881,7 @@ export default function ResumeClient() {
               display: "flex",
               flexWrap: "wrap",
               gap: "0.55rem",
-              marginBottom: "2rem",
+              marginTop: "1.15rem",
             }}
           >
             {certTabs.map((tab) => {
@@ -894,97 +913,11 @@ export default function ResumeClient() {
               );
             })}
           </div>
+        );
 
-          <div
-            id="certs-list"
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 280px), 1fr))",
-              gap: "1.5rem",
-            }}
-          >
-            {visibleCerts.map((c, i) => (
-              <div
-                key={`${certCategory}-${t(c.name)}-${i}`}
-                className="project-card tilt-card cert-card-item"
-                style={{ display: "flex", background: "var(--surface2)", flexDirection: "column", height: "100%", cursor: "default" }}
-              >
-                <div
-                  className="media-zoom-trigger"
-                  role="button"
-                  tabIndex={0}
-                  aria-label={t({ id: `Perbesar sertifikat ${t(c.name)}`, en: `Enlarge certificate ${t(c.name)}` })}
-                  style={{ flex: "0 0 auto", overflow: "hidden", height: "180px", position: "relative", background: "var(--bg3)", cursor: "pointer" }}
-                  onClick={() => openImageModal(c.image)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      openImageModal(c.image);
-                    }
-                  }}
-                  title={t({ id: "Klik untuk perbesar sertifikat", en: "Click to enlarge certificate" })}
-                >
-                  <Image
-                    src={c.image}
-                    alt={t(c.name)}
-                    fill
-                    quality={65}
-                    loading={i < 3 ? "eager" : "lazy"}
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 320px"
-                    style={{ objectFit: "cover", opacity: 0.92 }}
-                  />
-                  <div style={{ position: "absolute", top: "12px", right: "12px", background: "rgba(8,13,26,0.9)", padding: "4px 10px", borderRadius: "99px", fontSize: "0.74rem", fontFamily: "var(--font-mono)", fontWeight: 600, color: "#fff", border: "1px solid rgba(255,255,255,0.14)", display: "inline-flex", alignItems: "center", gap: "5px", pointerEvents: "none" }}>
-                    <CalendarIcon size={12} style={{ color: "var(--accent)", flexShrink: 0 }} />
-                    <span>{c.year}</span>
-                  </div>
-                </div>
-
-                <div style={{ flex: "1 1 auto", padding: "1.25rem", display: "flex", flexDirection: "column" }}>
-                  <h3 style={{ fontSize: "0.95rem", fontWeight: 700, marginBottom: "0.35rem", lineHeight: 1.4 }}>
-                    {t(c.name)}
-                  </h3>
-                  <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", fontFamily: "var(--font-mono)", display: "flex", alignItems: "center", gap: "6px", marginBottom: "1rem", flex: "1 1 auto" }}>
-                    <BuildingIcon size={13} style={{ color: "var(--accent)", flexShrink: 0 }} />
-                    <span>{c.issuer}</span>
-                  </p>
-
-                  {c.pdfUrl && (
-                    <div style={{ marginTop: "auto" }}>
-                      <a
-                        href={c.pdfUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="action-chip-link"
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "6px",
-                          fontSize: "0.75rem",
-                          color: "var(--accent)",
-                          border: "1px solid var(--border-accent)",
-                          padding: "6px 12px",
-                          borderRadius: "8px",
-                          textDecoration: "none",
-                          fontWeight: 600,
-                        }}
-                      >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                          <polyline points="14 2 14 8 20 8" />
-                          <line x1="12" y1="18" x2="12" y2="12" />
-                          <line x1="9" y1="15" x2="15" y2="15" />
-                        </svg>
-                        {t({ id: "Buka PDF", en: "Open PDF" })}
-                      </a>
-                    </div>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {certCategory === "all" && filteredCerts.length > 6 && (
-            <div id="certs-btn-container" style={{ textAlign: "center", marginTop: "2.5rem" }}>
+        const certExpandBtn =
+          certCategory === "all" && filteredCerts.length > 6 ? (
+            <div id="certs-btn-container" style={{ textAlign: "center", marginTop: useCertHorizontal ? "1rem" : "2.5rem", paddingBottom: useCertHorizontal ? "3rem" : 0 }}>
               <button
                 type="button"
                 onClick={() => {
@@ -992,6 +925,7 @@ export default function ResumeClient() {
                     setCertsExpanded(false);
                     scrollToElement(certsSectionRef.current);
                   } else {
+                    setCertViewMode("grid");
                     setCertsExpanded(true);
                   }
                 }}
@@ -1006,9 +940,149 @@ export default function ResumeClient() {
                   : `${t({ id: "Lihat Semua", en: "View All" })} (${filteredCerts.length})`}
               </button>
             </div>
-          )}
-        </div>
-      </section>
+          ) : null;
+
+        const renderCertCard = (c: (typeof PROFILE.certificates)[number], i: number, isHorizontal: boolean) => (
+          <div
+            key={`${certCategory}-${t(c.name)}-${i}`}
+            data-hscroll-card={isHorizontal ? "" : undefined}
+            className="project-card tilt-card cert-card-item"
+            style={{ display: "flex", background: "var(--surface2)", flexDirection: "column", height: "100%", cursor: "default" }}
+          >
+            <div
+              className="media-zoom-trigger"
+              role="button"
+              tabIndex={0}
+              aria-label={t({ id: `Perbesar sertifikat ${t(c.name)}`, en: `Enlarge certificate ${t(c.name)}` })}
+              style={{ flex: "0 0 auto", overflow: "hidden", height: "180px", position: "relative", background: "var(--bg3)", cursor: "pointer" }}
+              onClick={() => openImageModal(c.image)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  openImageModal(c.image);
+                }
+              }}
+              title={t({ id: "Klik untuk perbesar sertifikat", en: "Click to enlarge certificate" })}
+            >
+              <Image
+                src={c.image}
+                alt={t(c.name)}
+                fill
+                quality={65}
+                loading={i < 3 ? "eager" : "lazy"}
+                sizes="(max-width: 640px) 84vw, (max-width: 1024px) 50vw, 340px"
+                style={{ objectFit: "cover", opacity: 0.92 }}
+              />
+              <div style={{ position: "absolute", top: "12px", right: "12px", background: "rgba(8,13,26,0.9)", padding: "4px 10px", borderRadius: "99px", fontSize: "0.74rem", fontFamily: "var(--font-mono)", fontWeight: 600, color: "#fff", border: "1px solid rgba(255,255,255,0.14)", display: "inline-flex", alignItems: "center", gap: "5px", pointerEvents: "none" }}>
+                <CalendarIcon size={12} style={{ color: "var(--accent)", flexShrink: 0 }} />
+                <span>{c.year}</span>
+              </div>
+            </div>
+
+            <div style={{ flex: "1 1 auto", padding: "1.25rem", display: "flex", flexDirection: "column" }}>
+              <h3 style={{ fontSize: "0.95rem", fontWeight: 700, marginBottom: "0.35rem", lineHeight: 1.4 }}>
+                {t(c.name)}
+              </h3>
+              <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", fontFamily: "var(--font-mono)", display: "flex", alignItems: "center", gap: "6px", marginBottom: "1rem", flex: "1 1 auto" }}>
+                <BuildingIcon size={13} style={{ color: "var(--accent)", flexShrink: 0 }} />
+                <span>{c.issuer}</span>
+              </p>
+
+              {c.pdfUrl && (
+                <div style={{ marginTop: "auto" }}>
+                  <a
+                    href={c.pdfUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="action-chip-link"
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "6px",
+                      fontSize: "0.75rem",
+                      color: "var(--accent)",
+                      border: "1px solid var(--border-accent)",
+                      padding: "6px 12px",
+                      borderRadius: "8px",
+                      textDecoration: "none",
+                      fontWeight: 600,
+                    }}
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                      <line x1="12" y1="18" x2="12" y2="12" />
+                      <line x1="9" y1="15" x2="15" y2="15" />
+                    </svg>
+                    {t({ id: "Buka PDF", en: "Open PDF" })}
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+
+        if (useCertHorizontal) {
+          return (
+            <HorizontalScrollExhibition
+              id="certs-section"
+              sectionKey="resume-certs"
+              trackId="certs-list"
+              cardWidth="compact"
+              itemCount={visibleCerts.length}
+              style={{ background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 16%, var(--bg2) 84%, var(--bg) 100%)" }}
+              eyebrow={<p className="section-label">{d("res_sec_pencapaian", "Pencapaian")}</p>}
+              title={
+                <h2 className="section-title" ref={certsSectionRef} style={{ marginBottom: "0.35rem" }}>
+                  {d("res_hist_cert", "Sertifikat & Penghargaan")}
+                </h2>
+              }
+              subtitle={<div className="accent-line" style={{ marginBottom: 0 }} />}
+              headerRight={certViewSwitch}
+              belowHeader={certTabsBar}
+              afterRunway={certExpandBtn}
+              hintDesktop={t({ id: "Gulir untuk menelusuri sertifikat", en: "Scroll to browse certificates" })}
+              hintMobile={t({ id: "Geser menyamping untuk melihat sertifikat", en: "Swipe sideways to browse certificates" })}
+              prevAriaLabel={t({ id: "Sertifikat sebelumnya", en: "Previous certificate" })}
+              nextAriaLabel={t({ id: "Sertifikat berikutnya", en: "Next certificate" })}
+            >
+              {visibleCerts.map((c, i) => renderCertCard(c, i, true))}
+            </HorizontalScrollExhibition>
+          );
+        }
+
+        return (
+          <section id="certs-section" className="section-pad" style={{ background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 16%, var(--bg2) 84%, var(--bg) 100%)" }}>
+            <div className="container" style={{ maxWidth: "1300px", margin: "0 auto" }}>
+              <div className="reveal" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "1rem", marginBottom: "0.75rem" }}>
+                <div>
+                  <p className="section-label">{d("res_sec_pencapaian", "Pencapaian")}</p>
+                  <h2 className="section-title" ref={certsSectionRef}>
+                    {d("res_hist_cert", "Sertifikat & Penghargaan")}
+                  </h2>
+                  <div className="accent-line" />
+                </div>
+                {certViewSwitch}
+              </div>
+
+              <div style={{ marginBottom: "2rem" }}>{certTabsBar}</div>
+
+              <div
+                id="certs-list"
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 280px), 1fr))",
+                  gap: "1.5rem",
+                }}
+              >
+                {visibleCerts.map((c, i) => renderCertCard(c, i, false))}
+              </div>
+
+              {certExpandBtn}
+            </div>
+          </section>
+        );
+      })()}
 
       {/* ========== EDUCATION QUICK VIEW ========== */}
       <section id="resume-education-section" className="section-pad">

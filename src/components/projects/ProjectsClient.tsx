@@ -8,6 +8,7 @@ import { usePortfolio } from "@/context/PortfolioContext";
 import { useModalA11y } from "@/hooks/useModalA11y";
 import { ChevronDownIcon, GitHubIcon } from "@/components/Icons";
 import DropdownMenu from "@/components/ui/DropdownMenu";
+import HorizontalScrollExhibition from "@/components/ui/HorizontalScrollExhibition";
 import type { ProjectItem } from "@/types/portfolio";
 
 type ProjectSortMode = "featured" | "newest" | "oldest" | "alpha";
@@ -52,6 +53,7 @@ export default function ProjectsClient() {
   const { d, t } = usePortfolio();
   const [filter, setFilter] = useState<string>("all");
   const [sortBy, setSortBy] = useState<ProjectSortMode>("featured");
+  const [viewMode, setViewMode] = useState<"grid" | "gallery">("grid");
   const [search, setSearch] = useState<string>("");
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [mounted, setMounted] = useState(false);
@@ -118,12 +120,12 @@ export default function ProjectsClient() {
     return scored.map((item) => item.project);
   }, [filter, sortBy, trimmedQuery, t]);
 
-  // Re-trigger fresh staggered entrance when category filter, sort order, or search query changes
+  // Re-trigger fresh staggered entrance & horizontal/pinned recalculation on filter/sort/view changes
   useEffect(() => {
     window.dispatchEvent(
       new CustomEvent("portfolio:dom-updated", { detail: { resetVisible: false } })
     );
-  }, [filter, sortBy, search]);
+  }, [filter, sortBy, search, viewMode]);
 
   const sortLabels: Record<ProjectSortMode, string> = {
     featured: t({ id: "Unggulan", en: "Featured" }),
@@ -295,6 +297,29 @@ export default function ProjectsClient() {
                     </>
                   )}
                 />
+
+                <div
+                  className="view-mode-switch"
+                  role="group"
+                  aria-label={t({ id: "Mode tampilan katalog proyek", en: "Project catalog display mode" })}
+                >
+                  <button
+                    type="button"
+                    className={`view-mode-btn ${viewMode === "grid" ? "active" : ""}`}
+                    aria-pressed={viewMode === "grid"}
+                    onClick={() => setViewMode("grid")}
+                  >
+                    Grid
+                  </button>
+                  <button
+                    type="button"
+                    className={`view-mode-btn ${viewMode === "gallery" ? "active" : ""}`}
+                    aria-pressed={viewMode === "gallery"}
+                    onClick={() => setViewMode("gallery")}
+                  >
+                    {t({ id: "Galeri", en: "Reel" })}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -303,150 +328,187 @@ export default function ProjectsClient() {
           </div>
         </section>
 
-        {/* ========== PROJECTS GRID ========== */}
-        <section
-          className="section-pad pinned-section-shell"
-          data-pinned-section="projects-catalog"
-          data-pin-dock-target="projects-filter-bar"
-        >
-          <div className="container">
-            <h2 className="sr-only">
-              {t({ id: "Daftar Proyek", en: "Project Catalog" })}
-            </h2>
-            {trimmedQuery && (
+        {/* ========== PROJECTS CATALOG (Grid or 4D Horizontal Exhibition) ========== */}
+        {(() => {
+          const renderProjectCard = (p: ProjectItem, idx: number, isHorizontal: boolean) => {
+            const categoryLabel = CATEGORY_LABELS[p.category] || "Project";
+            const isDone = (typeof p.status === "object" ? p.status.id : p.status) === "Selesai";
+
+            return (
               <div
-                aria-live="polite"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  flexWrap: "wrap",
-                  gap: "0.75rem",
-                  marginBottom: "1.5rem",
-                  padding: "0.65rem 1rem",
-                  borderRadius: "12px",
-                  background: "rgba(var(--accent-rgb), 0.06)",
-                  border: "1px solid rgba(var(--accent-rgb), 0.18)",
-                  fontFamily: "var(--font-mono)",
-                  fontSize: "0.8rem",
-                  color: "var(--text-muted)",
+                key={`${filter}-${p.id}`}
+                data-hscroll-card={isHorizontal ? "" : undefined}
+                className="project-card tilt-card"
+                onClick={() => setSelectedProject(p)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setSelectedProject(p);
+                  }
                 }}
+                tabIndex={0}
+                role="button"
+                aria-label={t({ id: `Lihat detail ${t(p.title)}`, en: `View details for ${t(p.title)}` })}
               >
-                <span>
-                  {t({
-                    id: `Menampilkan ${filteredProjects.length} proyek untuk "${trimmedQuery}"`,
-                    en: `Showing ${filteredProjects.length} projects for "${trimmedQuery}"`,
-                  })}
-                </span>
-                <button
-                  type="button"
-                  className="action-chip-link"
-                  onClick={() => {
-                    setSearch("");
-                    searchInputRef.current?.focus();
-                  }}
-                  style={{
-                    background: "transparent",
-                    border: "1px solid var(--border)",
-                    color: "var(--accent)",
-                    borderRadius: "99px",
-                    padding: "0.25rem 0.75rem",
-                    fontSize: "0.75rem",
-                    fontFamily: "var(--font-mono)",
-                    cursor: "pointer",
-                  }}
-                >
-                  {t({ id: "Reset", en: "Clear" })}
-                </button>
+                <div className="pc-img-wrapper">
+                  <Image
+                    src={p.image}
+                    alt={t(p.title)}
+                    fill
+                    quality={72}
+                    loading={idx < 3 ? "eager" : "lazy"}
+                    sizes="(max-width: 640px) 84vw, (max-width: 1024px) 50vw, 360px"
+                    style={{ objectFit: "cover" }}
+                  />
+                  <span className="pc-category">{categoryLabel}</span>
+                  <span className="pc-year">{p.year}</span>
+                  <div className="pc-arrow-hint">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M7 17L17 7M17 7H7M17 7v10" />
+                    </svg>
+                  </div>
+                </div>
+                <div className="pc-body">
+                  <div className="pc-title-row">
+                    <h3 className="pc-title">{t(p.title)}</h3>
+                    <span className={`status-badge ${isDone ? "status-done" : "status-wip"}`}>
+                      {t(p.status)}
+                    </span>
+                  </div>
+                  <p className="pc-desc">{t(p.desc)}</p>
+                  <div className="pc-tags">
+                    {p.tags.slice(0, 4).map((tag, ti) => (
+                      <span key={ti} className="project-tag">
+                        {t(tag)}
+                      </span>
+                    ))}
+                  </div>
+                </div>
               </div>
-            )}
-            <div
-              id="projects-grid"
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fill,minmax(min(100%, 300px), 1fr))",
-                gap: "1.25rem",
-              }}
-            >
-              {filteredProjects.length === 0 ? (
-                <div style={{ gridColumn: "1/-1", textAlign: "center", padding: "3rem", color: "var(--text-dim)" }}>
-                  <p style={{ marginBottom: "1rem" }}>
-                    {t({ id: "Tidak ada proyek yang ditemukan.", en: "No matching projects found." })}
+            );
+          };
+
+          if (viewMode === "gallery" && filteredProjects.length > 0) {
+            return (
+              <HorizontalScrollExhibition
+                sectionKey="projects-reel"
+                trackId="projects-grid"
+                cardWidth="compact"
+                itemCount={filteredProjects.length}
+                eyebrow={
+                  <p className="section-label" style={{ marginBottom: "0.35rem" }}>
+                    {t({ id: "Pameran Horizontal", en: "Horizontal Reel" })}
                   </p>
-                  {trimmedQuery && (
+                }
+                title={
+                  <h2 className="section-title" style={{ fontSize: "clamp(1.5rem, 3vw, 2.2rem)", marginBottom: 0 }}>
+                    {t({
+                      id: `${filteredProjects.length} Proyek Terkurasi`,
+                      en: `${filteredProjects.length} Curated Projects`,
+                    })}
+                  </h2>
+                }
+                hintDesktop={t({ id: "Gulir untuk menelusuri proyek horizontal", en: "Scroll to glide through projects" })}
+                hintMobile={t({ id: "Geser menyamping untuk melihat proyek", en: "Swipe sideways to browse projects" })}
+                prevAriaLabel={t({ id: "Proyek sebelumnya", en: "Previous project" })}
+                nextAriaLabel={t({ id: "Proyek berikutnya", en: "Next project" })}
+              >
+                {filteredProjects.map((p, idx) => renderProjectCard(p, idx, true))}
+              </HorizontalScrollExhibition>
+            );
+          }
+
+          return (
+            <section
+              className="section-pad pinned-section-shell"
+              data-pinned-section="projects-catalog"
+              data-pin-dock-target="projects-filter-bar"
+            >
+              <div className="container">
+                <h2 className="sr-only">
+                  {t({ id: "Daftar Proyek", en: "Project Catalog" })}
+                </h2>
+                {trimmedQuery && (
+                  <div
+                    aria-live="polite"
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      flexWrap: "wrap",
+                      gap: "0.75rem",
+                      marginBottom: "1.5rem",
+                      padding: "0.65rem 1rem",
+                      borderRadius: "12px",
+                      background: "rgba(var(--accent-rgb), 0.06)",
+                      border: "1px solid rgba(var(--accent-rgb), 0.18)",
+                      fontFamily: "var(--font-mono)",
+                      fontSize: "0.8rem",
+                      color: "var(--text-muted)",
+                    }}
+                  >
+                    <span>
+                      {t({
+                        id: `Menampilkan ${filteredProjects.length} proyek untuk "${trimmedQuery}"`,
+                        en: `Showing ${filteredProjects.length} projects for "${trimmedQuery}"`,
+                      })}
+                    </span>
                     <button
                       type="button"
-                      className="btn-ghost"
+                      className="action-chip-link"
                       onClick={() => {
                         setSearch("");
                         searchInputRef.current?.focus();
                       }}
+                      style={{
+                        background: "transparent",
+                        border: "1px solid var(--border)",
+                        color: "var(--accent)",
+                        borderRadius: "99px",
+                        padding: "0.25rem 0.75rem",
+                        fontSize: "0.75rem",
+                        fontFamily: "var(--font-mono)",
+                        cursor: "pointer",
+                      }}
                     >
-                      {t({ id: "Reset Pencarian", en: "Reset Search" })}
+                      {t({ id: "Reset", en: "Clear" })}
                     </button>
+                  </div>
+                )}
+                <div
+                  id="projects-grid"
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fill,minmax(min(100%, 300px), 1fr))",
+                    gap: "1.25rem",
+                  }}
+                >
+                  {filteredProjects.length === 0 ? (
+                    <div style={{ gridColumn: "1/-1", textAlign: "center", padding: "3rem", color: "var(--text-dim)" }}>
+                      <p style={{ marginBottom: "1rem" }}>
+                        {t({ id: "Tidak ada proyek yang ditemukan.", en: "No matching projects found." })}
+                      </p>
+                      {trimmedQuery && (
+                        <button
+                          type="button"
+                          className="btn-ghost"
+                          onClick={() => {
+                            setSearch("");
+                            searchInputRef.current?.focus();
+                          }}
+                        >
+                          {t({ id: "Reset Pencarian", en: "Reset Search" })}
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    filteredProjects.map((p, idx) => renderProjectCard(p, idx, false))
                   )}
                 </div>
-              ) : (
-                filteredProjects.map((p, idx) => {
-                  const categoryLabel = CATEGORY_LABELS[p.category] || "Project";
-                  const isDone = (typeof p.status === "object" ? p.status.id : p.status) === "Selesai";
-
-                  return (
-                    <div
-                      key={`${filter}-${p.id}`}
-                      className="project-card tilt-card"
-                      onClick={() => setSelectedProject(p)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          setSelectedProject(p);
-                        }
-                      }}
-                      tabIndex={0}
-                      role="button"
-                      aria-label={t({ id: `Lihat detail ${t(p.title)}`, en: `View details for ${t(p.title)}` })}
-                    >
-                      <div className="pc-img-wrapper">
-                        <Image
-                          src={p.image}
-                          alt={t(p.title)}
-                          fill
-                          quality={72}
-                          loading={idx < 3 ? "eager" : "lazy"}
-                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 360px"
-                          style={{ objectFit: "cover" }}
-                        />
-                        <span className="pc-category">{categoryLabel}</span>
-                        <span className="pc-year">{p.year}</span>
-                        <div className="pc-arrow-hint">
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M7 17L17 7M17 7H7M17 7v10" />
-                          </svg>
-                        </div>
-                      </div>
-                      <div className="pc-body">
-                        <div className="pc-title-row">
-                          <h3 className="pc-title">{t(p.title)}</h3>
-                          <span className={`status-badge ${isDone ? "status-done" : "status-wip"}`}>
-                            {t(p.status)}
-                          </span>
-                        </div>
-                        <p className="pc-desc">{t(p.desc)}</p>
-                        <div className="pc-tags">
-                          {p.tags.slice(0, 4).map((tag, ti) => (
-                            <span key={ti} className="project-tag">
-                              {t(tag)}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </div>
-        </section>
+              </div>
+            </section>
+          );
+        })()}
 
         {/* ========== COMING SOON TEASER ========== */}
         <section style={{ padding: "4rem 0 6rem" }} className="grid-bg">

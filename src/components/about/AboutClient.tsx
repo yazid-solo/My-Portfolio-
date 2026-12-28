@@ -9,6 +9,7 @@ import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import { ChevronDownIcon, MailIcon, MapPinIcon } from "@/components/Icons";
 import DropdownMenu from "@/components/ui/DropdownMenu";
 import PinnedStageMonitor from "@/components/ui/PinnedStageMonitor";
+import HorizontalScrollExhibition from "@/components/ui/HorizontalScrollExhibition";
 
 const CORE_VALUES = [
   {
@@ -748,92 +749,95 @@ export default function AboutClient() {
         </div>
       </section>
 
-      {/* ========== ORGANIZATION ========== */}
-      <section id="about-org-section" className="section-pad" style={{ background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 16%, var(--bg2) 84%, var(--bg) 100%)" }}>
-        <div className="container">
-          <div style={{ maxWidth: "720px", margin: "0 auto", textAlign: "center" }}>
-            <div className="reveal" style={{ marginBottom: "3rem" }}>
-              <p className="section-label" style={{ justifyContent: "center" }}>{d("abt_org_lbl", "Kepemimpinan")}</p>
-              <h2 className="section-title">{d("abt_org_h2", "Pengalaman Organisasi")}</h2>
-              <div className="accent-line" style={{ margin: "0 auto" }} />
-            </div>
-          </div>
-          <div id="org-list" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))", gap: "2rem", width: "100%" }}>
-            {sortedOrg.map((o, i) => (
-              <div
-                key={i}
-                className="org-card-premium sr4d"
-                data-delay={(i % 4) + 1}
-                style={{
-                  position: "relative",
-                  background: "linear-gradient(145deg, rgba(15,22,41,0.9) 0%, rgba(8,13,26,0.95) 100%)",
-                  borderRadius: "24px",
-                  padding: "2.5rem",
-                  overflow: "hidden",
-                  border: "1px solid rgba(255,255,255,0.08)",
-                  borderTop: "1px solid rgba(255,255,255,0.2)",
-                  borderLeft: "1px solid rgba(255,255,255,0.15)",
-                  boxShadow: "0 10px 24px rgba(0,0,0,0.38)",
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "space-between",
-                  minHeight: "300px",
-                  zIndex: 1,
-                }}
-              >
-                <div className="org-hover-glow" style={{ position: "absolute", inset: 0, background: "linear-gradient(135deg, rgba(var(--accent-rgb),0.25) 0%, transparent 70%)", opacity: 0, zIndex: 0, transition: "opacity 0.6s ease", pointerEvents: "none" }} />
-                {o.image && (
-                  <div className="org-bg-img" style={{ position: "absolute", inset: 0, backgroundImage: `url('${o.image}')`, backgroundSize: "cover", backgroundPosition: "center", opacity: 0.24, zIndex: 0, transition: "transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease" }} />
-                )}
-                <div className="org-gradient-overlay" style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(8,13,26,0.98) 5%, rgba(15,22,41,0.85) 40%, rgba(15,23,42,0.4) 100%)", zIndex: 1, pointerEvents: "none" }} />
+      {/* ========== ORGANIZATION (4D Horizontal Exhibition) ========== */}
+      <HorizontalScrollExhibition
+        id="about-org-section"
+        sectionKey="about-org"
+        trackId="org-list"
+        cardWidth="medium"
+        itemCount={sortedOrg.length}
+        style={{ background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 16%, var(--bg2) 84%, var(--bg) 100%)" }}
+        eyebrow={<p className="section-label">{d("abt_org_lbl", "Kepemimpinan")}</p>}
+        title={<h2 className="section-title" style={{ marginBottom: "0.35rem" }}>{d("abt_org_h2", "Pengalaman Organisasi")}</h2>}
+        subtitle={<div className="accent-line" style={{ marginBottom: 0 }} />}
+        hintDesktop={t({ id: "Gulir untuk menelusuri riwayat organisasi", en: "Scroll to browse leadership timeline" })}
+        hintMobile={t({ id: "Geser menyamping untuk melihat seluruh organisasi", en: "Swipe sideways to browse all roles" })}
+        prevAriaLabel={t({ id: "Organisasi sebelumnya", en: "Previous organization" })}
+        nextAriaLabel={t({ id: "Organisasi berikutnya", en: "Next organization" })}
+      >
+        {sortedOrg.map((o, i) => (
+          <div
+            key={i}
+            data-hscroll-card=""
+            className="org-card-premium"
+            style={{
+              position: "relative",
+              background: "linear-gradient(145deg, rgba(15,22,41,0.9) 0%, rgba(8,13,26,0.95) 100%)",
+              borderRadius: "24px",
+              padding: "2.15rem",
+              overflow: "hidden",
+              border: "1px solid rgba(255,255,255,0.08)",
+              borderTop: "1px solid rgba(255,255,255,0.2)",
+              borderLeft: "1px solid rgba(255,255,255,0.15)",
+              boxShadow: "0 10px 24px rgba(0,0,0,0.38)",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              minHeight: "300px",
+              zIndex: 1,
+            }}
+          >
+            <div className="org-hover-glow" style={{ position: "absolute", inset: 0, background: "linear-gradient(135deg, rgba(var(--accent-rgb),0.25) 0%, transparent 70%)", opacity: 0, zIndex: 0, transition: "opacity 0.6s ease", pointerEvents: "none" }} />
+            {o.image && (
+              <div className="org-bg-img" style={{ position: "absolute", inset: 0, backgroundImage: `url('${o.image}')`, backgroundSize: "cover", backgroundPosition: "center", opacity: 0.24, zIndex: 0, transition: "transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease" }} />
+            )}
+            <div className="org-gradient-overlay" style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(8,13,26,0.98) 5%, rgba(15,22,41,0.85) 40%, rgba(15,23,42,0.4) 100%)", zIndex: 1, pointerEvents: "none" }} />
 
-                <div className="org-content-wrap" style={{ position: "relative", zIndex: 2, display: "flex", flexDirection: "column", gap: "1.4rem", alignItems: "flex-start" }}>
-                  <div className="about-org-header" style={{ display: "flex", justifyContent: "flex-start", alignItems: "center", gap: "1.2rem", width: "100%" }}>
-                    <div className="org-icon-container" style={{ flexShrink: 0 }}>
-                      <div className="org-icon-wrap about-org-icon-box" style={{ width: "68px", height: "68px", borderRadius: "18px", background: "linear-gradient(135deg, rgba(30,41,59,0.9), rgba(10,15,25,0.95))", border: "1px solid rgba(255,255,255,0.1)", borderTopColor: "rgba(255,255,255,0.3)", borderLeftColor: "rgba(255,255,255,0.2)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 12px 25px rgba(0,0,0,0.6), 0 0 15px rgba(var(--accent-rgb),0.3)", position: "relative", overflow: "hidden" }}>
-                        {o.icon ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={o.icon} alt={t(o.org)} width={44} height={44} loading="lazy" decoding="async" style={{ width: "65%", height: "65%", objectFit: "contain" }} />
-                        ) : (
-                          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                            <circle cx="9" cy="7" r="4" />
-                            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                          </svg>
-                        )}
-                      </div>
-                    </div>
-
-                    <div style={{ flex: "1 1 0%", minWidth: 0 }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.3rem" }}>
-                        <h3 className="org-role-title" style={{ fontSize: "1.3rem", fontWeight: 800, color: "#fff", margin: 0, lineHeight: 1.2 }}>
-                          {t(o.role)}
-                        </h3>
-                        <span className="org-badge" style={{ fontSize: "0.75rem", fontFamily: "var(--font-mono)", fontWeight: 800, color: "var(--accent)", background: "rgba(var(--accent-rgb),0.15)", border: "1px solid rgba(var(--accent-rgb),0.4)", padding: "4px 12px", borderRadius: "99px", whiteSpace: "nowrap" }}>
-                          {t(o.period)}
-                        </span>
-                      </div>
-                      <p style={{ fontSize: "0.95rem", fontWeight: 700, color: "var(--accent)", margin: 0, fontFamily: "var(--font-mono)" }}>
-                        {t(o.org)}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div style={{ width: "100%" }}>
-                    <div className="org-desc-box" style={{ paddingLeft: "1.2rem", borderLeft: "3px solid var(--accent)", position: "relative", borderRadius: "0 8px 8px 0", overflow: "hidden", width: "100%" }}>
-                      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, rgba(var(--accent-rgb),0.1) 0%, transparent 100%)", zIndex: 0, pointerEvents: "none" }} />
-                      <p style={{ position: "relative", zIndex: 1, fontSize: "0.95rem", lineHeight: 1.7, color: "rgba(255,255,255,0.9)", margin: 0, fontWeight: 500 }}>
-                        {t(o.desc)}
-                      </p>
-                    </div>
+            <div className="org-content-wrap" style={{ position: "relative", zIndex: 2, display: "flex", flexDirection: "column", gap: "1.35rem", alignItems: "flex-start" }}>
+              <div className="about-org-header" style={{ display: "flex", justifyContent: "flex-start", alignItems: "center", gap: "1.1rem", width: "100%" }}>
+                <div className="org-icon-container" style={{ flexShrink: 0 }}>
+                  <div className="org-icon-wrap about-org-icon-box" style={{ width: "64px", height: "64px", borderRadius: "18px", background: "linear-gradient(135deg, rgba(30,41,59,0.9), rgba(10,15,25,0.95))", border: "1px solid rgba(255,255,255,0.1)", borderTopColor: "rgba(255,255,255,0.3)", borderLeftColor: "rgba(255,255,255,0.2)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 12px 25px rgba(0,0,0,0.6), 0 0 15px rgba(var(--accent-rgb),0.3)", position: "relative", overflow: "hidden" }}>
+                    {o.icon ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={o.icon} alt={t(o.org)} width={44} height={44} loading="lazy" decoding="async" style={{ width: "65%", height: "65%", objectFit: "contain" }} />
+                    ) : (
+                      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                      </svg>
+                    )}
                   </div>
                 </div>
+
+                <div style={{ flex: "1 1 0%", minWidth: 0 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "0.45rem", marginBottom: "0.3rem" }}>
+                    <h3 className="org-role-title" style={{ fontSize: "1.22rem", fontWeight: 800, color: "#fff", margin: 0, lineHeight: 1.2 }}>
+                      {t(o.role)}
+                    </h3>
+                    <span className="org-badge" style={{ fontSize: "0.73rem", fontFamily: "var(--font-mono)", fontWeight: 800, color: "var(--accent)", background: "rgba(var(--accent-rgb),0.15)", border: "1px solid rgba(var(--accent-rgb),0.4)", padding: "4px 11px", borderRadius: "99px", whiteSpace: "nowrap" }}>
+                      {t(o.period)}
+                    </span>
+                  </div>
+                  <p style={{ fontSize: "0.9rem", fontWeight: 700, color: "var(--accent)", margin: 0, fontFamily: "var(--font-mono)" }}>
+                    {t(o.org)}
+                  </p>
+                </div>
               </div>
-            ))}
+
+              <div style={{ width: "100%" }}>
+                <div className="org-desc-box" style={{ paddingLeft: "1.1rem", borderLeft: "3px solid var(--accent)", position: "relative", borderRadius: "0 8px 8px 0", overflow: "hidden", width: "100%" }}>
+                  <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, rgba(var(--accent-rgb),0.1) 0%, transparent 100%)", zIndex: 0, pointerEvents: "none" }} />
+                  <p style={{ position: "relative", zIndex: 1, fontSize: "0.92rem", lineHeight: 1.68, color: "rgba(255,255,255,0.9)", margin: 0, fontWeight: 500 }}>
+                    {t(o.desc)}
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-      </section>
+        ))}
+      </HorizontalScrollExhibition>
 
       {/* ========== CTA ========== */}
       <section className="section-pad">

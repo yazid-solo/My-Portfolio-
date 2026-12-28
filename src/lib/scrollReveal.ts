@@ -153,7 +153,7 @@ export function initScrollReveal(): ScrollRevealController {
 
     for (const { sel, cls } of AUTO_TAG_RULES) {
       document.querySelectorAll<HTMLElement>(sel).forEach((el) => {
-        if (el.closest("#hero, #splash-intro")) return;
+        if (el.closest("#hero, #splash-intro, [data-hscroll-track]")) return;
         if (el.matches(REVEAL_SELECTOR)) return;
         if (hasBlockingRevealAncestor(el)) return;
         el.classList.add(cls);
