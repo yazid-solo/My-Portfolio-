@@ -9013,6 +9013,13 @@ html.shimmer-paused .avatar-spin-ring {
 }
 
 @media (max-width: 768px) {
+  .pinned-monitor,
+  .view-mode-switch,
+  .hscroll-hud-bar,
+  .hscroll-controls-col {
+    display: none !important;
+  }
+
   .pinned-hl-grid,
   .pinned-values-grid {
     grid-template-columns: 1fr;
@@ -9429,7 +9436,8 @@ html.shimmer-paused .avatar-spin-ring {
   }
 
   .hscroll-hint-row {
-    text-align: right;
+    text-align: left;
+    padding-right: 4rem;
   }
 }
 
