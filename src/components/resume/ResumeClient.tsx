@@ -7,6 +7,7 @@ import { usePortfolio } from "@/context/PortfolioContext";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import { BuildingIcon, CalendarIcon, CheckIcon, ChevronDownIcon, MapPinIcon } from "@/components/Icons";
 import DropdownMenu from "@/components/ui/DropdownMenu";
+import PinnedStageMonitor from "@/components/ui/PinnedStageMonitor";
 import type { CertificateCategory } from "@/types/portfolio";
 
 const COMPETENCIES = [
@@ -642,18 +643,39 @@ export default function ResumeClient() {
       </section>
 
       {/* ========== EXPERIENCE ========== */}
-      <section id="resume-experience-section" className="section-pad">
+      <section
+        id="resume-experience-section"
+        data-pinned-section="resume-experience"
+        className="section-pad pinned-section-shell"
+      >
         <div className="container" style={{ maxWidth: "1300px", margin: "0 auto" }}>
-          <div className="reveal" style={{ marginBottom: "2.5rem" }}>
-            <p className="section-label">{d("res_stat_exp", "Pengalaman")}</p>
-            <h2 className="section-title">{d("res_hist_work", "Riwayat Kerja & Magang")}</h2>
-            <div className="accent-line" />
-          </div>
-          <div id="experience-list">
-            {PROFILE.experience.map((exp, idx) => (
-              <div
-                key={idx}
-                className="glass-card tilt-card reveal resume-exp-card"
+          <div className="pinned-split-grid">
+            <div className="pinned-sticky-col" data-pin-sticky="">
+              <div className="reveal">
+                <p className="section-label">{d("res_stat_exp", "Pengalaman")}</p>
+                <h2 className="section-title">{d("res_hist_work", "Riwayat Kerja & Magang")}</h2>
+                <div className="accent-line" />
+              </div>
+              <PinnedStageMonitor
+                kicker={t({ id: "Pengalaman Aktif", en: "Active Record" })}
+                navAriaLabel={t({ id: "Navigasi riwayat kerja", en: "Work experience navigation" })}
+                steps={PROFILE.experience.map((exp, idx) => ({
+                  id: `exp-step-${idx}`,
+                  title: t(exp.role),
+                  sub: `${t(exp.company)} · ${t(exp.period)}`,
+                }))}
+              />
+            </div>
+
+            <div id="experience-list" className="pinned-track-col">
+              {PROFILE.experience.map((exp, idx) => (
+                <div
+                  key={idx}
+                  id={`exp-step-${idx}`}
+                  data-pin-step={String(idx)}
+                  data-pin-title={t(exp.role)}
+                  data-pin-sub={`${t(exp.company)} · ${t(exp.period)}`}
+                  className="glass-card tilt-card reveal resume-exp-card"
                 style={{ padding: 0, marginBottom: "1.5rem", borderLeft: "4px solid var(--accent)", overflow: "hidden", background: "var(--surface2)" }}
               >
                 <div
@@ -699,26 +721,44 @@ export default function ResumeClient() {
                 </div>
               </div>
             ))}
+            </div>
           </div>
         </div>
       </section>
 
       {/* ========== TRAINING ========== */}
-      <section className="section-pad">
+      <section data-pinned-section="resume-training" className="section-pad pinned-section-shell">
         <div className="container" style={{ maxWidth: "1300px", margin: "0 auto" }}>
-          <div className="reveal" style={{ marginBottom: "2.5rem" }}>
-            <p className="section-label">{d("res_sec_belajar", "Pengalaman Belajar")}</p>
-            <h2 className="section-title" id="training-section" ref={trainingSectionRef}>
-              {d("res_hist_train", "Pelatihan & Bootcamp")}
-            </h2>
-            <div className="accent-line" />
-          </div>
+          <div className="pinned-split-grid">
+            <div className="pinned-sticky-col" data-pin-sticky="">
+              <div className="reveal">
+                <p className="section-label">{d("res_sec_belajar", "Pengalaman Belajar")}</p>
+                <h2 className="section-title" id="training-section" ref={trainingSectionRef}>
+                  {d("res_hist_train", "Pelatihan & Bootcamp")}
+                </h2>
+                <div className="accent-line" />
+              </div>
+              <PinnedStageMonitor
+                kicker={t({ id: "Pelatihan Aktif", en: "Active Training" })}
+                navAriaLabel={t({ id: "Navigasi daftar pelatihan", en: "Training records navigation" })}
+                steps={visibleTrainings.map((tr, idx) => ({
+                  id: `training-step-${idx}`,
+                  title: t(tr.title),
+                  sub: `${tr.organizer} · ${t(tr.period)}`,
+                }))}
+              />
+            </div>
 
-          <div id="training-list" style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
-            {visibleTrainings.map((tr, i) => (
-              <div
-                key={i}
-                className="glass-card tilt-card training-card-item"
+            <div className="pinned-track-col">
+              <div id="training-list" style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+                {visibleTrainings.map((tr, i) => (
+                  <div
+                    key={i}
+                    id={`training-step-${i}`}
+                    data-pin-step={String(i)}
+                    data-pin-title={t(tr.title)}
+                    data-pin-sub={`${tr.organizer} · ${t(tr.period)}`}
+                    className="glass-card tilt-card training-card-item"
                 style={{ padding: 0, position: "relative", overflow: "hidden", border: "1px solid rgba(0,212,255,0.2)", boxShadow: "0 8px 22px rgba(0,0,0,0.3)", borderRadius: "18px" }}
               >
                 <div style={{ position: "absolute", inset: 0, backgroundImage: "linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px)", backgroundSize: "20px 20px", zIndex: 0, pointerEvents: "none", opacity: 0.6 }} />
@@ -799,6 +839,8 @@ export default function ResumeClient() {
               </button>
             </div>
           )}
+            </div>
+          </div>
         </div>
       </section>
 

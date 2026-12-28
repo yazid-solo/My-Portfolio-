@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import { PROFILE } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
+import PinnedStageMonitor from "@/components/ui/PinnedStageMonitor";
 
 const HL_ICONS: Record<string, string> = {
   "Fokus Belajar": `<svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="brain-g" cx="40%" cy="35%" r="60%"><stop offset="0%" stop-color="#c4b5fd"/><stop offset="100%" stop-color="#6d28d9"/></radialGradient></defs><circle cx="16" cy="16" r="14" fill="url(#brain-g)" opacity="0.15"/><path d="M10 13c0-3.3 2.7-6 6-6s6 2.7 6 6c0 2.2-1.2 4.1-3 5.2V21h-6v-2.8C11.2 17.1 10 15.2 10 13z" fill="#8b5cf6" opacity="0.9"/><rect x="13" y="21" width="6" height="2" rx="1" fill="#a78bfa"/><rect x="14" y="23" width="4" height="2" rx="1" fill="#7c3aed"/><circle cx="13" cy="13" r="1" fill="white" opacity="0.8"/><circle cx="19" cy="12" r="0.7" fill="white" opacity="0.6"/><path d="M13 16l2 2 4-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
@@ -59,70 +60,95 @@ export default function HighlightsSection() {
     };
   }, []);
 
+  const pinSteps = PROFILE.highlights.map((h, i) => ({
+    id: `hl-step-${i}`,
+    title: t(h.title),
+    sub: h.tags ? h.tags.slice(0, 2).map((tag) => t(tag)).join(" · ") : "",
+    accent: h.accentColor || "#00d4ff",
+  }));
+
   return (
     <section
       ref={sectionRef}
-      className="section-pad below-fold-section hl-paused"
-      style={{ position: "relative", overflow: "hidden", background: "var(--bg)" }}
+      data-pinned-section="highlights"
+      className="section-pad below-fold-section hl-paused pinned-section-shell"
+      style={{ background: "var(--bg)" }}
     >
-      <div
-        aria-hidden="true"
-        data-parallax="-0.20"
-        data-parallax-x="-0.05"
-        data-parallax-max="44"
-        data-parallax-scope="section"
-        style={{ position: "absolute", top: "-120px", left: "-80px", width: "520px", height: "520px", background: "radial-gradient(circle, rgba(var(--accent-rgb), 0.06) 0%, transparent 68%)", zIndex: 0, pointerEvents: "none" }}
-      />
-      <div
-        aria-hidden="true"
-        data-parallax="0.14"
-        data-parallax-x="0.05"
-        data-parallax-max="36"
-        data-parallax-scope="section"
-        style={{ position: "absolute", bottom: "-100px", right: "-50px", width: "440px", height: "440px", background: "radial-gradient(circle, rgba(var(--accent-rgb), 0.04) 0%, transparent 68%)", zIndex: 0, pointerEvents: "none" }}
-      />
+      <div className="pinned-bg-clip" aria-hidden="true">
+        <div
+          aria-hidden="true"
+          data-parallax="-0.20"
+          data-parallax-x="-0.05"
+          data-parallax-max="44"
+          data-parallax-scope="section"
+          style={{ position: "absolute", top: "-120px", left: "-80px", width: "520px", height: "520px", background: "radial-gradient(circle, rgba(var(--accent-rgb), 0.06) 0%, transparent 68%)", zIndex: 0, pointerEvents: "none" }}
+        />
+        <div
+          aria-hidden="true"
+          data-parallax="0.14"
+          data-parallax-x="0.05"
+          data-parallax-max="36"
+          data-parallax-scope="section"
+          style={{ position: "absolute", bottom: "-100px", right: "-50px", width: "440px", height: "440px", background: "radial-gradient(circle, rgba(var(--accent-rgb), 0.04) 0%, transparent 68%)", zIndex: 0, pointerEvents: "none" }}
+        />
+      </div>
 
       <div className="container" style={{ position: "relative", zIndex: 2 }}>
-        <div className="reveal" style={{ marginBottom: "4.5rem", display: "flex", flexDirection: "column", alignItems: "flex-start", position: "relative" }}>
-          <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: "3px", background: "linear-gradient(to bottom, transparent, var(--accent), transparent)", opacity: 0.6 }} />
-          <div className="highlights-header-wrap" style={{ marginLeft: "1.5rem", borderLeft: "1px solid rgba(255,255,255,0.05)", paddingLeft: "1.5rem" }}>
-            <div className="editorial-eyebrow" style={{ marginBottom: "1.25rem" }}>
-              <span className="editorial-eyebrow-rule" aria-hidden="true" />
-              <span className="editorial-eyebrow-text">
-                {d("idx_skill_pre", "Apa yang saya bawa")}
-              </span>
+        <div className="pinned-split-grid">
+          <div className="pinned-sticky-col" data-pin-sticky="">
+            <div className="reveal" style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", position: "relative" }}>
+              <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: "3px", background: "linear-gradient(to bottom, transparent, var(--accent), transparent)", opacity: 0.6 }} />
+              <div className="highlights-header-wrap" style={{ marginLeft: "1.25rem", borderLeft: "1px solid rgba(255,255,255,0.05)", paddingLeft: "1.25rem" }}>
+                <div className="editorial-eyebrow" style={{ marginBottom: "1.1rem" }}>
+                  <span className="editorial-eyebrow-rule" aria-hidden="true" />
+                  <span className="editorial-eyebrow-text">
+                    {d("idx_skill_pre", "Apa yang saya bawa")}
+                  </span>
+                </div>
+                <h2 style={{ fontSize: "clamp(1.9rem,4.2vw,3rem)", fontWeight: 900, letterSpacing: "-0.035em", lineHeight: 1.05, marginBottom: "0.9rem" }}>
+                  <span style={{ display: "block", color: "var(--text)" }} dangerouslySetInnerHTML={{ __html: d("idx_skill_h2_1", "Keahlian &amp;") }} />
+                  <span style={{ display: "block", background: "linear-gradient(125deg,#ffffff 20%,var(--accent) 55%,#8b5cf6 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>
+                    {d("idx_skill_h2_2", "Fokus Saya")}
+                  </span>
+                </h2>
+                <p style={{ color: "#7a94b8", fontSize: "0.93rem", lineHeight: 1.78, maxWidth: "360px", margin: 0 }}>
+                  {d("idx_focus_desc")}
+                </p>
+              </div>
             </div>
-            <h2 style={{ fontSize: "clamp(2rem,5vw,3.2rem)", fontWeight: 900, letterSpacing: "-0.035em", lineHeight: 1.05, marginBottom: "1rem" }}>
-              <span style={{ display: "block", color: "var(--text)" }} dangerouslySetInnerHTML={{ __html: d("idx_skill_h2_1", "Keahlian &amp;") }} />
-              <span style={{ display: "block", background: "linear-gradient(125deg,#ffffff 20%,var(--accent) 55%,#8b5cf6 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>
-                {d("idx_skill_h2_2", "Fokus Saya")}
-              </span>
-            </h2>
-            <p style={{ color: "#7a94b8", fontSize: "0.95rem", lineHeight: 1.8, maxWidth: "460px" }}>
-              {d("idx_focus_desc")}
-            </p>
+
+            <PinnedStageMonitor
+              kicker={t({ id: "Pilar Aktif", en: "Active Pillar" })}
+              steps={pinSteps}
+              navAriaLabel={t({ id: "Navigasi pilar keahlian", en: "Focus pillars navigation" })}
+            />
           </div>
-        </div>
 
-        <div id="highlights-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "1.5rem" }}>
-          {PROFILE.highlights.map((h, i) => {
-            const accent = h.accentColor || "#00d4ff";
-            const glowC = h.glowColor || "rgba(0,212,255,0.3)";
-            const borderH = h.borderHover || "rgba(0,212,255,0.4)";
-            const titleKey = typeof h.title === "object" ? h.title.id : h.title;
-            const svgIcon = HL_ICONS[titleKey];
-            const indexLabel = String(i + 1).padStart(2, "0");
-            const particles = [
-              { size: 4, top: "12%", left: "80%", dur: "3.2s", delay: "0s", color: accent },
-              { size: 3, top: "70%", left: "88%", dur: "4.5s", delay: "1.1s", color: accent },
-              { size: 5, top: "40%", left: "92%", dur: "2.8s", delay: "0.5s", color: glowC },
-            ];
+          <div id="highlights-grid" className="pinned-track-col pinned-hl-grid">
+            {PROFILE.highlights.map((h, i) => {
+              const accent = h.accentColor || "#00d4ff";
+              const glowC = h.glowColor || "rgba(0,212,255,0.3)";
+              const borderH = h.borderHover || "rgba(0,212,255,0.4)";
+              const titleKey = typeof h.title === "object" ? h.title.id : h.title;
+              const svgIcon = HL_ICONS[titleKey];
+              const indexLabel = String(i + 1).padStart(2, "0");
+              const subText = h.tags ? h.tags.slice(0, 2).map((tag) => t(tag)).join(" · ") : "";
+              const particles = [
+                { size: 4, top: "12%", left: "80%", dur: "3.2s", delay: "0s", color: accent },
+                { size: 3, top: "70%", left: "88%", dur: "4.5s", delay: "1.1s", color: accent },
+                { size: 5, top: "40%", left: "92%", dur: "2.8s", delay: "0.5s", color: glowC },
+              ];
 
-            return (
-              <div
-                key={i}
-                className="hl-card-new sr4d"
-                data-delay={String((i % 4) + 1)}
+              return (
+                <div
+                  key={i}
+                  id={`hl-step-${i}`}
+                  data-pin-step={String(i)}
+                  data-pin-title={t(h.title)}
+                  data-pin-sub={subText}
+                  data-pin-accent={accent}
+                  className="hl-card-new sr4d"
+                  data-delay={String((i % 4) + 1)}
                 style={{
                   position: "relative",
                   overflow: "hidden",
@@ -237,6 +263,7 @@ export default function HighlightsSection() {
               </div>
             );
           })}
+          </div>
         </div>
       </div>
     </section>

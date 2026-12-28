@@ -9,6 +9,7 @@ import { initTiltCards } from "@/lib/tiltCards";
 import { initScrollReveal } from "@/lib/scrollReveal";
 import { initCustomCursor } from "@/lib/customCursor";
 import { initParallaxScroll } from "@/lib/parallaxScroll";
+import { initPinnedSections } from "@/lib/pinnedSections";
 import type { MotionController } from "@/lib/motionGuards";
 
 const STAR_SVG = `<svg viewBox="0 0 784.11 815.53"><path class="fil0" d="M392.05 0c-20.9,210.08 -184.06,378.41 -392.05,407.78 207.96,29.37 371.12,197.68 392.05,407.74 20.93,-210.06 184.09,-378.37 392.05,-407.74 -207.98,-29.38 -371.16,-197.69 -392.06,-407.78z"></path></svg>`;
@@ -79,6 +80,7 @@ export default function ClientEffects() {
       height: number;
       isTopPageHeader: boolean;
       isHeroAfterSplash: boolean;
+      isPinnedSection: boolean;
     }
     let crossfadeEntries: CrossfadeEntry[] = [];
     let splashElRef: HTMLElement | null = null;
@@ -118,6 +120,7 @@ export default function ClientEffects() {
           height: rect.height,
           isTopPageHeader: !hasSplash && idx === 0,
           isHeroAfterSplash: hasSplash && el.id === "hero",
+          isPinnedSection: el.hasAttribute("data-pinned-section"),
         };
       });
     };
@@ -134,7 +137,7 @@ export default function ClientEffects() {
       const splashH = cachedSplashH;
 
       for (let i = 0; i < crossfadeEntries.length; i++) {
-        const { el, inner, docTop, height, isTopPageHeader, isHeroAfterSplash } = crossfadeEntries[i];
+        const { el, inner, docTop, height, isTopPageHeader, isHeroAfterSplash, isPinnedSection } = crossfadeEntries[i];
         const top = docTop - scrollY;
         const bottom = top + height;
 
@@ -159,7 +162,8 @@ export default function ClientEffects() {
           }
 
           vis = Math.max(0, Math.min(1, (1 - exitUp) * (1 - exitDown)));
-          dy = exitDown * 22 - exitUp * 18;
+          // Keep `.container` transform-free on pinned sections so native `position: sticky` never wobbles
+          dy = isPinnedSection ? 0 : exitDown * 22 - exitUp * 18;
         }
 
         const prev = crossfadeCache.get(el);
@@ -176,7 +180,7 @@ export default function ClientEffects() {
           el.style.opacity = vis.toFixed(3);
           el.style.pointerEvents = vis < 0.08 ? "none" : "";
           if (inner) {
-            inner.style.transform = `translate3d(0, ${dy.toFixed(2)}px, 0)`;
+            inner.style.transform = isPinnedSection ? "" : `translate3d(0, ${dy.toFixed(2)}px, 0)`;
           }
         }
       }
@@ -221,6 +225,7 @@ export default function ClientEffects() {
     // 4. Modular Interactive & Editorial Motion Engines (Zero Duplication)
     const scrollRevealController = initScrollReveal();
     const parallaxController = initParallaxScroll();
+    const pinnedController = initPinnedSections();
     const magneticController = initMagneticButtons();
     const spotlightController = initSpotlightCards();
     const tiltController = initTiltCards();
@@ -231,6 +236,7 @@ export default function ClientEffects() {
       observeSections();
       scheduleCrossfade();
       parallaxController.refresh();
+      pinnedController.refresh();
       magneticController.refresh();
       spotlightController.refresh();
       tiltController.refresh();
@@ -249,6 +255,7 @@ export default function ClientEffects() {
       observeSections();
       scheduleCrossfade();
       parallaxController.refresh();
+      pinnedController.refresh();
       magneticController.refresh();
       spotlightController.refresh();
       tiltController.refresh();
@@ -257,6 +264,7 @@ export default function ClientEffects() {
     return () => {
       scrollRevealController.destroy();
       parallaxController.destroy();
+      pinnedController.destroy();
       magneticController.destroy();
       spotlightController.destroy();
       tiltController.destroy();

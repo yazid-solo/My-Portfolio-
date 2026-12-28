@@ -250,34 +250,35 @@ export function AboutTeaserSection() {
 
   return (
     <section
-      className="section-pad about-teaser-section below-fold-section"
+      data-pinned-section="about-teaser"
+      className="section-pad about-teaser-section below-fold-section pinned-section-shell"
       style={{
-        position: "relative",
-        overflow: "hidden",
         background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 18%, var(--bg2) 82%, var(--bg) 100%)",
       }}
     >
-      <div
-        aria-hidden="true"
-        data-parallax="-0.18"
-        data-parallax-x="-0.05"
-        data-parallax-max="40"
-        data-parallax-scope="section"
-        style={{ position: "absolute", top: "-100px", left: "-100px", width: "460px", height: "460px", background: "radial-gradient(circle, rgba(var(--accent-rgb),0.09) 0%, transparent 68%)", pointerEvents: "none", zIndex: 0 }}
-      />
-      <div
-        aria-hidden="true"
-        data-parallax="0.14"
-        data-parallax-x="0.05"
-        data-parallax-max="34"
-        data-parallax-scope="section"
-        style={{ position: "absolute", bottom: "-80px", right: "-80px", width: "420px", height: "420px", background: "radial-gradient(circle, rgba(var(--accent-rgb),0.07) 0%, transparent 68%)", pointerEvents: "none", zIndex: 0 }}
-      />
+      <div className="pinned-bg-clip" aria-hidden="true">
+        <div
+          aria-hidden="true"
+          data-parallax="-0.18"
+          data-parallax-x="-0.05"
+          data-parallax-max="40"
+          data-parallax-scope="section"
+          style={{ position: "absolute", top: "-100px", left: "-100px", width: "460px", height: "460px", background: "radial-gradient(circle, rgba(var(--accent-rgb),0.09) 0%, transparent 68%)", pointerEvents: "none", zIndex: 0 }}
+        />
+        <div
+          aria-hidden="true"
+          data-parallax="0.14"
+          data-parallax-x="0.05"
+          data-parallax-max="34"
+          data-parallax-scope="section"
+          style={{ position: "absolute", bottom: "-80px", right: "-80px", width: "420px", height: "420px", background: "radial-gradient(circle, rgba(var(--accent-rgb),0.07) 0%, transparent 68%)", pointerEvents: "none", zIndex: 0 }}
+        />
+      </div>
 
       <div className="container" style={{ position: "relative", zIndex: 1 }}>
-        <div className="about-teaser-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "5rem", alignItems: "center" }}>
-          {/* Left: Text */}
-          <div className="reveal">
+        <div className="about-teaser-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "5rem", alignItems: "start" }}>
+          {/* Left: Pinned Narrative Stage */}
+          <div className="reveal pinned-sticky-col" data-pin-sticky="">
             <p className="section-label" style={{ textShadow: "0 0 10px rgba(var(--accent-rgb),0.6)", letterSpacing: "0.15em", fontWeight: 700 }}>
               {d("idx_about_label", "Tentang Saya")}
             </p>
@@ -361,19 +362,16 @@ export function AboutTeaserSection() {
               </svg>
               <span>{d("idx_hero_btn", "Baca Selengkapnya")}</span>
             </Link>
+
+            <div className="pinned-inline-rail" aria-hidden="true">
+              <span className="pinned-inline-rail-fill" data-pin-progress="" />
+            </div>
           </div>
 
           {/* Right: Stat Cards */}
-          <div
-            className="reveal reveal-delay-2"
-            ref={statsWrapRef}
-            data-parallax="0.05"
-            data-parallax-max="16"
-            data-parallax-scope="section"
-            data-parallax-desktop=""
-          >
+          <div className="reveal reveal-delay-2" ref={statsWrapRef}>
             <div className="about-teaser-stats" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
-              <div className="about-stat-card glass-card" style={{ "--c": "var(--accent)" } as React.CSSProperties}>
+              <div className="about-stat-card glass-card" data-pin-step="0" style={{ "--c": "var(--accent)" } as React.CSSProperties}>
                 <div className="about-stat-bg-glow" style={{ background: "var(--accent)" }} />
                 <div className="stat-number about-count" id="stat-semester" ref={(el) => { statRefs.current[0] = el; }}>{targets[0]}</div>
                 <div className="about-stat-label">{d("idx_stat_sem", "Semester Aktif")}</div>
@@ -382,7 +380,7 @@ export function AboutTeaserSection() {
                 </div>
               </div>
 
-              <div className="about-stat-card glass-card" style={{ "--c": "#f59e0b" } as React.CSSProperties}>
+              <div className="about-stat-card glass-card" data-pin-step="1" style={{ "--c": "#f59e0b" } as React.CSSProperties}>
                 <div className="about-stat-bg-glow" style={{ background: "#f59e0b" }} />
                 <div className="stat-number about-count" id="stat-project" ref={(el) => { statRefs.current[1] = el; }}>{targets[1]}</div>
                 <div className="about-stat-label">{d("idx_stat_proj", "Proyek Portofolio")}</div>
@@ -391,7 +389,7 @@ export function AboutTeaserSection() {
                 </div>
               </div>
 
-              <div className="about-stat-card glass-card" style={{ "--c": "#10b981" } as React.CSSProperties}>
+              <div className="about-stat-card glass-card" data-pin-step="2" style={{ "--c": "#10b981" } as React.CSSProperties}>
                 <div className="about-stat-bg-glow" style={{ background: "#10b981" }} />
                 <div className="stat-number about-count" id="stat-cert" ref={(el) => { statRefs.current[2] = el; }}>{targets[2]}</div>
                 <div className="about-stat-label">{d("idx_stat_cert", "Sertifikat")}</div>
@@ -400,7 +398,7 @@ export function AboutTeaserSection() {
                 </div>
               </div>
 
-              <div className="about-stat-card glass-card" style={{ "--c": "#8b5cf6" } as React.CSSProperties}>
+              <div className="about-stat-card glass-card" data-pin-step="3" style={{ "--c": "#8b5cf6" } as React.CSSProperties}>
                 <div className="about-stat-bg-glow" style={{ background: "#8b5cf6" }} />
                 <div className="stat-number about-count" id="stat-org" ref={(el) => { statRefs.current[3] = el; }}>{targets[3]}</div>
                 <div className="about-stat-label">{d("idx_stat_org", "Organisasi")}</div>
@@ -411,6 +409,7 @@ export function AboutTeaserSection() {
 
               <Link
                 href="/resume#training-section"
+                data-pin-step="4"
                 className="about-stat-card glass-card"
                 style={{ "--c": "#ef4444", gridColumn: "1 / -1", cursor: "pointer", textDecoration: "none", color: "inherit" } as React.CSSProperties}
               >

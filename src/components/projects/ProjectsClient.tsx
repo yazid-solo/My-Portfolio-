@@ -228,7 +228,7 @@ export default function ProjectsClient() {
         </section>
 
         {/* ========== FILTER & SEARCH ========== */}
-        <section className="projects-filter-bar">
+        <section id="projects-filter-bar" className="projects-filter-bar">
           <div className="container">
             <div className="projects-filter-inner">
               <div id="filter-bar" className="projects-filter-pills">
@@ -298,10 +298,17 @@ export default function ProjectsClient() {
               </div>
             </div>
           </div>
+          <div className="projects-dock-rail" aria-hidden="true">
+            <span className="projects-dock-rail-fill" data-pin-progress="" />
+          </div>
         </section>
 
         {/* ========== PROJECTS GRID ========== */}
-        <section className="section-pad">
+        <section
+          className="section-pad pinned-section-shell"
+          data-pinned-section="projects-catalog"
+          data-pin-dock-target="projects-filter-bar"
+        >
           <div className="container">
             <h2 className="sr-only">
               {t({ id: "Daftar Proyek", en: "Project Catalog" })}

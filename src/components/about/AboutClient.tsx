@@ -8,6 +8,7 @@ import { usePortfolio } from "@/context/PortfolioContext";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import { ChevronDownIcon, MailIcon, MapPinIcon } from "@/components/Icons";
 import DropdownMenu from "@/components/ui/DropdownMenu";
+import PinnedStageMonitor from "@/components/ui/PinnedStageMonitor";
 
 const CORE_VALUES = [
   {
@@ -188,6 +189,26 @@ export default function AboutClient() {
     });
   }, []);
 
+  const bioChapters = [
+    { key: "abt_new_p1", label: t({ id: "Latar Akademik", en: "Academic Background" }), bg: "rgba(var(--accent-rgb),0.04)", border: "rgba(var(--accent-rgb),0.12)", left: "var(--accent)", accentHex: "#00d4ff", glow: "rgba(var(--accent-rgb),0.08)" },
+    { key: "abt_new_p2", label: t({ id: "Kebiasaan Kerja & Tim", en: "Work Habits & Teamwork" }), bg: "rgba(139,92,246,0.04)", border: "rgba(139,92,246,0.12)", left: "#8b5cf6", accentHex: "#8b5cf6", glow: "rgba(139,92,246,0.08)" },
+    { key: "abt_new_p3", label: t({ id: "Fokus Software Engineering", en: "Software Engineering Focus" }), bg: "rgba(16,185,129,0.04)", border: "rgba(16,185,129,0.12)", left: "#10b981", accentHex: "#10b981", glow: "rgba(16,185,129,0.08)" },
+    { key: "abt_new_p4", label: t({ id: "Administrasi & Alur Kerja", en: "Administration & Workflow" }), bg: "rgba(251,146,60,0.04)", border: "rgba(251,146,60,0.12)", left: "#fb923c", accentHex: "#fb923c", glow: "rgba(251,146,60,0.08)" },
+  ];
+
+  const bioPinSteps = [
+    ...bioChapters.map((ch, idx) => ({
+      id: `about-bio-step-${idx}`,
+      title: ch.label,
+      accent: ch.accentHex,
+    })),
+    {
+      id: "about-bio-step-4",
+      title: d("abt_lang_h3", "Bahasa"),
+      accent: "#00d4ff",
+    },
+  ];
+
   return (
     <main id="main-content">
       {/* ========== PAGE HERO ========== */}
@@ -363,26 +384,23 @@ export default function AboutClient() {
       </section>
 
       {/* ========== BIO SECTION ========== */}
-      <section id="about-bio-section" className="section-pad">
+      <section id="about-bio-section" data-pinned-section="about-bio" className="section-pad pinned-section-shell">
         <div className="container">
           <div className="about-grid" style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "4rem", alignItems: "start" }}>
-            {/* Avatar & Info Card */}
+            {/* Pinned Avatar, Identity & Chapter Monitor */}
             <div
-              className="reveal about-avatar-col"
-              data-parallax="0.05"
-              data-parallax-max="18"
-              data-parallax-scope="section"
-              data-parallax-desktop=""
-              style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "2rem", minWidth: "min(100%, 300px)" }}
+              className="reveal about-avatar-col pinned-sticky-col"
+              data-pin-sticky=""
+              style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "1.15rem", width: "min(100%, 316px)", minWidth: "min(100%, 296px)" }}
             >
-              <div className="avatar-ring about-avatar-outer" style={{ width: "240px", height: "240px", position: "relative" }}>
+              <div className="avatar-ring about-avatar-outer" style={{ width: "184px", height: "184px", position: "relative" }}>
                 <div className="avatar-spin-ring" style={{ position: "absolute", inset: "-6px", borderRadius: "50%", background: "conic-gradient(from 0deg, transparent 0%, var(--accent) 50%, transparent 100%)", animation: "spin 4s linear infinite", opacity: 0.6, zIndex: 0 }} />
-                <div className="about-avatar-inner" style={{ position: "relative", zIndex: 1, width: "240px", height: "240px", borderRadius: "50%", background: "linear-gradient(135deg,var(--bg3),var(--bg2))", border: "4px solid rgba(var(--accent-rgb),0.8)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", boxShadow: "0 15px 40px rgba(0,0,0,0.6), inset 0 0 30px rgba(var(--accent-rgb),0.4)" }}>
+                <div className="about-avatar-inner" style={{ position: "relative", zIndex: 1, width: "184px", height: "184px", borderRadius: "50%", background: "linear-gradient(135deg,var(--bg3),var(--bg2))", border: "4px solid rgba(var(--accent-rgb),0.8)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", boxShadow: "0 15px 40px rgba(0,0,0,0.6), inset 0 0 30px rgba(var(--accent-rgb),0.4)" }}>
                   <Image
                     src="/assets/Foto_Profil/foto yazid.jpeg"
                     alt="Foto profil Muchamad Yazid Ardani"
-                    width={240}
-                    height={240}
+                    width={184}
+                    height={184}
                     preload
                     fetchPriority="high"
                     style={{ width: "100%", height: "100%", objectFit: "cover", filter: "contrast(1.05) saturate(1.1)", borderRadius: "50%" }}
@@ -390,37 +408,44 @@ export default function AboutClient() {
                 </div>
               </div>
 
-              <div className="glass-card" style={{ padding: "1.75rem", width: "100%", textAlign: "center", boxShadow: "0 12px 26px rgba(0,0,0,0.4)", border: "1px solid rgba(var(--accent-rgb),0.25)", position: "relative", overflow: "hidden" }}>
+              <div className="glass-card" style={{ padding: "1.35rem 1.4rem", width: "100%", textAlign: "center", boxShadow: "0 12px 26px rgba(0,0,0,0.4)", border: "1px solid rgba(var(--accent-rgb),0.25)", position: "relative", overflow: "hidden" }}>
                 <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "4px", background: "linear-gradient(90deg,transparent,var(--accent),transparent)" }} />
-                <h2 style={{ fontSize: "1.4rem", fontWeight: 800, marginBottom: "0.4rem", textShadow: "0 2px 8px rgba(0,0,0,0.6)" }}>
+                <h2 style={{ fontSize: "1.28rem", fontWeight: 800, marginBottom: "0.35rem", textShadow: "0 2px 8px rgba(0,0,0,0.6)" }}>
                   {PROFILE.name}
                 </h2>
-                <div style={{ display: "inline-block", padding: "6px 16px", background: "rgba(var(--accent-rgb),0.08)", border: "1px solid rgba(var(--accent-rgb),0.2)", borderRadius: "50px", marginBottom: "1.5rem", boxShadow: "inset 0 0 10px rgba(var(--accent-rgb),0.05)" }}>
-                  <p style={{ fontSize: "0.75rem", color: "var(--accent)", fontFamily: "var(--font-mono)", margin: 0, fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase" }}>
+                <div style={{ display: "inline-block", padding: "5px 14px", background: "rgba(var(--accent-rgb),0.08)", border: "1px solid rgba(var(--accent-rgb),0.2)", borderRadius: "50px", marginBottom: "1.05rem", boxShadow: "inset 0 0 10px rgba(var(--accent-rgb),0.05)" }}>
+                  <p style={{ fontSize: "0.72rem", color: "var(--accent)", fontFamily: "var(--font-mono)", margin: 0, fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase" }}>
                     Web Developer · UI/UX Enthusiast
                   </p>
                 </div>
 
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.7rem" }}>
-                  <div style={{ display: "flex", gap: "0.85rem", alignItems: "center", fontSize: "0.85rem", color: "var(--text-muted)", background: "rgba(255,255,255,0.03)", padding: "0.75rem 1rem", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.06)" }}>
-                    <MapPinIcon size={18} style={{ color: "var(--accent)", flexShrink: 0 }} />
+                <div style={{ display: "flex", flexDirection: "column", gap: "0.52rem" }}>
+                  <div style={{ display: "flex", gap: "0.75rem", alignItems: "center", fontSize: "0.82rem", color: "var(--text-muted)", background: "rgba(255,255,255,0.03)", padding: "0.58rem 0.85rem", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.06)" }}>
+                    <MapPinIcon size={16} style={{ color: "var(--accent)", flexShrink: 0 }} />
                     <span style={{ fontWeight: 500 }}>{PROFILE.location}</span>
                   </div>
-                  <div style={{ display: "flex", gap: "0.85rem", alignItems: "center", fontSize: "0.85rem", color: "var(--text-muted)", background: "rgba(255,255,255,0.03)", padding: "0.75rem 1rem", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.06)" }}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" style={{ flexShrink: 0 }}><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.07 1.18 2 2 0 012.03 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.61 6.61l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" /></svg>
+                  <div style={{ display: "flex", gap: "0.75rem", alignItems: "center", fontSize: "0.82rem", color: "var(--text-muted)", background: "rgba(255,255,255,0.03)", padding: "0.58rem 0.85rem", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.06)" }}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" style={{ flexShrink: 0 }}><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.07 1.18 2 2 0 012.03 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.61 6.61l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" /></svg>
                     <span style={{ fontWeight: 500 }}>{PROFILE.phone}</span>
                   </div>
-                  <div style={{ display: "flex", gap: "0.85rem", alignItems: "center", fontSize: "0.85rem", color: "var(--text-muted)", background: "rgba(255,255,255,0.03)", padding: "0.75rem 1rem", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.06)" }}>
-                    <MailIcon size={18} style={{ color: "var(--accent)", flexShrink: 0 }} />
+                  <div style={{ display: "flex", gap: "0.75rem", alignItems: "center", fontSize: "0.82rem", color: "var(--text-muted)", background: "rgba(255,255,255,0.03)", padding: "0.58rem 0.85rem", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.06)" }}>
+                    <MailIcon size={16} style={{ color: "var(--accent)", flexShrink: 0 }} />
                     <span style={{ fontWeight: 500 }}>{PROFILE.email}</span>
                   </div>
                 </div>
 
-                <Link href="/contact" className="btn-primary" style={{ marginTop: "1.75rem", width: "100%", justifyContent: "center", fontSize: "0.9rem", padding: "0.85rem", fontWeight: 700, boxShadow: "0 10px 25px rgba(var(--accent-rgb),0.4)" }}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>
+                <Link href="/contact" className="btn-primary" style={{ marginTop: "1.15rem", width: "100%", justifyContent: "center", fontSize: "0.86rem", padding: "0.76rem", fontWeight: 700, boxShadow: "0 10px 25px rgba(var(--accent-rgb),0.4)" }}>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>
                   <span>{d("abt_contact", "Hubungi Saya")}</span>
                 </Link>
               </div>
+
+              <PinnedStageMonitor
+                compact
+                kicker={t({ id: "Bab Profil", en: "Story Chapter" })}
+                navAriaLabel={t({ id: "Navigasi bab profil", en: "Profile chapters navigation" })}
+                steps={bioPinSteps}
+              />
             </div>
 
             {/* Bio Text & Languages */}
@@ -462,14 +487,13 @@ export default function AboutClient() {
                     transform: "none",
                   }}
                 >
-                  {[
-                    { key: "abt_new_p1", bg: "rgba(var(--accent-rgb),0.04)", border: "rgba(var(--accent-rgb),0.12)", left: "var(--accent)", glow: "rgba(var(--accent-rgb),0.08)" },
-                    { key: "abt_new_p2", bg: "rgba(139,92,246,0.04)", border: "rgba(139,92,246,0.12)", left: "#8b5cf6", glow: "rgba(139,92,246,0.08)" },
-                    { key: "abt_new_p3", bg: "rgba(16,185,129,0.04)", border: "rgba(16,185,129,0.12)", left: "#10b981", glow: "rgba(16,185,129,0.08)" },
-                    { key: "abt_new_p4", bg: "rgba(251,146,60,0.04)", border: "rgba(251,146,60,0.12)", left: "#fb923c", glow: "rgba(251,146,60,0.08)" },
-                  ].map((p, idx) => (
+                  {bioChapters.map((p, idx) => (
                     <div
                       key={p.key}
+                      id={`about-bio-step-${idx}`}
+                      data-pin-step={String(idx)}
+                      data-pin-title={p.label}
+                      data-pin-accent={p.accentHex}
                       className="bio-para-card"
                       style={{
                         marginBottom: idx === 3 ? "1.5rem" : "1rem",
@@ -493,7 +517,14 @@ export default function AboutClient() {
               </div>
 
               {/* Languages */}
-              <div className="glass-card reveal" style={{ padding: "1.25rem" }}>
+              <div
+                id="about-bio-step-4"
+                data-pin-step="4"
+                data-pin-title={d("abt_lang_h3", "Bahasa")}
+                data-pin-accent="#00d4ff"
+                className="glass-card reveal"
+                style={{ padding: "1.25rem" }}
+              >
                 <h3 style={{ fontSize: "0.85rem", fontFamily: "var(--font-mono)", color: "var(--accent)", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "0.75rem" }}>
                   {d("abt_lang_h3", "Bahasa")}
                 </h3>
@@ -543,18 +574,40 @@ export default function AboutClient() {
       </section>
 
       {/* ========== VALUES ========== */}
-      <section id="about-values-section" className="section-pad" style={{ background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 16%, var(--bg2) 84%, var(--bg) 100%)" }}>
+      <section
+        id="about-values-section"
+        data-pinned-section="about-values"
+        className="section-pad pinned-section-shell"
+        style={{ background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 16%, var(--bg2) 84%, var(--bg) 100%)" }}
+      >
         <div className="container">
-          <div className="reveal" style={{ marginBottom: "3rem" }}>
-            <p className="section-label">{d("abt_prin_lbl", "Prinsip Saya")}</p>
-            <h2 className="section-title">{d("abt_prin_h2", "Nilai yang Saya Pegang")}</h2>
-            <div className="accent-line" />
-          </div>
-          <div id="values-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 280px), 1fr))", gap: "1rem" }}>
-            {CORE_VALUES.map((v, i) => (
-              <div
-                key={i}
-                className="glass-card tilt-card reveal"
+          <div className="pinned-split-grid">
+            <div className="pinned-sticky-col" data-pin-sticky="">
+              <div className="reveal">
+                <p className="section-label">{d("abt_prin_lbl", "Prinsip Saya")}</p>
+                <h2 className="section-title">{d("abt_prin_h2", "Nilai yang Saya Pegang")}</h2>
+                <div className="accent-line" />
+              </div>
+              <PinnedStageMonitor
+                kicker={t({ id: "Prinsip Aktif", en: "Active Principle" })}
+                navAriaLabel={t({ id: "Navigasi prinsip kerja", en: "Core principles navigation" })}
+                steps={CORE_VALUES.map((v, idx) => ({
+                  id: `value-step-${idx}`,
+                  title: d(`abt_val${idx + 1}_title`, v.title),
+                  accent: v.color,
+                }))}
+              />
+            </div>
+
+            <div id="values-grid" className="pinned-track-col pinned-values-grid">
+              {CORE_VALUES.map((v, i) => (
+                <div
+                  key={i}
+                  id={`value-step-${i}`}
+                  data-pin-step={String(i)}
+                  data-pin-title={d(`abt_val${i + 1}_title`, v.title)}
+                  data-pin-accent={v.color}
+                  className="glass-card tilt-card reveal"
                 style={{
                   padding: 0,
                   position: "relative",
@@ -595,6 +648,7 @@ export default function AboutClient() {
                 </div>
               </div>
             ))}
+            </div>
           </div>
         </div>
       </section>

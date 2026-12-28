@@ -8608,3 +8608,415 @@ html.shimmer-paused .avatar-spin-ring {
     translate: none !important;
   }
 }
+
+/* ============================================================
+   4D EDITORIAL PINNED SECTION STORYTELLING SYSTEM
+   - Pure native compositor `position: sticky` (zero JS scroll hijacking!)
+   - Overrides `contain: layout` & `overflow: hidden` via `contain: style`
+     + `overflow-x: clip` + `.pinned-bg-clip` so ambient glows clip cleanly
+     without ever breaking viewport `position: sticky`
+   - Zero `backdrop-filter: blur` (opaque sculpted dark glass), 60-120fps GPU rails
+   ============================================================ */
+.pinned-section-shell {
+  position: relative;
+  overflow-x: clip;
+  overflow-y: visible;
+  contain: style !important;
+}
+
+.pinned-bg-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pinned-split-grid {
+  display: grid;
+  grid-template-columns: minmax(290px, 370px) minmax(0, 1fr);
+  gap: clamp(2rem, 4.2vw, 4.25rem);
+  align-items: start;
+}
+
+.pinned-split-grid-wide {
+  grid-template-columns: minmax(300px, 390px) minmax(0, 1fr);
+}
+
+.pinned-sticky-col {
+  position: sticky;
+  top: 108px;
+  align-self: start;
+  min-width: 0;
+  z-index: 4;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pinned-track-col {
+  min-width: 0;
+}
+
+/* Crisp 2-column companion grids inside Pinned Split Stages (9th card spans full width for zero orphan gap!) */
+.pinned-hl-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.35rem;
+}
+
+.pinned-hl-grid > .hl-card-new:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.pinned-values-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.pinned-values-grid > .glass-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+/* Architectural 4D Pinned Stage Telemetry Monitor */
+.pinned-monitor {
+  --pin-active-accent: var(--accent);
+  position: relative;
+  margin-top: 1.75rem;
+  padding: 1.15rem 1.25rem;
+  border-radius: 16px;
+  background: linear-gradient(155deg, rgba(13, 21, 42, 0.94) 0%, rgba(8, 13, 27, 0.98) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+  contain: layout style;
+  transition:
+    border-color 0.32s ease,
+    box-shadow 0.32s ease;
+}
+
+.pinned-monitor::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: linear-gradient(90deg, var(--pin-active-accent) 0%, rgba(255, 255, 255, 0.16) 55%, transparent 100%);
+  opacity: 0.72;
+  transition: opacity 0.3s ease;
+}
+
+.pinned-sticky-col[data-pin-stuck="true"] .pinned-monitor {
+  border-color: rgba(var(--accent-rgb), 0.28);
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.48),
+    0 0 0 1px rgba(var(--accent-rgb), 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.11);
+}
+
+.pinned-sticky-col[data-pin-stuck="true"] .pinned-monitor::before {
+  opacity: 1;
+}
+
+.pinned-monitor-compact {
+  margin-top: 0;
+  width: 100%;
+  padding: 0.95rem 1.05rem;
+}
+
+.pinned-monitor-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.7rem;
+}
+
+.pinned-monitor-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.pinned-monitor-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pin-active-accent);
+  box-shadow: 0 0 10px var(--pin-active-accent);
+  flex-shrink: 0;
+}
+
+.pinned-monitor-counter {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.28rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.pinned-monitor-counter [data-pin-current] {
+  color: var(--pin-active-accent);
+}
+
+.pinned-monitor-sep {
+  color: rgba(148, 163, 184, 0.45);
+}
+
+.pinned-monitor-counter [data-pin-total] {
+  color: var(--text-dim);
+  font-size: 0.72rem;
+}
+
+.pinned-monitor-rail {
+  position: relative;
+  width: 100%;
+  height: 2.5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.075);
+  overflow: hidden;
+  margin-bottom: 0.85rem;
+}
+
+.pinned-monitor-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--pin-active-accent) 100%);
+  transform-origin: left center;
+  transform: scaleX(0.02);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.pinned-monitor-readout {
+  height: 3.75rem;
+  contain: size layout style;
+}
+
+.pinned-monitor-compact .pinned-monitor-readout {
+  height: 1.55rem;
+}
+
+.pinned-monitor-title {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pinned-monitor-sub {
+  margin-top: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pinned-monitor-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.9rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.pinned-step-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 26px;
+  padding: 0 0.42rem;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease,
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pinned-step-pill:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pinned-step-pill:hover {
+    color: var(--text);
+    border-color: rgba(var(--accent-rgb), 0.45);
+    background: rgba(var(--accent-rgb), 0.1);
+    transform: translate3d(0, -1px, 0);
+  }
+}
+
+.pinned-step-pill[data-pin-active="true"] {
+  color: #061124;
+  background: var(--pin-active-accent);
+  border-color: var(--pin-active-accent);
+  box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.32);
+}
+
+/* Subtle architectural active-step focus cue on scrolling story cards (preserves .sr4d/.reveal transitions!) */
+[data-pinned-ready="true"] [data-pin-step][data-pin-active="true"] {
+  border-color: rgba(var(--accent-rgb), 0.38) !important;
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.42),
+    0 0 0 1px rgba(var(--accent-rgb), 0.14) !important;
+}
+
+/* Inline mini-rail for narrative pinned columns (About Teaser & Contact Desk) */
+.pinned-inline-rail {
+  position: relative;
+  width: 100%;
+  max-width: 240px;
+  height: 2.5px;
+  margin-top: 1.5rem;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.pinned-inline-rail-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent) 0%, #8b5cf6 100%);
+  transform-origin: left center;
+  transform: scaleX(0.02);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Projects sticky dock optical progress hairline & stuck elevation */
+.projects-filter-bar {
+  overflow: visible;
+  transition:
+    border-color 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+.projects-filter-bar[data-pin-stuck="true"] {
+  border-bottom-color: rgba(var(--accent-rgb), 0.26);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+}
+
+.projects-dock-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.projects-dock-rail-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent) 0%, #8b5cf6 100%);
+  transform-origin: left center;
+  transform: scaleX(0.02);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Responsive Tablet & Mobile Adaptation (< 1024px: effortless natural vertical flow, zero sticky trapping) */
+@media (max-width: 1023px) {
+  .pinned-split-grid,
+  .pinned-split-grid-wide {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .pinned-sticky-col {
+    position: static;
+    top: auto;
+  }
+
+  .pinned-inline-rail {
+    display: none;
+  }
+
+  .pinned-monitor {
+    margin-top: 1.35rem;
+    padding: 1rem 1.05rem;
+  }
+
+  .pinned-monitor-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.15rem;
+    gap: 0.45rem;
+  }
+
+  .pinned-monitor-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pinned-step-pill {
+    min-width: 44px;
+    min-height: 44px;
+    flex-shrink: 0;
+    font-size: 0.74rem;
+    border-radius: 10px;
+  }
+}
+
+@media (max-width: 768px) {
+  .pinned-hl-grid,
+  .pinned-values-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pinned-hl-grid > .hl-card-new:last-child:nth-child(odd),
+  .pinned-values-grid > .glass-card:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pinned-sticky-col,
+  .pinned-monitor,
+  .pinned-step-pill,
+  [data-pinned-ready="true"] [data-pin-step] {
+    transition: none !important;
+  }
+}

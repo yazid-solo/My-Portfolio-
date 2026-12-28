@@ -305,11 +305,19 @@ export default function ContactClient() {
       </section>
 
       {/* ========== CONTACT SECTION ========== */}
-      <section className="section-pad" style={{ background: "var(--bg2)" }}>
+      <section
+        data-pinned-section="contact-desk"
+        className="section-pad pinned-section-shell"
+        style={{ background: "var(--bg2)" }}
+      >
         <div className="container">
           <div className="contact-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1.3fr", gap: "4rem", alignItems: "start" }}>
-            {/* LEFT: Info & Social Links */}
-            <div style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
+            {/* LEFT: Pinned Contact Channels & Social Links */}
+            <div
+              className="pinned-sticky-col"
+              data-pin-sticky=""
+              style={{ display: "flex", flexDirection: "column", gap: "2rem" }}
+            >
               <div className="glass-card reveal" style={{ padding: "1.5rem", borderLeft: "3px solid #10b981", background: "rgba(255,255,255,0.02)" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", marginBottom: "0.55rem" }}>
                   <span aria-hidden="true" style={{ width: "2px", height: "13px", background: "#10b981", flexShrink: 0 }} />
@@ -358,6 +366,10 @@ export default function ContactClient() {
                     <div style={{ fontSize: "0.8rem", fontWeight: 500 }}>LinkedIn</div>
                   </a>
                 </div>
+              </div>
+
+              <div className="pinned-inline-rail" aria-hidden="true" style={{ marginTop: 0 }}>
+                <span className="pinned-inline-rail-fill" data-pin-progress="" />
               </div>
             </div>
 
