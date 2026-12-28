@@ -39,6 +39,7 @@ export default function NotFound() {
           style={{ width: "320px", height: "320px", background: "rgba(139,92,246,0.05)", bottom: "-100px", left: "-80px" }}
         />
         <div className="container" style={{ maxWidth: "600px", position: "relative", zIndex: 1 }}>
+          <div className="robot-dock-anchor robot-dock-notfound" data-robot-dock="not-found" aria-hidden="true" />
           <div
             className="reveal"
             data-parallax="0.06"

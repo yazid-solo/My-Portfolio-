@@ -8,6 +8,7 @@ import BackToTopOrb from "@/components/BackToTopOrb";
 import LazyLightbox from "@/components/LazyLightbox";
 import ClientEffects from "@/components/ClientEffects";
 import SmoothScrollProvider from "@/components/SmoothScrollProvider";
+import RouteRobotCompanion from "@/components/RouteRobotCompanion";
 import { PROFILE, PROJECTS } from "@/data/profile";
 
 const sora = localFont({
@@ -162,6 +163,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Navbar />
             <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>{children}</div>
             <Footer />
+            <RouteRobotCompanion />
             <BackToTopOrb />
             <LazyLightbox />
             <ClientEffects />

@@ -9497,3 +9497,130 @@ html.shimmer-paused .avatar-spin-ring {
     transition: none !important;
   }
 }
+
+/* ============================================================
+   CROSS-ROUTE WALKING ROBOT COMPANION (Desktop > 900px Only)
+   - Persistent single-SVG viewport carrier for zero-flicker route walks
+   - Pure GPU translate3d + scale, zero layout thrashing, non-blocking clicks
+   - Exact negative-space docks on /about, /projects, /resume, /contact, /404
+   ============================================================ */
+.route-robot-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  visibility: hidden;
+  contain: layout style;
+}
+
+.route-robot-carrier {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: center center;
+  opacity: 0;
+  pointer-events: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.route-robot-carrier .robot-svg-animated {
+  animation: robotAutoFloat 5.5s ease-in-out infinite;
+}
+
+[data-home-robot-handoff="walking"] .robot-desktop-slot {
+  opacity: 0;
+}
+
+.robot-dock-anchor {
+  position: absolute;
+  pointer-events: none;
+  visibility: hidden;
+  z-index: 0;
+}
+
+.robot-dock-about {
+  right: 2.25rem;
+  top: 64px;
+  width: 260px;
+  height: 322px;
+}
+
+.robot-dock-projects {
+  right: 2.5rem;
+  top: 46%;
+  transform: translateY(-50%);
+  width: 220px;
+  height: 272px;
+}
+
+.robot-dock-resume {
+  left: 44%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 212px;
+  height: 262px;
+}
+
+.robot-dock-contact {
+  right: 1.5rem;
+  top: 52%;
+  transform: translateY(-50%);
+  width: 222px;
+  height: 275px;
+}
+
+.robot-dock-notfound {
+  right: -215px;
+  top: 42%;
+  transform: translateY(-50%);
+  width: 205px;
+  height: 254px;
+}
+
+@media (min-width: 901px) and (max-width: 1180px) {
+  .robot-dock-about {
+    right: 1rem;
+    top: 68px;
+    width: 210px;
+    height: 260px;
+  }
+
+  .robot-dock-projects {
+    right: 1rem;
+    width: 192px;
+    height: 238px;
+  }
+
+  .robot-dock-resume {
+    left: 39%;
+    width: 172px;
+    height: 213px;
+  }
+
+  .robot-dock-contact {
+    right: 0.25rem;
+    width: 172px;
+    height: 213px;
+  }
+
+  .robot-dock-notfound {
+    right: -175px;
+    width: 172px;
+    height: 213px;
+  }
+}
+
+@media (max-width: 900px) {
+  .route-robot-stage,
+  .robot-dock-anchor {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-robot-carrier .robot-svg-animated {
+    animation: none !important;
+  }
+}

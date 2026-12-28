@@ -280,6 +280,7 @@ export default function AboutClient() {
         />
 
         <div className="container" style={{ position: "relative", zIndex: 1, width: "100%" }}>
+          <div className="robot-dock-anchor robot-dock-about" data-robot-dock="about" aria-hidden="true" />
           <div
             className="reveal"
             style={{

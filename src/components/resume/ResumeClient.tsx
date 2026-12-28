@@ -267,6 +267,7 @@ export default function ResumeClient() {
         />
 
         <div className="container" style={{ position: "relative", zIndex: 1 }}>
+          <div className="robot-dock-anchor robot-dock-resume" data-robot-dock="resume" aria-hidden="true" />
           <div className="cv-hero-wrap">
             <div>
               <p className="section-label reveal">{d("res_prof_label", "Profil Profesional")}</p>

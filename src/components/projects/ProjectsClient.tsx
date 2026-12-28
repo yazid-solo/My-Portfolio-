@@ -215,6 +215,7 @@ export default function ProjectsClient() {
             style={{ width: "340px", height: "340px", background: "rgba(139,92,246,0.055)", bottom: "-110px", right: "-80px" }}
           />
           <div className="container" style={{ position: "relative", zIndex: 1 }}>
+            <div className="robot-dock-anchor robot-dock-projects" data-robot-dock="projects" aria-hidden="true" />
             <p className="section-label reveal">{d("prj_karya_label", "Karya Saya")}</p>
             <h1 className="section-title reveal" style={{ fontSize: "clamp(2rem,5vw,3.5rem)", marginBottom: "0.5rem" }}>
               {d("nav_projects", "Proyek")}

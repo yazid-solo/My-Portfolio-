@@ -284,6 +284,7 @@ export default function ContactClient() {
         />
 
         <div className="container" style={{ position: "relative", zIndex: 1, textAlign: "center" }}>
+          <div className="robot-dock-anchor robot-dock-contact" data-robot-dock="contact" aria-hidden="true" />
           <div className="reveal editorial-eyebrow" style={{ marginBottom: "1.35rem", justifyContent: "center" }}>
             <span className="editorial-eyebrow-rule" aria-hidden="true" />
             <span className="editorial-eyebrow-text">
