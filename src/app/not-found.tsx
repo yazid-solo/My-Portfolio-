@@ -8,10 +8,43 @@ export default function NotFound() {
 
   return (
     <main id="main-content" style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <section className="section-pad" style={{ width: "100%", textAlign: "center", paddingTop: "calc(5rem + 68px)" }}>
-        <div className="container" style={{ maxWidth: "600px" }}>
+      <section className="section-pad" style={{ width: "100%", textAlign: "center", paddingTop: "calc(5rem + 68px)", position: "relative", overflow: "hidden" }}>
+        <div
+          className="parallax-grid-backdrop"
+          aria-hidden="true"
+          data-parallax="-0.06"
+          data-parallax-max="18"
+          data-parallax-origin="top"
+          data-parallax-scope="section"
+          style={{ opacity: 0.55 }}
+        />
+        <div
+          className="glow-blob"
+          aria-hidden="true"
+          data-parallax="-0.20"
+          data-parallax-x="0.05"
+          data-parallax-max="40"
+          data-parallax-origin="top"
+          data-parallax-scope="section"
+          style={{ width: "460px", height: "460px", background: "rgba(var(--accent-rgb),0.065)", top: "-140px", right: "-120px" }}
+        />
+        <div
+          className="glow-blob"
+          aria-hidden="true"
+          data-parallax="-0.12"
+          data-parallax-x="-0.04"
+          data-parallax-max="28"
+          data-parallax-origin="top"
+          data-parallax-scope="section"
+          style={{ width: "320px", height: "320px", background: "rgba(139,92,246,0.05)", bottom: "-100px", left: "-80px" }}
+        />
+        <div className="container" style={{ maxWidth: "600px", position: "relative", zIndex: 1 }}>
           <div
             className="reveal"
+            data-parallax="0.06"
+            data-parallax-max="14"
+            data-parallax-origin="top"
+            data-parallax-scope="section"
             style={{
               fontFamily: "var(--font-mono)",
               fontSize: "6rem",

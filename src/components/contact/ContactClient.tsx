@@ -253,8 +253,35 @@ export default function ContactClient() {
     <main id="main-content">
       {/* ========== PAGE HERO ========== */}
       <section style={{ padding: "calc(6rem + 68px) 0 4rem", background: "linear-gradient(180deg, var(--bg) 0%, var(--bg) 82%, var(--bg2) 100%)", position: "relative", overflow: "hidden" }}>
-        <div className="glow-blob" style={{ width: "600px", height: "600px", background: "radial-gradient(circle, rgba(var(--accent-rgb),0.07) 0%, transparent 60%)", top: "-200px", right: "-200px", animation: "floatStat 12s ease-in-out infinite" }} />
-        <div className="glow-blob" style={{ width: "400px", height: "400px", background: "radial-gradient(circle, rgba(139,92,246,0.05) 0%, transparent 60%)", bottom: "-100px", left: "-100px", animation: "floatStat 15s ease-in-out infinite reverse" }} />
+        <div
+          className="parallax-grid-backdrop"
+          aria-hidden="true"
+          data-parallax="-0.06"
+          data-parallax-max="20"
+          data-parallax-origin="top"
+          data-parallax-scope="section"
+          style={{ opacity: 0.65 }}
+        />
+        <div
+          className="glow-blob"
+          aria-hidden="true"
+          data-parallax="-0.22"
+          data-parallax-x="0.06"
+          data-parallax-max="46"
+          data-parallax-origin="top"
+          data-parallax-scope="section"
+          style={{ width: "600px", height: "600px", background: "radial-gradient(circle, rgba(var(--accent-rgb),0.07) 0%, transparent 60%)", top: "-200px", right: "-200px", animation: "floatStat 12s ease-in-out infinite" }}
+        />
+        <div
+          className="glow-blob"
+          aria-hidden="true"
+          data-parallax="-0.14"
+          data-parallax-x="-0.05"
+          data-parallax-max="34"
+          data-parallax-origin="top"
+          data-parallax-scope="section"
+          style={{ width: "400px", height: "400px", background: "radial-gradient(circle, rgba(139,92,246,0.05) 0%, transparent 60%)", bottom: "-100px", left: "-100px", animation: "floatStat 15s ease-in-out infinite reverse" }}
+        />
 
         <div className="container" style={{ position: "relative", zIndex: 1, textAlign: "center" }}>
           <div className="reveal editorial-eyebrow" style={{ marginBottom: "1.35rem", justifyContent: "center" }}>

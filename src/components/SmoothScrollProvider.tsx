@@ -125,8 +125,11 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
 
     let lastProgress = -1;
     let lastVelBand = -1;
+    let lastScrollingAttr = "";
+    let lastScrollDir = "";
     let idleSettleTimer = 0;
     let nativeRaf = 0;
+    let cachedNativeTotal = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
 
     const getProgressBar = () => document.getElementById("scroll-progress");
 
@@ -144,10 +147,18 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
         if (bar) {
           const sy = 1 + normVel * 0.45;
           bar.style.transform = `scaleX(${clamped.toFixed(4)}) scaleY(${sy.toFixed(3)})`;
-          bar.dataset.scrolling = normVel > 0.04 ? "true" : "false";
+          const nextScrolling = normVel > 0.04 ? "true" : "false";
+          if (nextScrolling !== lastScrollingAttr) {
+            lastScrollingAttr = nextScrolling;
+            bar.dataset.scrolling = nextScrolling;
+          }
         }
         if (direction !== 0) {
-          document.documentElement.dataset.scrollDir = direction > 0 ? "down" : "up";
+          const nextDir = direction > 0 ? "down" : "up";
+          if (nextDir !== lastScrollDir) {
+            lastScrollDir = nextDir;
+            document.documentElement.dataset.scrollDir = nextDir;
+          }
         }
       }
 
@@ -158,7 +169,10 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
           const activeBar = getProgressBar();
           if (activeBar) {
             activeBar.style.transform = `scaleX(${Math.max(0, lastProgress).toFixed(4)}) scaleY(1)`;
-            activeBar.dataset.scrolling = "false";
+            if (lastScrollingAttr !== "false") {
+              lastScrollingAttr = "false";
+              activeBar.dataset.scrolling = "false";
+            }
           }
         }, 150);
       }
@@ -166,8 +180,7 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
 
     const syncNativeProgress = () => {
       nativeRaf = 0;
-      const total = document.documentElement.scrollHeight - window.innerHeight;
-      syncProgressAndVelocity(total > 0 ? window.scrollY / total : 0, 0, 0);
+      syncProgressAndVelocity(cachedNativeTotal > 0 ? window.scrollY / cachedNativeTotal : 0, 0, 0);
     };
 
     const scheduleNativeProgress = () => {
@@ -175,16 +188,25 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
       nativeRaf = requestAnimationFrame(syncNativeProgress);
     };
 
+    const refreshNativeBounds = () => {
+      cachedNativeTotal = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      scheduleNativeProgress();
+    };
+
     // On touch-primary mobile/tablet devices (phones, iPads, Android browsers), preserve 100% native OS touch scroll
     if (prefersReduced || isTouchDevice) {
-      syncNativeProgress();
+      refreshNativeBounds();
+      const nativeResizeObserver =
+        typeof ResizeObserver !== "undefined" ? new ResizeObserver(refreshNativeBounds) : null;
+      nativeResizeObserver?.observe(document.body);
       window.addEventListener("scroll", scheduleNativeProgress, { passive: true });
-      window.addEventListener("resize", scheduleNativeProgress, { passive: true });
+      window.addEventListener("resize", refreshNativeBounds, { passive: true });
       return () => {
         cancelAnimationFrame(nativeRaf);
         window.clearTimeout(idleSettleTimer);
+        nativeResizeObserver?.disconnect();
         window.removeEventListener("scroll", scheduleNativeProgress);
-        window.removeEventListener("resize", scheduleNativeProgress);
+        window.removeEventListener("resize", refreshNativeBounds);
       };
     }
 

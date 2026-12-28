@@ -80,15 +80,16 @@ export default function SplashIntro() {
 
     let rafId = 0;
     let lastProgress = -1;
+    let cachedH = sectionEl.offsetHeight || window.innerHeight || 1;
     const smoothstep = (t: number) => {
       const c = Math.min(1, Math.max(0, t));
       return c * c * (3 - 2 * c);
     };
 
-    // Single atomic RAF curtain for sticky #splash-intro (completes cleanly before #hero emerges — zero double-vision text!)
+    // Single atomic RAF curtain for sticky #splash-intro (zero layout reads during scroll, zero double-vision text!)
     const updateScrollCurtain = () => {
       rafId = 0;
-      const h = sectionEl.offsetHeight || window.innerHeight || 1;
+      const h = cachedH;
       const y = window.scrollY;
       const raw = Math.min(1, Math.max(0, y / (h * 0.44)));
       if (Math.abs(raw - lastProgress) < 0.0005) return;
@@ -136,15 +137,21 @@ export default function SplashIntro() {
       rafId = requestAnimationFrame(updateScrollCurtain);
     };
 
+    const onResize = () => {
+      cachedH = sectionEl.offsetHeight || window.innerHeight || 1;
+      lastProgress = -1;
+      scheduleUpdate();
+    };
+
     updateScrollCurtain();
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
-    window.addEventListener("resize", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
       sectionEl.style.opacity = "";
       sectionEl.style.pointerEvents = "";
       window.removeEventListener("scroll", scheduleUpdate);
-      window.removeEventListener("resize", scheduleUpdate);
+      window.removeEventListener("resize", onResize);
     };
   }, []);
 
@@ -427,12 +434,14 @@ export default function SplashIntro() {
     let tabVisible = !document.hidden;
     let lastTime = 0;
     let rafId: number | null = null;
+    let cachedSectionH = sectionEl.offsetHeight || window.innerHeight || 1;
+
+    const refreshSplashBounds = () => {
+      cachedSectionH = sectionEl.offsetHeight || window.innerHeight || 1;
+    };
 
     const isSplashOnScreen = () => {
-      const h = sectionEl.offsetHeight || window.innerHeight || 1;
-      if (window.scrollY > h * 0.85) return false;
-      const rect = sectionEl.getBoundingClientRect();
-      return rect.bottom > -240 && rect.top < window.innerHeight + 240;
+      return window.scrollY <= cachedSectionH * 0.85;
     };
 
     const syncPausedClass = () => {
@@ -491,17 +500,24 @@ export default function SplashIntro() {
     io.observe(sectionEl);
 
     const ro = new ResizeObserver(() => {
+      refreshSplashBounds();
       resize();
       if (prefersReduced || rafId === null) renderFrame(0);
     });
     ro.observe(sectionEl);
 
-    window.addEventListener("resize", resize, { passive: true });
+    const onWindowResize = () => {
+      refreshSplashBounds();
+      resize();
+    };
+
+    window.addEventListener("resize", onWindowResize, { passive: true });
     window.addEventListener("scroll", onScrollSync, { passive: true });
     document.addEventListener("visibilitychange", onVisibilityChange);
 
     const bootRaf = requestAnimationFrame(() => {
       accent = readAccent();
+      refreshSplashBounds();
       resize();
       renderFrame(0);
       inViewport = isSplashOnScreen();
@@ -514,7 +530,7 @@ export default function SplashIntro() {
       ro.disconnect();
       mo.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      window.removeEventListener("resize", resize);
+      window.removeEventListener("resize", onWindowResize);
       window.removeEventListener("scroll", onScrollSync);
       if (rafId !== null) cancelAnimationFrame(rafId);
     };

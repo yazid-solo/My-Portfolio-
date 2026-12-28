@@ -203,13 +203,59 @@ export default function AboutClient() {
           alignItems: "center",
         }}
       >
-        <div style={{ position: "absolute", inset: 0, backgroundImage: "linear-gradient(rgba(var(--accent-rgb),0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--accent-rgb),0.03) 1px,transparent 1px)", backgroundSize: "44px 44px", zIndex: 0 }} />
-        <div className="glow-blob" style={{ width: "600px", height: "600px", background: "rgba(var(--accent-rgb),0.08)", top: "-160px", right: "-140px", zIndex: 0 }} />
-        <div className="glow-blob" style={{ width: "300px", height: "300px", background: "rgba(139,92,246,0.06)", bottom: "-80px", left: "-60px", zIndex: 0 }} />
+        <div
+          className="parallax-grid-backdrop"
+          aria-hidden="true"
+          data-parallax="-0.07"
+          data-parallax-max="24"
+          data-parallax-origin="top"
+          data-parallax-scope="section"
+        />
+        <div
+          className="glow-blob"
+          aria-hidden="true"
+          data-parallax="-0.22"
+          data-parallax-x="0.06"
+          data-parallax-max="46"
+          data-parallax-origin="top"
+          data-parallax-scope="section"
+          style={{ width: "600px", height: "600px", background: "rgba(var(--accent-rgb),0.08)", top: "-160px", right: "-140px", zIndex: 0 }}
+        />
+        <div
+          className="glow-blob"
+          aria-hidden="true"
+          data-parallax="-0.14"
+          data-parallax-x="-0.05"
+          data-parallax-max="34"
+          data-parallax-origin="top"
+          data-parallax-scope="section"
+          style={{ width: "300px", height: "300px", background: "rgba(139,92,246,0.06)", bottom: "-80px", left: "-60px", zIndex: 0 }}
+        />
 
-        <div style={{ position: "absolute", top: "30%", right: "18%", width: "10px", height: "10px", borderRadius: "50%", background: "var(--accent)", opacity: 0.5, animation: "heroOrb1 5s ease-in-out infinite", zIndex: 0, boxShadow: "0 0 12px var(--accent)" }} />
-        <div style={{ position: "absolute", top: "60%", right: "30%", width: "6px", height: "6px", borderRadius: "50%", background: "#8b5cf6", opacity: 0.4, animation: "heroOrb2 7s ease-in-out infinite", zIndex: 0, boxShadow: "0 0 8px #8b5cf6" }} />
-        <div style={{ position: "absolute", top: "20%", left: "40%", width: "4px", height: "4px", borderRadius: "50%", background: "#10b981", opacity: 0.5, animation: "heroOrb1 6s ease-in-out infinite reverse", zIndex: 0, boxShadow: "0 0 6px #10b981" }} />
+        <div
+          aria-hidden="true"
+          data-parallax="-0.18"
+          data-parallax-max="32"
+          data-parallax-origin="top"
+          data-parallax-scope="section"
+          style={{ position: "absolute", top: "30%", right: "18%", width: "10px", height: "10px", borderRadius: "50%", background: "var(--accent)", opacity: 0.5, animation: "heroOrb1 5s ease-in-out infinite", zIndex: 0, boxShadow: "0 0 12px var(--accent)" }}
+        />
+        <div
+          aria-hidden="true"
+          data-parallax="0.10"
+          data-parallax-max="22"
+          data-parallax-origin="top"
+          data-parallax-scope="section"
+          style={{ position: "absolute", top: "60%", right: "30%", width: "6px", height: "6px", borderRadius: "50%", background: "#8b5cf6", opacity: 0.4, animation: "heroOrb2 7s ease-in-out infinite", zIndex: 0, boxShadow: "0 0 8px #8b5cf6" }}
+        />
+        <div
+          aria-hidden="true"
+          data-parallax="-0.10"
+          data-parallax-max="24"
+          data-parallax-origin="top"
+          data-parallax-scope="section"
+          style={{ position: "absolute", top: "20%", left: "40%", width: "4px", height: "4px", borderRadius: "50%", background: "#10b981", opacity: 0.5, animation: "heroOrb1 6s ease-in-out infinite reverse", zIndex: 0, boxShadow: "0 0 6px #10b981" }}
+        />
 
         <div className="container" style={{ position: "relative", zIndex: 1, width: "100%" }}>
           <div
@@ -285,7 +331,15 @@ export default function AboutClient() {
             dangerouslySetInnerHTML={{ __html: d("abt_hero_p") }}
           />
 
-          <div className="reveal about-hero-stats-row" style={{ display: "flex", flexWrap: "wrap", gap: "1.2rem" }}>
+          <div
+            className="reveal about-hero-stats-row"
+            data-parallax="0.05"
+            data-parallax-max="14"
+            data-parallax-origin="top"
+            data-parallax-scope="section"
+            data-parallax-desktop=""
+            style={{ display: "flex", flexWrap: "wrap", gap: "1.2rem" }}
+          >
             <div className="about-hero-stat tilt-card" style={{ "--sc": "#00d4ff" } as React.CSSProperties}>
               <span className="about-hero-stat-num" style={{ color: "#00d4ff" }}>Sem. {PROFILE.semester}</span>
               <span className="about-hero-stat-label">{d("abt_stat1_lbl", "Informatika")}</span>
@@ -313,7 +367,14 @@ export default function AboutClient() {
         <div className="container">
           <div className="about-grid" style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "4rem", alignItems: "start" }}>
             {/* Avatar & Info Card */}
-            <div className="reveal about-avatar-col" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "2rem", minWidth: "min(100%, 300px)" }}>
+            <div
+              className="reveal about-avatar-col"
+              data-parallax="0.05"
+              data-parallax-max="18"
+              data-parallax-scope="section"
+              data-parallax-desktop=""
+              style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "2rem", minWidth: "min(100%, 300px)" }}
+            >
               <div className="avatar-ring about-avatar-outer" style={{ width: "240px", height: "240px", position: "relative" }}>
                 <div className="avatar-spin-ring" style={{ position: "absolute", inset: "-6px", borderRadius: "50%", background: "conic-gradient(from 0deg, transparent 0%, var(--accent) 50%, transparent 100%)", animation: "spin 4s linear infinite", opacity: 0.6, zIndex: 0 }} />
                 <div className="about-avatar-inner" style={{ position: "relative", zIndex: 1, width: "240px", height: "240px", borderRadius: "50%", background: "linear-gradient(135deg,var(--bg3),var(--bg2))", border: "4px solid rgba(var(--accent-rgb),0.8)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", boxShadow: "0 15px 40px rgba(0,0,0,0.6), inset 0 0 30px rgba(var(--accent-rgb),0.4)" }}>
@@ -581,7 +642,13 @@ export default function AboutClient() {
                       </div>
 
                       <div className="edu-content-wrap" style={{ flex: "1 1 0%", padding: "2.8rem 2.4rem", display: "flex", flexDirection: "column", justifyContent: "center", position: "relative", zIndex: 2 }}>
-                        <div style={{ position: "absolute", top: "-15px", right: "20px", fontSize: "9rem", fontWeight: 900, color: "var(--text)", opacity: 0.04, zIndex: 0, pointerEvents: "none", fontFamily: "var(--font-display)" }}>
+                        <div
+                          aria-hidden="true"
+                          data-parallax="-0.10"
+                          data-parallax-max="20"
+                          data-parallax-scope="section"
+                          style={{ position: "absolute", top: "-15px", right: "20px", fontSize: "9rem", fontWeight: 900, color: "var(--text)", opacity: 0.04, zIndex: 0, pointerEvents: "none", fontFamily: "var(--font-display)" }}
+                        >
                           {i + 1}
                         </div>
                         <div style={{ position: "relative", zIndex: 1 }}>

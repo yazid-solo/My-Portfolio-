@@ -8,6 +8,7 @@ import { initSpotlightCards } from "@/lib/spotlightCards";
 import { initTiltCards } from "@/lib/tiltCards";
 import { initScrollReveal } from "@/lib/scrollReveal";
 import { initCustomCursor } from "@/lib/customCursor";
+import { initParallaxScroll } from "@/lib/parallaxScroll";
 import type { MotionController } from "@/lib/motionGuards";
 
 const STAR_SVG = `<svg viewBox="0 0 784.11 815.53"><path class="fil0" d="M392.05 0c-20.9,210.08 -184.06,378.41 -392.05,407.78 207.96,29.37 371.12,197.68 392.05,407.74 20.93,-210.06 184.09,-378.37 392.05,-407.74 -207.98,-29.38 -371.16,-197.69 -392.06,-407.78z"></path></svg>`;
@@ -74,11 +75,16 @@ export default function ClientEffects() {
     interface CrossfadeEntry {
       el: HTMLElement;
       inner: HTMLElement | null;
+      docTop: number;
+      height: number;
       isTopPageHeader: boolean;
       isHeroAfterSplash: boolean;
     }
     let crossfadeEntries: CrossfadeEntry[] = [];
     let splashElRef: HTMLElement | null = null;
+    let cachedVh = window.innerHeight || 1;
+    let cachedDocH = document.documentElement.scrollHeight || cachedVh;
+    let cachedSplashH = 0;
     let crossfadeCache = new WeakMap<HTMLElement, { vis: number; dy: number }>();
     let crossfadeRaf = 0;
     let layoutMeasureTimer = 0;
@@ -92,6 +98,11 @@ export default function ClientEffects() {
       crossfadeCache = new WeakMap<HTMLElement, { vis: number; dy: number }>();
       splashElRef = document.getElementById("splash-intro");
       const hasSplash = Boolean(splashElRef);
+      const scrollY = window.scrollY;
+      cachedVh = window.innerHeight || 1;
+      cachedDocH = document.documentElement.scrollHeight || cachedVh;
+      cachedSplashH = splashElRef ? splashElRef.offsetHeight || cachedVh : 0;
+
       const targets = Array.from(
         document.querySelectorAll<HTMLElement>(
           "main > section:not(#splash-intro):not(.projects-filter-bar), footer"
@@ -99,33 +110,33 @@ export default function ClientEffects() {
       );
       crossfadeEntries = targets.map((el, idx) => {
         const inner = el.querySelector<HTMLElement>(":scope > .container, :scope > .footer-inner");
+        const rect = el.getBoundingClientRect();
         return {
           el,
           inner,
+          docTop: rect.top + scrollY,
+          height: rect.height,
           isTopPageHeader: !hasSplash && idx === 0,
           isHeroAfterSplash: hasSplash && el.id === "hero",
         };
       });
     };
 
-    // Seamless zero-gap bidirectional scroll crossfade (strict Read-Then-Write batch — 0 layout thrashing)
+    // Seamless zero-gap bidirectional scroll crossfade (pure cached geometry — ZERO layout reads during scroll!)
     // Note: Per-card Scroll Reveal is owned exclusively by scrollReveal.ts (never prematurely wipes out below-fold rows!)
     const updateSectionCrossfade = () => {
       crossfadeRaf = 0;
       if (prefersReduced || crossfadeEntries.length === 0) return;
 
-      const vh = window.innerHeight || 1;
+      const vh = cachedVh;
       const scrollY = window.scrollY;
-      const docH = document.documentElement.scrollHeight;
-      const remainingBottom = Math.max(0, docH - (scrollY + vh));
-      const splashH = splashElRef ? splashElRef.offsetHeight || vh : 0;
-      const rects = crossfadeEntries.map((entry) => entry.el.getBoundingClientRect());
+      const remainingBottom = Math.max(0, cachedDocH - (scrollY + vh));
+      const splashH = cachedSplashH;
 
       for (let i = 0; i < crossfadeEntries.length; i++) {
-        const { el, inner, isTopPageHeader, isHeroAfterSplash } = crossfadeEntries[i];
-        const rect = rects[i];
-        const top = rect.top;
-        const bottom = rect.bottom;
+        const { el, inner, docTop, height, isTopPageHeader, isHeroAfterSplash } = crossfadeEntries[i];
+        const top = docTop - scrollY;
+        const bottom = top + height;
 
         let vis = 1;
         let dy = 0;
@@ -209,6 +220,7 @@ export default function ClientEffects() {
 
     // 4. Modular Interactive & Editorial Motion Engines (Zero Duplication)
     const scrollRevealController = initScrollReveal();
+    const parallaxController = initParallaxScroll();
     const magneticController = initMagneticButtons();
     const spotlightController = initSpotlightCards();
     const tiltController = initTiltCards();
@@ -218,6 +230,7 @@ export default function ClientEffects() {
       scrollRevealController.refresh();
       observeSections();
       scheduleCrossfade();
+      parallaxController.refresh();
       magneticController.refresh();
       spotlightController.refresh();
       tiltController.refresh();
@@ -235,6 +248,7 @@ export default function ClientEffects() {
       scrollRevealController.refresh();
       observeSections();
       scheduleCrossfade();
+      parallaxController.refresh();
       magneticController.refresh();
       spotlightController.refresh();
       tiltController.refresh();
@@ -242,6 +256,7 @@ export default function ClientEffects() {
 
     return () => {
       scrollRevealController.destroy();
+      parallaxController.destroy();
       magneticController.destroy();
       spotlightController.destroy();
       tiltController.destroy();

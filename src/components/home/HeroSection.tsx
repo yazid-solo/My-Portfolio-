@@ -522,10 +522,22 @@ export default function HeroSection() {
     let tabVisible = !document.hidden;
     let lastTime = 0;
     let rafId: number | null = null;
+    let cachedHeroTop = 0;
+    let cachedHeroBottom = window.innerHeight || 900;
+    let cachedVh = window.innerHeight || 900;
+
+    const refreshHeroBounds = () => {
+      const rect = heroEl.getBoundingClientRect();
+      const scrollY = window.scrollY;
+      cachedHeroTop = rect.top + scrollY;
+      cachedHeroBottom = rect.bottom + scrollY;
+      cachedVh = window.innerHeight || 900;
+    };
+    refreshHeroBounds();
 
     const isHeroOnScreen = () => {
-      const rect = heroEl.getBoundingClientRect();
-      return rect.bottom > -240 && rect.top < window.innerHeight + 240;
+      const scrollY = window.scrollY;
+      return cachedHeroBottom > scrollY - 240 && cachedHeroTop < scrollY + cachedVh + 240;
     };
 
     // Continuous vsync-locked 60-120fps delta-normalized loop (NEVER pauses during scroll)
@@ -580,12 +592,18 @@ export default function HeroSection() {
     io.observe(heroEl);
 
     const ro = new ResizeObserver(() => {
+      refreshHeroBounds();
       resize();
       if (prefersReduced || rafId === null) renderFrame(0);
     });
     ro.observe(measureFrame());
 
-    window.addEventListener("resize", resize, { passive: true });
+    const onWindowResize = () => {
+      refreshHeroBounds();
+      resize();
+    };
+
+    window.addEventListener("resize", onWindowResize, { passive: true });
     window.addEventListener("scroll", onScrollWake, { passive: true });
     document.addEventListener("visibilitychange", onVisibilityChange);
 
@@ -604,7 +622,7 @@ export default function HeroSection() {
       ro.disconnect();
       mo.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      window.removeEventListener("resize", resize);
+      window.removeEventListener("resize", onWindowResize);
       window.removeEventListener("scroll", onScrollWake);
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
@@ -621,7 +639,13 @@ export default function HeroSection() {
       <div className="hero-backdrop-track" aria-hidden="true">
         <div className="hero-backdrop-sticky">
           <div className="hero-backdrop">
-            <div className="hero-backdrop-media">
+            <div
+              className="hero-backdrop-media"
+              data-parallax="-0.14"
+              data-parallax-max="36"
+              data-parallax-origin="top"
+              data-parallax-scope="section"
+            >
               <picture className="hero-backdrop-picture">
                 <source
                   media="(orientation: portrait)"
@@ -638,8 +662,22 @@ export default function HeroSection() {
                 />
               </picture>
             </div>
-            <div className="hero-mist-layer hero-mist-a" />
-            <div className="hero-mist-layer hero-mist-b" />
+            <div
+              className="hero-mist-layer hero-mist-a"
+              data-parallax="-0.09"
+              data-parallax-x="0.04"
+              data-parallax-max="28"
+              data-parallax-origin="top"
+              data-parallax-scope="section"
+            />
+            <div
+              className="hero-mist-layer hero-mist-b"
+              data-parallax="-0.04"
+              data-parallax-x="-0.03"
+              data-parallax-max="20"
+              data-parallax-origin="top"
+              data-parallax-scope="section"
+            />
             <div className="hero-backdrop-scrim" />
           </div>
           <canvas id="hero-canvas" ref={canvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 2, pointerEvents: "none" }} />
@@ -648,7 +686,14 @@ export default function HeroSection() {
       </div>
 
       {!isMobileRobot && (
-        <div className="robot-desktop-slot">
+        <div
+          className="robot-desktop-slot"
+          data-parallax="-0.06"
+          data-parallax-max="22"
+          data-parallax-origin="top"
+          data-parallax-scope="section"
+          data-parallax-desktop=""
+        >
           <RobotScene isMobileLayout={false} />
         </div>
       )}
@@ -844,7 +889,14 @@ export default function HeroSection() {
 
           {/* Right Column: Hanging Lanyard ID Card + Hero Stats */}
           <div className="hero-right-col">
-            <div className="hanging-container hero-hanging-container">
+            <div
+              className="hanging-container hero-hanging-container"
+              data-parallax="0.07"
+              data-parallax-max="22"
+              data-parallax-origin="top"
+              data-parallax-scope="section"
+              data-parallax-desktop=""
+            >
               {/* Anchor Pin */}
               <div className="lanyard-anchor hero-lanyard-anchor">
                 <div style={{ position: "absolute", top: "4px", left: "4px", width: "20px", height: "20px", background: "radial-gradient(circle, rgba(0,0,0,0.45) 35%, transparent 72%)", borderRadius: "50%" }} />

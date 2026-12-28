@@ -14,12 +14,20 @@ export const NOOP_MOTION_CONTROLLER: MotionController = {
 };
 
 /**
+ * Returns true when the user has enabled `prefers-reduced-motion: reduce`.
+ */
+export function isReducedMotion(): boolean {
+  if (typeof window === "undefined") return true;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/**
  * Returns true strictly when running on a fine-pointer desktop device
  * and the user has not requested reduced motion.
  */
 export function canRunDesktopMotion(): boolean {
   if (typeof window === "undefined") return false;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  if (isReducedMotion()) return false;
   return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 }
 

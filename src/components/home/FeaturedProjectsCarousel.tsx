@@ -299,8 +299,22 @@ export default function FeaturedProjectsCarousel() {
         background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 22%, var(--bg2) 78%, var(--bg) 100%)",
       }}
     >
-      <div style={{ position: "absolute", top: "-80px", right: "10%", width: "500px", height: "500px", background: "radial-gradient(circle,rgba(var(--accent-rgb),0.06),transparent 65%)", pointerEvents: "none" }} />
-      <div style={{ position: "absolute", bottom: "-60px", left: "5%", width: "400px", height: "400px", background: "radial-gradient(circle,rgba(139,92,246,0.05),transparent 65%)", pointerEvents: "none" }} />
+      <div
+        aria-hidden="true"
+        data-parallax="-0.18"
+        data-parallax-x="0.05"
+        data-parallax-max="42"
+        data-parallax-scope="section"
+        style={{ position: "absolute", top: "-80px", right: "10%", width: "500px", height: "500px", background: "radial-gradient(circle,rgba(var(--accent-rgb),0.06),transparent 65%)", pointerEvents: "none" }}
+      />
+      <div
+        aria-hidden="true"
+        data-parallax="0.14"
+        data-parallax-x="-0.05"
+        data-parallax-max="34"
+        data-parallax-scope="section"
+        style={{ position: "absolute", bottom: "-60px", left: "5%", width: "400px", height: "400px", background: "radial-gradient(circle,rgba(139,92,246,0.05),transparent 65%)", pointerEvents: "none" }}
+      />
 
       <div className="container" style={{ position: "relative", zIndex: 2 }}>
         <div className="reveal" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "1.5rem", marginBottom: "3rem" }}>

@@ -65,8 +65,22 @@ export default function HighlightsSection() {
       className="section-pad below-fold-section hl-paused"
       style={{ position: "relative", overflow: "hidden", background: "var(--bg)" }}
     >
-      <div style={{ position: "absolute", top: "-120px", left: "-80px", width: "520px", height: "520px", background: "radial-gradient(circle, rgba(var(--accent-rgb), 0.06) 0%, transparent 68%)", zIndex: 0, pointerEvents: "none" }} />
-      <div style={{ position: "absolute", bottom: "-100px", right: "-50px", width: "440px", height: "440px", background: "radial-gradient(circle, rgba(var(--accent-rgb), 0.04) 0%, transparent 68%)", zIndex: 0, pointerEvents: "none" }} />
+      <div
+        aria-hidden="true"
+        data-parallax="-0.20"
+        data-parallax-x="-0.05"
+        data-parallax-max="44"
+        data-parallax-scope="section"
+        style={{ position: "absolute", top: "-120px", left: "-80px", width: "520px", height: "520px", background: "radial-gradient(circle, rgba(var(--accent-rgb), 0.06) 0%, transparent 68%)", zIndex: 0, pointerEvents: "none" }}
+      />
+      <div
+        aria-hidden="true"
+        data-parallax="0.14"
+        data-parallax-x="0.05"
+        data-parallax-max="36"
+        data-parallax-scope="section"
+        style={{ position: "absolute", bottom: "-100px", right: "-50px", width: "440px", height: "440px", background: "radial-gradient(circle, rgba(var(--accent-rgb), 0.04) 0%, transparent 68%)", zIndex: 0, pointerEvents: "none" }}
+      />
 
       <div className="container" style={{ position: "relative", zIndex: 2 }}>
         <div className="reveal" style={{ marginBottom: "4.5rem", display: "flex", flexDirection: "column", alignItems: "flex-start", position: "relative" }}>

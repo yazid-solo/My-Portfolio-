@@ -183,7 +183,35 @@ export default function ProjectsClient() {
       <main id="main-content">
         {/* ========== PAGE HERO ========== */}
         <section style={{ padding: "calc(5rem + 68px) 0 3rem", background: "linear-gradient(180deg, var(--bg2) 0%, var(--bg2) 78%, var(--bg) 100%)", position: "relative", overflow: "hidden" }}>
-          <div className="glow-blob" style={{ width: "500px", height: "500px", background: "rgba(var(--accent-rgb),0.07)", top: "-150px", left: "-100px" }} />
+          <div
+            className="parallax-grid-backdrop"
+            aria-hidden="true"
+            data-parallax="-0.06"
+            data-parallax-max="20"
+            data-parallax-origin="top"
+            data-parallax-scope="section"
+            style={{ opacity: 0.7 }}
+          />
+          <div
+            className="glow-blob"
+            aria-hidden="true"
+            data-parallax="-0.22"
+            data-parallax-x="-0.05"
+            data-parallax-max="44"
+            data-parallax-origin="top"
+            data-parallax-scope="section"
+            style={{ width: "500px", height: "500px", background: "rgba(var(--accent-rgb),0.07)", top: "-150px", left: "-100px" }}
+          />
+          <div
+            className="glow-blob"
+            aria-hidden="true"
+            data-parallax="-0.13"
+            data-parallax-x="0.05"
+            data-parallax-max="32"
+            data-parallax-origin="top"
+            data-parallax-scope="section"
+            style={{ width: "340px", height: "340px", background: "rgba(139,92,246,0.055)", bottom: "-110px", right: "-80px" }}
+          />
           <div className="container" style={{ position: "relative", zIndex: 1 }}>
             <p className="section-label reveal">{d("prj_karya_label", "Karya Saya")}</p>
             <h1 className="section-title reveal" style={{ fontSize: "clamp(2rem,5vw,3.5rem)", marginBottom: "0.5rem" }}>

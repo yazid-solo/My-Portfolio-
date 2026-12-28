@@ -134,7 +134,13 @@ export function ToolsMarqueeSection() {
         background: "linear-gradient(180deg, var(--bg) 0%, #0b1326 24%, #0b1326 76%, var(--bg) 100%)",
       }}
     >
-      <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 68% 54% at 50% 45%, rgba(var(--accent-rgb), 0.07) 0%, transparent 72%)", pointerEvents: "none", zIndex: 0 }} />
+      <div
+        aria-hidden="true"
+        data-parallax="-0.14"
+        data-parallax-max="32"
+        data-parallax-scope="section"
+        style={{ position: "absolute", inset: "-48px 0", background: "radial-gradient(ellipse 68% 54% at 50% 45%, rgba(var(--accent-rgb), 0.07) 0%, transparent 72%)", pointerEvents: "none", zIndex: 0 }}
+      />
 
       <div className="container" style={{ position: "relative", zIndex: 2 }}>
         <div className="reveal" style={{ textAlign: "center", marginBottom: "3.5rem" }}>
@@ -251,8 +257,22 @@ export function AboutTeaserSection() {
         background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 18%, var(--bg2) 82%, var(--bg) 100%)",
       }}
     >
-      <div style={{ position: "absolute", top: "-100px", left: "-100px", width: "460px", height: "460px", background: "radial-gradient(circle, rgba(var(--accent-rgb),0.09) 0%, transparent 68%)", pointerEvents: "none", zIndex: 0 }} />
-      <div style={{ position: "absolute", bottom: "-80px", right: "-80px", width: "420px", height: "420px", background: "radial-gradient(circle, rgba(var(--accent-rgb),0.07) 0%, transparent 68%)", pointerEvents: "none", zIndex: 0 }} />
+      <div
+        aria-hidden="true"
+        data-parallax="-0.18"
+        data-parallax-x="-0.05"
+        data-parallax-max="40"
+        data-parallax-scope="section"
+        style={{ position: "absolute", top: "-100px", left: "-100px", width: "460px", height: "460px", background: "radial-gradient(circle, rgba(var(--accent-rgb),0.09) 0%, transparent 68%)", pointerEvents: "none", zIndex: 0 }}
+      />
+      <div
+        aria-hidden="true"
+        data-parallax="0.14"
+        data-parallax-x="0.05"
+        data-parallax-max="34"
+        data-parallax-scope="section"
+        style={{ position: "absolute", bottom: "-80px", right: "-80px", width: "420px", height: "420px", background: "radial-gradient(circle, rgba(var(--accent-rgb),0.07) 0%, transparent 68%)", pointerEvents: "none", zIndex: 0 }}
+      />
 
       <div className="container" style={{ position: "relative", zIndex: 1 }}>
         <div className="about-teaser-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "5rem", alignItems: "center" }}>
@@ -344,7 +364,14 @@ export function AboutTeaserSection() {
           </div>
 
           {/* Right: Stat Cards */}
-          <div className="reveal reveal-delay-2" ref={statsWrapRef}>
+          <div
+            className="reveal reveal-delay-2"
+            ref={statsWrapRef}
+            data-parallax="0.05"
+            data-parallax-max="16"
+            data-parallax-scope="section"
+            data-parallax-desktop=""
+          >
             <div className="about-teaser-stats" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
               <div className="about-stat-card glass-card" style={{ "--c": "var(--accent)" } as React.CSSProperties}>
                 <div className="about-stat-bg-glow" style={{ background: "var(--accent)" }} />

@@ -233,8 +233,35 @@ export default function ResumeClient() {
     <main id="main-content">
       {/* ========== PAGE HERO ========== */}
       <section style={{ padding: "calc(5rem + 68px) 0 3rem", background: "linear-gradient(180deg, var(--bg2) 0%, var(--bg2) 78%, var(--bg) 100%)", position: "relative", overflow: "hidden" }}>
-        <div className="glow-blob" style={{ width: "450px", height: "450px", background: "rgba(var(--accent-rgb),0.07)", bottom: "-100px", right: "-100px" }} />
-        <div className="glow-blob" style={{ width: "300px", height: "300px", background: "rgba(var(--accent-rgb),0.04)", top: "-50px", left: "30%" }} />
+        <div
+          className="parallax-grid-backdrop"
+          aria-hidden="true"
+          data-parallax="-0.06"
+          data-parallax-max="20"
+          data-parallax-origin="top"
+          data-parallax-scope="section"
+          style={{ opacity: 0.65 }}
+        />
+        <div
+          className="glow-blob"
+          aria-hidden="true"
+          data-parallax="-0.22"
+          data-parallax-x="0.06"
+          data-parallax-max="44"
+          data-parallax-origin="top"
+          data-parallax-scope="section"
+          style={{ width: "450px", height: "450px", background: "rgba(var(--accent-rgb),0.07)", bottom: "-100px", right: "-100px" }}
+        />
+        <div
+          className="glow-blob"
+          aria-hidden="true"
+          data-parallax="-0.13"
+          data-parallax-x="-0.04"
+          data-parallax-max="32"
+          data-parallax-origin="top"
+          data-parallax-scope="section"
+          style={{ width: "300px", height: "300px", background: "rgba(var(--accent-rgb),0.04)", top: "-50px", left: "30%" }}
+        />
 
         <div className="container" style={{ position: "relative", zIndex: 1 }}>
           <div className="cv-hero-wrap">
@@ -279,7 +306,14 @@ export default function ResumeClient() {
             </div>
 
             <div className="resume-cv-col" style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "1.2rem" }}>
-              <div className="cv-deco-zone reveal">
+              <div
+                className="cv-deco-zone reveal"
+                data-parallax="0.07"
+                data-parallax-max="18"
+                data-parallax-origin="top"
+                data-parallax-scope="section"
+                data-parallax-desktop=""
+              >
                 <div className="cv-info-stack">
                   <div className="cv-badge">
                     <span>{d("res_cv_label", "File CV (PDF)")}</span>

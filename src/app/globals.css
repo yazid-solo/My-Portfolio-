@@ -1243,10 +1243,10 @@ main div[id="competency-grid"] {
 
 .hero-backdrop-media {
   position: absolute;
-  top: -2%;
+  top: -8%;
   left: -2%;
   right: -2%;
-  bottom: -4%;
+  bottom: -8%;
   transform: translate3d(0, 0, 0) scale3d(1.03, 1.03, 1);
   transform-origin: 38% 36%;
   animation: heroLandscapeDrift 24s ease-in-out infinite alternate;
@@ -8578,5 +8578,33 @@ html.shimmer-paused .avatar-spin-ring {
   .btt-orb {
     width: 46px;
     height: 46px;
+  }
+}
+
+/* ============================================================
+   4D MULTI-LAYER PARALLAX SCROLLING (Pure GPU Individual Translate)
+   - Composes additively with existing `transform` keyframes & reveal states
+   - Direct non-inherited `el.style.translate` avoids descendant style recalc
+   - Zero layout thrashing, zero permanent VRAM hoarding, instant reduced-motion disable
+   ============================================================ */
+[data-parallax-ready="true"] {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.parallax-grid-backdrop {
+  position: absolute;
+  inset: -40px 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(var(--accent-rgb), 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--accent-rgb), 0.032) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-parallax] {
+    translate: none !important;
   }
 }
