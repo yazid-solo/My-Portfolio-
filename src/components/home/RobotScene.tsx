@@ -144,6 +144,9 @@ export default function RobotScene({
       setFloatingPaused(paused: boolean) {
         externalFloatPausedRef.current = paused;
         if (svgRef.current) {
+          // `animation: none` pins the float offset at exactly 0 while walking or hidden;
+          // clearing it restarts the float from 0, so there is never a positional pop.
+          svgRef.current.style.animation = paused ? "none" : "";
           svgRef.current.style.animationPlayState = paused || document.hidden ? "paused" : "running";
         }
       },
@@ -469,7 +472,8 @@ export default function RobotScene({
           width: companionMode ? "100%" : "82%",
           height: "auto",
           cursor: "pointer",
-          pointerEvents: "all",
+          // Companion: only painted robot parts catch clicks, so the empty box never blocks the page underneath
+          pointerEvents: companionMode ? "none" : "all",
           transformOrigin: "center center",
           overflow: "visible",
         }}
@@ -543,7 +547,11 @@ export default function RobotScene({
         />
 
         {/* Biomechanical Gait Root: forward lean + double-frequency walk bob */}
-        <g ref={gaitRootRef} style={{ transformOrigin: "210px 468px" }}>
+        <g
+          ref={gaitRootRef}
+          style={{ transformOrigin: "210px 468px" }}
+          pointerEvents={companionMode ? "visiblePainted" : undefined}
+        >
           <g ref={bodyRef} style={{ transformOrigin: "210px 300px" }}>
             {/* Articulated Left Leg (hip pivot 173, 378) */}
             <g ref={legLRef} style={{ transformOrigin: "173px 378px" }}>

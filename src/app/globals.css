@@ -9510,7 +9510,23 @@ html.shimmer-paused .avatar-spin-ring {
   z-index: 35;
   pointer-events: none;
   visibility: hidden;
-  contain: layout style;
+  overflow-x: clip;
+}
+
+/* Walking: viewport-fixed so route changes and scroll resets can never shift the robot mid-stride */
+.route-robot-stage[data-robot-mode="fixed"] {
+  visibility: visible;
+}
+
+/* Parked: lives in document space, so the browser scrolls it natively with its hero (no JS, no lag) */
+.route-robot-stage[data-robot-mode="doc"] {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 0;
+  overflow-x: clip;
+  overflow-y: visible;
+  visibility: visible;
 }
 
 .route-robot-carrier {
@@ -9529,7 +9545,7 @@ html.shimmer-paused .avatar-spin-ring {
   animation: robotAutoFloat 5.5s ease-in-out infinite;
 }
 
-[data-home-robot-handoff="walking"] .robot-desktop-slot {
+[data-home-robot-handoff="departing"] .robot-desktop-slot {
   opacity: 0;
 }
 
