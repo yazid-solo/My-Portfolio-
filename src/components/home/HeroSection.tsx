@@ -891,8 +891,8 @@ export default function HeroSection() {
           <div className="hero-right-col">
             <div
               className="hanging-container hero-hanging-container"
-              data-parallax="0.07"
-              data-parallax-max="22"
+              data-parallax="0.04"
+              data-parallax-max="10"
               data-parallax-origin="top"
               data-parallax-scope="section"
               data-parallax-desktop=""

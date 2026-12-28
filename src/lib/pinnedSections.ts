@@ -30,6 +30,7 @@ interface PinnedSectionTrack {
   secTop: number;
   secHeight: number;
   stickyEl: HTMLElement | null;
+  stickyOverflowsViewport: boolean;
   dockEl: HTMLElement | null;
   progressEls: Array<{ el: HTMLElement; vertical: boolean }>;
   currentEls: HTMLElement[];
@@ -59,6 +60,7 @@ function clearTrackDom(track: PinnedSectionTrack): void {
   track.section.removeAttribute("data-pinned-ready");
   if (track.stickyEl) {
     track.stickyEl.removeAttribute("data-pin-stuck");
+    track.stickyEl.removeAttribute("data-pin-overflow");
     track.stickyEl.style.removeProperty("--pin-active-accent");
   }
   if (track.dockEl) {
@@ -240,6 +242,12 @@ export function initPinnedSections(): MotionController {
 
       const stepNodes = Array.from(section.querySelectorAll<HTMLElement>("[data-pin-step]"));
       const secRect = section.getBoundingClientRect();
+      const stickyHeight = stickyEl ? stickyEl.offsetHeight : 0;
+      const stickyTopPx = stickyEl
+        ? Number.parseFloat(window.getComputedStyle(stickyEl).top) || STICKY_TOP_OFFSET
+        : STICKY_TOP_OFFSET;
+      const stickyOverflowsViewport =
+        Boolean(stickyEl) && stickyHeight > cachedVh - stickyTopPx + 12;
       const steps: PinnedStep[] = stepNodes.map((el) => {
         const r = el.getBoundingClientRect();
         const top = r.top + scrollY;
@@ -259,6 +267,7 @@ export function initPinnedSections(): MotionController {
         secTop: secRect.top + scrollY,
         secHeight: secRect.height,
         stickyEl,
+        stickyOverflowsViewport,
         dockEl,
         progressEls,
         currentEls: Array.from(section.querySelectorAll<HTMLElement>("[data-pin-current]")),
@@ -277,6 +286,13 @@ export function initPinnedSections(): MotionController {
     for (let i = 0; i < rawTracks.length; i++) {
       const tr = rawTracks[i];
       tr.section.setAttribute("data-pinned-ready", "true");
+      if (tr.stickyEl) {
+        if (tr.stickyOverflowsViewport) {
+          tr.stickyEl.setAttribute("data-pin-overflow", "true");
+        } else {
+          tr.stickyEl.removeAttribute("data-pin-overflow");
+        }
+      }
       const totalStr = pad2(tr.steps.length);
       for (let t = 0; t < tr.totalEls.length; t++) {
         tr.totalEls[t].textContent = totalStr;

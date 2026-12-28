@@ -190,11 +190,15 @@ export function initParallaxScroll(): MotionController {
 
     // Strict Read-Then-Write batch: measure every unique anchor once before mutating any inline styles
     const anchorRectCache = new Map<HTMLElement, DOMRect>();
+    const collapsedLayerFlags = new Array<boolean>(activeEntries.length);
     for (let i = 0; i < activeEntries.length; i++) {
-      const { anchor } = activeEntries[i];
+      const { el, anchor } = activeEntries[i];
       if (!anchorRectCache.has(anchor)) {
         anchorRectCache.set(anchor, anchor.getBoundingClientRect());
       }
+      // Guard: never apply `translate` to a 0x0 unpositioned wrapper (creates a collapsed containing block for absolute children)
+      collapsedLayerFlags[i] =
+        el !== anchor && el.offsetWidth === 0 && el.offsetHeight === 0;
     }
 
     // Release elements removed from DOM or disabled on current breakpoint
@@ -212,7 +216,7 @@ export function initParallaxScroll(): MotionController {
     for (let i = 0; i < activeEntries.length; i++) {
       const item = activeEntries[i];
       const rect = anchorRectCache.get(item.anchor);
-      if (!rect || (rect.width === 0 && rect.height === 0)) {
+      if (collapsedLayerFlags[i] || !rect || (rect.width === 0 && rect.height === 0)) {
         clearElementStyles(item.el);
         continue;
       }
