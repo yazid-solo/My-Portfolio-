@@ -3473,11 +3473,11 @@ body {
   }
 
   #hero-stats .stat-item-premium {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid rgba(var(--accent-rgb), 0.48);
   }
 
   #hero-stats .stat-item-premium:nth-child(odd) {
-    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    border-right: 1px solid rgba(var(--accent-rgb), 0.48);
   }
 
   #hero-stats .stat-item-premium:nth-last-child(-n+2) {
@@ -4849,9 +4849,13 @@ body {
 #hero-stats {
   display: flex;
   background: linear-gradient(145deg, rgba(15, 22, 41, 0.16), rgba(8, 13, 26, 0.24));
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1.5px solid rgba(var(--accent-rgb), 0.85);
   border-radius: 16px;
-  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 0 20px rgba(var(--accent-rgb), 0.42),
+    0 0 6px rgba(56, 189, 248, 0.55),
+    0 10px 30px rgba(0, 0, 0, 0.24),
+    inset 0 0 16px rgba(var(--accent-rgb), 0.2);
   position: absolute;
   top: calc(100% + 2.5rem);
   right: 0;
@@ -4875,16 +4879,17 @@ body {
 }
 
 .stat-item-premium:hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(var(--accent-rgb), 0.09);
 }
 
 .stat-item-divider {
   position: absolute;
   left: 0;
-  top: 20%;
-  bottom: 20%;
+  top: 18%;
+  bottom: 18%;
   width: 1px;
-  background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.18), transparent);
+  background: linear-gradient(to bottom, transparent, rgba(var(--accent-rgb), 0.82) 50%, transparent);
+  box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.55);
 }
 
 @keyframes hlParticleFloat {
