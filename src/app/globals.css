@@ -10921,6 +10921,106 @@ html.shimmer-paused .avatar-spin-ring {
   z-index: 40;
 }
 
+/* Pure-GPU Ambient Night-Breeze Pendulum & Flutter (0% JS CPU; pauses while dragging, flipped to QR, or off-screen) */
+@keyframes idPassWindPendulum {
+  0%,
+  100% {
+    transform: rotateZ(0deg);
+  }
+
+  18% {
+    transform: rotateZ(2.25deg);
+  }
+
+  36% {
+    transform: rotateZ(-0.9deg);
+  }
+
+  56% {
+    transform: rotateZ(1.6deg);
+  }
+
+  78% {
+    transform: rotateZ(-2.1deg);
+  }
+
+  91% {
+    transform: rotateZ(0.5deg);
+  }
+}
+
+@keyframes idPassWindPendulumMobile {
+  0%,
+  100% {
+    transform: rotateZ(0deg);
+  }
+
+  22% {
+    transform: rotateZ(1.55deg);
+  }
+
+  48% {
+    transform: rotateZ(-1.1deg);
+  }
+
+  74% {
+    transform: rotateZ(1.25deg);
+  }
+
+  89% {
+    transform: rotateZ(-0.75deg);
+  }
+}
+
+@keyframes idPassWindFlutter {
+  0%,
+  100% {
+    transform: rotateY(0deg) rotateZ(0deg);
+  }
+
+  24% {
+    transform: rotateY(4.8deg) rotateZ(0.65deg);
+  }
+
+  49% {
+    transform: rotateY(-2.6deg) rotateZ(-0.45deg);
+  }
+
+  73% {
+    transform: rotateY(3.4deg) rotateZ(0.4deg);
+  }
+
+  88% {
+    transform: rotateY(-4.2deg) rotateZ(-0.55deg);
+  }
+}
+
+.id-pass-breeze {
+  position: relative;
+  width: 100%;
+  transform-origin: 50% -224px;
+  transform-style: preserve-3d;
+  animation: idPassWindPendulum 7.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.id-pass-twist {
+  width: 100%;
+  transform-origin: 50% 0px;
+  transform-style: preserve-3d;
+  animation: idPassWindFlutter 10.2s ease-in-out -1.8s infinite;
+  will-change: transform;
+}
+
+.id-pass-stage.is-dragging .id-pass-breeze,
+.id-pass-stage.is-dragging .id-pass-twist,
+.id-pass-stage.is-flipped .id-pass-breeze,
+.id-pass-stage.is-flipped .id-pass-twist,
+.hero-paused .id-pass-breeze,
+.hero-paused .id-pass-twist {
+  animation-play-state: paused !important;
+}
+
 /* Live Flexible Curved Black Cloth Lanyard SVG (1 SVG unit = 1 CSS px; origin (0,0) = clip pivot) */
 .id-live-strap-svg {
   position: absolute;
@@ -11668,6 +11768,11 @@ html.shimmer-paused .avatar-spin-ring {
 }
 
 @media (max-width: 900px) {
+  .id-pass-breeze {
+    transform-origin: 50% -102px;
+    animation-name: idPassWindPendulumMobile;
+  }
+
   .id-live-strap-svg {
     top: -260px;
   }
@@ -11678,7 +11783,9 @@ html.shimmer-paused .avatar-spin-ring {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .id-pass-clasp-glint {
+  .id-pass-clasp-glint,
+  .id-pass-breeze,
+  .id-pass-twist {
     animation: none !important;
   }
 }

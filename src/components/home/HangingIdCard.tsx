@@ -650,6 +650,8 @@ export default function HangingIdCard() {
       data-parallax-scope="section"
       data-parallax-desktop=""
     >
+      {/* Pure-GPU Ambient Night-Breeze Pendulum Sway Wrapper (pauses while dragging, flipped to QR, or off-screen) */}
+      <div className="id-pass-breeze">
       {/* Live Flexible Curved Black Cloth Lanyard Ribbon (SVG driven by Verlet rope solver) */}
       <svg
         className="id-live-strap-svg"
@@ -719,6 +721,8 @@ export default function HangingIdCard() {
           </div>
         </div>
 
+        {/* Subtle Out-of-Phase Wind Flutter & 3D Air-Draft Wrapper */}
+        <div className="id-pass-twist">
         {/* 3D Dual-Sided Press-Pass Card */}
         <div ref={cardBodyRef} className="id-pass-3d-body">
           {/* ===================== FRONT FACE (Matches Reference Video Press-Pass) ===================== */}
@@ -948,6 +952,8 @@ export default function HangingIdCard() {
             </footer>
           </div>
         </div>
+        </div>
+      </div>
       </div>
 
       {/* Subtle Interaction Hint */}
