@@ -3249,45 +3249,16 @@ body {
 
 .hero-hanging-container {
   position: relative;
-  width: 320px;
-  display: flex;
-  justify-content: center;
-  perspective: 1500px;
-  margin-top: 5.75rem;
-}
-
-.hero-lanyard-anchor {
-  position: absolute;
-  top: -112px;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 10;
-  pointer-events: none;
-}
-
-.hero-hanging-el {
-  position: relative;
-  width: 320px;
+  width: 288px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  transform-origin: 50% -112px;
-  opacity: 0;
-}
-
-.hero-lanyard-straps {
-  position: absolute;
-  top: -112px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 80px;
-  height: 76px;
-  pointer-events: none;
-  z-index: 1;
+  perspective: 1400px;
+  margin-top: 4.25rem;
 }
 
 .hero-id-card {
-  width: 320px;
+  width: 288px;
 }
 
 .projects-filter-bar {
@@ -3437,32 +3408,15 @@ body {
     z-index: 10 !important;
   }
 
-  /* Compact hanging lanyard with generous top clearance so pin NEVER touches robot or CTA buttons */
+  /* Compact hanging lanyard with generous top clearance below mobile robot */
   .hero-hanging-container {
-    width: min(100%, 300px) !important;
+    width: min(100%, 278px) !important;
     margin-top: 5.5rem !important;
-  }
-
-  .hero-lanyard-anchor {
-    top: -78px !important;
-  }
-
-  .hero-hanging-el {
-    width: 100% !important;
-    transform-origin: 50% -78px !important;
-  }
-
-  .hero-lanyard-straps {
-    top: -78px !important;
-    height: 46px !important;
   }
 
   .hero-id-card {
     width: 100% !important;
-    max-width: 300px !important;
-    padding: 1rem !important;
-    padding-top: 2rem !important;
-    border-radius: 26px !important;
+    max-width: 278px !important;
   }
 
   #hero-scroll-indicator {
@@ -3506,8 +3460,8 @@ body {
   }
 
   .hero-hanging-container {
-    width: min(100%, 288px) !important;
-    margin-top: 5rem !important;
+    width: min(100%, 268px) !important;
+    margin-top: 5.25rem !important;
   }
 
   #hero-stats {
@@ -6769,8 +6723,7 @@ body {
 .comp-card::after,
 .resume-stat-pill::after,
 .footer-bento::after,
-.hero-tagline-card::after,
-.hero-id-card.id-card-front::after {
+.hero-tagline-card::after {
   content: "";
   position: absolute;
   top: 0;
@@ -10952,501 +10905,617 @@ html.shimmer-paused .avatar-spin-ring {
 }
 
 /* ==========================================================================
-   POINT 1 — ULTRA-REALISTIC 3D HANGING LANYARD ID CARD (FLIP + SCANNABLE QR)
+   POINT 1 — 3D PRESS-PASS LANYARD ID CARD (EXACT VIDEO MATCH + REAL QR)
    ========================================================================== */
 
-.hero-hanging-container {
+.id-pass-stage {
+  position: relative;
+  display: flex;
   flex-direction: column;
   align-items: center;
-  perspective: 1400px;
+  perspective: 1450px;
+  z-index: 14;
 }
 
-.hero-hanging-container.is-dragging .hanging-element,
-.hero-hanging-container.is-flipped .hanging-element {
-  animation-play-state: paused !important;
+.id-pass-stage.is-dragging {
+  z-index: 40;
 }
 
-/* Wall Anchor Pin (Brushed Titanium Hardware) */
-.lanyard-pin-shadow {
+/* Live Flexible Curved Black Cloth Lanyard SVG (1 SVG unit = 1 CSS px; origin (0,0) = clip pivot) */
+.id-live-strap-svg {
   position: absolute;
-  top: 4px;
-  left: 4px;
-  width: 22px;
-  height: 22px;
-  background: radial-gradient(circle, rgba(0, 0, 0, 0.55) 35%, transparent 74%);
-  border-radius: 50%;
-}
-
-.lanyard-pin-cap {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 32% 30%, #f8fafc 0%, #cbd5e1 36%, #64748b 74%, #1e293b 100%);
-  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.92), 0 4px 10px rgba(0, 0, 0, 0.65);
-  position: relative;
-  z-index: 2;
-}
-
-.lanyard-pin-specular {
-  position: absolute;
-  top: 4px;
-  left: 5px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, transparent 100%);
-}
-
-.lanyard-pin-loop {
-  position: absolute;
-  top: 9px;
+  top: -260px;
   left: 50%;
+  width: 480px;
+  height: 340px;
   transform: translateX(-50%);
-  width: 28px;
-  height: 15px;
-  border: 4px solid #334155;
-  border-bottom: none;
-  border-radius: 14px 14px 0 0;
+  overflow: visible;
+  pointer-events: none;
   z-index: 1;
-  box-shadow: inset 0 2px 3px rgba(var(--accent-rgb), 0.35), 0 -2px 5px rgba(0, 0, 0, 0.5);
 }
 
-/* Interactive Spring-Pendulum Rig */
-.id-pendulum-rig {
+.id-strap-print-text {
+  font-family: var(--font-mono);
+  font-size: 7.4px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  fill: rgba(248, 250, 252, 0.56);
+  text-transform: uppercase;
+  user-select: none;
+}
+
+/* Rigid-Body Card Rig (Pivot locked to top-center lanyard clasp 50% 0px) */
+.id-pass-rig {
   position: relative;
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform-origin: 50% -112px;
+  transform-origin: 50% 0px;
   will-change: transform;
+  z-index: 3;
 }
 
-/* Woven Matte Nylon Lanyard Ribbon */
-.lanyard-ribbon {
+/* Metallic Swivel Alligator Clasp */
+.id-pass-clasp {
   position: absolute;
-  top: 8px;
-  width: 12px;
-  height: calc(100% - 8px);
-  border-radius: 2px;
-  background-color: #0b1324;
-  background-image:
-    repeating-linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.08) 0 2px,
-      transparent 2px 5px
-    ),
-    linear-gradient(
-      90deg,
-      rgba(var(--accent-rgb), 0.42) 0%,
-      rgba(15, 23, 42, 0.95) 18%,
-      rgba(30, 41, 59, 0.96) 50%,
-      rgba(15, 23, 42, 0.95) 82%,
-      rgba(var(--accent-rgb), 0.36) 100%
-    );
-  transform-origin: top center;
-  box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.14), 0 6px 14px rgba(0, 0, 0, 0.55);
-}
-
-.lanyard-ribbon-left {
-  left: 22px;
-  transform: rotate(-3.2deg);
-}
-
-.lanyard-ribbon-right {
-  right: 22px;
-  transform: rotate(3.2deg);
-}
-
-.lanyard-woven-tag {
-  position: absolute;
-  top: 46%;
-  left: 50%;
-  transform: translate3d(-50%, -50%, 0);
-  padding: 2px 7px;
-  border-radius: 4px;
-  background: rgba(8, 14, 28, 0.94);
-  border: 1px solid rgba(var(--accent-rgb), 0.32);
-  font-family: var(--font-mono);
-  font-size: 0.52rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: #cbd5e1;
-  white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-}
-
-/* Brushed Titanium Swivel Clasp */
-.id-clip-container {
-  position: absolute;
-  top: -41px;
+  top: -8px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  z-index: 6;
+  z-index: 9;
   pointer-events: none;
 }
 
-.id-clip-ring {
+.id-pass-clasp-collar {
   width: 30px;
-  height: 18px;
-  border: 4px solid #cbd5e1;
-  border-bottom: none;
-  border-radius: 15px 15px 0 0;
-  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.92), 0 -2px 6px rgba(0, 0, 0, 0.45);
+  height: 11px;
+  border-radius: 3px 3px 5px 5px;
+  background: linear-gradient(180deg, #1e293b 0%, #090d16 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.65);
 }
 
-.id-clip-body {
-  width: 58px;
-  height: 24px;
-  background: linear-gradient(135deg, #f8fafc 0%, #94a3b8 46%, #475569 78%, #1e293b 100%);
-  border-radius: 7px;
-  box-shadow:
-    0 8px 16px rgba(0, 0, 0, 0.58),
-    inset 0 2px 3px rgba(255, 255, 255, 0.9),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.45);
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.id-pass-clasp-ring {
+  width: 22px;
+  height: 9px;
+  margin-top: -1px;
+  border: 3px solid #cbd5e1;
+  border-top: 0;
+  border-radius: 0 0 11px 11px;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.5), inset 0 -1px 2px rgba(255, 255, 255, 0.85);
+}
+
+.id-pass-clasp-jaw {
   position: relative;
-  z-index: 2;
+  width: 26px;
+  height: 21px;
+  margin-top: -2px;
+  border-radius: 4px 4px 7px 7px;
+  background: linear-gradient(145deg, #f8fafc 0%, #94a3b8 45%, #334155 82%, #0f172a 100%);
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.58),
+    inset 0 1px 2px rgba(255, 255, 255, 0.9),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.55);
   overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.id-clip-shine {
+.id-pass-clasp-glint {
   position: absolute;
   top: 0;
-  left: -150%;
-  width: 52%;
+  left: -140%;
+  width: 55%;
   height: 100%;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
   transform: skewX(-20deg);
-  animation: clipShine 5s infinite;
+  animation: clipShine 5.5s infinite;
 }
 
-.id-clip-slot {
-  width: 32px;
-  height: 5px;
-  background: #0f172a;
-  border-radius: 3px;
-  box-shadow: 0 1px 1px rgba(255, 255, 255, 0.55), inset 0 2px 3px rgba(0, 0, 0, 0.95);
-}
-
-.id-clip-strap-tab {
-  width: 24px;
-  height: 25px;
-  background: linear-gradient(180deg, #1e293b 0%, #0f172a 65%, rgba(15, 23, 42, 0.88) 100%);
-  border-left: 1px solid rgba(255, 255, 255, 0.25);
-  border-right: 1px solid rgba(255, 255, 255, 0.25);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 3px 3px 6px 6px;
-  margin-top: -2px;
-  position: relative;
-  z-index: 6;
-  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.45);
-}
-
-.id-clip-rivet {
-  position: absolute;
-  top: 7px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 10px;
-  height: 10px;
-  background: radial-gradient(circle at 35% 35%, #ffffff, #94a3b8 55%, #1e293b 100%);
+.id-pass-clasp-rivet {
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #64748b 58%, #0f172a 100%);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.85);
+  margin-top: 3px;
 }
 
-/* 3D Tilt & Flipper Core */
-.hero-id-card-tilt {
+/* 3D Dual-Sided Press-Pass Body */
+.id-pass-3d-body {
+  display: grid;
   width: 100%;
-  perspective: 1300px;
+  margin-top: 14px;
   transform-style: preserve-3d;
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
-}
-
-.hero-hanging-container.is-dragging .hero-id-card-tilt {
-  cursor: grabbing;
-}
-
-.id-card-flipper {
-  display: grid;
-  width: 100%;
-  transform-style: preserve-3d;
-  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
-.id-card-flipper.is-flipped {
-  transform: rotateY(180deg);
+.id-pass-stage.is-dragging .id-pass-3d-body {
+  cursor: grabbing;
 }
 
-.id-card-face {
+.id-pass-face {
   grid-area: 1 / 1;
   width: 100%;
-  padding: 1.05rem;
-  padding-top: 2.05rem;
-  border-radius: 30px;
+  min-height: 422px;
+  border-radius: 14px;
   position: relative;
   overflow: hidden;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  background:
-    linear-gradient(155deg, rgba(22, 33, 62, 0.96) 0%, rgba(9, 15, 31, 0.98) 54%, rgba(6, 11, 24, 0.99) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-top: 1px solid rgba(255, 255, 255, 0.34);
-  box-shadow:
-    0 28px 56px rgba(0, 0, 0, 0.62),
-    0 0 0 1px rgba(var(--accent-rgb), 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 -18px 34px rgba(0, 0, 0, 0.34);
-}
-
-.id-card-back {
-  transform: rotateY(180deg);
   display: flex;
   flex-direction: column;
+  box-shadow:
+    0 28px 56px rgba(0, 0, 0, 0.68),
+    0 4px 14px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.16);
 }
 
-.id-card-back::after {
-  opacity: 0.32;
-}
-
-/* Dynamic 3D Specular Sheen Driven by Tilt/Drag Physics */
-.id-card-dynamic-glare {
+/* Dynamic Glossy PVC Light Glare */
+.id-pass-glare {
   position: absolute;
-  inset: -45%;
+  inset: -25%;
   background: linear-gradient(
-    115deg,
+    105deg,
     transparent 34%,
-    rgba(255, 255, 255, 0.18) 46%,
-    rgba(var(--accent-rgb), 0.24) 51%,
-    transparent 64%
+    rgba(255, 255, 255, 0.34) 47%,
+    rgba(255, 255, 255, 0.12) 54%,
+    transparent 66%
   );
   opacity: 0;
   pointer-events: none;
-  z-index: 6;
+  z-index: 8;
   will-change: transform, opacity;
 }
 
-/* Polycarbonate Badge Punch Slot */
-.id-card-punch-slot {
+/* Oval Top Punch Slot */
+.id-pass-slot {
   position: absolute;
-  top: 11px;
+  top: 8px;
   left: 50%;
   transform: translateX(-50%);
-  width: 48px;
-  height: 12px;
-  background: #020617;
+  width: 44px;
+  height: 10px;
   border-radius: 99px;
-  z-index: 5;
+  background: #050811;
   box-shadow:
-    inset 0 4px 6px rgba(0, 0, 0, 1),
-    0 1px 0 rgba(255, 255, 255, 0.18);
-  overflow: hidden;
-  display: flex;
-  justify-content: center;
+    inset 0 3px 5px rgba(0, 0, 0, 0.95),
+    0 1px 0 rgba(255, 255, 255, 0.55);
+  z-index: 6;
 }
 
-.id-card-punch-inner {
-  width: 22px;
-  height: 12px;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(255, 255, 255, 0.14) 100%);
+.id-pass-slot.is-back-slot {
+  box-shadow:
+    inset 0 3px 5px rgba(0, 0, 0, 0.95),
+    0 1px 0 rgba(15, 23, 42, 0.25);
 }
 
-/* Micro Credential Top Bar */
-.id-card-meta-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 0.65rem;
-  padding: 0 0.2rem;
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  color: rgba(203, 213, 225, 0.72);
+/* ===================== FRONT FACE (White + Jet-Black Press-Pass) ===================== */
+.id-pass-front {
+  background: #f4f6f9;
+  color: #090d16;
+  padding: 23px 13px 0;
 }
 
-.id-card-meta-org {
-  font-weight: 700;
-  color: rgba(226, 232, 240, 0.86);
-}
-
-.id-card-meta-code {
-  color: var(--accent);
-  font-weight: 700;
-}
-
-/* Front Portrait Frame */
-.id-card-portrait-frame {
-  position: relative;
-  border-radius: 20px;
-  overflow: hidden;
-  aspect-ratio: 3 / 4;
-  background: var(--bg3);
-}
-
-.id-card-portrait-border {
+/* Bold Angled Jet-Black Lower Graphic Split (Matches Reference Video) */
+.id-pass-bg-diag {
   position: absolute;
   inset: 0;
-  border: 1.5px solid rgba(var(--accent-rgb), 0.36);
-  border-radius: 20px;
+  background:
+    linear-gradient(158deg, transparent 49.5%, #090c13 49.8% 100%);
   pointer-events: none;
-  z-index: 2;
+  z-index: 0;
 }
 
-.id-card-portrait-scrim {
+.id-pass-bg-grid {
   position: absolute;
-  bottom: 0;
+  top: 0;
   left: 0;
-  width: 100%;
-  height: 62%;
-  background: linear-gradient(to top, rgba(6, 11, 24, 0.96) 0%, rgba(6, 11, 24, 0.42) 55%, transparent 100%);
+  right: 0;
+  height: 56%;
+  background-image:
+    linear-gradient(rgba(9, 13, 22, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(9, 13, 22, 0.045) 1px, transparent 1px);
+  background-size: 16px 16px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.id-pass-front-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.id-pass-title-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.id-pass-kicker {
+  display: inline-block;
+  padding: 1.5px 6px;
+  border-radius: 3px;
+  background: #090d16;
+  color: #f8fafc;
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1.25;
+  margin-bottom: 2px;
+}
+
+.id-pass-big-title {
+  font-family: var(--font-display);
+  font-size: 2.02rem;
+  font-weight: 900;
+  letter-spacing: -0.055em;
+  line-height: 0.9;
+  color: #090d16;
+  text-transform: uppercase;
+}
+
+.id-pass-crest {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid #090d16;
+  background: #ffffff;
+  color: #090d16;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+  box-shadow: inset 0 0 0 2px rgba(9, 13, 22, 0.08);
+}
+
+.id-pass-crest-top {
+  font-family: var(--font-mono);
+  font-size: 0.5rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+
+.id-pass-crest-bot {
+  font-family: var(--font-mono);
+  font-size: 0.44rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #0284c7;
+}
+
+.id-pass-crest.is-mini {
+  width: 26px;
+  height: 26px;
+  border-width: 1.5px;
+  font-family: var(--font-mono);
+  font-size: 0.45rem;
+  font-weight: 900;
+  margin-top: 0;
+}
+
+.id-pass-front-main {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24px;
+  gap: 7px;
+  align-items: stretch;
+  min-height: 0;
+}
+
+.id-pass-portrait-col {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.id-pass-portrait-box {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 196px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #111827;
+  border: 1.5px solid rgba(9, 13, 22, 0.25);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+}
+
+.id-pass-portrait-box img {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.id-pass-portrait-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 36%;
+  background: linear-gradient(to top, rgba(9, 12, 19, 0.88) 0%, transparent 100%);
   pointer-events: none;
   z-index: 1;
 }
 
-.id-card-front-overlay {
-  position: absolute;
-  bottom: 14px;
-  left: 14px;
-  right: 14px;
+.id-pass-nameplate {
+  position: relative;
   z-index: 3;
+  margin-top: -15px;
+  margin-inline: 5px;
+  padding: 5px 7px;
+  border-radius: 4px;
+  background: #ffffff;
+  border: 1px solid rgba(9, 13, 22, 0.18);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+  text-align: center;
 }
 
-.id-card-status-chip {
+.id-pass-name-text {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.67rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: #090d16;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.id-pass-submeta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 5px;
+  margin-bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: rgba(226, 232, 240, 0.8);
+}
+
+/* Iconic Vertical Rotated Right Strip ("TEKNIK INFORMATIKA" — exact layout from reference video) */
+.id-pass-vertical-rail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.92) 38%, rgba(9, 12, 19, 0.92) 38.5%, rgba(9, 12, 19, 0.92) 100%);
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.id-pass-vertical-text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #f8fafc;
+  background: #090c13;
+  padding: 8px 2px;
+  border-radius: 3px;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.id-pass-vertical-rail.is-back {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.16);
+  margin-bottom: 0;
+}
+
+.id-pass-vertical-text.is-back {
+  background: transparent;
+  color: rgba(248, 250, 252, 0.88);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  padding: 6px 2px;
+}
+
+/* Bottom Jet-Black PORTFOLIO Strip */
+.id-pass-front-foot {
+  position: relative;
+  z-index: 3;
+  margin: 0 -13px;
+  padding: 9px 13px 11px;
+  background: #070a10;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.id-pass-foot-brand {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  background: rgba(10, 16, 32, 0.94);
-  padding: 5px 10px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-left: 2px solid #10b981;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: #e2e8f0;
-  margin-bottom: 0.55rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  gap: 7px;
 }
 
-.id-card-status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #10b981;
-  box-shadow: 0 0 8px rgba(16, 185, 129, 0.85);
+.id-pass-foot-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  background: #f8fafc;
+  color: #090d16;
 }
 
-.id-card-role-row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.65rem;
-}
-
-.id-card-role-title {
+.id-pass-foot-word {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.24rem;
-  color: #f8fafc;
-  line-height: 1.18;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  font-size: 0.96rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #ffffff;
 }
 
-.id-card-flip-btn {
+.id-pass-flip-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  min-height: 36px;
-  padding: 0 11px;
-  border-radius: 10px;
-  background: rgba(8, 14, 28, 0.92);
-  border: 1px solid rgba(var(--accent-rgb), 0.42);
+  min-height: 30px;
+  padding: 0 9px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   color: #f8fafc;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: 0.65rem;
+  font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
   flex-shrink: 0;
-  transition: transform 0.2s var(--ease), border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-.id-card-flip-btn:hover {
-  border-color: var(--accent);
-  background: rgba(var(--accent-rgb), 0.16);
-  color: var(--accent);
-  transform: translate3d(0, -1px, 0);
+.id-pass-flip-pill:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #090d16;
 }
 
-/* Back Face Layout (Scannable Digital Pass) */
-.id-card-back-body {
+/* ===================== BACK FACE (Exact Match to Video Frame 00:06) ===================== */
+.id-pass-back {
+  transform: rotateY(180deg);
+  background: #080b12;
+  color: #f8fafc;
+  padding: 0;
+}
+
+/* White Top Header Strip: SCAN HERE + Campus Crest */
+.id-pass-back-head {
+  position: relative;
+  z-index: 2;
+  background: #f4f6f9;
+  color: #090d16;
+  padding: 23px 13px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 2px solid #080b12;
+}
+
+.id-pass-scan-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #090d16;
+}
+
+.id-pass-scan-label {
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.id-pass-back-org {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.id-pass-org-lines {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.id-pass-org-main {
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: #090d16;
+}
+
+.id-pass-org-sub {
+  font-family: var(--font-mono);
+  font-size: 0.5rem;
+  font-weight: 700;
+  color: #475569;
+  letter-spacing: 0.06em;
+}
+
+/* Black QR Center Body + Right Vertical Name Rail */
+.id-pass-back-main {
+  position: relative;
+  z-index: 2;
   flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22px;
+  gap: 8px;
+  padding: 12px 12px 8px;
+  min-height: 0;
+}
+
+.id-pass-qr-col {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.65rem;
-  padding: 0.85rem 0.75rem 0.7rem;
-  border-radius: 20px;
-  background:
-    radial-gradient(circle at 50% 0%, rgba(var(--accent-rgb), 0.12) 0%, transparent 62%),
-    rgba(6, 11, 23, 0.92);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  justify-content: center;
+  gap: 6px;
 }
 
-.id-qr-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+.id-pass-qr-frame {
   width: 100%;
-  padding: 3px;
+  padding: 9px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  gap: 3px;
+  border: 2px solid #f4f6f9;
+  background: #0d121d;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
 }
 
-.id-qr-tab {
-  min-height: 32px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
+.id-pass-qr-frame-title {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  text-transform: uppercase;
+  text-align: center;
 }
 
-.id-qr-tab.active {
-  background: rgba(var(--accent-rgb), 0.18);
-  color: #f8fafc;
-  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.42);
-}
-
-.id-qr-plate {
-  width: min(176px, 68%);
+.id-pass-qr-box {
+  width: min(156px, 84%);
   aspect-ratio: 1 / 1;
-  padding: 6px;
-  border-radius: 14px;
+  padding: 5px;
+  border-radius: 8px;
   background: #f8fafc;
-  border: 2px solid rgba(var(--accent-rgb), 0.45);
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -11456,86 +11525,112 @@ html.shimmer-paused .avatar-spin-ring {
   width: 100%;
   height: 100%;
   display: block;
-  border-radius: 6px;
 }
 
-.id-qr-caption {
+.id-pass-qr-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  gap: 4px;
+  padding: 2px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.id-pass-qr-tab {
+  min-height: 26px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #94a3b8;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.id-pass-qr-tab.active {
+  background: #f8fafc;
+  color: #090d16;
+}
+
+.id-pass-qr-hint {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
-  color: var(--text-muted);
+  font-size: 0.6rem;
+  color: #94a3b8;
   text-align: center;
-  letter-spacing: 0.02em;
 }
 
-.id-back-identity {
-  text-align: center;
-  width: 100%;
-  padding-top: 0.4rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+/* Back Footer Identity & Actions */
+.id-pass-back-foot {
+  position: relative;
+  z-index: 3;
+  padding: 8px 12px 11px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: #06090f;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
 }
 
-.id-back-name {
+.id-pass-back-name {
   font-family: var(--font-display);
-  font-size: 0.92rem;
-  font-weight: 800;
-  color: #f8fafc;
-  line-height: 1.25;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  text-align: center;
 }
 
-.id-back-sub {
-  font-family: var(--font-mono);
-  font-size: 0.67rem;
-  color: var(--accent);
-  margin-top: 2px;
-}
-
-.id-back-actions {
+.id-pass-back-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
-  width: 100%;
+  gap: 5px;
 }
 
-.id-back-link-btn {
+.id-pass-action-link {
   flex: 1 1 auto;
-  min-height: 36px;
+  min-height: 32px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  padding: 0 10px;
-  border-radius: 10px;
-  background: rgba(var(--accent-rgb), 0.14);
-  border: 1px solid rgba(var(--accent-rgb), 0.34);
-  color: #f8fafc;
-  font-size: 0.72rem;
-  font-weight: 700;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: #f8fafc;
+  color: #090d16;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 800;
   text-decoration: none;
   white-space: nowrap;
-  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease);
+  transition: opacity 0.2s ease, transform 0.2s var(--ease);
 }
 
-.id-back-link-btn:hover {
-  background: rgba(var(--accent-rgb), 0.24);
-  border-color: var(--accent);
+.id-pass-action-link:hover {
+  opacity: 0.9;
   transform: translate3d(0, -1px, 0);
 }
 
-.id-back-copy-btn {
-  min-height: 36px !important;
-  min-width: 36px;
-  padding: 0 9px !important;
-  border-radius: 10px !important;
+.id-pass-copy-btn {
+  min-height: 32px !important;
+  min-width: 32px;
+  padding: 0 8px !important;
+  border-radius: 6px !important;
+  background: rgba(255, 255, 255, 0.09) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  color: #f8fafc !important;
 }
 
-.id-card-flip-btn.is-back {
-  padding: 0 9px;
+.id-pass-flip-pill.is-back {
+  min-height: 32px;
 }
 
-/* Subtle Affordance Caption Below ID Card */
+/* Subtle Interaction Cue Below Card */
 .id-card-interaction-cue {
-  margin-top: 0.75rem;
+  margin-top: 0.85rem;
   font-family: var(--font-mono);
   font-size: 0.67rem;
   letter-spacing: 0.04em;
@@ -11556,33 +11651,35 @@ html.shimmer-paused .avatar-spin-ring {
     display: inline;
   }
 
-  .id-card-flip-btn,
-  .id-qr-tab,
-  .id-back-link-btn,
-  .id-back-copy-btn {
+  .id-pass-flip-pill,
+  .id-pass-qr-tab,
+  .id-pass-action-link,
+  .id-pass-copy-btn {
     min-height: 44px !important;
+  }
+
+  .id-pass-qr-box {
+    width: min(142px, 78%);
+  }
+
+  .id-pass-face {
+    min-height: 452px;
   }
 }
 
 @media (max-width: 900px) {
-  .id-pendulum-rig {
-    transform-origin: 50% -78px;
+  .id-live-strap-svg {
+    top: -260px;
   }
 
-  .lanyard-woven-tag {
-    display: none;
-  }
-
-  .id-card-face {
-    padding: 0.9rem !important;
-    padding-top: 1.9rem !important;
-    border-radius: 26px !important;
+  .id-pass-big-title {
+    font-size: 1.88rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .id-card-flipper {
-    transition: none !important;
+  .id-pass-clasp-glint {
+    animation: none !important;
   }
 }
 
