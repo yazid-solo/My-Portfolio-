@@ -2,9 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
-import { useCountUpGroup } from "@/hooks/useCountUpGroup";
 import { subscribeScrollFrame } from "@/lib/scrollBus";
 import { subscribeLayoutResize } from "@/lib/resizeBus";
 import RobotScene from "./RobotScene";
@@ -22,23 +20,14 @@ export default function HeroSection() {
   const { d, t } = usePortfolio();
   const heroRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const statsRef = useRef<HTMLDivElement>(null);
   const nameLine1Ref = useRef<HTMLSpanElement>(null);
   const nameLine2Ref = useRef<HTMLSpanElement>(null);
   const cursor1Ref = useRef<HTMLSpanElement>(null);
   const cursor2Ref = useRef<HTMLSpanElement>(null);
   const roleRowRef = useRef<HTMLDivElement>(null);
   const roleTextRef = useRef<HTMLSpanElement>(null);
-  const statNumRefs = useRef<Array<HTMLDivElement | null>>([]);
 
   const [isMobileRobot, setIsMobileRobot] = useState(false);
-
-  const targetStats = [
-    { label: t({ id: "Semester Aktif", en: "Active Semester" }), value: PROFILE.semester || 5 },
-    { label: t({ id: "Proyek Portofolio", en: "Portfolio Projects" }), value: PROJECTS.length },
-    { label: t({ id: "Pelatihan", en: "Training" }), value: PROFILE.training.length },
-    { label: t({ id: "Sertifikat", en: "Certificates" }), value: PROFILE.certificates.length },
-  ];
 
   // Responsive robot placement (<= 900px)
   useEffect(() => {
@@ -295,20 +284,6 @@ export default function HeroSection() {
       document.removeEventListener("visibilitychange", onVis);
     };
   }, []);
-
-  // Shared zero-re-render viewport stat count-up (0 React re-renders during RAF)
-  useCountUpGroup({
-    containerRef: statsRef,
-    itemRefs: statNumRefs,
-    targets: [
-      PROFILE.semester || 5,
-      PROJECTS.length,
-      PROFILE.training.length,
-      PROFILE.certificates.length,
-    ],
-    duration: 900,
-    threshold: 0.05,
-  });
 
   // Continuous 60-120fps Hero nocturnal petals, twinkling stars & valley fireflies canvas
   // Never stops during scroll; pauses strictly when Hero is >320px off-screen or tab is hidden
@@ -806,7 +781,7 @@ export default function HeroSection() {
         </div>
       )}
 
-      <div className="container hero-content" style={{ position: "relative", zIndex: 10, paddingTop: "calc(5rem + 68px)", paddingBottom: "8rem" }}>
+      <div className="container hero-content" style={{ position: "relative", zIndex: 10, paddingTop: "calc(5rem + 68px)", paddingBottom: "5.5rem" }}>
         <div className="hero-main-layout" style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: "3rem" }}>
           {/* Left Column */}
           <div className="hero-left-col">
@@ -995,39 +970,11 @@ export default function HeroSection() {
 
           {isMobileRobot && <RobotScene isMobileLayout={true} />}
 
-          {/* Right Column: Interactive 3D Hanging Lanyard ID Card + Hero Stats */}
+          {/* Right Column: Interactive 3D Hanging Lanyard ID Card */}
           <div className="hero-right-col">
             <HangingIdCard />
 
             <div style={{ position: "absolute", top: "10%", left: "5%", right: "5%", bottom: "5%", background: "radial-gradient(closest-side, var(--accent) 0%, transparent 100%)", opacity: 0.2, borderRadius: "50%", zIndex: -1, pointerEvents: "none" }} />
-
-            {/* Quick Stats */}
-            <div id="hero-stats" ref={statsRef}>
-              {targetStats.map((s, i) => (
-                <div key={i} className="stat-item-premium">
-                  {i > 0 && <div className="stat-item-divider" />}
-                  <div
-                    ref={(el) => {
-                      statNumRefs.current[i] = el;
-                    }}
-                    style={{
-                      fontSize: "1.8rem",
-                      fontWeight: 800,
-                      fontFamily: "var(--font-display)",
-                      color: "var(--text)",
-                      textShadow: "0 2px 12px rgba(4, 8, 20, 0.85), 0 0 15px rgba(255,255,255,0.28)",
-                      lineHeight: 1,
-                      marginBottom: "0.3rem",
-                    }}
-                  >
-                    {s.value}
-                  </div>
-                  <span style={{ fontSize: "0.75rem", fontFamily: "var(--font-mono)", color: "#cbd5e1", textShadow: "0 1px 6px rgba(4, 8, 20, 0.9)", textTransform: "uppercase", letterSpacing: "0.06em", textAlign: "center" }}>
-                    {s.label}
-                  </span>
-                </div>
-              ))}
-            </div>
           </div>
         </div>
       </div>

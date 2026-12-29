@@ -1,48 +1,12 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
+import { useCountUpGroup } from "@/hooks/useCountUpGroup";
 import { subscribeScrollFrame } from "@/lib/scrollBus";
 import { subscribeLayoutResize } from "@/lib/resizeBus";
-
-interface SplashPillProps {
-  href?: string;
-  onClick?: () => void;
-  primary?: boolean;
-  children: React.ReactNode;
-}
-
-/** Rolling-label editorial outline pill inspired by the splash reference (pure GPU transform + left-to-right fill sweep) */
-function SplashPill({ href, onClick, primary = false, children }: SplashPillProps) {
-  const cls = `splash-pill ${primary ? "splash-pill-primary" : ""}`;
-  const inner = (
-    <>
-      <span className="splash-pill-fill" aria-hidden="true" />
-      <span className="splash-pill-label-mask">
-        <span className="splash-pill-label-front">{children}</span>
-        <span className="splash-pill-label-back" aria-hidden="true">
-          {children}
-        </span>
-      </span>
-    </>
-  );
-
-  if (href) {
-    return (
-      <Link href={href} className={cls}>
-        {inner}
-      </Link>
-    );
-  }
-
-  return (
-    <button type="button" onClick={onClick} className={cls}>
-      {inner}
-    </button>
-  );
-}
 
 export default function SplashIntro() {
   const { d, t } = usePortfolio();
@@ -52,7 +16,30 @@ export default function SplashIntro() {
   const contentRef = useRef<HTMLDivElement>(null);
   const cueRef = useRef<HTMLSpanElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const statsRef = useRef<HTMLDivElement>(null);
+  const statNumRefs = useRef<Array<HTMLDivElement | null>>([]);
   const [entered, setEntered] = useState(false);
+
+  const targetStats = [
+    { label: t({ id: "Semester Aktif", en: "Active Semester" }), value: PROFILE.semester || 5 },
+    { label: t({ id: "Proyek Portofolio", en: "Portfolio Projects" }), value: PROJECTS.length },
+    { label: t({ id: "Pelatihan", en: "Training" }), value: PROFILE.training.length },
+    { label: t({ id: "Sertifikat", en: "Certificates" }), value: PROFILE.certificates.length },
+  ];
+
+  // Shared zero-re-render viewport stat count-up (0 React re-renders during RAF)
+  useCountUpGroup({
+    containerRef: statsRef,
+    itemRefs: statNumRefs,
+    targets: [
+      PROFILE.semester || 5,
+      PROJECTS.length,
+      PROFILE.training.length,
+      PROFILE.certificates.length,
+    ],
+    duration: 900,
+    threshold: 0.05,
+  });
 
   // Trigger opening editorial stagger entrance cleanly on first settled paint
   useEffect(() => {
@@ -623,19 +610,34 @@ export default function SplashIntro() {
             )}
           </p>
 
-          <div className="splash-reveal splash-pill-group" style={{ transitionDelay: "580ms" }}>
-            <SplashPill primary onClick={handleEnterHero}>
-              <span className="splash-pill-inline">
-                <span>{d("splash_enter_cta", "Masuk ke Beranda")}</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                  <path d="M12 5v14M5 12l7 7 7-7" />
-                </svg>
-              </span>
-            </SplashPill>
-            <SplashPill href="/projects">{d("nav_projects", "Proyek")}</SplashPill>
-            <SplashPill href="/about">{d("nav_about", "Tentang")}</SplashPill>
-            <SplashPill href="/resume">{d("nav_resume", "Resume")}</SplashPill>
-            <SplashPill href="/contact">{d("nav_contact", "Kontak")}</SplashPill>
+          <div className="splash-reveal splash-stats-wrap" style={{ transitionDelay: "580ms" }}>
+            <div id="hero-stats" ref={statsRef}>
+              {targetStats.map((s, i) => (
+                <div key={i} className="stat-item-premium">
+                  {i > 0 && <div className="stat-item-divider" />}
+                  <div
+                    ref={(el) => {
+                      statNumRefs.current[i] = el;
+                    }}
+                    className="stat-num-val"
+                    style={{
+                      fontSize: "1.8rem",
+                      fontWeight: 800,
+                      fontFamily: "var(--font-display)",
+                      color: "var(--text)",
+                      textShadow: "0 2px 12px rgba(4, 8, 20, 0.85), 0 0 15px rgba(255,255,255,0.28)",
+                      lineHeight: 1,
+                      marginBottom: "0.3rem",
+                    }}
+                  >
+                    {s.value}
+                  </div>
+                  <span style={{ fontSize: "0.75rem", fontFamily: "var(--font-mono)", color: "#cbd5e1", textShadow: "0 1px 6px rgba(4, 8, 20, 0.9)", textTransform: "uppercase", letterSpacing: "0.06em", textAlign: "center" }}>
+                    {s.label}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 

@@ -909,101 +909,9 @@ main div[id="competency-grid"] {
   text-shadow: 0 2px 16px rgba(4, 10, 26, 0.85);
 }
 
-.splash-pill-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-/* Rolling-Label Editorial Outline Pill (Inspired by reference Pill component, adapted to luminous dark mode) */
-.splash-pill {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 1.25rem;
-  border-radius: 99px;
-  border: 1px solid rgba(186, 230, 253, 0.44);
-  background: rgba(8, 17, 38, 0.54);
-  color: #e2f1ff;
-  font-family: var(--font-main);
-  font-size: 0.86rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-decoration: none;
-  cursor: pointer;
-  overflow: hidden;
-  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1), border-color 420ms cubic-bezier(0.16, 1, 0.3, 1), color 420ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 420ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.splash-pill-primary {
-  border-color: var(--accent);
-  background: rgba(var(--accent-rgb), 0.16);
-  color: #f0f9ff;
-}
-
-.splash-pill-fill {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--accent);
-  transform-origin: left center;
-  transform: scaleX(0);
-  transition: transform 480ms cubic-bezier(0.16, 1, 0.3, 1);
-  z-index: 0;
-}
-
-.splash-pill-label-mask {
-  position: relative;
-  z-index: 1;
-  display: block;
-  overflow: hidden;
-  line-height: 1.25;
-}
-
-.splash-pill-label-front,
-.splash-pill-label-back {
-  display: block;
-  transition: transform 480ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.splash-pill-label-back {
-  position: absolute;
-  inset: 0;
-  transform: translate3d(0, 115%, 0);
-  color: #061124;
-}
-
-.splash-pill-inline {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .splash-pill:hover {
-    transform: translate3d(0, -2px, 0);
-    border-color: var(--accent);
-    box-shadow: 0 10px 24px rgba(var(--accent-rgb), 0.28);
-  }
-
-  .splash-pill:hover .splash-pill-fill {
-    transform: scaleX(1);
-  }
-
-  .splash-pill:hover .splash-pill-label-front {
-    transform: translate3d(0, -115%, 0);
-  }
-
-  .splash-pill:hover .splash-pill-label-back {
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.splash-pill:active {
-  transform: scale3d(0.96, 0.96, 1);
+.splash-stats-wrap {
+  width: 100%;
+  max-width: 600px;
 }
 
 .splash-scroll-cue-btn {
@@ -1102,14 +1010,9 @@ main div[id="competency-grid"] {
     font-size: 0.9rem;
     margin-bottom: 1.25rem;
   }
-
-  .splash-pill {
-    padding: 0 1rem;
-    font-size: 0.82rem;
-  }
 }
 
-/* Short Landscape Viewports (e.g. 667x375 phone landscape — zero pill/cue collision & zero bottom cutoff!) */
+/* Short Landscape Viewports (e.g. 667x375 phone landscape — zero stats/cue collision & zero bottom cutoff!) */
 @media (max-height: 540px) {
   .splash-intro-section {
     height: auto;
@@ -1146,14 +1049,12 @@ main div[id="competency-grid"] {
     max-width: 560px;
   }
 
-  .splash-pill-group {
-    gap: 0.45rem;
+  #hero-stats .stat-item-premium {
+    padding: 0.65rem 0.5rem;
   }
 
-  .splash-pill {
-    min-height: 38px;
-    padding: 0 0.95rem;
-    font-size: 0.8rem;
+  #hero-stats .stat-num-val {
+    font-size: 1.35rem !important;
   }
 
   .splash-scroll-cue-btn {
@@ -3402,17 +3303,12 @@ body {
   }
 
   #hero-stats {
-    position: relative !important;
-    top: auto !important;
-    right: auto !important;
-    left: auto !important;
     width: 100% !important;
     max-width: 560px !important;
-    margin-top: 0.75rem !important;
     border-radius: 16px !important;
     overflow: hidden !important;
     display: grid !important;
-    grid-template-columns: repeat(4, 1fr) !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   }
 
   #hero-stats .stat-item-premium {
@@ -4822,9 +4718,10 @@ body {
   }
 }
 
-/* ── Dynamic Component Styles (from main.js) ── */
+/* ── Luminous Transparent Splash Stats Grid ── */
 #hero-stats {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   background: linear-gradient(145deg, rgba(15, 22, 41, 0.16), rgba(8, 13, 26, 0.24));
   border: 1.5px solid rgba(var(--accent-rgb), 0.85);
   border-radius: 16px;
@@ -4833,20 +4730,16 @@ body {
     0 0 6px rgba(56, 189, 248, 0.55),
     0 10px 30px rgba(0, 0, 0, 0.24),
     inset 0 0 16px rgba(var(--accent-rgb), 0.2);
-  position: absolute;
-  top: calc(100% + 2.5rem);
-  right: 0;
+  position: relative;
   overflow: hidden;
   z-index: 3;
-  width: max-content;
-  max-width: none;
-  flex-wrap: nowrap;
+  width: 100%;
+  max-width: 600px;
 }
 
 .stat-item-premium {
-  flex: 1;
-  min-width: 120px;
-  padding: 1.4rem 1.8rem;
+  min-width: 0;
+  padding: 1.15rem 0.85rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -5193,10 +5086,6 @@ body {
     opacity: 1 !important;
     transform: none !important;
   }
-}
-
-.start-hero #hero-stats {
-  animation: heroFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards 0.2s;
 }
 
 .start-hero #hero-scroll-indicator {
@@ -6995,20 +6884,11 @@ html.shimmer-paused .avatar-spin-ring {
   }
 
   /* 4D layered inner micro-parallax for labels & icons (composes additively via `translate`) */
-  .magnetic-btn:not(.premium-search-btn):not(.modal-close-btn) > span:not(.mag-glint-clip):not(.splash-pill-fill):not(.circle),
+  .magnetic-btn:not(.premium-search-btn):not(.modal-close-btn) > span:not(.mag-glint-clip):not(.circle),
   .magnetic-btn:not(.premium-search-btn):not(.modal-close-btn) > svg:not(.arr-1):not(.arr-2) {
     position: relative;
     z-index: 2;
     translate: var(--mag-ix, 0px) var(--mag-iy, 0px);
-  }
-
-  /* Keep Splash rolling pill mask cleanly above both fill sweep and magnetic glint */
-  .splash-pill > .mag-glint-clip {
-    z-index: 1;
-  }
-
-  .splash-pill > .splash-pill-label-mask {
-    z-index: 2;
   }
 
   /* Cursor-tracked liquid-crystal radial glint (pure GPU translate3d + opacity, zero ::before/::after collision) */

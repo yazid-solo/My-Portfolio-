@@ -72,7 +72,6 @@ export const MAGNETIC_BUTTON_SELECTOR = [
   ".cs-btn-github",
   ".btt-btn",
   ".btt-orb",
-  ".splash-pill",
   ".filter-pill",
   ".gallery-nav-btn",
   ".social-icon",
@@ -134,7 +133,6 @@ function resolveProfile(el: HTMLElement): MagneticProfile {
     return ICON_PROFILE;
   }
   if (
-    el.classList.contains("splash-pill") ||
     el.classList.contains("filter-pill") ||
     el.classList.contains("nav-status-badge") ||
     el.classList.contains("footer-status-pill")
