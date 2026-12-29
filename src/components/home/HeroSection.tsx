@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useCountUpGroup } from "@/hooks/useCountUpGroup";
 import RobotScene from "./RobotScene";
+import HangingIdCard from "./HangingIdCard";
 
 const ROLES = [
   "Web Developer",
@@ -334,6 +334,38 @@ export default function HeroSection() {
       warm: idx % 3 === 0,
     }));
 
+    // Subtle nocturnal shooting star sweeping periodically across the upper moonlit sky
+    const meteor = {
+      active: false,
+      cooldown: 2.3 + Math.random() * 1.4,
+      age: 0,
+      duration: 0.78,
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      tailLen: 120,
+      tinted: false,
+    };
+
+    const spawnMeteor = () => {
+      const fromRight = Math.random() > 0.38;
+      const angleDeg = fromRight ? 148 + Math.random() * 14 : 20 + Math.random() * 14;
+      const rad = (angleDeg * Math.PI) / 180;
+      const speed = (isNarrow ? 420 : 620) + Math.random() * 180;
+      meteor.active = true;
+      meteor.age = 0;
+      meteor.duration = 0.65 + Math.random() * 0.28;
+      meteor.x = fromRight
+        ? cssW * (0.42 + Math.random() * 0.5)
+        : cssW * (0.08 + Math.random() * 0.44);
+      meteor.y = cssH * (0.05 + Math.random() * 0.24);
+      meteor.vx = Math.cos(rad) * speed;
+      meteor.vy = Math.sin(rad) * speed;
+      meteor.tailLen = (isNarrow ? 92 : 148) + Math.random() * 54;
+      meteor.tinted = Math.random() > 0.45;
+    };
+
     const resize = () => {
       const prevW = cssW;
       const prevH = cssH;
@@ -389,6 +421,61 @@ export default function HeroSection() {
           ctx.moveTo(s.x, s.y - arm);
           ctx.lineTo(s.x, s.y + arm);
           ctx.stroke();
+        }
+      }
+
+      // 1b. Occasional nocturnal shooting star across the upper sky (zero shadowBlur, pure linear gradient)
+      if (!prefersReduced && dtScale > 0) {
+        const dtSec = dtScale * 0.032;
+        if (!meteor.active) {
+          meteor.cooldown -= dtSec;
+          if (meteor.cooldown <= 0) spawnMeteor();
+        } else {
+          meteor.age += dtSec;
+          meteor.x += meteor.vx * dtSec;
+          meteor.y += meteor.vy * dtSec;
+          if (meteor.age >= meteor.duration) {
+            meteor.active = false;
+            meteor.cooldown = 4.6 + Math.random() * 4.4;
+          } else {
+            const p = meteor.age / meteor.duration;
+            const env = Math.sin(p * Math.PI);
+            const speedMag = Math.hypot(meteor.vx, meteor.vy) || 1;
+            const ux = meteor.vx / speedMag;
+            const uy = meteor.vy / speedMag;
+            const curLen = meteor.tailLen * (0.45 + 0.55 * env);
+            const tailX = meteor.x - ux * curLen;
+            const tailY = meteor.y - uy * curLen;
+
+            const grad = ctx.createLinearGradient(tailX, tailY, meteor.x, meteor.y);
+            grad.addColorStop(0, "rgba(255,255,255,0)");
+            grad.addColorStop(0.62, meteor.tinted ? accent : "rgba(186,230,253,0.72)");
+            grad.addColorStop(1, "#ffffff");
+
+            ctx.save();
+            ctx.globalAlpha = env * 0.84;
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = isNarrow ? 1.35 : 1.75;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(tailX, tailY);
+            ctx.lineTo(meteor.x, meteor.y);
+            ctx.stroke();
+
+            // Delicate luminous star head
+            ctx.fillStyle = meteor.tinted ? accent : "#e0f2fe";
+            ctx.globalAlpha = env * 0.34;
+            ctx.beginPath();
+            ctx.arc(meteor.x, meteor.y, isNarrow ? 3.2 : 4.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#ffffff";
+            ctx.globalAlpha = env * 0.95;
+            ctx.beginPath();
+            ctx.arc(meteor.x, meteor.y, isNarrow ? 1.25 : 1.55, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
         }
       }
 
@@ -835,79 +922,9 @@ export default function HeroSection() {
 
           {isMobileRobot && <RobotScene isMobileLayout={true} />}
 
-          {/* Right Column: Hanging Lanyard ID Card + Hero Stats */}
+          {/* Right Column: Interactive 3D Hanging Lanyard ID Card + Hero Stats */}
           <div className="hero-right-col">
-            <div
-              className="hanging-container hero-hanging-container"
-              data-parallax="0.04"
-              data-parallax-max="10"
-              data-parallax-origin="top"
-              data-parallax-scope="section"
-              data-parallax-desktop=""
-            >
-              {/* Anchor Pin */}
-              <div className="lanyard-anchor hero-lanyard-anchor">
-                <div style={{ position: "absolute", top: "4px", left: "4px", width: "20px", height: "20px", background: "radial-gradient(circle, rgba(0,0,0,0.45) 35%, transparent 72%)", borderRadius: "50%" }} />
-                <div style={{ width: "20px", height: "20px", background: "radial-gradient(circle at 35% 35%, #f8fafc, #cbd5e1, #64748b, #334155)", borderRadius: "50%", boxShadow: "inset 0 1px 2px rgba(255,255,255,0.9), 0 3px 6px rgba(0,0,0,0.5)", position: "relative", zIndex: 2 }}>
-                  <div style={{ position: "absolute", top: "5px", left: "5px", width: "4px", height: "4px", background: "radial-gradient(circle, rgba(255,255,255,0.9) 0%, transparent 100%)", borderRadius: "50%" }} />
-                </div>
-                <div style={{ position: "absolute", top: "8px", left: "50%", transform: "translateX(-50%)", width: "24px", height: "14px", border: "4px solid #0284c7", borderBottom: "none", borderRadius: "12px 12px 0 0", zIndex: 1, boxShadow: "inset 0 2px 2px rgba(255,255,255,0.4), 0 -2px 4px rgba(0,0,0,0.4)" }} />
-              </div>
-
-              <div className="hanging-element hero-hanging-el">
-                {/* Lanyard Straps */}
-                <div className="lanyard hero-lanyard-straps">
-                  <div style={{ position: "absolute", top: "8px", left: "28px", width: "4px", height: "calc(100% - 8px)", background: "linear-gradient(to bottom, #0284c7, #0ea5e9, #0f172a)", transformOrigin: "top center", transform: "rotate(-1.5deg)", boxShadow: "inset -1px 0 2px rgba(0,0,0,0.5), 0 0 10px rgba(2,132,199,0.3)" }} />
-                  <div style={{ position: "absolute", top: "8px", right: "28px", width: "4px", height: "calc(100% - 8px)", background: "linear-gradient(to bottom, #0284c7, #0ea5e9, #0f172a)", transformOrigin: "top center", transform: "rotate(1.5deg)", boxShadow: "inset 1px 0 2px rgba(0,0,0,0.5), 0 0 10px rgba(2,132,199,0.3)" }} />
-                </div>
-
-                {/* Metal Clip */}
-                <div className="id-clip-container" style={{ position: "absolute", top: "-40px", left: "50%", transform: "translateX(-50%)", display: "flex", flexDirection: "column", alignItems: "center", zIndex: 5 }}>
-                  <div style={{ width: "28px", height: "18px", border: "4px solid #cbd5e1", borderBottom: "none", borderRadius: "14px 14px 0 0", boxShadow: "inset 0 2px 4px rgba(255,255,255,0.9), 0 -2px 5px rgba(0,0,0,0.4)" }} />
-                  <div style={{ width: "56px", height: "24px", background: "linear-gradient(135deg, #f8fafc 0%, #94a3b8 50%, #475569 100%)", borderRadius: "6px", boxShadow: "0 6px 12px rgba(0,0,0,0.5), inset 0 2px 4px rgba(255,255,255,0.9), inset 0 -2px 4px rgba(0,0,0,0.4)", display: "flex", justifyContent: "center", alignItems: "center", position: "relative", zIndex: 2, overflow: "hidden" }}>
-                    <div style={{ position: "absolute", top: 0, left: "-150%", width: "50%", height: "100%", background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent)", transform: "skewX(-20deg)", animation: "clipShine 5s infinite" }} />
-                    <div style={{ width: "30px", height: "5px", background: "#1e293b", borderRadius: "2px", boxShadow: "0 1px 1px rgba(255,255,255,0.5)", overflow: "hidden", position: "relative" }}>
-                      <div style={{ position: "absolute", inset: 0, boxShadow: "inset 0 2px 3px rgba(0,0,0,0.9)" }} />
-                    </div>
-                  </div>
-                  <div style={{ width: "24px", height: "24px", background: "linear-gradient(180deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0.2) 60%, rgba(255,255,255,0) 100%)", borderLeft: "1px solid rgba(255,255,255,0.5)", borderRight: "1px solid rgba(255,255,255,0.5)", borderRadius: "3px", marginTop: "-2px", position: "relative", zIndex: 6, boxShadow: "0 4px 6px rgba(0,0,0,0.1)" }}>
-                    <div style={{ position: "absolute", top: "6px", left: "50%", transform: "translateX(-50%)", width: "10px", height: "10px", background: "radial-gradient(circle at 35% 35%, #ffffff, #64748b, #1e293b)", borderRadius: "50%", boxShadow: "0 2px 4px rgba(0,0,0,0.6), inset 0 1px 1px rgba(255,255,255,0.9)" }} />
-                  </div>
-                </div>
-
-                {/* ID Card */}
-                <div className="glass-card tilt-card hero-id-card" style={{ padding: "1.2rem", paddingTop: "2.2rem", borderRadius: "32px", position: "relative", background: "var(--surface2)", zIndex: 2, boxShadow: "0 25px 50px rgba(0,0,0,0.5)", borderTop: "1px solid rgba(255,255,255,0.3)" }}>
-                  <div style={{ position: "absolute", top: "12px", left: "50%", transform: "translateX(-50%)", width: "46px", height: "12px", background: "#020617", borderRadius: "6px", zIndex: 4, boxShadow: "inset 0 4px 6px rgba(0,0,0,1), 0 1px 2px rgba(255,255,255,0.1)", overflow: "hidden", display: "flex", justifyContent: "center" }}>
-                    <div style={{ width: "22px", height: "12px", background: "linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(255,255,255,0.15) 100%)" }} />
-                  </div>
-
-                  <div style={{ position: "relative", borderRadius: "22px", overflow: "hidden", aspectRatio: "3/4", background: "var(--bg3)" }}>
-                    <Image
-                      id="hero-photo"
-                      src="/assets/Foto_Profil/foto-profile.png"
-                      alt="Muchamad Yazid Ardani"
-                      fill
-                      preload
-                      fetchPriority="high"
-                      sizes="320px"
-                      style={{ objectFit: "cover", transition: "transform 0.6s var(--ease)" }}
-                    />
-                    <div style={{ position: "absolute", inset: 0, border: "2px solid rgba(var(--accent-rgb),0.35)", borderRadius: "22px", pointerEvents: "none", zIndex: 2 }} />
-                    <div style={{ position: "absolute", bottom: 0, left: 0, width: "100%", height: "60%", background: "linear-gradient(to top, var(--bg) 0%, transparent 100%)", pointerEvents: "none", zIndex: 1 }} />
-                    <div style={{ position: "absolute", bottom: "18px", left: "18px", right: "18px", zIndex: 3 }}>
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "rgba(10,16,32,0.92)", padding: "5px 10px", borderRadius: "4px", border: "1px solid rgba(255,255,255,0.14)", borderLeft: "2px solid #10b981", fontFamily: "var(--font-mono)", fontSize: "0.7rem", fontWeight: 700, color: "#e2e8f0", marginBottom: "0.6rem", letterSpacing: "0.08em", textTransform: "uppercase" }}>
-                        Open to Work
-                      </span>
-                      <div style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: "1.3rem", color: "var(--text)", lineHeight: 1.2, textShadow: "0 2px 4px rgba(0,0,0,0.2)" }}>
-                        Informatics
-                        <br />
-                        <span style={{ color: "var(--accent)" }}>Web Dev</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <HangingIdCard />
 
             <div style={{ position: "absolute", top: "10%", left: "5%", right: "5%", bottom: "5%", background: "radial-gradient(closest-side, var(--accent) 0%, transparent 100%)", opacity: 0.2, borderRadius: "50%", zIndex: -1, pointerEvents: "none" }} />
 

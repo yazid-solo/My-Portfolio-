@@ -75,16 +75,6 @@ export const TILT_CARD_SELECTOR = [
   "#hero-stats",
 ].join(", ");
 
-const SIGNATURE_HERO_PROFILE: TiltProfile = {
-  maxRx: 7.5,
-  maxRy: 8.5,
-  perspective: 920,
-  liftY: -4,
-  liftScale: 1.018,
-  pressScale: 0.99,
-  parallax: 7,
-};
-
 const COMPACT_PROFILE: TiltProfile = {
   maxRx: 6.8,
   maxRy: 7.5,
@@ -117,6 +107,8 @@ const ARCHITECTURAL_WIDE_PROFILE: TiltProfile = {
 
 function isTiltExcluded(el: HTMLElement): boolean {
   return (
+    el.classList.contains("hero-id-card") ||
+    el.classList.contains("cs-spec-card") ||
     el.classList.contains("contact-form-card") ||
     el.classList.contains("contact-map-card") ||
     el.classList.contains("resume-summary-card") ||
@@ -135,8 +127,8 @@ function isPressableCard(el: HTMLElement): boolean {
 }
 
 function resolveProfile(el: HTMLElement): TiltProfile {
-  if (el.classList.contains("hero-id-card")) {
-    return SIGNATURE_HERO_PROFILE;
+  if (el.classList.contains("cs-browser-frame")) {
+    return ARCHITECTURAL_WIDE_PROFILE;
   }
   if (
     el.classList.contains("about-hero-stat") ||

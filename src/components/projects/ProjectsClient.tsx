@@ -2,12 +2,19 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import Link from "next/link";
 import Image from "next/image";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useModalA11y } from "@/hooks/useModalA11y";
 import { useSheetDrag } from "@/hooks/useSheetDrag";
 import { useSlidingPill } from "@/hooks/useSlidingPill";
+import {
+  PROJECT_CATEGORY_LABELS,
+  getProjectSlug,
+  isSafeEmbedUrl,
+  isSafeExternalUrl,
+} from "@/lib/projectSlug";
 import { ChevronDownIcon, GitHubIcon } from "@/components/Icons";
 import DropdownMenu from "@/components/ui/DropdownMenu";
 import HorizontalScrollExhibition from "@/components/ui/HorizontalScrollExhibition";
@@ -21,35 +28,6 @@ function parseProjectYear(raw?: string, bound: "max" | "min" = "max"): number {
   const nums = matches.map(Number);
   return bound === "max" ? Math.max(...nums) : Math.min(...nums);
 }
-
-const ALLOWED_EMBED_HOSTS = new Set(["embed.figma.com", "www.canva.com"]);
-
-function isSafeEmbedUrl(raw?: string): boolean {
-  if (!raw) return false;
-  try {
-    const parsed = new URL(raw);
-    return parsed.protocol === "https:" && ALLOWED_EMBED_HOSTS.has(parsed.hostname);
-  } catch {
-    return false;
-  }
-}
-
-function isSafeExternalUrl(raw?: string): boolean {
-  if (!raw || raw === "#") return false;
-  try {
-    const parsed = new URL(raw);
-    return parsed.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
-
-const CATEGORY_LABELS: Record<string, string> = {
-  web: "Web Dev",
-  fullstack: "Full-Stack",
-  ui: "UI/UX & Design",
-  mini: "Mini App",
-};
 
 export default function ProjectsClient() {
   const { d, t, lang } = usePortfolio();
@@ -130,7 +108,7 @@ export default function ProjectsClient() {
         const titleWords = title.split(/[\s:/_-]+/).filter(Boolean);
         const tags = p.tags.map((tag) => t(tag).toLowerCase());
         const tagWords = tags.flatMap((tg) => tg.split(/[\s./_-]+/).filter(Boolean));
-        const categoryLabel = (CATEGORY_LABELS[p.category] || "").toLowerCase();
+        const categoryLabel = (PROJECT_CATEGORY_LABELS[p.category] || "").toLowerCase();
         const year = String(p.year || "").toLowerCase();
         const desc = t(p.desc).toLowerCase();
         const roleText = p.role ? t(p.role).toLowerCase() : "";
@@ -379,7 +357,7 @@ export default function ProjectsClient() {
         {/* ========== PROJECTS CATALOG (Grid or 4D Horizontal Exhibition) ========== */}
         {(() => {
           const renderProjectCard = (p: ProjectItem, idx: number, isHorizontal: boolean) => {
-            const categoryLabel = CATEGORY_LABELS[p.category] || "Project";
+            const categoryLabel = PROJECT_CATEGORY_LABELS[p.category] || "Project";
             const isDone = (typeof p.status === "object" ? p.status.id : p.status) === "Selesai";
 
             return (
@@ -621,7 +599,8 @@ export default function ProjectsClient() {
                 const hasGithub = isSafeExternalUrl(p.github);
                 const isGitLab = hasGithub && p.github.includes("gitlab");
                 const isDone = (typeof p.status === "object" ? p.status.id : p.status) === "Selesai";
-                const categoryLabel = CATEGORY_LABELS[p.category] || "Project";
+                const categoryLabel = PROJECT_CATEGORY_LABELS[p.category] || "Project";
+                const projectSlug = getProjectSlug(p);
 
                 return (
                   <>
@@ -750,6 +729,17 @@ export default function ProjectsClient() {
                       </div>
 
                       <div className="modal-stagger modal-cta-row">
+                        <Link
+                          href={`/projects/${projectSlug}`}
+                          onClick={() => setSelectedProject(null)}
+                          className="btn-ghost modal-case-study-link"
+                          style={{ flex: "1 1 100%", justifyContent: "center" }}
+                        >
+                          <span>{t({ id: "Buka Studi Kasus Penuh", en: "Open Full Case Study" })}</span>
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                            <path d="M5 12h14M12 5l7 7-7 7" />
+                          </svg>
+                        </Link>
                         {hasDemo ? (
                           <a href={p.demo} target="_blank" rel="noopener noreferrer" className="btn-primary" style={{ flex: 1, justifyContent: "center" }}>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

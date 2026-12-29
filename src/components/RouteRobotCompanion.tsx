@@ -95,6 +95,7 @@ function easeInOutQuad(t: number): number {
 function getRouteDockKey(pathname: string): string {
   if (pathname === "/") return "home";
   if (pathname.startsWith("/about")) return "about";
+  if (pathname.startsWith("/projects/")) return "project-detail";
   if (pathname.startsWith("/projects")) return "projects";
   if (pathname.startsWith("/resume")) return "resume";
   if (pathname.startsWith("/contact")) return "contact";
@@ -104,6 +105,7 @@ function getRouteDockKey(pathname: string): string {
 function getMouthLabel(pathname: string): string {
   if (pathname === "/") return "<Yazid.dev />";
   if (pathname.startsWith("/about")) return "<About />";
+  if (pathname.startsWith("/projects/")) return "<CaseStudy />";
   if (pathname.startsWith("/projects")) return "<Projects />";
   if (pathname.startsWith("/resume")) return "<Resume />";
   if (pathname.startsWith("/contact")) return "<Contact />";

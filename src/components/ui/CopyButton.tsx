@@ -13,6 +13,7 @@ interface CopyButtonProps {
   copiedLabel?: string;
   className?: string;
   id?: string;
+  tabIndex?: number;
 }
 
 export default function CopyButton({
@@ -23,6 +24,7 @@ export default function CopyButton({
   copiedLabel,
   className = "",
   id,
+  tabIndex,
 }: CopyButtonProps) {
   const { showToast } = usePortfolio();
   const [copied, setCopied] = useState(false);
@@ -45,6 +47,7 @@ export default function CopyButton({
     <button
       id={id}
       type="button"
+      tabIndex={tabIndex}
       onClick={handleCopy}
       aria-label={ariaLabel}
       title={ariaLabel}

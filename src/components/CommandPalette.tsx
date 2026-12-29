@@ -8,6 +8,7 @@ import { NAV_LINKS } from "@/data/navigation";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useModalA11y } from "@/hooks/useModalA11y";
 import { copyTextToClipboard } from "@/lib/clipboard";
+import { getProjectSlug } from "@/lib/projectSlug";
 import { ArrowRightIcon, CopyIcon, SearchIcon } from "@/components/Icons";
 import type { AccentColor } from "@/types/portfolio";
 
@@ -94,6 +95,7 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
     const projects: PaletteItem[] = PROJECTS.map((proj) => {
       const title = t(proj.title);
+      const slug = getProjectSlug(proj);
       const tagsStr = proj.tags.map((tg) => t(tg)).join(" ");
       return {
         id: `proj-${proj.id}`,
@@ -101,16 +103,13 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
         title,
         subtitle: proj.tags.slice(0, 3).map((tg) => t(tg)).join(" · "),
         badge: proj.year,
-        keywords: `${title} ${tagsStr} ${proj.category} ${proj.year} ${t(proj.desc)}`,
+        keywords: `${title} ${slug} ${tagsStr} ${proj.category} ${proj.year} ${t(proj.desc)}`,
         kind: "project",
         run: () => {
           onClose();
-          if (pathname === "/projects") {
-            window.dispatchEvent(
-              new CustomEvent("portfolio:open-project", { detail: { id: proj.id } })
-            );
-          } else {
-            router.push(`/projects?open=${encodeURIComponent(String(proj.id))}`);
+          const targetHref = `/projects/${slug}`;
+          if (pathname !== targetHref) {
+            router.push(targetHref);
           }
         },
       };

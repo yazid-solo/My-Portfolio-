@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
+import { getProjectSlug } from "@/lib/projectSlug";
 
 const GLOW_COLORS = [
   "rgba(0,212,255,0.6)",
@@ -452,12 +453,12 @@ export default function FeaturedProjectsCarousel() {
                         aria-label={t({ id: `Lihat proyek ${t(p.title)}`, en: `View project ${t(p.title)}` })}
                         onClick={() => {
                           const wasDragged = (containerRef.current as (HTMLDivElement & { __wasDragged?: () => boolean }) | null)?.__wasDragged?.();
-                          if (!wasDragged) router.push("/projects");
+                          if (!wasDragged) router.push(`/projects/${getProjectSlug(p)}`);
                         }}
                         onKeyDown={(e) => {
                           if (e.key === "Enter" || e.key === " ") {
                             e.preventDefault();
-                            router.push("/projects");
+                            router.push(`/projects/${getProjectSlug(p)}`);
                           }
                         }}
                         style={{

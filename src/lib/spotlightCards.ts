@@ -122,6 +122,7 @@ function resolveTier(el: HTMLElement): SpotlightTier {
   if (
     el.classList.contains("cta-3d-card") ||
     el.classList.contains("cs-3d-card") ||
+    el.classList.contains("cs-browser-frame") ||
     el.classList.contains("resume-summary-card") ||
     el.classList.contains("contact-form-card") ||
     el.classList.contains("edu-card-3d") ||

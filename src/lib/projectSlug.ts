@@ -1,0 +1,103 @@
+import { PROJECTS } from "@/data/profile";
+import type { LocalizedText, ProjectItem } from "@/types/portfolio";
+
+export const SITE_BASE_URL = "https://portfolio-yazid-ardani.vercel.app";
+
+export const PROJECT_CATEGORY_LABELS: Record<string, string> = {
+  web: "Web Dev",
+  fullstack: "Full-Stack",
+  ui: "UI/UX & Design",
+  mini: "Mini App",
+};
+
+const EXPLICIT_PROJECT_SLUGS: Record<number, string> = {
+  15: "catatresik",
+  6: "cms-sibuku",
+  5: "jogjacourt",
+  3: "warehouse-system",
+  1: "portfolio-website",
+  8: "cashnote",
+  7: "akademiq",
+  11: "ui-ux-vareway",
+  10: "ui-ux-warehouse-system",
+  9: "ui-ux-warmindo-delivery",
+  4: "warmindo-app",
+  12: "certificate-design-ruang-aksara",
+  13: "infographic-struktur-kepengurusan",
+  14: "event-poster-ruang-aksara",
+  2: "ui-design-warmindo-umkm",
+};
+
+const ALLOWED_EMBED_HOSTS = new Set(["embed.figma.com", "www.canva.com"]);
+
+export function getRawTitle(title: LocalizedText, prefer: "id" | "en" = "id"): string {
+  if (typeof title === "string") return title;
+  return title[prefer] || title.id || title.en;
+}
+
+function slugifyText(raw: string): string {
+  return raw
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+export function getProjectSlug(project: ProjectItem): string {
+  const mapped = EXPLICIT_PROJECT_SLUGS[project.id];
+  if (mapped) return mapped;
+  const fallback = slugifyText(getRawTitle(project.title, "en"));
+  return fallback || `project-${project.id}`;
+}
+
+export function findProjectBySlug(slug: string): ProjectItem | undefined {
+  return PROJECTS.find((p) => getProjectSlug(p) === slug);
+}
+
+export function getAdjacentProjects(slug: string): {
+  prev: ProjectItem;
+  next: ProjectItem;
+  index: number;
+} {
+  const idx = Math.max(
+    0,
+    PROJECTS.findIndex((p) => getProjectSlug(p) === slug)
+  );
+  const total = PROJECTS.length;
+  return {
+    prev: PROJECTS[(idx - 1 + total) % total],
+    next: PROJECTS[(idx + 1) % total],
+    index: idx,
+  };
+}
+
+export function isSafeEmbedUrl(raw?: string): boolean {
+  if (!raw) return false;
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === "https:" && ALLOWED_EMBED_HOSTS.has(parsed.hostname);
+  } catch {
+    return false;
+  }
+}
+
+export function isSafeExternalUrl(raw?: string): boolean {
+  if (!raw || raw === "#") return false;
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+export function formatDisplayHost(raw?: string): string | null {
+  if (!isSafeExternalUrl(raw)) return null;
+  try {
+    const parsed = new URL(raw as string);
+    return parsed.hostname.replace(/^www\./, "");
+  } catch {
+    return null;
+  }
+}

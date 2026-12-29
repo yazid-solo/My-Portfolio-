@@ -81,7 +81,7 @@ export default function MobileBottomNav() {
               aria-current={active ? "page" : undefined}
               className={`mbn-tab ${active ? "active" : ""}`}
               onClick={(e) => {
-                if (active && window.scrollY > 24) {
+                if (pathname === link.href && window.scrollY > 24) {
                   e.preventDefault();
                   smoothScrollTo(0, { duration: 0.9 });
                 }

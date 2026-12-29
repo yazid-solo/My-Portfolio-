@@ -158,6 +158,7 @@ const routeEntryTargets = [
   { route: "/", files: ["src/app/page.tsx", "src/components/home/HeroSection.tsx"] },
   { route: "/about", files: ["src/components/about/AboutClient.tsx"] },
   { route: "/projects", files: ["src/components/projects/ProjectsClient.tsx"] },
+  { route: "/projects/[slug]", files: ["src/components/projects/ProjectDetailClient.tsx"] },
   { route: "/resume", files: ["src/components/resume/ResumeClient.tsx"] },
   { route: "/contact", files: ["src/components/contact/ContactClient.tsx"] },
   { route: "/_not-found", files: ["src/app/not-found.tsx"] },
@@ -301,5 +302,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `✓ Lint audit passed: TypeScript strict+unused clean, AGENTS.md valid, ${assetCount} asset refs verified (case-sensitive), external links safe, and all 6 route landmarks/<h1> verified.`
+  `✓ Lint audit passed: TypeScript strict+unused clean, AGENTS.md valid, ${assetCount} asset refs verified (case-sensitive), external links safe, and all ${routeEntryTargets.length} route landmarks/<h1> verified.`
 );
