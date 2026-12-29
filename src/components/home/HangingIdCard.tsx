@@ -75,7 +75,7 @@ export default function HangingIdCard() {
 
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isNarrow = () => window.matchMedia("(max-width: 900px)").matches;
-    const getAnchorY = () => (isNarrow() ? -102 : -224);
+    const getAnchorY = () => (isNarrow() ? -102 : -280);
 
     let anchorY = getAnchorY();
     let restLen = Math.abs(anchorY);
@@ -698,26 +698,26 @@ export default function HangingIdCard() {
       {/* Live Flexible Curved Black Cloth Lanyard Ribbon (SVG driven by Verlet rope solver) */}
       <svg
         className="id-live-strap-svg"
-        viewBox="-240 -260 480 340"
+        viewBox="-240 -316 480 396"
         aria-hidden="true"
       >
         <defs>
-          <path id={strapPathId} ref={strapTextPathRef} d="M 0 -224 C 0 -148, 0 -74, 0 0" />
-          <linearGradient id={strapFadeId} x1="0" y1="-224" x2="0" y2="-120" gradientUnits="userSpaceOnUse">
+          <path id={strapPathId} ref={strapTextPathRef} d="M 0 -280 C 0 -186, 0 -93, 0 0" />
+          <linearGradient id={strapFadeId} x1="0" y1="-280" x2="0" y2="-165" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
             <stop offset="48%" stopColor="#ffffff" stopOpacity="0.88" />
             <stop offset="100%" stopColor="#ffffff" stopOpacity="1" />
           </linearGradient>
-          <mask id={strapMaskId} maskUnits="userSpaceOnUse" x="-240" y="-260" width="480" height="360">
-            <rect x="-240" y="-260" width="480" height="140" fill={`url(#${strapFadeId})`} />
-            <rect x="-240" y="-120" width="480" height="220" fill="#ffffff" />
+          <mask id={strapMaskId} maskUnits="userSpaceOnUse" x="-240" y="-316" width="480" height="416">
+            <rect x="-240" y="-316" width="480" height="151" fill={`url(#${strapFadeId})`} />
+            <rect x="-240" y="-165" width="480" height="265" fill="#ffffff" />
           </mask>
         </defs>
         <g mask={`url(#${strapMaskId})`}>
           {/* Soft depth shadow */}
           <path
             ref={strapShadowRef}
-            d="M 0 -224 C 0 -148, 0 -74, 0 0"
+            d="M 0 -280 C 0 -186, 0 -93, 0 0"
             fill="none"
             stroke="rgba(0, 0, 0, 0.55)"
             strokeWidth="30"
@@ -727,7 +727,7 @@ export default function HangingIdCard() {
           {/* Matte Jet-Black Cloth Lanyard */}
           <path
             ref={strapBodyRef}
-            d="M 0 -224 C 0 -148, 0 -74, 0 0"
+            d="M 0 -280 C 0 -186, 0 -93, 0 0"
             fill="none"
             stroke="#0c1018"
             strokeWidth="26"
@@ -736,7 +736,7 @@ export default function HangingIdCard() {
           {/* Subtle stitched center highlight */}
           <path
             ref={strapEdgeRef}
-            d="M 0 -224 C 0 -148, 0 -74, 0 0"
+            d="M 0 -280 C 0 -186, 0 -93, 0 0"
             fill="none"
             stroke="rgba(255, 255, 255, 0.14)"
             strokeWidth="22"
