@@ -1,12 +1,13 @@
 "use client";
 
 import { useRef } from "react";
-import { usePortfolio } from "@/context/PortfolioContext";
+import { usePortfolio, useToast } from "@/context/PortfolioContext";
 import { useSheetDrag } from "@/hooks/useSheetDrag";
 import { CheckCircleIcon } from "@/components/Icons";
 
 export default function ToastHost() {
-  const { toast, dismissToast, lang } = usePortfolio();
+  const { lang } = usePortfolio();
+  const { toast, dismissToast } = useToast();
   const pillRef = useRef<HTMLDivElement>(null);
 
   useSheetDrag({

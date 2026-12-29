@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import { subscribeScrollFrame } from "@/lib/scrollBus";
+import { subscribeLayoutResize } from "@/lib/resizeBus";
 
 interface SplashPillProps {
   href?: string;
@@ -140,12 +141,12 @@ export default function SplashIntro() {
     const unsubScroll = subscribeScrollFrame(({ scrollY }) => {
       updateScrollCurtain(scrollY);
     });
-    window.addEventListener("resize", onResize, { passive: true });
+    const unsubResize = subscribeLayoutResize(onResize);
     return () => {
       unsubScroll();
+      unsubResize();
       sectionEl.style.opacity = "";
       sectionEl.style.pointerEvents = "";
-      window.removeEventListener("resize", onResize);
     };
   }, []);
 
@@ -259,11 +260,21 @@ export default function SplashIntro() {
       const prevW = cssW;
       const prevH = cssH;
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      cssW = sectionEl.clientWidth || canvas.clientWidth || window.innerWidth;
-      cssH = sectionEl.clientHeight || canvas.clientHeight || window.innerHeight;
+      const nextCssW = sectionEl.clientWidth || canvas.clientWidth || window.innerWidth;
+      const nextCssH = sectionEl.clientHeight || canvas.clientHeight || window.innerHeight;
+      const nextPxW = Math.max(1, Math.floor(nextCssW * dpr));
+      const nextPxH = Math.max(1, Math.floor(nextCssH * dpr));
+      if (canvas.width === nextPxW && canvas.height === nextPxH) {
+        cssW = nextCssW;
+        cssH = nextCssH;
+        isPortrait = cssH > cssW;
+        return;
+      }
+      cssW = nextCssW;
+      cssH = nextCssH;
       isPortrait = cssH > cssW;
-      canvas.width = Math.max(1, Math.floor(cssW * dpr));
-      canvas.height = Math.max(1, Math.floor(cssH * dpr));
+      canvas.width = nextPxW;
+      canvas.height = nextPxH;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       if (prevW > 0 && prevH > 0 && (Math.abs(cssW - prevW) > 4 || Math.abs(cssH - prevH) > 4)) {
@@ -435,7 +446,8 @@ export default function SplashIntro() {
     };
 
     const isSplashOnScreen = (y = window.scrollY) => {
-      return y <= cachedSectionH * 0.85;
+      // Splash curtain dissolves cleanly to opacity 0 at 0.44 * H; stop canvas right after 0.50 * H (0 overlap waste)
+      return y <= cachedSectionH * 0.5;
     };
 
     const syncPausedClass = () => {
@@ -493,19 +505,27 @@ export default function SplashIntro() {
     );
     io.observe(sectionEl);
 
+    let resizeDebounceTimer = 0;
     const ro = new ResizeObserver(() => {
       refreshSplashBounds();
+      const nextW = sectionEl.clientWidth || window.innerWidth;
+      const nextH = sectionEl.clientHeight || window.innerHeight;
+      const widthChanged = Math.abs(nextW - cssW) > 4;
+      const minorMobileHeightJitter = !widthChanged && Math.abs(nextH - cssH) < 96;
+      if (minorMobileHeightJitter) {
+        window.clearTimeout(resizeDebounceTimer);
+        resizeDebounceTimer = window.setTimeout(() => {
+          resize();
+          if (prefersReduced || rafId === null) renderFrame(0);
+        }, 90);
+        return;
+      }
+      window.clearTimeout(resizeDebounceTimer);
       resize();
       if (prefersReduced || rafId === null) renderFrame(0);
     });
     ro.observe(sectionEl);
 
-    const onWindowResize = () => {
-      refreshSplashBounds();
-      resize();
-    };
-
-    window.addEventListener("resize", onWindowResize, { passive: true });
     const unsubCanvasScroll = subscribeScrollFrame(({ scrollY }) => onScrollSync(scrollY));
     document.addEventListener("visibilitychange", onVisibilityChange);
 
@@ -520,11 +540,11 @@ export default function SplashIntro() {
 
     return () => {
       cancelAnimationFrame(bootRaf);
+      window.clearTimeout(resizeDebounceTimer);
       io.disconnect();
       ro.disconnect();
       mo.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      window.removeEventListener("resize", onWindowResize);
       unsubCanvasScroll();
       if (rafId !== null) cancelAnimationFrame(rafId);
     };

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import { hasActiveScrollLock } from "@/hooks/useModalA11y";
 import { emitScrollFrame, setExternalScrollDriver, subscribeScrollFrame } from "@/lib/scrollBus";
+import { subscribeLayoutResize } from "@/lib/resizeBus";
 
 export interface SmoothScrollOptions {
   offset?: number;
@@ -206,13 +207,18 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
     let lastProgress = -1;
     let lastVelBand = -1;
     let lastScrollingAttr = "";
-    let lastScrollDir = "";
     let idleSettleTimer = 0;
     let cachedNativeTotal = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    let progressBarEl: HTMLElement | null = null;
 
-    const getProgressBar = () => document.getElementById("scroll-progress");
+    const getProgressBar = () => {
+      if (!progressBarEl || !progressBarEl.isConnected) {
+        progressBarEl = document.getElementById("scroll-progress");
+      }
+      return progressBarEl;
+    };
 
-    const syncProgressAndVelocity = (ratio: number, velocity = 0, direction = 0) => {
+    const syncProgressAndVelocity = (ratio: number, velocity = 0) => {
       const clamped = Math.min(1, Math.max(0, ratio));
       const normVel = Math.min(1, Math.abs(velocity) / 42);
       const bar = getProgressBar();
@@ -230,13 +236,6 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
           if (nextScrolling !== lastScrollingAttr) {
             lastScrollingAttr = nextScrolling;
             bar.dataset.scrolling = nextScrolling;
-          }
-        }
-        if (direction !== 0) {
-          const nextDir = direction > 0 ? "down" : "up";
-          if (nextDir !== lastScrollDir) {
-            lastScrollDir = nextDir;
-            document.documentElement.dataset.scrollDir = nextDir;
           }
         }
       }
@@ -260,7 +259,7 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
     const refreshNativeBounds = () => {
       cachedNativeTotal = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       const y = Math.max(0, window.scrollY);
-      syncProgressAndVelocity(cachedNativeTotal > 0 ? y / cachedNativeTotal : 0, 0, 0);
+      syncProgressAndVelocity(cachedNativeTotal > 0 ? y / cachedNativeTotal : 0, 0);
     };
 
     // On touch-primary mobile/tablet devices (phones, iPads, Android browsers), preserve 100% native OS touch momentum
@@ -268,38 +267,31 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
     if (prefersReduced || isTouchDevice) {
       setExternalScrollDriver(false);
       refreshNativeBounds();
-      const unsubBus = subscribeScrollFrame(({ scrollY, velocity, direction }) => {
+      const unsubBus = subscribeScrollFrame(({ scrollY, velocity }) => {
         syncProgressAndVelocity(
           cachedNativeTotal > 0 ? scrollY / cachedNativeTotal : 0,
-          velocity,
-          direction
+          velocity
         );
       });
-      const nativeResizeObserver =
-        typeof ResizeObserver !== "undefined" ? new ResizeObserver(refreshNativeBounds) : null;
-      nativeResizeObserver?.observe(document.body);
-      window.addEventListener("resize", refreshNativeBounds, { passive: true });
+      const unsubResize = subscribeLayoutResize(refreshNativeBounds);
       window.addEventListener("portfolio:dom-updated", refreshNativeBounds);
       return () => {
         cancelMobileGlide();
         unsubBus();
+        unsubResize();
         window.clearTimeout(idleSettleTimer);
-        nativeResizeObserver?.disconnect();
-        window.removeEventListener("resize", refreshNativeBounds);
         window.removeEventListener("portfolio:dom-updated", refreshNativeBounds);
       };
     }
 
     let lenis: Lenis | null = null;
-    let rafId = 0;
-    let resizeDebounceTimer = 0;
     let domResizeRaf = 0;
     let onLenisScroll: ((e: Lenis) => void) | null = null;
-    let onVisibilityChange: (() => void) | null = null;
 
-    // Liquid-silk desktop inertia: smooth long-tail deceleration both up & down with immediate directional response
+    // Liquid-silk desktop inertia with native on-demand autoRaf (0 RAF/s when idle, instant wake on wheel/scroll)
     lenis = new Lenis({
-      autoRaf: false,
+      autoRaf: true,
+      autoResize: false,
       smoothWheel: true,
       syncTouch: false,
       autoToggle: false,
@@ -318,39 +310,11 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
       const y = instance.scroll || 0;
       const vel = instance.velocity || 0;
       const dir = instance.direction || 0;
-      syncProgressAndVelocity(instance.progress || 0, vel, dir);
+      syncProgressAndVelocity(instance.progress || 0, vel);
       // Synchronous same-frame dispatch -> 0-frame phase lag across parallax, horizontal scroll, splash, navbar & crossfade!
       emitScrollFrame(y, vel, dir);
     };
     lenis.on("scroll", onLenisScroll);
-
-    const onRaf = (time: number) => {
-      if (document.hidden) {
-        rafId = 0;
-        return;
-      }
-      lenis?.raf(time);
-      rafId = requestAnimationFrame(onRaf);
-    };
-
-    const startRaf = () => {
-      if (!document.hidden && !rafId) {
-        rafId = requestAnimationFrame(onRaf);
-      }
-    };
-
-    onVisibilityChange = () => {
-      if (document.hidden) {
-        if (rafId) {
-          cancelAnimationFrame(rafId);
-          rafId = 0;
-        }
-      } else {
-        startRaf();
-      }
-    };
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    startRaf();
 
     // Immediately sync Lenis bounds whenever filters, expandable lists, or language change document height
     const onDomUpdated = () => {
@@ -360,7 +324,7 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
         lenis?.resize();
         const total = document.documentElement.scrollHeight - window.innerHeight;
         const y = window.scrollY;
-        syncProgressAndVelocity(total > 0 ? y / total : 0, 0, 0);
+        syncProgressAndVelocity(total > 0 ? y / total : 0, 0);
         emitScrollFrame(y, 0, 0);
       });
     };
@@ -376,46 +340,27 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
       });
     }
 
-    // Debounced body height observer using ResizeObserver entry dimensions (zero forced sync offsetHeight reflow on mount)
-    let lastBodyHeight = 0;
-    const ro = new ResizeObserver((entries) => {
-      const nextH = entries[0]?.contentRect.height || 0;
-      if (lastBodyHeight === 0) {
-        lastBodyHeight = nextH;
-        return;
-      }
-      if (Math.abs(nextH - lastBodyHeight) > 8) {
-        lastBodyHeight = nextH;
-        window.clearTimeout(resizeDebounceTimer);
-        resizeDebounceTimer = window.setTimeout(() => {
-          if (!cancelled) lenis?.resize();
-        }, 120);
+    // Shared debounced layout/viewport resize observer (eliminates duplicate ResizeObserver(document.body))
+    const unsubResize = subscribeLayoutResize(() => {
+      if (!cancelled) {
+        lenis?.resize();
       }
     });
-    ro.observe(document.body);
 
     return () => {
       cancelled = true;
       cancelMobileGlide();
       setExternalScrollDriver(false);
       cancelAnimationFrame(domResizeRaf);
-      window.clearTimeout(resizeDebounceTimer);
       window.clearTimeout(idleSettleTimer);
-      ro.disconnect();
+      unsubResize();
       window.removeEventListener("portfolio:dom-updated", onDomUpdated);
-      if (onVisibilityChange) {
-        document.removeEventListener("visibilitychange", onVisibilityChange);
-      }
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-      }
       if (lenis) {
         if (onLenisScroll) lenis.off("scroll", onLenisScroll);
         lenis.destroy();
       }
       lenisRef.current = null;
       document.documentElement.style.removeProperty("overflow");
-      delete document.documentElement.dataset.scrollDir;
     };
   }, [cancelMobileGlide]);
 

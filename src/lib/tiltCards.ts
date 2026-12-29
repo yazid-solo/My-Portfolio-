@@ -17,6 +17,8 @@ import {
   NOOP_MOTION_CONTROLLER,
   type MotionController,
 } from "./motionGuards";
+import { subscribeScrollFrame } from "./scrollBus";
+import { subscribeLayoutResize } from "./resizeBus";
 
 interface TiltProfile {
   maxRx: number;
@@ -411,12 +413,18 @@ export function initTiltCards(): TiltController {
     ensureLoop();
   };
 
-  const onPointerMove = (e: PointerEvent): void => {
-    if (e.pointerType !== "mouse" || document.hidden) return;
+  let pointerRaf = 0;
+  let pendingMx = 0;
+  let pendingMy = 0;
+  let pendingTarget: EventTarget | null = null;
+
+  const processPointerMove = (): void => {
+    pointerRaf = 0;
+    if (destroyed || document.hidden) return;
 
     const hitEl =
-      e.target instanceof Element
-        ? e.target.closest<HTMLElement>(TILT_CARD_SELECTOR)
+      pendingTarget instanceof Element
+        ? pendingTarget.closest<HTMLElement>(TILT_CARD_SELECTOR)
         : null;
 
     let targetState: TiltCardState | null = null;
@@ -430,7 +438,17 @@ export function initTiltCards(): TiltController {
     hoveredState = targetState;
 
     if (targetState) {
-      applyPointerToState(targetState, e.clientX, e.clientY);
+      applyPointerToState(targetState, pendingMx, pendingMy);
+    }
+  };
+
+  const onPointerMove = (e: PointerEvent): void => {
+    if (e.pointerType !== "mouse" || document.hidden) return;
+    pendingMx = e.clientX;
+    pendingMy = e.clientY;
+    pendingTarget = e.target;
+    if (pointerRaf === 0) {
+      pointerRaf = requestAnimationFrame(processPointerMove);
     }
   };
 
@@ -502,8 +520,8 @@ export function initTiltCards(): TiltController {
   document.addEventListener("pointerout", onPointerOut, { passive: true });
   document.addEventListener("pointerleave", releaseHovered, { passive: true });
   window.addEventListener("blur", releaseHovered, { passive: true });
-  window.addEventListener("scroll", onScrollOrResize, { passive: true });
-  window.addEventListener("resize", onScrollOrResize, { passive: true });
+  const unsubScroll = subscribeScrollFrame(onScrollOrResize);
+  const unsubResize = subscribeLayoutResize(onScrollOrResize);
   document.addEventListener("visibilitychange", onVisibilityChange);
 
   return {
@@ -513,6 +531,7 @@ export function initTiltCards(): TiltController {
     destroy: () => {
       destroyed = true;
       cancelAnimationFrame(bootRaf);
+      cancelAnimationFrame(pointerRaf);
       if (rafId !== null) {
         cancelAnimationFrame(rafId);
         rafId = null;
@@ -524,8 +543,8 @@ export function initTiltCards(): TiltController {
       document.removeEventListener("pointerout", onPointerOut);
       document.removeEventListener("pointerleave", releaseHovered);
       window.removeEventListener("blur", releaseHovered);
-      window.removeEventListener("scroll", onScrollOrResize);
-      window.removeEventListener("resize", onScrollOrResize);
+      unsubScroll();
+      unsubResize();
       document.removeEventListener("visibilitychange", onVisibilityChange);
 
       for (const s of stateMap.values()) {

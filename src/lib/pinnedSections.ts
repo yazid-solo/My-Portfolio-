@@ -15,6 +15,7 @@
 
 import { type MotionController } from "./motionGuards";
 import { subscribeScrollFrame } from "./scrollBus";
+import { subscribeLayoutResize } from "./resizeBus";
 
 interface PinnedStep {
   el: HTMLElement;
@@ -325,9 +326,7 @@ export function initPinnedSections(): MotionController {
 
   collectAndMeasure();
 
-  const bodyResizeObserver =
-    typeof ResizeObserver !== "undefined" ? new ResizeObserver(scheduleRemeasure) : null;
-  bodyResizeObserver?.observe(document.body);
+  const unsubscribeResize = subscribeLayoutResize(scheduleRemeasure);
 
   if (document.fonts && typeof document.fonts.ready?.then === "function") {
     document.fonts.ready.then(() => {
@@ -338,7 +337,6 @@ export function initPinnedSections(): MotionController {
   const unsubscribeScroll = subscribeScrollFrame(({ scrollY }) => {
     paintFrame(scrollY);
   });
-  window.addEventListener("resize", scheduleRemeasure, { passive: true });
   document.addEventListener("visibilitychange", onVisibilityChange);
 
   return {
@@ -349,8 +347,7 @@ export function initPinnedSections(): MotionController {
       destroyed = true;
       window.clearTimeout(remeasureTimer);
       unsubscribeScroll();
-      bodyResizeObserver?.disconnect();
-      window.removeEventListener("resize", scheduleRemeasure);
+      unsubscribeResize();
       document.removeEventListener("visibilitychange", onVisibilityChange);
       for (let i = 0; i < tracks.length; i++) {
         if (tracks[i].section.isConnected) clearTrackDom(tracks[i]);

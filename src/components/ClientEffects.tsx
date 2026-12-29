@@ -12,7 +12,28 @@ import { initParallaxScroll } from "@/lib/parallaxScroll";
 import { initPinnedSections } from "@/lib/pinnedSections";
 import { initHorizontalScroll } from "@/lib/horizontalScroll";
 import { subscribeScrollFrame } from "@/lib/scrollBus";
+import { subscribeLayoutResize } from "@/lib/resizeBus";
 import type { MotionController } from "@/lib/motionGuards";
+
+const CULLED_ANIM_SELECTOR = [
+  ".hl-card-new",
+  ".glass-card",
+  ".project-card",
+  ".about-stat-card",
+  ".about-hero-stat",
+  ".bio-para-card",
+  ".edu-card-3d",
+  ".org-card-premium",
+  ".cta-3d-card",
+  ".cs-3d-card",
+  ".comp-card",
+  ".resume-stat-pill",
+  ".footer-bento",
+  ".cv-deco-zone",
+  ".skel-media",
+  ".skel-surface",
+  ".accent-line",
+].join(", ");
 
 const STAR_SVG = `<svg viewBox="0 0 784.11 815.53"><path class="fil0" d="M392.05 0c-20.9,210.08 -184.06,378.41 -392.05,407.78 207.96,29.37 371.12,197.68 392.05,407.74 20.93,-210.06 184.09,-378.37 392.05,-407.74 -207.98,-29.38 -371.16,-197.69 -392.06,-407.78z"></path></svg>`;
 const STARS_HTML = `
@@ -62,19 +83,40 @@ export default function ClientEffects() {
     onVisibilityChange();
     document.addEventListener("visibilitychange", onVisibilityChange);
 
-    // 3. Pause CSS animations inside sections > 300px away from viewport (huge GPU fill-rate win)
+    // 3. Pause CSS animations inside sections > 300px away AND individual cards/media > 160px away from viewport
+    //    Forward iteration applies latest batched entry per target with zero Map/closure GC overhead during fast scroll.
     const sectionVisibilityObserver = !prefersReduced
       ? new IntersectionObserver(
           (entries) => {
-            for (const entry of entries) {
-              entry.target.classList.toggle("sec-offscreen", !entry.isIntersecting);
+            for (let i = 0; i < entries.length; i++) {
+              const entry = entries[i];
+              const off = !entry.isIntersecting;
+              if (entry.target.classList.contains("sec-offscreen") !== off) {
+                entry.target.classList.toggle("sec-offscreen", off);
+              }
             }
           },
           { rootMargin: "300px 0px", threshold: 0 }
         )
       : null;
 
+    const cardVisibilityObserver = !prefersReduced
+      ? new IntersectionObserver(
+          (entries) => {
+            for (let i = 0; i < entries.length; i++) {
+              const entry = entries[i];
+              const off = !entry.isIntersecting;
+              if (entry.target.classList.contains("card-offscreen") !== off) {
+                entry.target.classList.toggle("card-offscreen", off);
+              }
+            }
+          },
+          { rootMargin: "160px 0px", threshold: 0 }
+        )
+      : null;
+
     const observedSections = new WeakSet<Element>();
+    const observedCards = new WeakSet<Element>();
     interface CrossfadeEntry {
       el: HTMLElement;
       inner: HTMLElement | null;
@@ -207,29 +249,34 @@ export default function ClientEffects() {
       }, 60);
     };
 
-    const bodyResizeObserver = !prefersReduced
-      ? new ResizeObserver(scheduleLayoutRemeasure)
-      : null;
-
     const observeSections = () => {
       if (!prefersReduced) collectCrossfadeTargets();
-      if (!sectionVisibilityObserver) return;
-      document.querySelectorAll<HTMLElement>("main section, footer").forEach((sec) => {
-        if (!observedSections.has(sec)) {
-          observedSections.add(sec);
-          sectionVisibilityObserver.observe(sec);
-        }
-      });
+      if (sectionVisibilityObserver) {
+        document.querySelectorAll<HTMLElement>("main section, footer").forEach((sec) => {
+          if (!observedSections.has(sec)) {
+            observedSections.add(sec);
+            sectionVisibilityObserver.observe(sec);
+          }
+        });
+      }
+      if (cardVisibilityObserver) {
+        document.querySelectorAll<HTMLElement>(CULLED_ANIM_SELECTOR).forEach((el) => {
+          if (observedCards.has(el)) return;
+          if (el.closest("#hero, #splash-intro, #navbar")) return;
+          observedCards.add(el);
+          cardVisibilityObserver.observe(el);
+        });
+      }
     };
     observeSections();
     let unsubscribeCrossfade: (() => void) | null = null;
+    let unsubscribeLayoutResize: (() => void) | null = null;
     if (!prefersReduced) {
       updateSectionCrossfade(window.scrollY);
-      bodyResizeObserver?.observe(document.body);
+      unsubscribeLayoutResize = subscribeLayoutResize(scheduleLayoutRemeasure);
       unsubscribeCrossfade = subscribeScrollFrame(({ scrollY }) => {
         updateSectionCrossfade(scrollY);
       });
-      window.addEventListener("resize", scheduleLayoutRemeasure, { passive: true });
     }
 
     // 4. Modular Interactive & Editorial Motion Engines (Zero Duplication)
@@ -255,26 +302,33 @@ export default function ClientEffects() {
     };
     window.addEventListener("portfolio:dom-updated", onDomUpdated);
 
-    const starsTimer = window.setTimeout(() => {
+    // Single lightweight post-font settle pass (parallax/pinned/horizontal already subscribe to document.fonts.ready)
+    let settled = false;
+    let unmounted = false;
+    const runSingleSettle = () => {
+      if (settled || unmounted) return;
+      settled = true;
       injectStars();
-      magneticController.refresh();
-      spotlightController.refresh();
-      tiltController.refresh();
-    }, 550);
-
-    const safetyTimer = window.setTimeout(() => {
-      scrollRevealController.refresh();
-      horizontalController.refresh();
       observeSections();
       scheduleCrossfade();
-      parallaxController.refresh();
-      pinnedController.refresh();
+      scrollRevealController.refresh();
       magneticController.refresh();
       spotlightController.refresh();
       tiltController.refresh();
-    }, 650);
+    };
+
+    const settleTimer = window.setTimeout(runSingleSettle, 420);
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!unmounted && !settled) {
+          window.clearTimeout(settleTimer);
+          requestAnimationFrame(runSingleSettle);
+        }
+      });
+    }
 
     return () => {
+      unmounted = true;
       scrollRevealController.destroy();
       horizontalController.destroy();
       parallaxController.destroy();
@@ -282,12 +336,10 @@ export default function ClientEffects() {
       magneticController.destroy();
       spotlightController.destroy();
       tiltController.destroy();
-      window.clearTimeout(starsTimer);
-      window.clearTimeout(safetyTimer);
+      window.clearTimeout(settleTimer);
       window.clearTimeout(layoutMeasureTimer);
       unsubscribeCrossfade?.();
-      bodyResizeObserver?.disconnect();
-      window.removeEventListener("resize", scheduleLayoutRemeasure);
+      unsubscribeLayoutResize?.();
       crossfadeEntries.forEach(({ el, inner }) => {
         el.style.opacity = "";
         el.style.transform = "";
@@ -295,8 +347,12 @@ export default function ClientEffects() {
         if (inner) inner.style.transform = "";
       });
       sectionVisibilityObserver?.disconnect();
+      cardVisibilityObserver?.disconnect();
       document.querySelectorAll<HTMLElement>(".sec-offscreen").forEach((sec) => {
         sec.classList.remove("sec-offscreen");
+      });
+      document.querySelectorAll<HTMLElement>(".card-offscreen").forEach((card) => {
+        card.classList.remove("card-offscreen");
       });
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("portfolio:dom-updated", onDomUpdated);

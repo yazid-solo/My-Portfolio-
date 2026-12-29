@@ -5,6 +5,8 @@ import Link from "next/link";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useCountUpGroup } from "@/hooks/useCountUpGroup";
+import { subscribeScrollFrame } from "@/lib/scrollBus";
+import { subscribeLayoutResize } from "@/lib/resizeBus";
 import RobotScene from "./RobotScene";
 import HangingIdCard from "./HangingIdCard";
 
@@ -221,29 +223,75 @@ export default function HeroSection() {
     );
     arrivalIo.observe(heroEl);
 
+    let cachedSplashH = 0;
+    let cachedHeroTop = 0;
+    let cachedHeroBottom = window.innerHeight || 900;
+    let cachedVh = window.innerHeight || 900;
+
+    const refreshAmbientBounds = () => {
+      const splashEl = document.getElementById("splash-intro");
+      cachedSplashH = splashEl ? splashEl.offsetHeight || window.innerHeight || 0 : 0;
+      const rect = heroEl.getBoundingClientRect();
+      const scrollY = window.scrollY;
+      cachedHeroTop = rect.top + scrollY;
+      cachedHeroBottom = rect.bottom + scrollY;
+      cachedVh = window.innerHeight || 900;
+    };
+    refreshAmbientBounds();
+
+    const computeHeroAmbientVisible = (scrollY = window.scrollY) => {
+      // Hero stays hidden behind #splash-intro until scrollY >= 0.24 * splashH; wake early at 0.14 * splashH!
+      if (cachedSplashH > 0 && scrollY < cachedSplashH * 0.14) return false;
+      return cachedHeroBottom > scrollY - 240 && cachedHeroTop < scrollY + cachedVh + 240;
+    };
+
+    isHeroVisible = computeHeroAmbientVisible();
+    syncHeroAmbientState();
+
     const enterIo = new IntersectionObserver(
       (entries) => {
         const latest = entries[entries.length - 1];
         if (!latest) return;
-        let nextVisible = latest.isIntersecting;
-        if (!nextVisible) {
-          const rect = heroEl.getBoundingClientRect();
-          nextVisible = rect.bottom > -240 && rect.top < window.innerHeight + 240;
-        }
-        isHeroVisible = nextVisible;
+        const hiddenUnderSplash = cachedSplashH > 0 && window.scrollY < cachedSplashH * 0.14;
+        isHeroVisible = !hiddenUnderSplash && (latest.isIntersecting || computeHeroAmbientVisible());
         syncHeroAmbientState();
       },
-      { rootMargin: "320px 0px", threshold: 0 }
+      { rootMargin: "220px 0px", threshold: 0 }
     );
     enterIo.observe(heroEl);
 
-    const onVis = () => syncHeroAmbientState();
+    const unsubAmbientScroll = subscribeScrollFrame(({ scrollY }) => {
+      const nextVisible = computeHeroAmbientVisible(scrollY);
+      if (nextVisible !== isHeroVisible) {
+        isHeroVisible = nextVisible;
+        syncHeroAmbientState();
+      }
+    });
+
+    const unsubAmbientResize = subscribeLayoutResize(() => {
+      refreshAmbientBounds();
+      const nextVisible = computeHeroAmbientVisible();
+      if (nextVisible !== isHeroVisible) {
+        isHeroVisible = nextVisible;
+        syncHeroAmbientState();
+      }
+    });
+
+    const onVis = () => {
+      if (!document.hidden) {
+        refreshAmbientBounds();
+        isHeroVisible = computeHeroAmbientVisible();
+      }
+      syncHeroAmbientState();
+    };
     document.addEventListener("visibilitychange", onVis);
 
     return () => {
       stopAllTimers();
       arrivalIo.disconnect();
       enterIo.disconnect();
+      unsubAmbientScroll();
+      unsubAmbientResize();
       document.removeEventListener("visibilitychange", onVis);
     };
   }, []);
@@ -371,10 +419,19 @@ export default function HeroSection() {
       const prevH = cssH;
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const frame = measureFrame();
-      cssW = frame.clientWidth || canvas.clientWidth || window.innerWidth;
-      cssH = frame.clientHeight || canvas.clientHeight || window.innerHeight;
-      canvas.width = Math.max(1, Math.floor(cssW * dpr));
-      canvas.height = Math.max(1, Math.floor(cssH * dpr));
+      const nextCssW = frame.clientWidth || canvas.clientWidth || window.innerWidth;
+      const nextCssH = frame.clientHeight || canvas.clientHeight || window.innerHeight;
+      const nextPxW = Math.max(1, Math.floor(nextCssW * dpr));
+      const nextPxH = Math.max(1, Math.floor(nextCssH * dpr));
+      if (canvas.width === nextPxW && canvas.height === nextPxH) {
+        cssW = nextCssW;
+        cssH = nextCssH;
+        return;
+      }
+      cssW = nextCssW;
+      cssH = nextCssH;
+      canvas.width = nextPxW;
+      canvas.height = nextPxH;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       // Rescale particle coordinates smoothly whenever Hero height/width changes after hydration/fonts
@@ -553,13 +610,14 @@ export default function HeroSection() {
       ctx.globalAlpha = 1;
     };
 
-    let inViewport = true;
+    let inViewport = false;
     let tabVisible = !document.hidden;
     let lastTime = 0;
     let rafId: number | null = null;
     let cachedHeroTop = 0;
     let cachedHeroBottom = window.innerHeight || 900;
     let cachedVh = window.innerHeight || 900;
+    let cachedSplashH = 0;
 
     const refreshHeroBounds = () => {
       const rect = heroEl.getBoundingClientRect();
@@ -567,15 +625,18 @@ export default function HeroSection() {
       cachedHeroTop = rect.top + scrollY;
       cachedHeroBottom = rect.bottom + scrollY;
       cachedVh = window.innerHeight || 900;
+      const splashEl = document.getElementById("splash-intro");
+      cachedSplashH = splashEl ? splashEl.offsetHeight || cachedVh : 0;
     };
     refreshHeroBounds();
 
-    const isHeroOnScreen = () => {
-      const scrollY = window.scrollY;
+    const isHeroOnScreen = (scrollY = window.scrollY) => {
+      // Avoid running dual fullscreen canvases while #hero is 100% occluded under #splash-intro (wakes early at 14% before 24% fade-in!)
+      if (cachedSplashH > 0 && scrollY < cachedSplashH * 0.14) return false;
       return cachedHeroBottom > scrollY - 240 && cachedHeroTop < scrollY + cachedVh + 240;
     };
 
-    // Continuous vsync-locked 60-120fps delta-normalized loop (NEVER pauses during scroll)
+    // Continuous vsync-locked 60-120fps delta-normalized loop (NEVER pauses while visible during scroll)
     const draw = (now: number) => {
       if (!inViewport || !tabVisible || prefersReduced) {
         rafId = null;
@@ -606,11 +667,12 @@ export default function HeroSection() {
       syncLoop();
     };
 
-    // Passive wake-up guard: zero work while running; immediately revives loop if user scrolls back toward Hero
-    const onScrollWake = () => {
-      if (rafId !== null || prefersReduced || !tabVisible) return;
-      if (isHeroOnScreen()) {
-        inViewport = true;
+    // Sync canvas active state directly with scrollBus (0 duplicate scroll listeners, instant wake before Hero enters!)
+    const onScrollSync = (scrollY: number) => {
+      if (prefersReduced || !tabVisible) return;
+      const nextVisible = isHeroOnScreen(scrollY);
+      if (nextVisible !== inViewport) {
+        inViewport = nextVisible;
         syncLoop();
       }
     };
@@ -619,32 +681,43 @@ export default function HeroSection() {
       (entries) => {
         const latest = entries[entries.length - 1];
         if (!latest) return;
-        inViewport = latest.isIntersecting || isHeroOnScreen();
+        const hiddenUnderSplash = cachedSplashH > 0 && window.scrollY < cachedSplashH * 0.14;
+        inViewport = !hiddenUnderSplash && (latest.isIntersecting || isHeroOnScreen());
         syncLoop();
       },
-      { rootMargin: "320px 0px", threshold: 0 }
+      { rootMargin: "220px 0px", threshold: 0 }
     );
     io.observe(heroEl);
 
+    let resizeDebounceTimer = 0;
     const ro = new ResizeObserver(() => {
       refreshHeroBounds();
+      const frame = measureFrame();
+      const nextW = frame.clientWidth || window.innerWidth;
+      const nextH = frame.clientHeight || window.innerHeight;
+      const widthChanged = Math.abs(nextW - cssW) > 4;
+      const minorMobileHeightJitter = !widthChanged && Math.abs(nextH - cssH) < 96;
+      if (minorMobileHeightJitter) {
+        window.clearTimeout(resizeDebounceTimer);
+        resizeDebounceTimer = window.setTimeout(() => {
+          resize();
+          if (prefersReduced || rafId === null) renderFrame(0);
+        }, 90);
+        return;
+      }
+      window.clearTimeout(resizeDebounceTimer);
       resize();
       if (prefersReduced || rafId === null) renderFrame(0);
     });
     ro.observe(measureFrame());
 
-    const onWindowResize = () => {
-      refreshHeroBounds();
-      resize();
-    };
-
-    window.addEventListener("resize", onWindowResize, { passive: true });
-    window.addEventListener("scroll", onScrollWake, { passive: true });
+    const unsubCanvasScroll = subscribeScrollFrame(({ scrollY }) => onScrollSync(scrollY));
     document.addEventListener("visibilitychange", onVisibilityChange);
 
-    // Initialize crisp full-height canvas immediately on next animation frame and keep running smoothly
+    // Initialize crisp full-height canvas immediately on next animation frame and wake smoothly when visible
     const bootRaf = requestAnimationFrame(() => {
       accent = readAccent();
+      refreshHeroBounds();
       resize();
       renderFrame(0);
       inViewport = isHeroOnScreen();
@@ -653,12 +726,12 @@ export default function HeroSection() {
 
     return () => {
       cancelAnimationFrame(bootRaf);
+      window.clearTimeout(resizeDebounceTimer);
       io.disconnect();
       ro.disconnect();
       mo.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      window.removeEventListener("resize", onWindowResize);
-      window.removeEventListener("scroll", onScrollWake);
+      unsubCanvasScroll();
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
   }, []);
@@ -691,7 +764,7 @@ export default function HeroSection() {
                 <img
                   src="/assets/hero-radiant-night-left.webp"
                   alt=""
-                  fetchPriority="high"
+                  fetchPriority="low"
                   decoding="async"
                   className="hero-backdrop-img"
                 />

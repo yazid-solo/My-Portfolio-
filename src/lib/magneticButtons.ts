@@ -15,6 +15,8 @@ import {
   NOOP_MOTION_CONTROLLER,
   type MotionController,
 } from "./motionGuards";
+import { subscribeScrollFrame } from "./scrollBus";
+import { subscribeLayoutResize } from "./resizeBus";
 
 interface MagneticProfile {
   maxX: number;
@@ -486,19 +488,26 @@ export function initMagneticButtons(): MagneticController {
     ensureLoop();
   };
 
-  const onPointerMove = (e: PointerEvent): void => {
-    if (e.pointerType !== "mouse" || document.hidden) return;
+  let pointerRaf = 0;
+  let pendingMx = 0;
+  let pendingMy = 0;
+  let pendingTarget: EventTarget | null = null;
 
-    const mx = e.clientX;
-    const my = e.clientY;
+  const processPointerMove = (): void => {
+    pointerRaf = 0;
+    if (destroyed || document.hidden) return;
+
+    const mx = pendingMx;
+    const my = pendingMy;
+    const target = pendingTarget;
 
     // Auto-discover dynamically mounted/portaled magnetic buttons (e.g. inside #project-modal)
-    // AND self-heal any cached rect that went stale after reveal/crossfade/accordion layout shifts
-    if (e.target instanceof Element) {
-      const directEl = e.target.closest<HTMLElement>(MAGNETIC_BUTTON_SELECTOR);
+    // Batched layout reads: skip per-element measure when a full refreshAllRects() pass is already pending
+    if (target instanceof Element) {
+      const directEl = target.closest<HTMLElement>(MAGNETIC_BUTTON_SELECTOR);
       if (directEl) {
         const directState = stateMap.get(directEl) || registerElement(directEl);
-        if (directState) {
+        if (directState && !rectsDirty) {
           const outOfCachedBox =
             directState.width <= 0 ||
             directState.height <= 0 ||
@@ -551,6 +560,16 @@ export function initMagneticButtons(): MagneticController {
 
     if (best) {
       applyPointerToState(best, mx, my);
+    }
+  };
+
+  const onPointerMove = (e: PointerEvent): void => {
+    if (e.pointerType !== "mouse" || document.hidden) return;
+    pendingMx = e.clientX;
+    pendingMy = e.clientY;
+    pendingTarget = e.target;
+    if (pointerRaf === 0) {
+      pointerRaf = requestAnimationFrame(processPointerMove);
     }
   };
 
@@ -616,8 +635,8 @@ export function initMagneticButtons(): MagneticController {
   window.addEventListener("pointercancel", releaseAll, { passive: true });
   document.addEventListener("pointerleave", releaseAll, { passive: true });
   window.addEventListener("blur", releaseAll, { passive: true });
-  window.addEventListener("scroll", markDirty, { passive: true });
-  window.addEventListener("resize", markDirty, { passive: true });
+  const unsubScroll = subscribeScrollFrame(markDirty);
+  const unsubResize = subscribeLayoutResize(markDirty);
   document.addEventListener("visibilitychange", onVisibilityChange);
 
   return {
@@ -627,6 +646,7 @@ export function initMagneticButtons(): MagneticController {
     destroy: () => {
       destroyed = true;
       cancelAnimationFrame(bootRaf);
+      cancelAnimationFrame(pointerRaf);
       if (rafId !== null) {
         cancelAnimationFrame(rafId);
         rafId = null;
@@ -637,8 +657,8 @@ export function initMagneticButtons(): MagneticController {
       window.removeEventListener("pointercancel", releaseAll);
       document.removeEventListener("pointerleave", releaseAll);
       window.removeEventListener("blur", releaseAll);
-      window.removeEventListener("scroll", markDirty);
-      window.removeEventListener("resize", markDirty);
+      unsubScroll();
+      unsubResize();
       document.removeEventListener("visibilitychange", onVisibilityChange);
 
       for (const s of stateMap.values()) {

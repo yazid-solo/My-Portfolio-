@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { usePortfolio } from "@/context/PortfolioContext";
+import { useLightbox, usePortfolio } from "@/context/PortfolioContext";
 import { useModalA11y } from "@/hooks/useModalA11y";
 import { useSheetDrag } from "@/hooks/useSheetDrag";
 import { ZoomInIcon, ZoomOutIcon } from "@/components/Icons";
@@ -11,7 +11,8 @@ const DOUBLE_TAP_MS = 300;
 const DOUBLE_TAP_DIST = 34;
 
 export default function ImageLightbox() {
-  const { lang, lightboxSrc, closeImageModal } = usePortfolio();
+  const { lang } = usePortfolio();
+  const { lightboxSrc, closeImageModal } = useLightbox();
   const modalRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);

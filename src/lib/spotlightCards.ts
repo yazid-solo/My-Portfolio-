@@ -17,6 +17,8 @@ import {
   NOOP_MOTION_CONTROLLER,
   type MotionController,
 } from "./motionGuards";
+import { subscribeScrollFrame } from "./scrollBus";
+import { subscribeLayoutResize } from "./resizeBus";
 
 interface SpotlightTier {
   halo: number;
@@ -473,28 +475,36 @@ export function initSpotlightCards(): SpotlightController {
     }
   };
 
-  const onPointerMove = (e: PointerEvent): void => {
-    if (e.pointerType !== "mouse" || document.hidden) return;
+  let pointerRaf = 0;
+  let pendingMx = 0;
+  let pendingMy = 0;
+  let pendingTarget: EventTarget | null = null;
 
-    const mx = e.clientX;
-    const my = e.clientY;
+  const processPointerMove = (): void => {
+    pointerRaf = 0;
+    if (destroyed || document.hidden) return;
+
+    const mx = pendingMx;
+    const my = pendingMy;
+    const target = pendingTarget;
 
     // Auto-discover dynamically mounted/filtered/expanded cards (e.g. #modal-box, /projects filter, /resume expand)
-    // AND self-heal cached rects if reveal/crossfade/layout shifted without a scroll event
-    if (e.target instanceof Element) {
-      const directEl = e.target.closest<HTMLElement>(SPOTLIGHT_CARD_SELECTOR);
+    // Self-heal ONLY the hovered card when stale (never invalidate all 40+ sibling rects on a single hover!)
+    if (target instanceof Element) {
+      const directEl = target.closest<HTMLElement>(SPOTLIGHT_CARD_SELECTOR);
       if (directEl) {
         const directState = stateMap.get(directEl) || registerCard(directEl);
-        const staleBox =
-          directState.width <= 0 ||
-          directState.height <= 0 ||
-          mx < directState.left - 3 ||
-          mx > directState.left + directState.width + 3 ||
-          my < directState.top - 3 ||
-          my > directState.top + directState.height + 3;
-        if (staleBox) {
-          rectsDirty = true;
-          measureSingleCard(directState);
+        if (!rectsDirty) {
+          const staleBox =
+            directState.width <= 0 ||
+            directState.height <= 0 ||
+            mx < directState.left - 3 ||
+            mx > directState.left + directState.width + 3 ||
+            my < directState.top - 3 ||
+            my > directState.top + directState.height + 3;
+          if (staleBox) {
+            measureSingleCard(directState);
+          }
         }
       }
     }
@@ -568,6 +578,16 @@ export function initSpotlightCards(): SpotlightController {
     }
   };
 
+  const onPointerMove = (e: PointerEvent): void => {
+    if (e.pointerType !== "mouse" || document.hidden) return;
+    pendingMx = e.clientX;
+    pendingMy = e.clientY;
+    pendingTarget = e.target;
+    if (pointerRaf === 0) {
+      pointerRaf = requestAnimationFrame(processPointerMove);
+    }
+  };
+
   const dimAll = (): void => {
     for (const s of Array.from(litSet)) {
       dimCard(s);
@@ -610,8 +630,8 @@ export function initSpotlightCards(): SpotlightController {
   document.addEventListener("pointerout", onPointerOut, { passive: true });
   document.addEventListener("pointerleave", dimAll, { passive: true });
   window.addEventListener("blur", dimAll, { passive: true });
-  window.addEventListener("scroll", markDirty, { passive: true });
-  window.addEventListener("resize", markDirty, { passive: true });
+  const unsubScroll = subscribeScrollFrame(markDirty);
+  const unsubResize = subscribeLayoutResize(markDirty);
   document.addEventListener("visibilitychange", onVisibilityChange);
 
   return {
@@ -621,6 +641,7 @@ export function initSpotlightCards(): SpotlightController {
     destroy: () => {
       destroyed = true;
       cancelAnimationFrame(bootRaf);
+      cancelAnimationFrame(pointerRaf);
       if (rafId !== null) {
         cancelAnimationFrame(rafId);
         rafId = null;
@@ -629,8 +650,8 @@ export function initSpotlightCards(): SpotlightController {
       document.removeEventListener("pointerout", onPointerOut);
       document.removeEventListener("pointerleave", dimAll);
       window.removeEventListener("blur", dimAll);
-      window.removeEventListener("scroll", markDirty);
-      window.removeEventListener("resize", markDirty);
+      unsubScroll();
+      unsubResize();
       document.removeEventListener("visibilitychange", onVisibilityChange);
 
       for (const s of stateMap.values()) {

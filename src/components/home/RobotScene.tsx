@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useImperativeHandle, useRef } from "react";
+import { subscribeScrollFrame } from "@/lib/scrollBus";
+import { subscribeLayoutResize } from "@/lib/resizeBus";
 
 export interface RobotRigHandle {
   svg: SVGSVGElement | null;
@@ -295,14 +297,19 @@ export default function RobotScene({
     const onMouseMove = (e: MouseEvent) => {
       mx = e.clientX;
       my = e.clientY;
-      if (walkingActiveRef?.current) return;
+      if (!isVisible || !isTabVisible || walkingActiveRef?.current) return;
       startLoop();
     };
 
+    let unsubScroll: (() => void) | null = null;
+    let unsubResize: (() => void) | null = null;
+
     if (!prefersReduced && supportsHover) {
       document.addEventListener("mousemove", onMouseMove, { passive: true });
-      window.addEventListener("scroll", markCenterDirty, { passive: true });
-      window.addEventListener("resize", markCenterDirty, { passive: true });
+      unsubScroll = subscribeScrollFrame(() => {
+        if (isVisible) markCenterDirty();
+      });
+      unsubResize = subscribeLayoutResize(markCenterDirty);
     }
 
     function tick() {
@@ -371,8 +378,8 @@ export default function RobotScene({
       io.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
       document.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("scroll", markCenterDirty);
-      window.removeEventListener("resize", markCenterDirty);
+      unsubScroll?.();
+      unsubResize?.();
       stopLoop();
     };
   }, [companionMode, walkingActiveRef]);

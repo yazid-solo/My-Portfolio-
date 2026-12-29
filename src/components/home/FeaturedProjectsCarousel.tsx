@@ -209,12 +209,27 @@ export default function FeaturedProjectsCarousel() {
       }, 1200);
     };
 
+    let docDragListenersAttached = false;
+    const detachDocDrag = () => {
+      if (!docDragListenersAttached) return;
+      docDragListenersAttached = false;
+      document.removeEventListener("mousemove", onMouseMove);
+      document.removeEventListener("mouseup", onMouseUp);
+    };
+    const attachDocDrag = () => {
+      if (docDragListenersAttached) return;
+      docDragListenersAttached = true;
+      document.addEventListener("mousemove", onMouseMove);
+      document.addEventListener("mouseup", onMouseUp);
+    };
+
     const onMouseDown = (e: MouseEvent) => {
       dragging = true;
       dragMoved = false;
       dragStartX = e.clientX;
       dragStartRot = targetRotRef.current;
       el.style.cursor = "grabbing";
+      attachDocDrag();
       pause();
     };
     const onMouseMove = (e: MouseEvent) => {
@@ -225,6 +240,7 @@ export default function FeaturedProjectsCarousel() {
       syncLoop();
     };
     const onMouseUp = () => {
+      detachDocDrag();
       if (!dragging) return;
       dragging = false;
       el.style.cursor = "grab";
@@ -289,8 +305,6 @@ export default function FeaturedProjectsCarousel() {
     };
 
     el.addEventListener("mousedown", onMouseDown);
-    document.addEventListener("mousemove", onMouseMove);
-    document.addEventListener("mouseup", onMouseUp);
     el.addEventListener("touchstart", onTouchStart, { passive: true });
     el.addEventListener("touchmove", onTouchMove, { passive: true });
     el.addEventListener("touchend", onTouchEnd, { passive: true });
@@ -305,9 +319,8 @@ export default function FeaturedProjectsCarousel() {
       clearTimeout(resumeTimer);
       clearTimeout(dragResetTimer);
       if (rafId !== null) cancelAnimationFrame(rafId);
+      detachDocDrag();
       el.removeEventListener("mousedown", onMouseDown);
-      document.removeEventListener("mousemove", onMouseMove);
-      document.removeEventListener("mouseup", onMouseUp);
       el.removeEventListener("touchstart", onTouchStart);
       el.removeEventListener("touchmove", onTouchMove);
       el.removeEventListener("touchend", onTouchEnd);

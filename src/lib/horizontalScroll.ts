@@ -15,6 +15,7 @@
 
 import { isReducedMotion, type MotionController } from "./motionGuards";
 import { subscribeScrollFrame } from "./scrollBus";
+import { subscribeLayoutResize } from "./resizeBus";
 
 interface HorizontalTrackState {
   section: HTMLElement;
@@ -335,9 +336,7 @@ export function initHorizontalScroll(): MotionController {
 
   collectAndMeasure();
 
-  const bodyResizeObserver =
-    typeof ResizeObserver !== "undefined" ? new ResizeObserver(scheduleRemeasure) : null;
-  bodyResizeObserver?.observe(document.body);
+  const unsubscribeResize = subscribeLayoutResize(scheduleRemeasure);
 
   if (document.fonts && typeof document.fonts.ready?.then === "function") {
     document.fonts.ready.then(() => {
@@ -348,7 +347,6 @@ export function initHorizontalScroll(): MotionController {
   const unsubscribeScroll = subscribeScrollFrame(({ scrollY }) => {
     paintPinnedFrame(scrollY);
   });
-  window.addEventListener("resize", scheduleRemeasure, { passive: true });
   document.addEventListener("visibilitychange", onVisibilityChange);
 
   return {
@@ -359,8 +357,7 @@ export function initHorizontalScroll(): MotionController {
       destroyed = true;
       window.clearTimeout(remeasureTimer);
       unsubscribeScroll();
-      bodyResizeObserver?.disconnect();
-      window.removeEventListener("resize", scheduleRemeasure);
+      unsubscribeResize();
       document.removeEventListener("visibilitychange", onVisibilityChange);
       for (let i = 0; i < states.length; i++) {
         if (states[i].section.isConnected) clearTrackState(states[i]);

@@ -14,8 +14,6 @@ interface PortfolioContextValue {
   lang: Lang;
   theme: ThemeMode;
   accent: AccentColor;
-  lightboxSrc: string | null;
-  toast: ToastNotice | null;
   toggleLang: () => void;
   setLang: (lang: Lang) => void;
   toggleTheme: () => void;
@@ -28,7 +26,21 @@ interface PortfolioContextValue {
   d: (key: string, fallback?: string) => string;
 }
 
+interface LightboxContextValue {
+  lightboxSrc: string | null;
+  openImageModal: (src: string) => void;
+  closeImageModal: () => void;
+}
+
+interface ToastContextValue {
+  toast: ToastNotice | null;
+  showToast: (message: string, tone?: "success" | "info") => void;
+  dismissToast: () => void;
+}
+
 const PortfolioContext = createContext<PortfolioContextValue | null>(null);
+const LightboxContext = createContext<LightboxContextValue | null>(null);
+const ToastContext = createContext<ToastContextValue | null>(null);
 
 export function PortfolioProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>("id");
@@ -134,13 +146,12 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
     [lang]
   );
 
-  const value = useMemo<PortfolioContextValue>(
+  // Settings & stable action callbacks NEVER change when toast or lightbox toggles (0 full-tree re-renders!)
+  const settingsValue = useMemo<PortfolioContextValue>(
     () => ({
       lang,
       theme,
       accent,
-      lightboxSrc,
-      toast,
       toggleLang,
       setLang,
       toggleTheme,
@@ -152,16 +163,56 @@ export function PortfolioProvider({ children }: { children: React.ReactNode }) {
       t,
       d,
     }),
-    [lang, theme, accent, lightboxSrc, toast, toggleLang, setLang, toggleTheme, setAccent, openImageModal, closeImageModal, showToast, dismissToast, t, d]
+    [lang, theme, accent, toggleLang, setLang, toggleTheme, setAccent, openImageModal, closeImageModal, showToast, dismissToast, t, d]
   );
 
-  return <PortfolioContext.Provider value={value}>{children}</PortfolioContext.Provider>;
+  const lightboxValue = useMemo<LightboxContextValue>(
+    () => ({
+      lightboxSrc,
+      openImageModal,
+      closeImageModal,
+    }),
+    [lightboxSrc, openImageModal, closeImageModal]
+  );
+
+  const toastValue = useMemo<ToastContextValue>(
+    () => ({
+      toast,
+      showToast,
+      dismissToast,
+    }),
+    [toast, showToast, dismissToast]
+  );
+
+  return (
+    <PortfolioContext.Provider value={settingsValue}>
+      <LightboxContext.Provider value={lightboxValue}>
+        <ToastContext.Provider value={toastValue}>{children}</ToastContext.Provider>
+      </LightboxContext.Provider>
+    </PortfolioContext.Provider>
+  );
 }
 
 export function usePortfolio(): PortfolioContextValue {
   const ctx = useContext(PortfolioContext);
   if (!ctx) {
     throw new Error("usePortfolio must be used within a PortfolioProvider");
+  }
+  return ctx;
+}
+
+export function useLightbox(): LightboxContextValue {
+  const ctx = useContext(LightboxContext);
+  if (!ctx) {
+    throw new Error("useLightbox must be used within a PortfolioProvider");
+  }
+  return ctx;
+}
+
+export function useToast(): ToastContextValue {
+  const ctx = useContext(ToastContext);
+  if (!ctx) {
+    throw new Error("useToast must be used within a PortfolioProvider");
   }
   return ctx;
 }

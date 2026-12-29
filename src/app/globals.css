@@ -2682,17 +2682,28 @@ footer {
   contain: layout style;
 }
 
-/* Pause ALL ambient/shimmer animations inside sections > 300px outside viewport (cuts GPU load by ~85% without ever pausing visible elements!) */
+/* Pause ambient/shimmer animations inside off-screen sections (>300px) & off-screen cards/media (>160px)
+   Uses targeted pseudo/leaf selectors on .card-offscreen (ZERO universal * descendant invalidation during scroll!) */
 .sec-offscreen *,
 .sec-offscreen *::before,
-.sec-offscreen *::after {
+.sec-offscreen *::after,
+.card-offscreen::before,
+.card-offscreen::after,
+.hl-card-new.card-offscreen .hl-particle,
+.hl-card-new.card-offscreen .hl-bg-glow-new,
+.hl-card-new.card-offscreen .hl-icon-ambient,
+.about-stat-card.card-offscreen .about-stat-bar-fill::after,
+.cv-deco-zone.card-offscreen .cv-3d-inner,
+.cv-deco-zone.card-offscreen .cv-doc-icon,
+.cv-deco-zone.card-offscreen .cv-line,
+.cv-deco-zone.card-offscreen .cv-ring,
+.cv-deco-zone.card-offscreen .cv-particle {
   animation-play-state: paused !important;
 }
 
 .hl-paused .hl-particle,
 .hl-paused .hl-bg-glow-new,
 .hl-paused .hl-icon-ambient,
-.hero-paused .hanging-element,
 .hero-paused .robot-svg-animated,
 .hero-paused .hero-backdrop-media,
 .hero-paused .hero-mist-layer,
@@ -3290,19 +3301,6 @@ body {
   align-self: flex-end;
 }
 
-.hero-3d-right-col {
-  position: relative;
-  width: clamp(320px, 25vw, 380px);
-  perspective: 1200px;
-  z-index: 10;
-  flex-shrink: 0;
-  margin-right: 1.5rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2.5rem;
-}
-
 .hero-photo-3d {
   position: relative;
   z-index: 2;
@@ -3315,19 +3313,6 @@ body {
   z-index: 15;
 }
 
-.hero-terminal-3d {
-  position: relative;
-  width: 100%;
-  max-width: 350px;
-  z-index: 10;
-  transition: transform 0.5s ease;
-  transform: rotateX(4deg) rotateY(2deg) translateZ(10px);
-}
-
-.hero-terminal-3d:hover {
-  transform: rotateX(0deg) rotateY(0deg) translateZ(40px);
-}
-
 /* ─── Hero Mobile & Tablet (Zero Collision, Crisp Visual Rhythm) ─── */
 @media (max-width: 900px) {
   #hero .hero-content {
@@ -3335,14 +3320,7 @@ body {
     padding-bottom: 4.5rem !important;
   }
 
-  .hero-3d-right-col {
-    width: 100%;
-    margin-right: 0;
-    gap: 2rem;
-  }
-
-  .hero-photo-3d,
-  .hero-terminal-3d {
+  .hero-photo-3d {
     transform: none !important;
   }
 
@@ -4095,7 +4073,6 @@ body {
   #navbar,
   #scroll-progress,
   .gallery-nav-btn,
-  .hologram-window,
   .splash-backdrop,
   #splash-canvas,
   .hero-backdrop-track,
@@ -5193,48 +5170,6 @@ body {
   z-index: 1;
 }
 
-/* Card pulse glow */
-/* Drop & Swing animation untuk ID Card (Pure 2D GPU damped pendulum — zero 3D perspective re-rasterization) */
-@keyframes dropSwing {
-  0% {
-    transform: translate3d(0, -12px, 0) rotateZ(10deg);
-    opacity: 0;
-  }
-
-  30% {
-    transform: translate3d(0, 0, 0) rotateZ(-4.5deg);
-    opacity: 1;
-  }
-
-  58% {
-    transform: translate3d(0, 0, 0) rotateZ(2deg);
-    opacity: 1;
-  }
-
-  80% {
-    transform: translate3d(0, 0, 0) rotateZ(-0.8deg);
-    opacity: 1;
-  }
-
-  100% {
-    transform: translate3d(0, 0, 0) rotateZ(0deg);
-    opacity: 1;
-  }
-}
-
-/* Terminal Code Animation (Pure GPU opacity + transform) */
-@keyframes codeAppear {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 8px, 0);
-  }
-
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
 @keyframes cursorBlink {
 
   0%,
@@ -5251,62 +5186,13 @@ body {
   animation: robotMaterialize 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both, robotAutoFloat 5.5s ease-in-out 0.9s infinite;
 }
 
-.start-hero .hanging-element {
-  animation: dropSwing 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both, idCardFloat4D 7s ease-in-out 1.35s infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
 
-  .start-hero .robot-svg-animated,
-  .start-hero .hanging-element {
+  .start-hero .robot-svg-animated {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
   }
-}
-
-@keyframes idCardFloat4D {
-
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotateZ(0deg);
-  }
-
-  25% {
-    transform: translate3d(0, 0, 0) rotateZ(1.2deg);
-  }
-
-  50% {
-    transform: translate3d(0, 0, 0) rotateZ(0deg);
-  }
-
-  75% {
-    transform: translate3d(0, 0, 0) rotateZ(-1.2deg);
-  }
-}
-
-.start-hero .hologram-window .code-line-1 {
-  animation: 0.4s 0.8s codeAppear both;
-}
-
-.start-hero .hologram-window .code-line-2 {
-  animation: 0.4s 1.2s codeAppear both;
-}
-
-.start-hero .hologram-window .code-line-3 {
-  animation: 0.4s 1.6s codeAppear both;
-}
-
-.start-hero .hologram-window .code-line-4 {
-  animation: 0.4s 2.0s codeAppear both;
-}
-
-.start-hero .hologram-window .code-line-5 {
-  animation: 0.4s 2.4s codeAppear both;
-}
-
-.start-hero .hologram-window .code-line-6 {
-  animation: 0.4s 2.8s codeAppear both;
 }
 
 .start-hero #hero-stats {
@@ -9619,7 +9505,9 @@ html.shimmer-paused .avatar-spin-ring {
 .skel-surface[data-loaded="true"]::before,
 .skel-media[data-loaded="true"]::before,
 .sec-offscreen .skel-surface::before,
-.sec-offscreen .skel-media::before {
+.sec-offscreen .skel-media::before,
+.skel-surface.card-offscreen::before,
+.skel-media.card-offscreen::before {
   animation: none !important;
   opacity: 0;
 }
@@ -11006,7 +10894,6 @@ html.shimmer-paused .avatar-spin-ring {
   transform-origin: 50% -224px;
   transform-style: preserve-3d;
   animation: idPassWindPendulum 7.6s ease-in-out infinite;
-  will-change: transform;
 }
 
 .id-pass-twist {
@@ -11014,7 +10901,6 @@ html.shimmer-paused .avatar-spin-ring {
   transform-origin: 50% 0px;
   transform-style: preserve-3d;
   animation: idPassWindFlutter 10.2s ease-in-out -1.8s infinite;
-  will-change: transform;
 }
 
 .id-pass-stage.is-dragging .id-pass-breeze,
@@ -11022,8 +10908,22 @@ html.shimmer-paused .avatar-spin-ring {
 .id-pass-stage.is-flipped .id-pass-breeze,
 .id-pass-stage.is-flipped .id-pass-twist,
 .hero-paused .id-pass-breeze,
-.hero-paused .id-pass-twist {
+.hero-paused .id-pass-twist,
+.hero-paused .id-pass-clasp-glint {
   animation-play-state: paused !important;
+}
+
+/* Promote GPU layers strictly while actively hovered/dragged (frees 6 idle VRAM layers on first load!) */
+.id-pass-stage:hover .id-pass-rig,
+.id-pass-stage:hover .id-pass-3d-body,
+.id-pass-stage.is-dragging .id-pass-rig,
+.id-pass-stage.is-dragging .id-pass-3d-body {
+  will-change: transform;
+}
+
+.id-pass-stage:hover .id-pass-glare,
+.id-pass-stage.is-dragging .id-pass-glare {
+  will-change: transform, opacity;
 }
 
 /* Live Flexible Curved Black Cloth Lanyard SVG (1 SVG unit = 1 CSS px; origin (0,0) = clip pivot) */
@@ -11054,7 +10954,6 @@ html.shimmer-paused .avatar-spin-ring {
   position: relative;
   width: 100%;
   transform-origin: 50% 0px;
-  will-change: transform;
   z-index: 3;
 }
 
@@ -11137,7 +11036,6 @@ html.shimmer-paused .avatar-spin-ring {
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
-  will-change: transform;
 }
 
 .id-pass-stage.is-dragging .id-pass-3d-body {
@@ -11175,7 +11073,6 @@ html.shimmer-paused .avatar-spin-ring {
   opacity: 0;
   pointer-events: none;
   z-index: 8;
-  will-change: transform, opacity;
 }
 
 /* Oval Top Punch Slot */

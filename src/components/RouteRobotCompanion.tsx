@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import RobotScene, { type RobotRigHandle } from "@/components/home/RobotScene";
 import { isReducedMotion } from "@/lib/motionGuards";
+import { subscribeLayoutResize } from "@/lib/resizeBus";
 
 /**
  * Cross-route walking companion.
@@ -197,7 +198,6 @@ export default function RouteRobotCompanion() {
     let startRaf = 0;
     let remeasureTimer = 0;
     let revertTimer = 0;
-    let ro: ResizeObserver | null = null;
 
     const html = document.documentElement;
 
@@ -669,12 +669,8 @@ export default function RouteRobotCompanion() {
     };
 
     document.addEventListener("click", onDocumentClick, true);
-    window.addEventListener("resize", scheduleRemeasure, { passive: true });
+    const unsubResize = subscribeLayoutResize(scheduleRemeasure);
     window.addEventListener("portfolio:dom-updated", scheduleRemeasure);
-    if (typeof ResizeObserver !== "undefined") {
-      ro = new ResizeObserver(scheduleRemeasure);
-      ro.observe(document.body);
-    }
 
     setMode("hidden");
     engineRef.current = { onRoute };
@@ -686,9 +682,8 @@ export default function RouteRobotCompanion() {
       window.clearTimeout(remeasureTimer);
       window.clearTimeout(revertTimer);
       document.removeEventListener("click", onDocumentClick, true);
-      window.removeEventListener("resize", scheduleRemeasure);
+      unsubResize();
       window.removeEventListener("portfolio:dom-updated", scheduleRemeasure);
-      ro?.disconnect();
       html.removeAttribute(HANDOFF_ATTR);
       walkingActiveRef.current = false;
       engineRef.current = null;

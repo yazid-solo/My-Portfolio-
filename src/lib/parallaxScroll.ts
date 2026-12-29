@@ -28,6 +28,7 @@ import {
   type MotionController,
 } from "./motionGuards";
 import { subscribeScrollFrame } from "./scrollBus";
+import { subscribeLayoutResize } from "./resizeBus";
 
 interface ParallaxLayer {
   el: HTMLElement;
@@ -257,9 +258,7 @@ export function initParallaxScroll(): MotionController {
 
   collectAndMeasure();
 
-  const bodyResizeObserver =
-    typeof ResizeObserver !== "undefined" ? new ResizeObserver(scheduleRemeasure) : null;
-  bodyResizeObserver?.observe(document.body);
+  const unsubscribeResize = subscribeLayoutResize(scheduleRemeasure);
 
   if (document.fonts && typeof document.fonts.ready?.then === "function") {
     document.fonts.ready.then(() => {
@@ -270,7 +269,6 @@ export function initParallaxScroll(): MotionController {
   const unsubscribeScroll = subscribeScrollFrame(({ scrollY }) => {
     paintFrame(scrollY);
   });
-  window.addEventListener("resize", scheduleRemeasure, { passive: true });
   document.addEventListener("visibilitychange", onVisibilityChange);
 
   return {
@@ -281,8 +279,7 @@ export function initParallaxScroll(): MotionController {
       destroyed = true;
       window.clearTimeout(remeasureTimer);
       unsubscribeScroll();
-      bodyResizeObserver?.disconnect();
-      window.removeEventListener("resize", scheduleRemeasure);
+      unsubscribeResize();
       document.removeEventListener("visibilitychange", onVisibilityChange);
       trackedElements.forEach((el) => {
         if (el.isConnected) clearElementStyles(el);

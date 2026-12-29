@@ -6,6 +6,7 @@ import { PROFILE } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
 import QrCodeSvg from "@/components/ui/QrCodeSvg";
 import CopyButton from "@/components/ui/CopyButton";
+import { subscribeScrollFrame } from "@/lib/scrollBus";
 
 type QrTargetKey = "linkedin" | "whatsapp";
 
@@ -435,6 +436,25 @@ export default function HangingIdCard() {
       inViewport = false;
     }
 
+    let cachedCardRect: { left: number; top: number; width: number; height: number } | null = null;
+    let windowDragListenersAttached = false;
+
+    const detachWindowDragListeners = () => {
+      if (!windowDragListenersAttached) return;
+      windowDragListenersAttached = false;
+      window.removeEventListener("pointermove", onWindowDragMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerCancel);
+    };
+
+    const attachWindowDragListeners = () => {
+      if (windowDragListenersAttached) return;
+      windowDragListenersAttached = true;
+      window.addEventListener("pointermove", onWindowDragMove, { passive: true });
+      window.addEventListener("pointerup", onPointerUp, { passive: true });
+      window.addEventListener("pointercancel", onPointerCancel, { passive: true });
+    };
+
     const onPointerDown = (e: PointerEvent) => {
       if (e.pointerType === "mouse" && e.button !== 0) return;
       const target = e.target as HTMLElement | null;
@@ -460,14 +480,17 @@ export default function HangingIdCard() {
         try {
           cardBody.setPointerCapture(e.pointerId);
         } catch {}
+        attachWindowDragListeners();
         wake();
       } else {
         // Touch: wait for directional intent so vertical page scrolling is NEVER blocked!
         dragMode = "pending";
+        attachWindowDragListeners();
       }
     };
 
-    const onPointerMove = (e: PointerEvent) => {
+    // Window-scoped pointermove runs ONLY during active drag/touch-disambiguation (0 global listeners while idle!)
+    const onWindowDragMove = (e: PointerEvent) => {
       // Touch directional disambiguation (horizontal drags swing/spin card; vertical drags scroll page)
       if (dragMode === "pending" && e.pointerId === activePointerId) {
         const dx = e.clientX - startClientX;
@@ -475,6 +498,7 @@ export default function HangingIdCard() {
         if (Math.abs(dy) > 9 && Math.abs(dy) > Math.abs(dx)) {
           dragMode = "none";
           activePointerId = null;
+          detachWindowDragListeners();
           return;
         }
         if (Math.abs(dx) > 8 && Math.abs(dx) >= Math.abs(dy) * 1.15) {
@@ -510,16 +534,27 @@ export default function HangingIdCard() {
         // Quick horizontal swipe injects natural 3D spin momentum just like the reference video
         vSpinY = clamp(vSpinY + stepX * 3.4, -680, 680);
         wake();
-        return;
       }
+    };
 
-      // Subtle 3D hover tilt on desktop mouse (attenuated on QR back for steady scanning)
+    const onCardPointerEnter = (e: PointerEvent) => {
       if (e.pointerType !== "mouse" || prefersReduced) return;
-      if (!(e.target instanceof Node) || !cardBody.contains(e.target)) return;
-      const rect = cardBody.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const nx = clamp(((e.clientX - rect.left) / rect.width) * 2 - 1, -1, 1);
-      const ny = clamp(((e.clientY - rect.top) / rect.height) * 2 - 1, -1, 1);
+      const r = cardBody.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        cachedCardRect = { left: r.left, top: r.top, width: r.width, height: r.height };
+      }
+    };
+
+    // Card-scoped mouse hover tilt using cached rect (0 global pointermove overhead & 0 layout reads per pixel!)
+    const onCardHoverMove = (e: PointerEvent) => {
+      if (dragging || e.pointerType !== "mouse" || prefersReduced) return;
+      if (!cachedCardRect) {
+        const r = cardBody.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) return;
+        cachedCardRect = { left: r.left, top: r.top, width: r.width, height: r.height };
+      }
+      const nx = clamp(((e.clientX - cachedCardRect.left) / cachedCardRect.width) * 2 - 1, -1, 1);
+      const ny = clamp(((e.clientY - cachedCardRect.top) / cachedCardRect.height) * 2 - 1, -1, 1);
       const factor = flippedRef.current ? 0.3 : 1;
       targetRotX = -ny * 7.5 * factor;
       targetHoverTiltY = nx * 9.5 * factor;
@@ -536,6 +571,8 @@ export default function HangingIdCard() {
       dragging = false;
       dragMode = "none";
       activePointerId = null;
+      cachedCardRect = null;
+      detachWindowDragListeners();
       if (wasDragging) setIsDragging(false);
 
       try {
@@ -562,6 +599,7 @@ export default function HangingIdCard() {
     const onPointerCancel = (e: PointerEvent) => finishPointer(e, false);
 
     const onPointerLeave = (e: PointerEvent) => {
+      cachedCardRect = null;
       if (dragging || e.pointerType !== "mouse") return;
       targetRotX = 0;
       targetHoverTiltY = 0;
@@ -570,6 +608,7 @@ export default function HangingIdCard() {
     };
 
     const onResize = () => {
+      cachedCardRect = null;
       anchorY = getAnchorY();
       restLen = Math.abs(anchorY);
       nodes[0].y = anchorY;
@@ -589,7 +628,7 @@ export default function HangingIdCard() {
         const latest = entries[entries.length - 1];
         if (!latest) return;
         const rect = stage.getBoundingClientRect();
-        inViewport = latest.isIntersecting || (rect.bottom > -160 && rect.top < window.innerHeight + 160);
+        inViewport = latest.isIntersecting || (rect.bottom > -80 && rect.top < window.innerHeight + 60);
         if (inViewport) {
           if (!hasDroppedIn) triggerDropIn();
           else wake();
@@ -598,7 +637,7 @@ export default function HangingIdCard() {
           rafId = null;
         }
       },
-      { rootMargin: "220px 0px", threshold: 0 }
+      { rootMargin: "40px 0px", threshold: 0 }
     );
     io.observe(stage);
 
@@ -613,10 +652,13 @@ export default function HangingIdCard() {
       }
     };
 
+    const unsubScroll = subscribeScrollFrame(() => {
+      cachedCardRect = null;
+    });
+
     cardBody.addEventListener("pointerdown", onPointerDown);
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("pointerup", onPointerUp, { passive: true });
-    window.addEventListener("pointercancel", onPointerCancel, { passive: true });
+    cardBody.addEventListener("pointerenter", onCardPointerEnter, { passive: true });
+    cardBody.addEventListener("pointermove", onCardHoverMove, { passive: true });
     cardBody.addEventListener("pointerleave", onPointerLeave);
     window.addEventListener("resize", onResize, { passive: true });
     document.addEventListener("visibilitychange", onVisibility);
@@ -624,10 +666,11 @@ export default function HangingIdCard() {
     return () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
       io.disconnect();
+      unsubScroll();
+      detachWindowDragListeners();
       cardBody.removeEventListener("pointerdown", onPointerDown);
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerup", onPointerUp);
-      window.removeEventListener("pointercancel", onPointerCancel);
+      cardBody.removeEventListener("pointerenter", onCardPointerEnter);
+      cardBody.removeEventListener("pointermove", onCardHoverMove);
       cardBody.removeEventListener("pointerleave", onPointerLeave);
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibility);
