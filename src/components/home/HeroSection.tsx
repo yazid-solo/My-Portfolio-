@@ -942,14 +942,14 @@ export default function HeroSection() {
                       fontWeight: 800,
                       fontFamily: "var(--font-display)",
                       color: "var(--text)",
-                      textShadow: "0 0 15px rgba(255,255,255,0.3)",
+                      textShadow: "0 2px 12px rgba(4, 8, 20, 0.85), 0 0 15px rgba(255,255,255,0.28)",
                       lineHeight: 1,
                       marginBottom: "0.3rem",
                     }}
                   >
                     {s.value}
                   </div>
-                  <span style={{ fontSize: "0.75rem", fontFamily: "var(--font-mono)", color: "var(--text-dim)", textTransform: "uppercase", letterSpacing: "0.06em", textAlign: "center" }}>
+                  <span style={{ fontSize: "0.75rem", fontFamily: "var(--font-mono)", color: "#cbd5e1", textShadow: "0 1px 6px rgba(4, 8, 20, 0.9)", textTransform: "uppercase", letterSpacing: "0.06em", textAlign: "center" }}>
                     {s.label}
                   </span>
                 </div>

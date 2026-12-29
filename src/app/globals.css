@@ -4848,10 +4848,10 @@ body {
 /* ── Dynamic Component Styles (from main.js) ── */
 #hero-stats {
   display: flex;
-  background: linear-gradient(145deg, rgba(15, 22, 41, 0.95), rgba(8, 13, 26, 0.98));
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(145deg, rgba(15, 22, 41, 0.16), rgba(8, 13, 26, 0.24));
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 16px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3), 0 0 20px rgba(0, 212, 255, 0.05);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   position: absolute;
   top: calc(100% + 2.5rem);
   right: 0;
@@ -4875,7 +4875,7 @@ body {
 }
 
 .stat-item-premium:hover {
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .stat-item-divider {
@@ -4884,7 +4884,7 @@ body {
   top: 20%;
   bottom: 20%;
   width: 1px;
-  background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.1), transparent);
+  background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.18), transparent);
 }
 
 @keyframes hlParticleFloat {
