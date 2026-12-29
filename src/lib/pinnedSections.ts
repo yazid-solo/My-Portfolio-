@@ -257,11 +257,16 @@ export function initPinnedSections(): MotionController {
       const steps: PinnedStep[] = stepNodes.map((el) => {
         const r = el.getBoundingClientRect();
         const top = r.top + scrollY;
+        const isSentinel = el.hasAttribute("data-stack-sentinel");
+        const slotHeight =
+          isSentinel && el.nextElementSibling instanceof HTMLElement
+            ? el.nextElementSibling.offsetHeight
+            : r.height;
         return {
           el,
           top,
-          height: r.height,
-          mid: top + r.height * 0.45,
+          height: slotHeight,
+          mid: top + (isSentinel ? slotHeight * 0.24 : slotHeight * 0.45),
           title: el.getAttribute("data-pin-title") || "",
           sub: el.getAttribute("data-pin-sub") || "",
           accent: el.getAttribute("data-pin-accent") || "",

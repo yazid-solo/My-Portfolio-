@@ -12,6 +12,7 @@ import DropdownMenu from "@/components/ui/DropdownMenu";
 import PinnedStageMonitor from "@/components/ui/PinnedStageMonitor";
 import HorizontalScrollExhibition from "@/components/ui/HorizontalScrollExhibition";
 import DepthStageBackdrop from "@/components/ui/DepthStageBackdrop";
+import StackingCardsDeck from "@/components/ui/StackingCardsDeck";
 
 const CORE_VALUES = [
   {
@@ -632,56 +633,24 @@ export default function AboutClient() {
               />
             </div>
 
-            <div id="values-grid" className="pinned-track-col pinned-values-grid">
-              {CORE_VALUES.map((v, i) => (
-                <div
-                  key={i}
-                  id={`value-step-${i}`}
-                  data-pin-step={String(i)}
-                  data-pin-title={d(`abt_val${i + 1}_title`, v.title)}
-                  data-pin-accent={v.color}
-                  className="glass-card tilt-card reveal"
-                style={{
-                  padding: 0,
-                  position: "relative",
-                  overflow: "hidden",
-                  border: "1px solid rgba(255,255,255,0.06)",
-                  borderTop: `3px solid ${v.color}`,
-                  display: "flex",
-                  flexDirection: "column",
-                  height: "100%",
-                  boxShadow: "0 10px 24px rgba(0,0,0,0.34)",
-                }}
-              >
-                <div style={{ position: "absolute", inset: 0, backgroundImage: `url('${v.bg}')`, backgroundSize: "cover", backgroundPosition: "center", opacity: 0.25, zIndex: 0 }} />
-                <div style={{ position: "absolute", inset: 0, background: "linear-gradient(160deg, rgba(8,12,20,0.5) 0%, rgba(8,12,20,0.85) 100%)", zIndex: 1 }} />
-                <div className="about-value-inner" style={{ position: "relative", zIndex: 2, padding: "2rem 1.8rem", display: "flex", flexDirection: "column", height: "100%" }}>
-                  <div
-                    style={{
-                      width: "56px",
-                      height: "56px",
-                      borderRadius: "14px",
-                      background: "linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.02))",
-                      border: "1px solid rgba(255,255,255,0.15)",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      marginBottom: "1.5rem",
-                      color: v.color,
-                      boxShadow: `0 8px 20px rgba(0,0,0,0.3), inset 0 0 15px ${v.color}22`,
-                    }}
-                    dangerouslySetInnerHTML={{ __html: v.icon }}
-                  />
-                  <h3 style={{ fontSize: "1.15rem", fontWeight: 800, color: "#fff", marginBottom: "0.75rem", letterSpacing: "-0.01em" }}>
-                    {d(`abt_val${i + 1}_title`, v.title)}
-                  </h3>
-                  <p style={{ fontSize: "0.875rem", color: "var(--text-muted)", lineHeight: 1.75, margin: 0, flexGrow: 1 }}>
-                    {d(`abt_val${i + 1}_desc`, v.desc)}
-                  </p>
-                </div>
-              </div>
-            ))}
-            </div>
+            <StackingCardsDeck
+              deckId="about-values"
+              id="values-grid"
+              variant="editorial"
+              itemRoleLabel={t({ id: "Prinsip", en: "Principle" })}
+              items={CORE_VALUES.map((v, i) => ({
+                id: `value-step-${i}`,
+                label: `${t({ id: "Prinsip", en: "Principle" })} ${String(i + 1).padStart(2, "0")}`,
+                subtitle: d("abt_prin_lbl", "Prinsip Saya"),
+                title: d(`abt_val${i + 1}_title`, v.title),
+                description: d(`abt_val${i + 1}_desc`, v.desc),
+                imageUrl: v.bg.replace("w=600&q=80", "w=960&q=80&auto=format&fit=crop"),
+                accentColor: v.color,
+                glowColor: `${v.color}44`,
+                iconSvg: v.icon,
+                pinSub: d("abt_prin_lbl", "Prinsip Saya"),
+              }))}
+            />
           </div>
         </div>
       </section>

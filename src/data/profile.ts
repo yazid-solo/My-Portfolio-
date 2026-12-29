@@ -64,7 +64,7 @@ export const PROFILE: ProfileData = {
           "en": "Practice"
         }
       ],
-      "image": "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=400&q=80"
+      "image": "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=960&q=80&auto=format&fit=crop"
     },
     {
       "icon": "web",
@@ -98,7 +98,7 @@ export const PROFILE: ProfileData = {
           "en": "Node.js"
         }
       ],
-      "image": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=400&q=80"
+      "image": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=960&q=80&auto=format&fit=crop"
     },
     {
       "icon": "design",
@@ -132,7 +132,7 @@ export const PROFILE: ProfileData = {
           "en": "Canva"
         }
       ],
-      "image": "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=400&q=80"
+      "image": "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=960&q=80&auto=format&fit=crop"
     },
     {
       "icon": "problem",
@@ -162,7 +162,7 @@ export const PROFILE: ProfileData = {
           "en": "Logic"
         }
       ],
-      "image": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&q=80"
+      "image": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=960&q=80&auto=format&fit=crop"
     },
     {
       "icon": "office",
@@ -196,7 +196,7 @@ export const PROFILE: ProfileData = {
           "en": "Workspace"
         }
       ],
-      "image": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=600&q=80"
+      "image": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=960&q=80&auto=format&fit=crop"
     },
     {
       "icon": "backend",
@@ -218,7 +218,7 @@ export const PROFILE: ProfileData = {
         "Supabase",
         "PostgreSQL"
       ],
-      "image": "https://images.unsplash.com/photo-1555099962-4199c345e5dd?w=400&q=80"
+      "image": "https://images.unsplash.com/photo-1555099962-4199c345e5dd?w=960&q=80&auto=format&fit=crop"
     },
     {
       "icon": "frontend",
@@ -240,7 +240,7 @@ export const PROFILE: ProfileData = {
         "TypeScript",
         "Tailwind CSS"
       ],
-      "image": "https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=400&q=80"
+      "image": "https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=960&q=80&auto=format&fit=crop"
     },
     {
       "icon": "devops",
@@ -262,7 +262,7 @@ export const PROFILE: ProfileData = {
         "Vercel",
         "Netlify"
       ],
-      "image": "https://images.unsplash.com/photo-1605745341112-85968b19335b?w=400&q=80"
+      "image": "https://images.unsplash.com/photo-1605745341112-85968b19335b?w=960&q=80&auto=format&fit=crop"
     },
     {
       "icon": "workflow",
@@ -292,7 +292,7 @@ export const PROFILE: ProfileData = {
           "en": "Tech Research"
         }
       ],
-      "image": "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=400&q=80"
+      "image": "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=960&q=80&auto=format&fit=crop"
     }
   ],
   "stats": [

@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { PROFILE } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
 import PinnedStageMonitor from "@/components/ui/PinnedStageMonitor";
+import StackingCardsDeck, { type StackingDeckItem } from "@/components/ui/StackingCardsDeck";
 
 const HL_ICONS: Record<string, string> = {
   "Fokus Belajar": `<svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="brain-g" cx="40%" cy="35%" r="60%"><stop offset="0%" stop-color="#c4b5fd"/><stop offset="100%" stop-color="#6d28d9"/></radialGradient></defs><circle cx="16" cy="16" r="14" fill="url(#brain-g)" opacity="0.15"/><path d="M10 13c0-3.3 2.7-6 6-6s6 2.7 6 6c0 2.2-1.2 4.1-3 5.2V21h-6v-2.8C11.2 17.1 10 15.2 10 13z" fill="#8b5cf6" opacity="0.9"/><rect x="13" y="21" width="6" height="2" rx="1" fill="#a78bfa"/><rect x="14" y="23" width="4" height="2" rx="1" fill="#7c3aed"/><circle cx="13" cy="13" r="1" fill="white" opacity="0.8"/><circle cx="19" cy="12" r="0.7" fill="white" opacity="0.6"/><path d="M13 16l2 2 4-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
@@ -67,6 +68,32 @@ export default function HighlightsSection() {
     accent: h.accentColor || "#00d4ff",
   }));
 
+  const deckItems: StackingDeckItem[] = PROFILE.highlights.map((h, i) => {
+    const accent = h.accentColor || "#00d4ff";
+    const glowC = h.glowColor || "rgba(0,212,255,0.3)";
+    const titleKey = typeof h.title === "object" ? h.title.id : h.title;
+    const subText = h.tags ? h.tags.slice(0, 2).map((tag) => t(tag)).join(" · ") : "";
+    const pillarPrefix = t({ id: "Pilar", en: "Pillar" });
+
+    return {
+      id: `hl-step-${i}`,
+      label: `${pillarPrefix} ${String(i + 1).padStart(2, "0")}`,
+      subtitle: subText,
+      title: t(h.title),
+      description: t(h.desc),
+      tags: h.tags?.map((tag) => t(tag)),
+      imageUrl: h.image,
+      accentColor: accent,
+      glowColor: glowC,
+      iconSvg: HL_ICONS[titleKey],
+      pinSub: subText,
+      action: {
+        label: t({ id: "Lihat Proyek Terkait", en: "Explore Projects" }),
+        href: "/projects",
+      },
+    };
+  });
+
   return (
     <section
       ref={sectionRef}
@@ -124,146 +151,13 @@ export default function HighlightsSection() {
             />
           </div>
 
-          <div id="highlights-grid" className="pinned-track-col pinned-hl-grid">
-            {PROFILE.highlights.map((h, i) => {
-              const accent = h.accentColor || "#00d4ff";
-              const glowC = h.glowColor || "rgba(0,212,255,0.3)";
-              const borderH = h.borderHover || "rgba(0,212,255,0.4)";
-              const titleKey = typeof h.title === "object" ? h.title.id : h.title;
-              const svgIcon = HL_ICONS[titleKey];
-              const indexLabel = String(i + 1).padStart(2, "0");
-              const subText = h.tags ? h.tags.slice(0, 2).map((tag) => t(tag)).join(" · ") : "";
-              const particles = [
-                { size: 4, top: "12%", left: "80%", dur: "3.2s", delay: "0s", color: accent },
-                { size: 3, top: "70%", left: "88%", dur: "4.5s", delay: "1.1s", color: accent },
-                { size: 5, top: "40%", left: "92%", dur: "2.8s", delay: "0.5s", color: glowC },
-              ];
-
-              return (
-                <div
-                  key={i}
-                  id={`hl-step-${i}`}
-                  data-pin-step={String(i)}
-                  data-pin-title={t(h.title)}
-                  data-pin-sub={subText}
-                  data-pin-accent={accent}
-                  className="hl-card-new sr4d"
-                  data-delay={String((i % 4) + 1)}
-                style={{
-                  position: "relative",
-                  overflow: "hidden",
-                  borderRadius: "24px",
-                  padding: "1.8rem 1.65rem 1.6rem",
-                  background: "linear-gradient(145deg,rgba(15,22,41,0.96) 0%,rgba(8,13,26,0.99) 100%)",
-                  border: "1px solid rgba(255,255,255,0.08)",
-                  cursor: "default",
-                  boxShadow: "0 8px 24px rgba(0,0,0,0.32)",
-                  ["--hl-border-hover" as string]: borderH,
-                }}
-              >
-                {particles.map((p, pi) => (
-                  <div
-                    key={pi}
-                    className="hl-particle"
-                    style={{
-                      width: `${p.size}px`,
-                      height: `${p.size}px`,
-                      top: p.top,
-                      left: p.left,
-                      background: p.color,
-                      animationDuration: p.dur,
-                      animationDelay: p.delay,
-                      opacity: 0.5,
-                    }}
-                  />
-                ))}
-                <div className="hl-top-bar" style={{ position: "absolute", top: 0, left: 0, right: 0, height: "2px", background: `linear-gradient(90deg,transparent 0%,${accent} 40%,${accent} 60%,transparent 100%)`, opacity: 0.6 }} />
-                <div className="hl-bg-glow-new" style={{ position: "absolute", top: "-60px", right: "-60px", width: "240px", height: "240px", borderRadius: "50%", background: `radial-gradient(closest-side,${glowC} 0%,transparent 100%)`, opacity: 0.16, pointerEvents: "none" }} />
-                <div style={{ position: "absolute", inset: 0, backgroundImage: "linear-gradient(rgba(255,255,255,0.013) 1px,transparent 1px), linear-gradient(90deg,rgba(255,255,255,0.013) 1px,transparent 1px)", backgroundSize: "28px 28px", pointerEvents: "none", borderRadius: "24px" }} />
-                {h.image && (
-                  <>
-                    <div style={{ position: "absolute", inset: 0, backgroundImage: `url('${h.image}')`, backgroundSize: "cover", backgroundPosition: "center", opacity: 0.3, zIndex: 0, borderRadius: "24px" }} />
-                    <div style={{ position: "absolute", inset: 0, background: "linear-gradient(150deg,rgba(8,13,26,0.82) 0%,rgba(8,13,26,0.55) 100%)", zIndex: 0, borderRadius: "24px" }} />
-                  </>
-                )}
-
-                <div style={{ position: "relative", zIndex: 3 }}>
-                  <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: "1.3rem" }}>
-                    <div
-                      className="hl-icon-new"
-                      style={
-                        {
-                          width: "64px",
-                          height: "64px",
-                          borderRadius: "18px",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          background: "linear-gradient(135deg,rgba(30,41,59,0.9) 0%,rgba(10,15,25,0.95) 100%)",
-                          border: "1px solid rgba(255,255,255,0.1)",
-                          borderTopColor: "rgba(255,255,255,0.3)",
-                          borderLeftColor: "rgba(255,255,255,0.2)",
-                          boxShadow: `0 10px 20px rgba(0,0,0,0.6), inset 0 2px 5px rgba(255,255,255,0.15), inset 0 -4px 15px rgba(0,0,0,0.5), 0 0 15px ${glowC}`,
-                          "--glow-c": glowC,
-                          position: "relative",
-                          overflow: "hidden",
-                        } as React.CSSProperties
-                      }
-                    >
-                      {svgIcon ? (
-                        <div
-                          className="hl-icon-ambient"
-                          style={{ transform: "translateZ(20px)", animation: "hlAmbientFloat 3s infinite alternate ease-in-out" }}
-                          dangerouslySetInnerHTML={{ __html: svgIcon }}
-                        />
-                      ) : (
-                        <span style={{ fontSize: "1.6rem" }}>{h.icon}</span>
-                      )}
-                    </div>
-
-                    <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "5px 11px", borderRadius: "99px", background: "rgba(8,13,26,0.86)", border: "1px solid rgba(255,255,255,0.1)" }}>
-                      <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: accent, boxShadow: `0 0 6px ${glowC}` }} />
-                      <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.75rem", fontWeight: 700, color: accent, letterSpacing: "0.08em" }}>
-                        {indexLabel}
-                      </span>
-                    </div>
-                  </div>
-
-                  <h3 style={{ fontSize: "1.1rem", fontWeight: 900, marginBottom: "0.55rem", letterSpacing: "-0.025em", color: "#ffffff", lineHeight: 1.2, textShadow: "0 2px 8px rgba(0,0,0,0.7)" }}>
-                    {t(h.title)}
-                  </h3>
-                  <p style={{ fontSize: "0.85rem", color: "#94adc8", lineHeight: 1.75, fontWeight: 400, marginBottom: "1.25rem" }}>
-                    {t(h.desc)}
-                  </p>
-
-                  {h.tags && (
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
-                      {h.tags.map((tag, ti) => (
-                        <span
-                          key={ti}
-                          style={{
-                            fontFamily: "var(--font-mono)",
-                            fontSize: "0.75rem",
-                            fontWeight: 700,
-                            padding: "4px 10px",
-                            borderRadius: "8px",
-                            background: "rgba(255,255,255,0.04)",
-                            border: "1px solid rgba(255,255,255,0.1)",
-                            color: "rgba(255,255,255,0.82)",
-                            letterSpacing: "0.05em",
-                            textTransform: "uppercase",
-                          }}
-                        >
-                          {t(tag)}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-          </div>
+          <StackingCardsDeck
+            deckId="highlights"
+            id="highlights-grid"
+            items={deckItems}
+            variant="editorial"
+            itemRoleLabel={t({ id: "Pilar", en: "Pillar" })}
+          />
         </div>
       </div>
     </section>

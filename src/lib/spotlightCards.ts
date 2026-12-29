@@ -61,6 +61,7 @@ export const SPOTLIGHT_CARD_SELECTOR = [
   ".glass-card",
   ".project-card",
   ".hl-card-new",
+  ".stack-card-article",
   ".about-stat-card",
   ".about-hero-stat",
   ".bio-para-card",

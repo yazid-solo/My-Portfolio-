@@ -10,6 +10,7 @@ import { initScrollReveal } from "@/lib/scrollReveal";
 import { initCustomCursor } from "@/lib/customCursor";
 import { initParallaxScroll } from "@/lib/parallaxScroll";
 import { initPinnedSections } from "@/lib/pinnedSections";
+import { initStackingCards } from "@/lib/stackingCards";
 import { initHorizontalScroll } from "@/lib/horizontalScroll";
 import { subscribeScrollFrame } from "@/lib/scrollBus";
 import { subscribeLayoutResize } from "@/lib/resizeBus";
@@ -293,6 +294,7 @@ export default function ClientEffects() {
     const horizontalController = initHorizontalScroll();
     const parallaxController = initParallaxScroll();
     const pinnedController = initPinnedSections();
+    const stackingController = initStackingCards();
     const magneticController = initMagneticButtons();
     const spotlightController = initSpotlightCards();
     const tiltController = initTiltCards();
@@ -305,6 +307,7 @@ export default function ClientEffects() {
       scheduleCrossfade();
       parallaxController.refresh();
       pinnedController.refresh();
+      stackingController.refresh();
       magneticController.refresh();
       spotlightController.refresh();
       tiltController.refresh();
@@ -342,6 +345,7 @@ export default function ClientEffects() {
       horizontalController.destroy();
       parallaxController.destroy();
       pinnedController.destroy();
+      stackingController.destroy();
       magneticController.destroy();
       spotlightController.destroy();
       tiltController.destroy();

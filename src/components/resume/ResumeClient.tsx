@@ -12,6 +12,7 @@ import DropdownMenu from "@/components/ui/DropdownMenu";
 import PinnedStageMonitor from "@/components/ui/PinnedStageMonitor";
 import HorizontalScrollExhibition from "@/components/ui/HorizontalScrollExhibition";
 import DepthStageBackdrop from "@/components/ui/DepthStageBackdrop";
+import StackingCardsDeck from "@/components/ui/StackingCardsDeck";
 import type { CertificateCategory } from "@/types/portfolio";
 
 const COMPETENCIES = [
@@ -705,65 +706,40 @@ export default function ResumeClient() {
                   id: `exp-step-${idx}`,
                   title: t(exp.role),
                   sub: `${t(exp.company)} · ${t(exp.period)}`,
+                  accent: ["#00d4ff", "#a78bfa", "#34d399"][idx % 3],
                 }))}
               />
             </div>
 
-            <div id="experience-list" className="pinned-track-col">
-              {PROFILE.experience.map((exp, idx) => (
-                <div
-                  key={idx}
-                  id={`exp-step-${idx}`}
-                  data-pin-step={String(idx)}
-                  data-pin-title={t(exp.role)}
-                  data-pin-sub={`${t(exp.company)} · ${t(exp.period)}`}
-                  className="glass-card tilt-card reveal resume-exp-card"
-                style={{ padding: 0, marginBottom: "1.5rem", borderLeft: "4px solid var(--accent)", overflow: "hidden", background: "var(--surface2)" }}
-              >
-                <div
-                  className="resume-exp-header"
-                  style={{
-                    padding: "1.5rem 1.5rem 1.2rem",
-                    backgroundImage: `linear-gradient(135deg, rgba(8, 12, 20, 0.95) 0%, rgba(8, 12, 20, 0.7) 100%), url('${exp.image || ""}')`,
-                    backgroundPosition: "center",
-                    backgroundSize: "cover",
-                    borderBottom: "1px solid var(--border)",
-                  }}
-                >
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.5rem" }}>
-                    <h3 style={{ fontSize: "1.15rem", fontWeight: 800, color: "#ffffff", lineHeight: 1.3 }}>{t(exp.role)}</h3>
-                    <span style={{ fontSize: "0.75rem", fontFamily: "var(--font-mono)", color: "var(--accent)", background: "rgba(0,0,0,0.6)", padding: "4px 12px", borderRadius: "99px", border: "1px solid rgba(255,255,255,0.1)", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: "6px" }}>
-                      {t(exp.period)}
-                    </span>
-                  </div>
-                  <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.75rem" }}>
-                    <p style={{ fontSize: "0.9rem", fontWeight: 700, color: "var(--accent)", margin: 0 }}>{t(exp.company)}</p>
-                    <span style={{ fontSize: "0.75rem", color: "#e2e8f0", background: "rgba(0,0,0,0.5)", padding: "2px 8px", borderRadius: "4px", fontWeight: 600, border: "1px solid rgba(255,255,255,0.1)" }}>
-                      {t(exp.type)}
-                    </span>
-                    {exp.mapUrl && (
-                      <a href={exp.mapUrl} target="_blank" rel="noopener noreferrer" className="action-chip-link" style={{ display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "0.75rem", fontWeight: 600, color: "var(--accent)", border: "1px solid rgba(255,255,255,0.15)", padding: "3px 10px", borderRadius: "99px", textDecoration: "none", background: "rgba(0,0,0,0.6)" }}>
-                        <MapPinIcon size={13} strokeWidth={2.2} />
-                        <span>{d("lbl_view_location", "Lihat Lokasi")}</span>
-                      </a>
-                    )}
-                  </div>
-                </div>
-                <div className="resume-exp-body" style={{ padding: "1.5rem" }}>
-                  <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: "0.75rem", margin: 0, padding: 0 }}>
-                    {exp.tasks.map((task, ti) => (
-                      <li key={ti} style={{ fontSize: "0.875rem", color: "var(--text-muted)", display: "flex", gap: "0.75rem", alignItems: "flex-start", lineHeight: 1.65 }}>
-                        <span style={{ color: "var(--accent)", marginTop: "4px", flexShrink: 0, display: "inline-flex" }}>
-                          <CheckIcon size={14} />
-                        </span>
-                        <span>{t(task)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            ))}
-            </div>
+            <StackingCardsDeck
+              deckId="resume-experience"
+              id="experience-list"
+              variant="experience"
+              itemRoleLabel={t({ id: "Pengalaman", en: "Experience" })}
+              items={PROFILE.experience.map((exp, idx) => {
+                const expAccent = ["#00d4ff", "#a78bfa", "#34d399"][idx % 3];
+                return {
+                  id: `exp-step-${idx}`,
+                  label: t(exp.period),
+                  badge: t(exp.type),
+                  subtitle: t(exp.company),
+                  title: t(exp.role),
+                  bullets: exp.tasks.map((task) => t(task)),
+                  imageUrl: exp.image,
+                  accentColor: expAccent,
+                  glowColor: `${expAccent}44`,
+                  pinSub: `${t(exp.company)} · ${t(exp.period)}`,
+                  action: exp.mapUrl
+                    ? {
+                        label: d("lbl_view_location", "Lihat Lokasi"),
+                        href: exp.mapUrl,
+                        external: true,
+                        icon: "map",
+                      }
+                    : undefined,
+                };
+              })}
+            />
           </div>
         </div>
       </section>
