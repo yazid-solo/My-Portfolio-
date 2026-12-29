@@ -4,6 +4,7 @@ import React, { createContext, useCallback, useContext, useEffect, useLayoutEffe
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import { hasActiveScrollLock } from "@/hooks/useModalA11y";
+import { emitScrollFrame, setExternalScrollDriver, subscribeScrollFrame } from "@/lib/scrollBus";
 
 export interface SmoothScrollOptions {
   offset?: number;
@@ -25,8 +26,9 @@ export function useLenisInstance(): React.RefObject<Lenis | null> | null {
 
 /**
  * Unified DRY smooth-scroll helper across all 6 routes:
- * - Uses Lenis expo-out inertial deceleration on fine-pointer desktops
- * - Respects exact header offset (-90px) & native OS scrolling on phones/tablets and reduced-motion
+ * - Uses Lenis liquid-inertial deceleration on fine-pointer desktops
+ * - Uses touch-cancellable 60-120fps expo-out glide for programmatic jumps on mobile/tablet
+ * - Respects exact header offset (-108px) & instant motion under `prefers-reduced-motion: reduce`
  */
 export function useSmoothScroll(): SmoothScrollToFn {
   const ctx = useContext(SmoothScrollActionContext);
@@ -71,48 +73,126 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
   const pathname = usePathname();
   const lenisRef = useRef<Lenis | null>(null);
   const firstMountRef = useRef(true);
+  const mobileGlideCancelRef = useRef<(() => void) | null>(null);
 
-  const scrollToTarget = useCallback<SmoothScrollToFn>((target, options = {}) => {
-    if (typeof window === "undefined") return;
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const lenis = lenisRef.current;
-    const isElementOrSelector = typeof target !== "number";
-    const offset = options.offset ?? (isElementOrSelector ? -108 : 0);
-
-    const resolvedEl = isElementOrSelector ? resolveElement(target) : null;
-    if (isElementOrSelector && !resolvedEl) return;
-
-    const targetY =
-      typeof target === "number"
-        ? Math.max(0, target + offset)
-        : Math.max(0, (resolvedEl as HTMLElement).getBoundingClientRect().top + window.scrollY + offset);
-
-    if (prefersReduced || options.immediate) {
-      if (lenis) {
-        lenis.scrollTo(targetY, { immediate: true, force: true });
-      } else {
-        window.scrollTo(0, targetY);
-      }
-      return;
+  const cancelMobileGlide = useCallback(() => {
+    if (mobileGlideCancelRef.current) {
+      mobileGlideCancelRef.current();
+      mobileGlideCancelRef.current = null;
     }
-
-    if (lenis) {
-      // Adaptive editorial travel duration: crisp 0.72s for nearby sections, graceful 1.22s for full-page jumps
-      const dist = Math.abs(targetY - window.scrollY);
-      const adaptiveDuration =
-        options.duration ?? Math.min(1.22, Math.max(0.72, 0.62 + dist / 4200));
-      lenis.scrollTo(resolvedEl ?? targetY, {
-        offset: resolvedEl ? offset : 0,
-        duration: adaptiveDuration,
-        easing: EXPO_OUT_EASING,
-      });
-      return;
-    }
-
-    // Touch-primary mobile/tablet: crisp native scroll aligned safely below fixed navbar (+ eyebrow room for headings)
-    const headingExtra = resolvedEl && /^H[1-6]$/.test(resolvedEl.tagName) ? 28 : 0;
-    window.scrollTo(0, Math.max(0, targetY - headingExtra));
   }, []);
+
+  /**
+   * Buttery 60-120fps programmatic scroll glide for touch devices (BackToTop, Splash CTA, section jumps).
+   * Immediately yields on the very first touchstart / pointerdown / wheel so it NEVER fights a user's finger.
+   */
+  const runMobileGlide = useCallback(
+    (rawTargetY: number, durationSec?: number) => {
+      cancelMobileGlide();
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const goalY = Math.max(0, Math.min(maxScroll, rawTargetY));
+      const startY = Math.max(0, window.scrollY);
+      const delta = goalY - startY;
+
+      if (Math.abs(delta) < 2) {
+        window.scrollTo(0, goalY);
+        emitScrollFrame(goalY, 0, 0);
+        return;
+      }
+
+      const durMs = Math.round(
+        (durationSec ?? Math.min(0.95, Math.max(0.42, 0.36 + Math.abs(delta) / 4800))) * 1000
+      );
+      const startTime = performance.now();
+      let rafId = 0;
+
+      const cleanup = () => {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        window.removeEventListener("touchstart", onInterrupt);
+        window.removeEventListener("pointerdown", onInterrupt);
+        window.removeEventListener("wheel", onInterrupt);
+        if (mobileGlideCancelRef.current === cleanup) {
+          mobileGlideCancelRef.current = null;
+        }
+      };
+
+      const onInterrupt = () => {
+        cleanup();
+      };
+
+      window.addEventListener("touchstart", onInterrupt, { passive: true });
+      window.addEventListener("pointerdown", onInterrupt, { passive: true });
+      window.addEventListener("wheel", onInterrupt, { passive: true });
+      mobileGlideCancelRef.current = cleanup;
+
+      const tick = (now: number) => {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / durMs);
+        const eased = EXPO_OUT_EASING(progress);
+        const nextY = startY + delta * eased;
+        window.scrollTo(0, nextY);
+        if (progress < 1) {
+          rafId = requestAnimationFrame(tick);
+        } else {
+          window.scrollTo(0, goalY);
+          cleanup();
+        }
+      };
+
+      rafId = requestAnimationFrame(tick);
+    },
+    [cancelMobileGlide]
+  );
+
+  const scrollToTarget = useCallback<SmoothScrollToFn>(
+    (target, options = {}) => {
+      if (typeof window === "undefined") return;
+      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const lenis = lenisRef.current;
+      const isElementOrSelector = typeof target !== "number";
+      const offset = options.offset ?? (isElementOrSelector ? -108 : 0);
+
+      const resolvedEl = isElementOrSelector ? resolveElement(target) : null;
+      if (isElementOrSelector && !resolvedEl) return;
+
+      const targetY =
+        typeof target === "number"
+          ? Math.max(0, target + offset)
+          : Math.max(0, (resolvedEl as HTMLElement).getBoundingClientRect().top + window.scrollY + offset);
+
+      if (prefersReduced || options.immediate) {
+        cancelMobileGlide();
+        if (lenis) {
+          lenis.scrollTo(targetY, { immediate: true, force: true });
+        } else {
+          window.scrollTo(0, targetY);
+          emitScrollFrame(targetY, 0, 0);
+        }
+        return;
+      }
+
+      if (lenis) {
+        // Adaptive editorial travel duration: crisp 0.72s for nearby sections, silky 1.25s for full-page jumps
+        const dist = Math.abs(targetY - window.scrollY);
+        const adaptiveDuration =
+          options.duration ?? Math.min(1.25, Math.max(0.72, 0.62 + dist / 4000));
+        lenis.scrollTo(resolvedEl ?? targetY, {
+          offset: resolvedEl ? offset : 0,
+          duration: adaptiveDuration,
+          easing: EXPO_OUT_EASING,
+        });
+        return;
+      }
+
+      // Touch-primary mobile/tablet: buttery touch-cancellable expo-out glide aligned safely below header
+      const headingExtra = resolvedEl && /^H[1-6]$/.test(resolvedEl.tagName) ? 28 : 0;
+      runMobileGlide(Math.max(0, targetY - headingExtra), options.duration);
+    },
+    [cancelMobileGlide, runMobileGlide]
+  );
 
   useEffect(() => {
     // Safety sweep: clear any stale inline overflow lock on <html>
@@ -128,7 +208,6 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
     let lastScrollingAttr = "";
     let lastScrollDir = "";
     let idleSettleTimer = 0;
-    let nativeRaf = 0;
     let cachedNativeTotal = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
 
     const getProgressBar = () => document.getElementById("scroll-progress");
@@ -178,35 +257,36 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
       }
     };
 
-    const syncNativeProgress = () => {
-      nativeRaf = 0;
-      syncProgressAndVelocity(cachedNativeTotal > 0 ? window.scrollY / cachedNativeTotal : 0, 0, 0);
-    };
-
-    const scheduleNativeProgress = () => {
-      if (nativeRaf) return;
-      nativeRaf = requestAnimationFrame(syncNativeProgress);
-    };
-
     const refreshNativeBounds = () => {
       cachedNativeTotal = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      scheduleNativeProgress();
+      const y = Math.max(0, window.scrollY);
+      syncProgressAndVelocity(cachedNativeTotal > 0 ? y / cachedNativeTotal : 0, 0, 0);
     };
 
-    // On touch-primary mobile/tablet devices (phones, iPads, Android browsers), preserve 100% native OS touch scroll
+    // On touch-primary mobile/tablet devices (phones, iPads, Android browsers), preserve 100% native OS touch momentum
+    // and feed the single unified scrollBus for zero duplicate listeners!
     if (prefersReduced || isTouchDevice) {
+      setExternalScrollDriver(false);
       refreshNativeBounds();
+      const unsubBus = subscribeScrollFrame(({ scrollY, velocity, direction }) => {
+        syncProgressAndVelocity(
+          cachedNativeTotal > 0 ? scrollY / cachedNativeTotal : 0,
+          velocity,
+          direction
+        );
+      });
       const nativeResizeObserver =
         typeof ResizeObserver !== "undefined" ? new ResizeObserver(refreshNativeBounds) : null;
       nativeResizeObserver?.observe(document.body);
-      window.addEventListener("scroll", scheduleNativeProgress, { passive: true });
       window.addEventListener("resize", refreshNativeBounds, { passive: true });
+      window.addEventListener("portfolio:dom-updated", refreshNativeBounds);
       return () => {
-        cancelAnimationFrame(nativeRaf);
+        cancelMobileGlide();
+        unsubBus();
         window.clearTimeout(idleSettleTimer);
         nativeResizeObserver?.disconnect();
-        window.removeEventListener("scroll", scheduleNativeProgress);
         window.removeEventListener("resize", refreshNativeBounds);
+        window.removeEventListener("portfolio:dom-updated", refreshNativeBounds);
       };
     }
 
@@ -217,23 +297,30 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
     let onLenisScroll: ((e: Lenis) => void) | null = null;
     let onVisibilityChange: (() => void) | null = null;
 
+    // Liquid-silk desktop inertia: smooth long-tail deceleration both up & down with immediate directional response
     lenis = new Lenis({
       autoRaf: false,
       smoothWheel: true,
       syncTouch: false,
       autoToggle: false,
-      lerp: 0.095,
-      wheelMultiplier: 0.96,
+      lerp: 0.078,
+      wheelMultiplier: 0.92,
       easing: EXPO_OUT_EASING,
-      anchors: { offset: -108, duration: 1.02 },
+      anchors: { offset: -108, duration: 1.08 },
       allowNestedScroll: true,
       stopInertiaOnNavigate: true,
       respectReducedMotion: true,
     });
     lenisRef.current = lenis;
+    setExternalScrollDriver(true);
 
     onLenisScroll = (instance: Lenis) => {
-      syncProgressAndVelocity(instance.progress || 0, instance.velocity || 0, instance.direction || 0);
+      const y = instance.scroll || 0;
+      const vel = instance.velocity || 0;
+      const dir = instance.direction || 0;
+      syncProgressAndVelocity(instance.progress || 0, vel, dir);
+      // Synchronous same-frame dispatch -> 0-frame phase lag across parallax, horizontal scroll, splash, navbar & crossfade!
+      emitScrollFrame(y, vel, dir);
     };
     lenis.on("scroll", onLenisScroll);
 
@@ -272,7 +359,9 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
         domResizeRaf = 0;
         lenis?.resize();
         const total = document.documentElement.scrollHeight - window.innerHeight;
-        syncProgressAndVelocity(total > 0 ? window.scrollY / total : 0, 0, 0);
+        const y = window.scrollY;
+        syncProgressAndVelocity(total > 0 ? y / total : 0, 0, 0);
+        emitScrollFrame(y, 0, 0);
       });
     };
     window.addEventListener("portfolio:dom-updated", onDomUpdated);
@@ -307,6 +396,8 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
 
     return () => {
       cancelled = true;
+      cancelMobileGlide();
+      setExternalScrollDriver(false);
       cancelAnimationFrame(domResizeRaf);
       window.clearTimeout(resizeDebounceTimer);
       window.clearTimeout(idleSettleTimer);
@@ -326,10 +417,11 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
       document.documentElement.style.removeProperty("overflow");
       delete document.documentElement.dataset.scrollDir;
     };
-  }, []);
+  }, [cancelMobileGlide]);
 
   // Pre-paint scroll reset & hash alignment on initial load and route navigation
   useIsomorphicLayoutEffect(() => {
+    cancelMobileGlide();
     const hash = window.location.hash;
     const lenis = lenisRef.current;
     const bar = document.getElementById("scroll-progress");
@@ -368,6 +460,7 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
       }
       window.scrollTo(0, 0);
       document.documentElement.scrollTop = 0;
+      emitScrollFrame(0, 0, 0);
       rafReset = requestAnimationFrame(() => {
         if (lenisRef.current) {
           lenisRef.current.resize();
@@ -377,6 +470,7 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
           }
         }
         window.scrollTo(0, 0);
+        emitScrollFrame(0, 0, 0);
       });
     }
 
@@ -392,7 +486,7 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
         lenisRef.current?.start();
       }
     };
-  }, [pathname, scrollToTarget]);
+  }, [pathname, scrollToTarget, cancelMobileGlide]);
 
   return (
     <LenisContext.Provider value={lenisRef}>

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
+import { subscribeScrollFrame } from "@/lib/scrollBus";
 
 const ORB_RADIUS = 22.5;
 const ORB_CIRCUMFERENCE = 2 * Math.PI * ORB_RADIUS;
@@ -24,7 +25,6 @@ export default function BackToTopOrb() {
 
   useEffect(() => {
     const isHome = pathname === "/";
-    let rafId = 0;
     let cachedSplashH = 0;
     let cachedMaxScroll = 0;
     let lastRatio = -1;
@@ -35,9 +35,7 @@ export default function BackToTopOrb() {
       cachedMaxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     };
 
-    const sync = () => {
-      rafId = 0;
-      const scrollY = window.scrollY;
+    const sync = (scrollY = window.scrollY) => {
       const showThreshold = isHome && cachedSplashH > 0 ? cachedSplashH + 260 : 320;
       const canShow =
         cachedMaxScroll > 240 &&
@@ -63,14 +61,9 @@ export default function BackToTopOrb() {
       }
     };
 
-    const scheduleSync = () => {
-      if (rafId) return;
-      rafId = requestAnimationFrame(sync);
-    };
-
     const onResizeOrDomUpdate = () => {
       measureBounds();
-      scheduleSync();
+      sync(window.scrollY);
     };
 
     // Hide floating orb automatically when the Footer's full Back-to-Top CTA enters viewport (zero duplicate controls!)
@@ -82,7 +75,7 @@ export default function BackToTopOrb() {
           const latest = entries[entries.length - 1];
           if (!latest) return;
           footerVisibleRef.current = latest.isIntersecting;
-          scheduleSync();
+          sync(window.scrollY);
         },
         { threshold: 0.06, rootMargin: "40px 0px 0px 0px" }
       );
@@ -92,16 +85,15 @@ export default function BackToTopOrb() {
     }
 
     measureBounds();
-    sync();
+    sync(window.scrollY);
 
-    window.addEventListener("scroll", scheduleSync, { passive: true });
+    const unsubScroll = subscribeScrollFrame(({ scrollY }) => sync(scrollY));
     window.addEventListener("resize", onResizeOrDomUpdate, { passive: true });
     window.addEventListener("portfolio:dom-updated", onResizeOrDomUpdate);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      unsubScroll();
       footerObserver?.disconnect();
-      window.removeEventListener("scroll", scheduleSync);
       window.removeEventListener("resize", onResizeOrDomUpdate);
       window.removeEventListener("portfolio:dom-updated", onResizeOrDomUpdate);
     };

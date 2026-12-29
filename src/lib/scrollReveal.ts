@@ -14,6 +14,7 @@
  */
 
 import { type MotionController } from "./motionGuards";
+import { subscribeScrollFrame } from "./scrollBus";
 
 export const REVEAL_SELECTOR = ".reveal, .sr4d, .sr4d-left, .sr4d-right, .sr4d-zoom";
 
@@ -63,7 +64,7 @@ export function initScrollReveal(): ScrollRevealController {
   const revealedSet = new WeakSet<Element>();
   const settleTimers = new Set<number>();
   let scrollSweepTimer = 0;
-  let scrollListenerActive = false;
+  let unsubscribeScrollSweep: (() => void) | null = null;
   let bootRaf = 0;
   let refreshRaf = 0;
   let destroyed = false;
@@ -187,17 +188,16 @@ export function initScrollReveal(): ScrollRevealController {
   );
 
   const detachScrollSweep = (): void => {
-    if (scrollListenerActive) {
-      scrollListenerActive = false;
-      window.removeEventListener("scroll", onScrollScheduleSweep);
+    if (unsubscribeScrollSweep) {
+      unsubscribeScrollSweep();
+      unsubscribeScrollSweep = null;
       window.clearTimeout(scrollSweepTimer);
     }
   };
 
   const attachScrollSweep = (): void => {
-    if (!scrollListenerActive && !prefersReduced && !destroyed) {
-      scrollListenerActive = true;
-      window.addEventListener("scroll", onScrollScheduleSweep, { passive: true });
+    if (!unsubscribeScrollSweep && !prefersReduced && !destroyed) {
+      unsubscribeScrollSweep = subscribeScrollFrame(onScrollScheduleSweep);
     }
   };
 

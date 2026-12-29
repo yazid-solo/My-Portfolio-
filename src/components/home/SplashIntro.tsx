@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
+import { subscribeScrollFrame } from "@/lib/scrollBus";
 
 interface SplashPillProps {
   href?: string;
@@ -71,14 +72,13 @@ export default function SplashIntro() {
     };
   }, []);
 
-  // Zero-re-render scroll-driven "keluar masuk" curtain parallax & dissolve into #hero
+  // Zero-re-render scroll-driven "keluar masuk" curtain parallax & dissolve into #hero (0-frame lag via scrollBus)
   useEffect(() => {
     const sectionEl = sectionRef.current;
     if (!sectionEl) return;
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReduced) return;
 
-    let rafId = 0;
     let lastProgress = -1;
     let cachedH = sectionEl.offsetHeight || window.innerHeight || 1;
     const smoothstep = (t: number) => {
@@ -86,11 +86,9 @@ export default function SplashIntro() {
       return c * c * (3 - 2 * c);
     };
 
-    // Single atomic RAF curtain for sticky #splash-intro (zero layout reads during scroll, zero double-vision text!)
-    const updateScrollCurtain = () => {
-      rafId = 0;
+    // Single atomic curtain for sticky #splash-intro (zero layout reads during scroll, zero double-vision text!)
+    const updateScrollCurtain = (y = window.scrollY) => {
       const h = cachedH;
-      const y = window.scrollY;
       const raw = Math.min(1, Math.max(0, y / (h * 0.44)));
       if (Math.abs(raw - lastProgress) < 0.0005) return;
       lastProgress = raw;
@@ -132,25 +130,21 @@ export default function SplashIntro() {
       }
     };
 
-    const scheduleUpdate = () => {
-      if (rafId) return;
-      rafId = requestAnimationFrame(updateScrollCurtain);
-    };
-
     const onResize = () => {
       cachedH = sectionEl.offsetHeight || window.innerHeight || 1;
       lastProgress = -1;
-      scheduleUpdate();
+      updateScrollCurtain(window.scrollY);
     };
 
-    updateScrollCurtain();
-    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    updateScrollCurtain(window.scrollY);
+    const unsubScroll = subscribeScrollFrame(({ scrollY }) => {
+      updateScrollCurtain(scrollY);
+    });
     window.addEventListener("resize", onResize, { passive: true });
     return () => {
-      if (rafId) cancelAnimationFrame(rafId);
+      unsubScroll();
       sectionEl.style.opacity = "";
       sectionEl.style.pointerEvents = "";
-      window.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", onResize);
     };
   }, []);
@@ -440,8 +434,8 @@ export default function SplashIntro() {
       cachedSectionH = sectionEl.offsetHeight || window.innerHeight || 1;
     };
 
-    const isSplashOnScreen = () => {
-      return window.scrollY <= cachedSectionH * 0.85;
+    const isSplashOnScreen = (y = window.scrollY) => {
+      return y <= cachedSectionH * 0.85;
     };
 
     const syncPausedClass = () => {
@@ -479,9 +473,9 @@ export default function SplashIntro() {
       syncLoop();
     };
 
-    const onScrollSync = () => {
+    const onScrollSync = (y: number) => {
       if (prefersReduced || !tabVisible) return;
-      const nextVisible = isSplashOnScreen();
+      const nextVisible = isSplashOnScreen(y);
       if (nextVisible !== inViewport) {
         inViewport = nextVisible;
         syncLoop();
@@ -512,7 +506,7 @@ export default function SplashIntro() {
     };
 
     window.addEventListener("resize", onWindowResize, { passive: true });
-    window.addEventListener("scroll", onScrollSync, { passive: true });
+    const unsubCanvasScroll = subscribeScrollFrame(({ scrollY }) => onScrollSync(scrollY));
     document.addEventListener("visibilitychange", onVisibilityChange);
 
     const bootRaf = requestAnimationFrame(() => {
@@ -531,7 +525,7 @@ export default function SplashIntro() {
       mo.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("resize", onWindowResize);
-      window.removeEventListener("scroll", onScrollSync);
+      unsubCanvasScroll();
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
   }, []);

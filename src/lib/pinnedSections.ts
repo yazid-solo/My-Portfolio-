@@ -14,6 +14,7 @@
  */
 
 import { type MotionController } from "./motionGuards";
+import { subscribeScrollFrame } from "./scrollBus";
 
 interface PinnedStep {
   el: HTMLElement;
@@ -85,17 +86,14 @@ export function initPinnedSections(): MotionController {
   }
 
   let tracks: PinnedSectionTrack[] = [];
-  let scrollRaf = 0;
   let remeasureTimer = 0;
   let destroyed = false;
   let cachedVh = window.innerHeight || 1;
   let tabHidden = document.hidden;
 
-  const paintFrame = () => {
-    scrollRaf = 0;
+  const paintFrame = (scrollY = window.scrollY) => {
     if (destroyed || tabHidden || tracks.length === 0) return;
 
-    const scrollY = window.scrollY;
     const vh = cachedVh;
     const viewTop = scrollY - VIEWPORT_MARGIN_PX;
     const viewBottom = scrollY + vh + VIEWPORT_MARGIN_PX;
@@ -205,8 +203,8 @@ export function initPinnedSections(): MotionController {
   };
 
   const schedulePaint = () => {
-    if (destroyed || tabHidden || scrollRaf !== 0 || tracks.length === 0) return;
-    scrollRaf = requestAnimationFrame(paintFrame);
+    if (destroyed || tabHidden || tracks.length === 0) return;
+    paintFrame(window.scrollY);
   };
 
   const collectAndMeasure = () => {
@@ -337,7 +335,9 @@ export function initPinnedSections(): MotionController {
     });
   }
 
-  window.addEventListener("scroll", schedulePaint, { passive: true });
+  const unsubscribeScroll = subscribeScrollFrame(({ scrollY }) => {
+    paintFrame(scrollY);
+  });
   window.addEventListener("resize", scheduleRemeasure, { passive: true });
   document.addEventListener("visibilitychange", onVisibilityChange);
 
@@ -348,12 +348,8 @@ export function initPinnedSections(): MotionController {
     destroy: () => {
       destroyed = true;
       window.clearTimeout(remeasureTimer);
-      if (scrollRaf !== 0) {
-        cancelAnimationFrame(scrollRaf);
-        scrollRaf = 0;
-      }
+      unsubscribeScroll();
       bodyResizeObserver?.disconnect();
-      window.removeEventListener("scroll", schedulePaint);
       window.removeEventListener("resize", scheduleRemeasure);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       for (let i = 0; i < tracks.length; i++) {

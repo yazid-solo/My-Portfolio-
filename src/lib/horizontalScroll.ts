@@ -14,6 +14,7 @@
  */
 
 import { isReducedMotion, type MotionController } from "./motionGuards";
+import { subscribeScrollFrame } from "./scrollBus";
 
 interface HorizontalTrackState {
   section: HTMLElement;
@@ -124,18 +125,15 @@ export function initHorizontalScroll(): MotionController {
   }
 
   let states: HorizontalTrackState[] = [];
-  let scrollRaf = 0;
   let remeasureTimer = 0;
   let destroyed = false;
   let cachedVh = window.innerHeight || 1;
   let tabHidden = document.hidden;
   let selfMutating = false;
 
-  const paintPinnedFrame = () => {
-    scrollRaf = 0;
+  const paintPinnedFrame = (scrollY = window.scrollY) => {
     if (destroyed || tabHidden || states.length === 0) return;
 
-    const scrollY = window.scrollY;
     const vh = cachedVh;
     const viewTop = scrollY - VIEWPORT_MARGIN_PX;
     const viewBottom = scrollY + vh + VIEWPORT_MARGIN_PX;
@@ -170,8 +168,8 @@ export function initHorizontalScroll(): MotionController {
   };
 
   const schedulePaint = () => {
-    if (destroyed || tabHidden || scrollRaf !== 0) return;
-    scrollRaf = requestAnimationFrame(paintPinnedFrame);
+    if (destroyed || tabHidden) return;
+    paintPinnedFrame(window.scrollY);
   };
 
   const collectAndMeasure = () => {
@@ -347,7 +345,9 @@ export function initHorizontalScroll(): MotionController {
     });
   }
 
-  window.addEventListener("scroll", schedulePaint, { passive: true });
+  const unsubscribeScroll = subscribeScrollFrame(({ scrollY }) => {
+    paintPinnedFrame(scrollY);
+  });
   window.addEventListener("resize", scheduleRemeasure, { passive: true });
   document.addEventListener("visibilitychange", onVisibilityChange);
 
@@ -358,12 +358,8 @@ export function initHorizontalScroll(): MotionController {
     destroy: () => {
       destroyed = true;
       window.clearTimeout(remeasureTimer);
-      if (scrollRaf !== 0) {
-        cancelAnimationFrame(scrollRaf);
-        scrollRaf = 0;
-      }
+      unsubscribeScroll();
       bodyResizeObserver?.disconnect();
-      window.removeEventListener("scroll", schedulePaint);
       window.removeEventListener("resize", scheduleRemeasure);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       for (let i = 0; i < states.length; i++) {

@@ -11,6 +11,7 @@ import { initCustomCursor } from "@/lib/customCursor";
 import { initParallaxScroll } from "@/lib/parallaxScroll";
 import { initPinnedSections } from "@/lib/pinnedSections";
 import { initHorizontalScroll } from "@/lib/horizontalScroll";
+import { subscribeScrollFrame } from "@/lib/scrollBus";
 import type { MotionController } from "@/lib/motionGuards";
 
 const STAR_SVG = `<svg viewBox="0 0 784.11 815.53"><path class="fil0" d="M392.05 0c-20.9,210.08 -184.06,378.41 -392.05,407.78 207.96,29.37 371.12,197.68 392.05,407.74 20.93,-210.06 184.09,-378.37 392.05,-407.74 -207.98,-29.38 -371.16,-197.69 -392.06,-407.78z"></path></svg>`;
@@ -89,7 +90,6 @@ export default function ClientEffects() {
     let cachedDocH = document.documentElement.scrollHeight || cachedVh;
     let cachedSplashH = 0;
     let crossfadeCache = new WeakMap<HTMLElement, { vis: number; dy: number }>();
-    let crossfadeRaf = 0;
     let layoutMeasureTimer = 0;
 
     const smoothstep = (t: number) => {
@@ -127,14 +127,12 @@ export default function ClientEffects() {
       });
     };
 
-    // Seamless zero-gap bidirectional scroll crossfade (pure cached geometry — ZERO layout reads during scroll!)
+    // Seamless zero-gap bidirectional scroll crossfade synced to scrollBus (0-frame lag, ZERO layout reads during scroll!)
     // Note: Per-card Scroll Reveal is owned exclusively by scrollReveal.ts (never prematurely wipes out below-fold rows!)
-    const updateSectionCrossfade = () => {
-      crossfadeRaf = 0;
+    const updateSectionCrossfade = (scrollY = window.scrollY) => {
       if (prefersReduced || crossfadeEntries.length === 0) return;
 
       const vh = cachedVh;
-      const scrollY = window.scrollY;
       const remainingBottom = Math.max(0, cachedDocH - (scrollY + vh));
       const splashH = cachedSplashH;
 
@@ -142,21 +140,30 @@ export default function ClientEffects() {
         const { el, inner, docTop, height, isTopPageHeader, isHeroAfterSplash, isPinnedSection } = crossfadeEntries[i];
         const top = docTop - scrollY;
         const bottom = top + height;
+        const prev = crossfadeCache.get(el);
+
+        // Skip sections far outside viewport once already settled at hidden state (0 wasted GPU/DOM work)
+        if ((bottom < -220 || top > vh + 220) && prev && prev.vis <= 0.002) {
+          continue;
+        }
+
+        // Tall non-pinned catalogs (> 1.45x viewport) skip inner transform to prevent multi-megapixel GPU layer thrash
+        const skipInnerShift = isPinnedSection || height > vh * 1.45;
 
         let vis = 1;
         let dy = 0;
 
         if (isHeroAfterSplash && splashH > 0) {
-          const heroIn = smoothstep((scrollY - splashH * 0.28) / Math.max(1, splashH * 0.36));
-          const exitUp = smoothstep((vh * 0.34 - bottom) / Math.max(1, vh * 0.32));
+          const heroIn = smoothstep((scrollY - splashH * 0.24) / Math.max(1, splashH * 0.38));
+          const exitUp = smoothstep((vh * 0.32 - bottom) / Math.max(1, vh * 0.34));
           vis = Math.max(0, Math.min(1, heroIn * (1 - exitUp)));
-          dy = (1 - heroIn) * 24 - exitUp * 18;
+          dy = (1 - heroIn) * 18 - exitUp * 14;
         } else if (!(isTopPageHeader && scrollY <= 4)) {
-          const exitStart = isTopPageHeader ? vh * 0.44 : vh * 0.36;
-          const exitSpan = isTopPageHeader ? vh * 0.42 : vh * 0.34;
+          const exitStart = isTopPageHeader ? vh * 0.42 : vh * 0.34;
+          const exitSpan = isTopPageHeader ? vh * 0.42 : vh * 0.36;
           const exitUp = smoothstep((exitStart - bottom) / Math.max(1, exitSpan));
 
-          let exitDown = isTopPageHeader ? 0 : smoothstep((top - vh * 0.72) / Math.max(1, vh * 0.3));
+          let exitDown = isTopPageHeader ? 0 : smoothstep((top - vh * 0.76) / Math.max(1, vh * 0.28));
 
           if (bottom <= vh + 64 && remainingBottom < vh * 0.38) {
             const endFactor = smoothstep(1 - remainingBottom / Math.max(1, vh * 0.38));
@@ -164,12 +171,10 @@ export default function ClientEffects() {
           }
 
           vis = Math.max(0, Math.min(1, (1 - exitUp) * (1 - exitDown)));
-          // Keep `.container` transform-free on pinned sections so native `position: sticky` never wobbles
-          dy = isPinnedSection ? 0 : exitDown * 22 - exitUp * 18;
+          dy = skipInnerShift ? 0 : exitDown * 14 - exitUp * 12;
         }
 
-        const prev = crossfadeCache.get(el);
-        if (prev && Math.abs(prev.vis - vis) < 0.002 && Math.abs(prev.dy - dy) < 0.1) {
+        if (prev && Math.abs(prev.vis - vis) < 0.0025 && Math.abs(prev.dy - dy) < 0.12) {
           continue;
         }
         crossfadeCache.set(el, { vis, dy });
@@ -182,15 +187,15 @@ export default function ClientEffects() {
           el.style.opacity = vis.toFixed(3);
           el.style.pointerEvents = vis < 0.08 ? "none" : "";
           if (inner) {
-            inner.style.transform = isPinnedSection ? "" : `translate3d(0, ${dy.toFixed(2)}px, 0)`;
+            inner.style.transform = skipInnerShift ? "" : `translate3d(0, ${dy.toFixed(2)}px, 0)`;
           }
         }
       }
     };
 
     const scheduleCrossfade = () => {
-      if (prefersReduced || crossfadeRaf) return;
-      crossfadeRaf = requestAnimationFrame(updateSectionCrossfade);
+      if (prefersReduced) return;
+      updateSectionCrossfade(window.scrollY);
     };
 
     const scheduleLayoutRemeasure = () => {
@@ -217,10 +222,13 @@ export default function ClientEffects() {
       });
     };
     observeSections();
+    let unsubscribeCrossfade: (() => void) | null = null;
     if (!prefersReduced) {
-      updateSectionCrossfade();
+      updateSectionCrossfade(window.scrollY);
       bodyResizeObserver?.observe(document.body);
-      window.addEventListener("scroll", scheduleCrossfade, { passive: true });
+      unsubscribeCrossfade = subscribeScrollFrame(({ scrollY }) => {
+        updateSectionCrossfade(scrollY);
+      });
       window.addEventListener("resize", scheduleLayoutRemeasure, { passive: true });
     }
 
@@ -277,9 +285,8 @@ export default function ClientEffects() {
       window.clearTimeout(starsTimer);
       window.clearTimeout(safetyTimer);
       window.clearTimeout(layoutMeasureTimer);
-      cancelAnimationFrame(crossfadeRaf);
+      unsubscribeCrossfade?.();
       bodyResizeObserver?.disconnect();
-      window.removeEventListener("scroll", scheduleCrossfade);
       window.removeEventListener("resize", scheduleLayoutRemeasure);
       crossfadeEntries.forEach(({ el, inner }) => {
         el.style.opacity = "";

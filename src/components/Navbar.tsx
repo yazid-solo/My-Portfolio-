@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useModalA11y } from "@/hooks/useModalA11y";
 import { NAV_LINKS, isNavActive } from "@/data/navigation";
+import { subscribeScrollFrame } from "@/lib/scrollBus";
 import DropdownMenu from "@/components/ui/DropdownMenu";
 import { ChevronDownIcon, SearchIcon } from "@/components/Icons";
 import { COMMAND_PALETTE_EVENT } from "@/components/LazyCommandPalette";
@@ -157,8 +158,8 @@ export default function Navbar() {
       cachedMaxScroll = Math.max(0, root.scrollHeight - window.innerHeight);
     };
 
-    const onScroll = () => {
-      const scrollY = Math.max(0, window.scrollY);
+    const onScroll = (rawY = window.scrollY) => {
+      const scrollY = Math.max(0, rawY);
       const hasSplash = isHome && cachedSplashH > 0;
       const splashThreshold = hasSplash ? Math.max(180, cachedSplashH * 0.56) : 0;
       const nextOnSplash = Boolean(hasSplash && scrollY < splashThreshold);
@@ -211,16 +212,16 @@ export default function Navbar() {
 
     const onResizeOrDom = () => {
       measureBounds();
-      onScroll();
+      onScroll(window.scrollY);
     };
 
     measureBounds();
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll(window.scrollY);
+    const unsubScroll = subscribeScrollFrame(({ scrollY }) => onScroll(scrollY));
     window.addEventListener("resize", onResizeOrDom, { passive: true });
     window.addEventListener("portfolio:dom-updated", onResizeOrDom);
     return () => {
-      window.removeEventListener("scroll", onScroll);
+      unsubScroll();
       window.removeEventListener("resize", onResizeOrDom);
       window.removeEventListener("portfolio:dom-updated", onResizeOrDom);
     };
