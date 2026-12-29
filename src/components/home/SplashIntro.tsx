@@ -13,6 +13,7 @@ export default function SplashIntro() {
   const smoothScrollTo = useSmoothScroll();
   const sectionRef = useRef<HTMLElement>(null);
   const mediaParallaxRef = useRef<HTMLDivElement>(null);
+  const curtainRidgeRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const cueRef = useRef<HTMLSpanElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -60,7 +61,8 @@ export default function SplashIntro() {
     };
   }, []);
 
-  // Zero-re-render scroll-driven "keluar masuk" curtain parallax & dissolve into #hero (0-frame lag via scrollBus)
+  // Zero-re-render 4-Layer Theatrical Depth-Sandwich Scrub into #hero (0-frame lag via scrollBus)
+  // Layer 1 (Bay Artwork) slowest -> Layer 2 (Water Canvas) mid -> Layer 3 (Title & Stats) sinks behind -> Layer 4 (Nocturnal Ridge Curtain) rises cleanly
   useEffect(() => {
     const sectionEl = sectionRef.current;
     if (!sectionEl) return;
@@ -69,20 +71,23 @@ export default function SplashIntro() {
 
     let lastProgress = -1;
     let cachedH = sectionEl.offsetHeight || window.innerHeight || 1;
+    let cachedNarrow = window.innerWidth <= 640;
     const smoothstep = (t: number) => {
       const c = Math.min(1, Math.max(0, t));
       return c * c * (3 - 2 * c);
     };
 
-    // Single atomic curtain for sticky #splash-intro (zero layout reads during scroll, zero double-vision text!)
     const updateScrollCurtain = (y = window.scrollY) => {
       const h = cachedH;
-      const raw = Math.min(1, Math.max(0, y / (h * 0.44)));
+      const raw = Math.min(1, Math.max(0, y / (h * 0.74)));
       if (Math.abs(raw - lastProgress) < 0.0005) return;
       lastProgress = raw;
 
       const eased = smoothstep(raw);
-      const sectionOpacity = Math.max(0, 1 - eased);
+      const amp = cachedNarrow ? 0.56 : 1;
+      // Keep backdrop alive while #hero rises smoothly into view, then fade out cleanly before full lock
+      const dissolve = smoothstep((raw - 0.18) / 0.82);
+      const sectionOpacity = Math.max(0, 1 - dissolve);
 
       if (sectionOpacity >= 0.996) {
         sectionEl.style.opacity = "";
@@ -92,34 +97,62 @@ export default function SplashIntro() {
         sectionEl.style.pointerEvents = sectionOpacity < 0.08 ? "none" : "";
       }
 
-      if (contentRef.current) {
-        if (eased <= 0.002) {
-          contentRef.current.style.transform = "";
-        } else {
-          const lift = eased * 44;
-          const scale = 1 - eased * 0.024;
-          contentRef.current.style.transform = `translate3d(0, ${-lift.toFixed(2)}px, 0) scale3d(${scale.toFixed(4)}, ${scale.toFixed(4)}, 1)`;
-        }
-      }
-
+      // Layer 1 (70% depth ratio): Far coastal bay artwork holds back + cinematic dolly scale
       if (mediaParallaxRef.current) {
         if (eased <= 0.002) {
           mediaParallaxRef.current.style.transform = "";
         } else {
-          const scale = 1 + eased * 0.065;
-          mediaParallaxRef.current.style.transform = `scale3d(${scale.toFixed(4)}, ${scale.toFixed(4)}, 1)`;
+          const farY = eased * 64 * amp;
+          const scale = 1 + eased * 0.085 * amp;
+          mediaParallaxRef.current.style.transform = `translate3d(0, ${farY.toFixed(2)}px, 0) scale3d(${scale.toFixed(4)}, ${scale.toFixed(4)}, 1)`;
+        }
+      }
+
+      // Layer 2 (55% depth ratio): Shimmering moonlight water glints & petals separate in mid-plane
+      if (canvasRef.current) {
+        if (eased <= 0.002) {
+          canvasRef.current.style.transform = "";
+        } else {
+          const midY = eased * 38 * amp;
+          canvasRef.current.style.transform = `translate3d(0, ${midY.toFixed(2)}px, 0)`;
+        }
+      }
+
+      // Layer 3 (40% depth ratio): Editorial title + glowing stats sink gracefully behind rising ridge
+      if (contentRef.current) {
+        if (eased <= 0.002) {
+          contentRef.current.style.transform = "";
+          contentRef.current.style.opacity = "";
+        } else {
+          const sinkY = eased * 30 * amp;
+          const scale = 1 - eased * 0.028 * amp;
+          const contentOpacity = Math.max(0, 1 - smoothstep(raw * 1.65));
+          contentRef.current.style.transform = `translate3d(0, ${sinkY.toFixed(2)}px, 0) scale3d(${scale.toFixed(4)}, ${scale.toFixed(4)}, 1)`;
+          contentRef.current.style.opacity = contentOpacity.toFixed(3);
+        }
+      }
+
+      // Layer 4 (10% depth ratio): Sculpted nocturnal silhouette ridge rises like a dark theater curtain
+      if (curtainRidgeRef.current) {
+        if (eased <= 0.002) {
+          curtainRidgeRef.current.style.transform = "";
+        } else {
+          const riseY = -eased * 88 * amp;
+          const stretchY = 1 + eased * 0.42 * amp;
+          curtainRidgeRef.current.style.transform = `translate3d(0, ${riseY.toFixed(2)}px, 0) scale3d(1, ${stretchY.toFixed(4)}, 1)`;
         }
       }
 
       if (cueRef.current) {
-        const cueOpacity = Math.max(0, 1 - raw * 2.4);
+        const cueOpacity = Math.max(0, 1 - raw * 3.2);
         cueRef.current.style.opacity = cueOpacity.toFixed(3);
-        cueRef.current.style.transform = `translate3d(0, ${(-eased * 16).toFixed(2)}px, 0)`;
+        cueRef.current.style.transform = `translate3d(0, ${(-eased * 18).toFixed(2)}px, 0)`;
       }
     };
 
     const onResize = () => {
       cachedH = sectionEl.offsetHeight || window.innerHeight || 1;
+      cachedNarrow = window.innerWidth <= 640;
       lastProgress = -1;
       updateScrollCurtain(window.scrollY);
     };
@@ -134,6 +167,13 @@ export default function SplashIntro() {
       unsubResize();
       sectionEl.style.opacity = "";
       sectionEl.style.pointerEvents = "";
+      if (mediaParallaxRef.current) mediaParallaxRef.current.style.transform = "";
+      if (canvasRef.current) canvasRef.current.style.transform = "";
+      if (contentRef.current) {
+        contentRef.current.style.transform = "";
+        contentRef.current.style.opacity = "";
+      }
+      if (curtainRidgeRef.current) curtainRidgeRef.current.style.transform = "";
     };
   }, []);
 
@@ -653,6 +693,27 @@ export default function SplashIntro() {
             <span className="splash-scroll-cue-line" aria-hidden="true" />
           </span>
         </button>
+      </div>
+      {/* Layer 4: Rising Nocturnal Horizon Silhouette Curtain (swallows Splash smoothly into Hero) */}
+      <div ref={curtainRidgeRef} className="splash-depth-curtain" aria-hidden="true">
+        <svg
+          className="splash-depth-ridge"
+          viewBox="0 0 1440 120"
+          preserveAspectRatio="none"
+          focusable="false"
+        >
+          <path
+            d="M0 120 L0 84 Q 210 38 490 66 T 1040 52 Q 1260 36 1440 68 L1440 120 Z"
+            fill="var(--bg)"
+          />
+          <path
+            d="M0 84 Q 210 38 490 66 T 1040 52 Q 1260 36 1440 68"
+            fill="none"
+            stroke="rgba(var(--accent-rgb), 0.32)"
+            strokeWidth="1.25"
+          />
+        </svg>
+        <div className="splash-depth-fade" />
       </div>
     </section>
   );

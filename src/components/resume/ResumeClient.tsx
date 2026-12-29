@@ -11,6 +11,7 @@ import { BuildingIcon, CalendarIcon, CheckIcon, ChevronDownIcon, MapPinIcon } fr
 import DropdownMenu from "@/components/ui/DropdownMenu";
 import PinnedStageMonitor from "@/components/ui/PinnedStageMonitor";
 import HorizontalScrollExhibition from "@/components/ui/HorizontalScrollExhibition";
+import DepthStageBackdrop from "@/components/ui/DepthStageBackdrop";
 import type { CertificateCategory } from "@/types/portfolio";
 
 const COMPETENCIES = [
@@ -255,16 +256,18 @@ export default function ResumeClient() {
 
   return (
     <main id="main-content">
-      {/* ========== PAGE HERO ========== */}
-      <section style={{ padding: "calc(5rem + 68px) 0 3rem", background: "linear-gradient(180deg, var(--bg2) 0%, var(--bg2) 78%, var(--bg) 100%)", position: "relative", overflow: "hidden" }}>
-        <div
-          className="parallax-grid-backdrop"
-          aria-hidden="true"
-          data-parallax="-0.06"
-          data-parallax-max="20"
-          data-parallax-origin="top"
-          data-parallax-scope="section"
-          style={{ opacity: 0.65 }}
+      {/* ========== COMPACT 4-LAYER EDITORIAL DEPTH HERO ========== */}
+      <section
+        className="depth-stage-shell"
+        data-depth-stage="compact"
+        style={{ padding: "calc(5rem + 68px) 0 3.75rem", background: "linear-gradient(180deg, var(--bg2) 0%, var(--bg2) 78%, var(--bg) 100%)", position: "relative", overflow: "hidden" }}
+      >
+        <DepthStageBackdrop
+          watermark="CURRICULUM"
+          watermarkSub="DOSSIER · 2026"
+          align="right"
+          nextBg="bg"
+          compact
         />
         <div
           className="glow-blob"
@@ -287,10 +290,10 @@ export default function ResumeClient() {
           style={{ width: "300px", height: "300px", background: "rgba(var(--accent-rgb),0.04)", top: "-50px", left: "30%" }}
         />
 
-        <div className="container" style={{ position: "relative", zIndex: 1 }}>
+        <div className="container depth-stage-container">
           <div className="robot-dock-anchor robot-dock-resume" data-robot-dock="resume" aria-hidden="true" />
           <div className="cv-hero-wrap">
-            <div>
+            <div data-depth-layer="3" data-depth-y="0.14" data-depth-fade="0.26">
               <p className="section-label reveal">{d("res_prof_label", "Profil Profesional")}</p>
               <h1 className="section-title reveal" style={{ fontSize: "clamp(2rem,5vw,3.5rem)", marginBottom: "0.5rem" }}>
                 Resume
@@ -330,7 +333,7 @@ export default function ResumeClient() {
               </div>
             </div>
 
-            <div className="resume-cv-col" style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "1.2rem" }}>
+            <div className="resume-cv-col depth-fg-elevated" style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "1.2rem" }}>
               <div
                 className="cv-deco-zone reveal"
                 data-parallax="0.07"

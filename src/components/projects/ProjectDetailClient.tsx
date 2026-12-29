@@ -16,6 +16,7 @@ import {
 } from "@/lib/projectSlug";
 import { GitHubIcon, ZoomInIcon } from "@/components/Icons";
 import CopyButton from "@/components/ui/CopyButton";
+import DepthStageBackdrop from "@/components/ui/DepthStageBackdrop";
 
 interface ProjectDetailClientProps {
   slug: string;
@@ -51,16 +52,14 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
 
   return (
     <main id="main-content">
-      {/* ========== CASE STUDY HERO HEADER ========== */}
-      <section className="cs-detail-hero">
-        <div
-          className="parallax-grid-backdrop"
-          aria-hidden="true"
-          data-parallax="-0.06"
-          data-parallax-max="20"
-          data-parallax-origin="top"
-          data-parallax-scope="section"
-          style={{ opacity: 0.72 }}
+      {/* ========== CASE STUDY 4-LAYER DEPTH HERO HEADER ========== */}
+      <section className="cs-detail-hero depth-stage-shell" data-depth-stage="case">
+        <DepthStageBackdrop
+          watermark={caseNumber}
+          watermarkSub={`CASE · ${categoryLabel.toUpperCase()}`}
+          align="right"
+          coverImage={project.image}
+          nextBg="bg"
         />
         <div
           className="glow-blob"
@@ -83,11 +82,11 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
           style={{ width: "320px", height: "320px", background: "rgba(139,92,246,0.06)", bottom: "-120px", right: "-70px" }}
         />
 
-        <div className="container" style={{ position: "relative", zIndex: 1 }}>
+        <div className="container depth-stage-container">
           <div className="robot-dock-anchor robot-dock-project-detail" data-robot-dock="project-detail" aria-hidden="true" />
 
           {/* Breadcrumb + Back Link */}
-          <nav className="cs-breadcrumb reveal" aria-label={t({ id: "Navigasi halaman", en: "Breadcrumb" })}>
+          <nav className="cs-breadcrumb reveal depth-fg-elevated" aria-label={t({ id: "Navigasi halaman", en: "Breadcrumb" })}>
             <Link href="/projects" className="cs-back-pill">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M19 12H5M12 19l-7-7 7-7" />
@@ -98,8 +97,8 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
             <span className="cs-crumb-current">{titleText}</span>
           </nav>
 
-          {/* Editorial Meta Badges */}
-          <div className="cs-hero-copy">
+          {/* Layer 3: Editorial Meta Badges + Case Title (sinks smoothly behind Layer 4 horizon & browser frame) */}
+          <div className="cs-hero-copy" data-depth-layer="3" data-depth-y="0.16" data-depth-fade="0.28">
             <div className="cs-meta-chips reveal">
               <span className="cs-case-num">CASE · {caseNumber}</span>
               <span className="cs-cat-pill">{categoryLabel}</span>
@@ -126,7 +125,14 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
       {/* ========== 3D/4D BROWSER & DEVICE PREVIEW STAGE ========== */}
       <section className="cs-stage-section">
         <div className="container">
-          <div className="cs-browser-frame glass-card reveal">
+          <div
+            className="cs-browser-frame glass-card reveal"
+            data-parallax="0.045"
+            data-parallax-max="16"
+            data-parallax-origin="top"
+            data-parallax-scope="section"
+            data-parallax-desktop=""
+          >
             {/* Crafted Dark Studio Window Bar */}
             <div className="cs-browser-chrome">
               <div className="cs-browser-dots" aria-hidden="true">

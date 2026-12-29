@@ -18,6 +18,7 @@ import {
 import { ChevronDownIcon, GitHubIcon } from "@/components/Icons";
 import DropdownMenu from "@/components/ui/DropdownMenu";
 import HorizontalScrollExhibition from "@/components/ui/HorizontalScrollExhibition";
+import DepthStageBackdrop from "@/components/ui/DepthStageBackdrop";
 import type { ProjectItem } from "@/types/portfolio";
 
 type ProjectSortMode = "featured" | "newest" | "oldest" | "alpha";
@@ -207,16 +208,18 @@ export default function ProjectsClient() {
   return (
     <>
       <main id="main-content">
-        {/* ========== PAGE HERO ========== */}
-        <section style={{ padding: "calc(5rem + 68px) 0 3rem", background: "linear-gradient(180deg, var(--bg2) 0%, var(--bg2) 78%, var(--bg) 100%)", position: "relative", overflow: "hidden" }}>
-          <div
-            className="parallax-grid-backdrop"
-            aria-hidden="true"
-            data-parallax="-0.06"
-            data-parallax-max="20"
-            data-parallax-origin="top"
-            data-parallax-scope="section"
-            style={{ opacity: 0.7 }}
+        {/* ========== COMPACT 4-LAYER EDITORIAL DEPTH HERO ========== */}
+        <section
+          className="depth-stage-shell"
+          data-depth-stage="compact"
+          style={{ padding: "calc(5rem + 68px) 0 3.6rem", background: "linear-gradient(180deg, var(--bg2) 0%, var(--bg2) 78%, var(--bg) 100%)", position: "relative", overflow: "hidden" }}
+        >
+          <DepthStageBackdrop
+            watermark="ARCHIVE"
+            watermarkSub={`SELECTED WORKS · ${PROJECTS.length}`}
+            align="right"
+            nextBg="bg"
+            compact
           />
           <div
             className="glow-blob"
@@ -238,19 +241,21 @@ export default function ProjectsClient() {
             data-parallax-scope="section"
             style={{ width: "340px", height: "340px", background: "rgba(139,92,246,0.055)", bottom: "-110px", right: "-80px" }}
           />
-          <div className="container" style={{ position: "relative", zIndex: 1 }}>
+          <div className="container depth-stage-container">
             <div className="robot-dock-anchor robot-dock-projects" data-robot-dock="projects" aria-hidden="true" />
-            <p className="section-label reveal">{d("prj_karya_label", "Karya Saya")}</p>
-            <h1 className="section-title reveal" style={{ fontSize: "clamp(2rem,5vw,3.5rem)", marginBottom: "0.5rem" }}>
-              {d("nav_projects", "Proyek")}
-            </h1>
-            <div className="accent-line reveal" />
-            <p className="reveal" style={{ color: "var(--text-muted)", maxWidth: "520px", lineHeight: 1.8, fontSize: "0.925rem" }}>
-              {d(
-                "prj_hero_desc",
-                "Kumpulan proyek web, desain antarmuka, dan mini app yang saya kerjakan, baik secara mandiri, bersama tim, maupun dalam kompetisi."
-              )}
-            </p>
+            <div data-depth-layer="3" data-depth-y="0.14" data-depth-fade="0.26">
+              <p className="section-label reveal">{d("prj_karya_label", "Karya Saya")}</p>
+              <h1 className="section-title reveal" style={{ fontSize: "clamp(2rem,5vw,3.5rem)", marginBottom: "0.5rem" }}>
+                {d("nav_projects", "Proyek")}
+              </h1>
+              <div className="accent-line reveal" />
+              <p className="reveal" style={{ color: "var(--text-muted)", maxWidth: "520px", lineHeight: 1.8, fontSize: "0.925rem" }}>
+                {d(
+                  "prj_hero_desc",
+                  "Kumpulan proyek web, desain antarmuka, dan mini app yang saya kerjakan, baik secara mandiri, bersama tim, maupun dalam kompetisi."
+                )}
+              </p>
+            </div>
           </div>
         </section>
 

@@ -164,7 +164,9 @@ export default function ClientEffects() {
           isTopPageHeader: !hasSplash && idx === 0,
           isHeroAfterSplash: hasSplash && el.id === "hero",
           isPinnedSection:
-            el.hasAttribute("data-pinned-section") || el.hasAttribute("data-hscroll-section"),
+            el.hasAttribute("data-pinned-section") ||
+            el.hasAttribute("data-hscroll-section") ||
+            el.hasAttribute("data-depth-stage"),
         };
       });
     };

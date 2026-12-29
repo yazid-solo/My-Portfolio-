@@ -11,6 +11,7 @@ import { ChevronDownIcon, MailIcon, MapPinIcon } from "@/components/Icons";
 import DropdownMenu from "@/components/ui/DropdownMenu";
 import PinnedStageMonitor from "@/components/ui/PinnedStageMonitor";
 import HorizontalScrollExhibition from "@/components/ui/HorizontalScrollExhibition";
+import DepthStageBackdrop from "@/components/ui/DepthStageBackdrop";
 
 const CORE_VALUES = [
   {
@@ -224,26 +225,26 @@ export default function AboutClient() {
 
   return (
     <main id="main-content">
-      {/* ========== PAGE HERO ========== */}
+      {/* ========== 4-LAYER EDITORIAL DEPTH HERO ========== */}
       <section
         id="about-hero"
+        className="depth-stage-shell"
+        data-depth-stage="about"
         style={{
-          padding: "calc(5.5rem + 68px) 0 4rem",
+          padding: "calc(5.5rem + 68px) 0 4.85rem",
           background: "linear-gradient(180deg, var(--bg2) 0%, var(--bg2) 78%, var(--bg) 100%)",
           position: "relative",
           overflow: "hidden",
-          minHeight: "320px",
+          minHeight: "340px",
           display: "flex",
           alignItems: "center",
         }}
       >
-        <div
-          className="parallax-grid-backdrop"
-          aria-hidden="true"
-          data-parallax="-0.07"
-          data-parallax-max="24"
-          data-parallax-origin="top"
-          data-parallax-scope="section"
+        <DepthStageBackdrop
+          watermark="YAZID"
+          watermarkSub="INFORMATICS · YOGYAKARTA"
+          align="right"
+          nextBg="bg"
         />
         <div
           className="glow-blob"
@@ -291,10 +292,10 @@ export default function AboutClient() {
           style={{ position: "absolute", top: "20%", left: "40%", width: "4px", height: "4px", borderRadius: "50%", background: "#10b981", opacity: 0.5, animation: "heroOrb1 6s ease-in-out infinite reverse", zIndex: 0, boxShadow: "0 0 6px #10b981" }}
         />
 
-        <div className="container" style={{ position: "relative", zIndex: 1, width: "100%" }}>
+        <div className="container depth-stage-container" style={{ width: "100%" }}>
           <div className="robot-dock-anchor robot-dock-about" data-robot-dock="about" aria-hidden="true" />
           <div
-            className="reveal"
+            className="reveal depth-fg-elevated"
             style={{
               display: "flex",
               alignItems: "center",
@@ -346,34 +347,35 @@ export default function AboutClient() {
             />
           </div>
 
-          <div className="reveal editorial-eyebrow" style={{ marginBottom: "1.25rem" }}>
-            <span className="editorial-eyebrow-rule" aria-hidden="true" />
-            <span className="editorial-eyebrow-text">
-              {d("abt_badge", "mengenal saya")}
-            </span>
+          {/* Layer 3: Narrative Heading & Lead Copy (sinks smoothly behind Layer 4 horizon & foreground stats) */}
+          <div data-depth-layer="3" data-depth-y="0.15" data-depth-fade="0.30">
+            <div className="reveal editorial-eyebrow" style={{ marginBottom: "1.25rem" }}>
+              <span className="editorial-eyebrow-rule" aria-hidden="true" />
+              <span className="editorial-eyebrow-text">
+                {d("abt_badge", "mengenal saya")}
+              </span>
+            </div>
+
+            <h1 className="reveal" style={{ fontSize: "clamp(2.5rem,6vw,4.2rem)", fontWeight: 800, letterSpacing: "-0.035em", lineHeight: 1.05, marginBottom: "1rem" }}>
+              <span style={{ display: "block", color: "var(--text)" }}>{d("abt_h1", "Tentang")}</span>
+              <span style={{ display: "block", background: "linear-gradient(125deg,#ffffff 20%,var(--accent) 55%,#8b5cf6 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>
+                Yazid Ardani
+              </span>
+            </h1>
+
+            <p
+              className="reveal"
+              style={{ color: "#93afd4", maxWidth: "520px", lineHeight: 1.85, fontSize: "1rem", fontWeight: 400, marginBottom: "2.5rem" }}
+              dangerouslySetInnerHTML={{ __html: d("abt_hero_p") }}
+            />
           </div>
 
-          <h1 className="reveal" style={{ fontSize: "clamp(2.5rem,6vw,4.2rem)", fontWeight: 800, letterSpacing: "-0.035em", lineHeight: 1.05, marginBottom: "1rem" }}>
-            <span style={{ display: "block", color: "var(--text)" }}>{d("abt_h1", "Tentang")}</span>
-            <span style={{ display: "block", background: "linear-gradient(125deg,#ffffff 20%,var(--accent) 55%,#8b5cf6 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>
-              Yazid Ardani
-            </span>
-          </h1>
-
-          <p
-            className="reveal"
-            style={{ color: "#93afd4", maxWidth: "520px", lineHeight: 1.85, fontSize: "1rem", fontWeight: 400, marginBottom: "2.5rem" }}
-            dangerouslySetInnerHTML={{ __html: d("abt_hero_p") }}
-          />
-
+          {/* Foreground Layer 4 Stats Row (glides crisply in front of receding headline & watermark) */}
           <div
             ref={aboutStatsRef}
-            className="reveal about-hero-stats-row"
-            data-parallax="0.05"
-            data-parallax-max="14"
-            data-parallax-origin="top"
-            data-parallax-scope="section"
-            data-parallax-desktop=""
+            className="reveal about-hero-stats-row depth-fg-elevated"
+            data-depth-layer="4"
+            data-depth-y="-0.035"
             style={{ display: "flex", flexWrap: "wrap", gap: "1.2rem" }}
           >
             <div className="about-hero-stat tilt-card" style={{ "--sc": "#00d4ff" } as React.CSSProperties}>
@@ -412,8 +414,6 @@ export default function AboutClient() {
             </div>
           </div>
         </div>
-
-        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: "60px", background: "linear-gradient(to bottom,transparent,var(--bg))", pointerEvents: "none", zIndex: 1 }} />
       </section>
 
       {/* ========== BIO SECTION ========== */}

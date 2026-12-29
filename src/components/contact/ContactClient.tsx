@@ -6,6 +6,7 @@ import { usePortfolio } from "@/context/PortfolioContext";
 import { AlertCircleIcon, CheckCircleIcon, ChevronDownIcon, GitHubIcon, MailIcon, MapPinIcon } from "@/components/Icons";
 import DropdownMenu from "@/components/ui/DropdownMenu";
 import CopyButton from "@/components/ui/CopyButton";
+import DepthStageBackdrop from "@/components/ui/DepthStageBackdrop";
 
 const COOLDOWN_MS = 30_000;
 const COOLDOWN_STORAGE_KEY = "pf-contact-last-sent";
@@ -258,16 +259,17 @@ export default function ContactClient() {
 
   return (
     <main id="main-content">
-      {/* ========== PAGE HERO ========== */}
-      <section style={{ padding: "calc(6rem + 68px) 0 4rem", background: "linear-gradient(180deg, var(--bg) 0%, var(--bg) 82%, var(--bg2) 100%)", position: "relative", overflow: "hidden" }}>
-        <div
-          className="parallax-grid-backdrop"
-          aria-hidden="true"
-          data-parallax="-0.06"
-          data-parallax-max="20"
-          data-parallax-origin="top"
-          data-parallax-scope="section"
-          style={{ opacity: 0.65 }}
+      {/* ========== COMPACT 4-LAYER EDITORIAL DEPTH HERO ========== */}
+      <section
+        className="depth-stage-shell"
+        data-depth-stage="compact"
+        style={{ padding: "calc(6rem + 68px) 0 4.65rem", background: "linear-gradient(180deg, var(--bg) 0%, var(--bg) 82%, var(--bg2) 100%)", position: "relative", overflow: "hidden" }}
+      >
+        <DepthStageBackdrop
+          watermark="CONNECT"
+          align="center"
+          nextBg="bg2"
+          compact
         />
         <div
           className="glow-blob"
@@ -290,25 +292,27 @@ export default function ContactClient() {
           style={{ width: "400px", height: "400px", background: "radial-gradient(circle, rgba(139,92,246,0.05) 0%, transparent 60%)", bottom: "-100px", left: "-100px", animation: "floatStat 15s ease-in-out infinite reverse" }}
         />
 
-        <div className="container" style={{ position: "relative", zIndex: 1, textAlign: "center" }}>
+        <div className="container depth-stage-container" style={{ textAlign: "center" }}>
           <div className="robot-dock-anchor robot-dock-contact" data-robot-dock="contact" aria-hidden="true" />
-          <div className="reveal editorial-eyebrow" style={{ marginBottom: "1.35rem", justifyContent: "center" }}>
-            <span className="editorial-eyebrow-rule" aria-hidden="true" />
-            <span className="editorial-eyebrow-text">
-              {d("abt_cta_btn", "Mari Berkolaborasi")}
-            </span>
-            <span className="editorial-eyebrow-rule" aria-hidden="true" />
+          <div data-depth-layer="3" data-depth-y="0.14" data-depth-fade="0.28">
+            <div className="reveal editorial-eyebrow" style={{ marginBottom: "1.35rem", justifyContent: "center" }}>
+              <span className="editorial-eyebrow-rule" aria-hidden="true" />
+              <span className="editorial-eyebrow-text">
+                {d("abt_cta_btn", "Mari Berkolaborasi")}
+              </span>
+              <span className="editorial-eyebrow-rule" aria-hidden="true" />
+            </div>
+            <h1
+              className="section-title reveal"
+              style={{ fontSize: "clamp(2.5rem,7vw,4.5rem)", marginBottom: "1rem", lineHeight: 1.1, letterSpacing: "-0.03em" }}
+              dangerouslySetInnerHTML={{
+                __html: d("con_hero_title", 'Hubungi <span style="color:var(--accent);">Saya</span>'),
+              }}
+            />
+            <p className="reveal reveal-delay-1" style={{ color: "var(--text-muted)", maxWidth: "550px", margin: "1.5rem auto 0", lineHeight: 1.7, fontSize: "1.05rem" }}>
+              {d("con_hero_desc", "Terbuka untuk diskusi pengembangan teknologi, kolaborasi proyek, atau peluang magang yang menantang.")}
+            </p>
           </div>
-          <h1
-            className="section-title reveal"
-            style={{ fontSize: "clamp(2.5rem,7vw,4.5rem)", marginBottom: "1rem", lineHeight: 1.1, letterSpacing: "-0.03em" }}
-            dangerouslySetInnerHTML={{
-              __html: d("con_hero_title", 'Hubungi <span style="color:var(--accent);">Saya</span>'),
-            }}
-          />
-          <p className="reveal reveal-delay-1" style={{ color: "var(--text-muted)", maxWidth: "550px", margin: "1.5rem auto 0", lineHeight: 1.7, fontSize: "1.05rem" }}>
-            {d("con_hero_desc", "Terbuka untuk diskusi pengembangan teknologi, kolaborasi proyek, atau peluang magang yang menantang.")}
-          </p>
         </div>
       </section>
 
