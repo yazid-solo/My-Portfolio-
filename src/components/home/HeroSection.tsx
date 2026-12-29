@@ -718,6 +718,28 @@ export default function HeroSection() {
       className="hero-scenic start-hero"
       style={{ minHeight: "100svh", display: "flex", alignItems: "center", position: "relative" }}
     >
+      {/* Layer 4 Leading Horizon Curtain attached directly to #hero's top edge (eliminates flat horizontal seam completely) */}
+      <div className="hero-top-curtain" aria-hidden="true">
+        <div className="hero-top-mist" />
+        <svg
+          className="hero-top-ridge"
+          viewBox="0 0 1440 120"
+          preserveAspectRatio="none"
+          focusable="false"
+        >
+          <path
+            d="M0 120 L0 82 Q 220 34 500 64 T 1050 48 Q 1270 32 1440 66 L1440 120 Z"
+            fill="var(--bg)"
+          />
+          <path
+            d="M0 82 Q 220 34 500 64 T 1050 48 Q 1270 32 1440 66"
+            fill="none"
+            stroke="rgba(var(--accent-rgb), 0.34)"
+            strokeWidth="1.25"
+          />
+        </svg>
+      </div>
+
       {/* Cinematic Dark Nocturnal Landscape Backdrop (Sticky 100svh on mobile/tablet so 9:16 portrait artwork NEVER stretches 9x!) */}
       <div className="hero-backdrop-track" aria-hidden="true">
         <div className="hero-backdrop-sticky">
@@ -767,6 +789,9 @@ export default function HeroSection() {
         </div>
         <div className="hero-bottom-blend" />
       </div>
+
+      {/* Seamless Top Nocturnal Veil painting above all hero background/canvas layers so y=0 melts 0-seam into .hero-top-curtain */}
+      <div className="hero-top-seam-blend" aria-hidden="true" />
 
       {!isMobileRobot && (
         <div

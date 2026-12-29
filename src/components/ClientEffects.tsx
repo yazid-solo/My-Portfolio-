@@ -198,10 +198,14 @@ export default function ClientEffects() {
         let dy = 0;
 
         if (isHeroAfterSplash && splashH > 0) {
-          const heroIn = smoothstep((scrollY - splashH * 0.24) / Math.max(1, splashH * 0.38));
+          // Keep #hero section opaque so its curved leading horizon ridge rises solidly as ONE connected sheet (never a translucent cut box!)
+          const heroIn = smoothstep((scrollY - splashH * 0.14) / Math.max(1, splashH * 0.44));
           const exitUp = smoothstep((vh * 0.32 - bottom) / Math.max(1, vh * 0.34));
-          vis = Math.max(0, Math.min(1, heroIn * (1 - exitUp)));
-          dy = (1 - heroIn) * 18 - exitUp * 14;
+          vis = Math.max(0, Math.min(1, 1 - exitUp));
+          dy = (1 - heroIn) * 20 - exitUp * 14;
+          if (inner) {
+            inner.style.opacity = heroIn >= 0.996 ? "" : heroIn.toFixed(3);
+          }
         } else if (!(isTopPageHeader && scrollY <= 4)) {
           const exitStart = isTopPageHeader ? vh * 0.42 : vh * 0.34;
           const exitSpan = isTopPageHeader ? vh * 0.42 : vh * 0.36;
@@ -226,7 +230,10 @@ export default function ClientEffects() {
         if (vis >= 0.996 && Math.abs(dy) < 0.2) {
           el.style.opacity = "";
           el.style.pointerEvents = "";
-          if (inner) inner.style.transform = "";
+          if (inner) {
+            inner.style.transform = "";
+            if (isHeroAfterSplash) inner.style.opacity = "";
+          }
         } else {
           el.style.opacity = vis.toFixed(3);
           el.style.pointerEvents = vis < 0.08 ? "none" : "";
@@ -346,7 +353,10 @@ export default function ClientEffects() {
         el.style.opacity = "";
         el.style.transform = "";
         el.style.pointerEvents = "";
-        if (inner) inner.style.transform = "";
+        if (inner) {
+          inner.style.transform = "";
+          inner.style.opacity = "";
+        }
       });
       sectionVisibilityObserver?.disconnect();
       cardVisibilityObserver?.disconnect();
