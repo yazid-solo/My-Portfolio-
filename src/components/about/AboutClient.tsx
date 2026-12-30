@@ -269,6 +269,7 @@ export default function AboutClient() {
         />
 
         <div
+          className="about-ambient-orb"
           aria-hidden="true"
           data-parallax="-0.18"
           data-parallax-max="32"
@@ -277,6 +278,7 @@ export default function AboutClient() {
           style={{ position: "absolute", top: "30%", right: "18%", width: "10px", height: "10px", borderRadius: "50%", background: "var(--accent)", opacity: 0.5, animation: "heroOrb1 5s ease-in-out infinite", zIndex: 0, boxShadow: "0 0 12px var(--accent)" }}
         />
         <div
+          className="about-ambient-orb"
           aria-hidden="true"
           data-parallax="0.10"
           data-parallax-max="22"
@@ -285,6 +287,7 @@ export default function AboutClient() {
           style={{ position: "absolute", top: "60%", right: "30%", width: "6px", height: "6px", borderRadius: "50%", background: "#8b5cf6", opacity: 0.4, animation: "heroOrb2 7s ease-in-out infinite", zIndex: 0, boxShadow: "0 0 8px #8b5cf6" }}
         />
         <div
+          className="about-ambient-orb"
           aria-hidden="true"
           data-parallax="-0.10"
           data-parallax-max="24"
@@ -485,8 +488,8 @@ export default function AboutClient() {
             {/* Bio Text & Languages */}
             <div>
               <div className="reveal" ref={bioHeadingWrapRef}>
-                <div style={{ marginBottom: "1.5rem" }}>
-                  <h2 className="bio-heading-typewriter" style={{ fontSize: "1.75rem", fontWeight: 800, marginBottom: 0, letterSpacing: "-0.02em" }}>
+                <div style={{ marginBottom: "1.5rem", lineHeight: 1.36 }}>
+                  <h2 className="bio-heading-typewriter" style={{ fontSize: "1.75rem", fontWeight: 800, marginBottom: 0, letterSpacing: "-0.02em", lineHeight: 1.36 }}>
                     <span id="bio-heading" ref={bioHeadingTextRef}>{targetGreeting}</span>
                     {bioTypingDone && (
                       <span
@@ -498,16 +501,17 @@ export default function AboutClient() {
                     )}
                   </h2>
                   {!bioTypingDone && (
-                    <div
+                    <span
                       id="bio-cursor"
+                      aria-hidden="true"
                       style={{
                         width: "3px",
-                        height: "2rem",
+                        height: "1.45rem",
                         display: "inline-block",
                         background: "var(--accent)",
-                        verticalAlign: "middle",
+                        verticalAlign: "-0.16rem",
                         animation: "cursorBlink 0.8s step-end infinite",
-                        marginLeft: "3px",
+                        marginLeft: "4px",
                         borderRadius: "2px",
                       }}
                     />

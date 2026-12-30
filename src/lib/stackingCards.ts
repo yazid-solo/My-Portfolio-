@@ -157,9 +157,22 @@ export function initStackingCards(): MotionController {
           else c.cardEl.removeAttribute("data-stack-occluded");
         }
 
-        // 2. Entrance media dolly-zoom strictly during arrival (never simultaneously with receding card scale3d!)
+        // 2. Entrance media dolly-zoom strictly during arrival on desktop (mobile keeps static artwork for 60fps touch)
         if (c.mediaEl) {
-          if (isOccluded) {
+          if (cachedNarrow) {
+            if (c.lastMediaHint) {
+              c.lastMediaHint = false;
+              c.mediaEl.style.willChange = "";
+            }
+            if (c.dirty || c.lastMediaScale !== 1) {
+              c.lastMediaScale = 1;
+              c.mediaEl.style.transform = "";
+            }
+            if (c.dirty || c.lastMediaOp !== 0.44) {
+              c.lastMediaOp = 0.44;
+              c.mediaEl.style.opacity = "0.44";
+            }
+          } else if (isOccluded) {
             if (c.lastMediaHint) {
               c.lastMediaHint = false;
               c.mediaEl.style.willChange = "";

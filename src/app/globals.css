@@ -173,9 +173,9 @@ body {
   transition: background 0.4s var(--ease), color 0.3s var(--ease);
 }
 
-/* Marquee groups: lightweight (~2,880px max) isolated GPU layer */
-.marquee-group-left,
-.marquee-group-right {
+/* Marquee groups: isolated GPU layer strictly while the row is actively scrolling in view */
+.marquee-row:not(.marquee-paused) .marquee-group-left,
+.marquee-row:not(.marquee-paused) .marquee-group-right {
   will-change: transform;
 }
 
@@ -302,22 +302,18 @@ main div[id="competency-grid"] {
 #navbar .nav-wrapper {
   position: relative;
   margin: 0 auto;
-  max-width: 1400px;
-  padding: 0 1.65rem;
+  max-width: 1240px;
+  padding: 0 1.35rem;
   border-radius: 99px;
   border: 1px solid transparent;
   background: transparent;
   transition:
-    max-width 0.44s cubic-bezier(0.16, 1, 0.3, 1),
-    padding 0.44s cubic-bezier(0.16, 1, 0.3, 1),
     background-color 0.36s cubic-bezier(0.16, 1, 0.3, 1),
     border-color 0.36s cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 #navbar.scrolled .nav-wrapper {
-  max-width: 1180px;
-  padding: 0 1.25rem;
   background: rgba(9, 14, 28, 0.93);
   border-color: rgba(255, 255, 255, 0.11);
   box-shadow:
@@ -395,13 +391,8 @@ main div[id="competency-grid"] {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 68px;
+  height: 58px;
   gap: 1rem;
-  transition: height 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-#navbar.scrolled .nav-bar-row {
-  height: 54px;
 }
 
 #navbar .logo-4d-wrapper,
@@ -2653,6 +2644,11 @@ footer {
 /* Pause ambient/shimmer animations inside off-screen sections (>300px) & off-screen cards/media (>160px)
    Strictly targeted leaf selectors ONLY (ZERO universal * descendant invalidation during scroll!) */
 .sec-offscreen .avatar-ring::before,
+.sec-offscreen .avatar-spin-ring,
+.sec-offscreen .accent-line::after,
+.sec-offscreen .filter-pill.active::after,
+.sec-offscreen .glow-blob,
+.sec-offscreen .about-ambient-orb,
 .sec-offscreen .about-stat-bar-fill::after,
 .sec-offscreen .edu-node-3d,
 .sec-offscreen .cta-bg-glow,
@@ -2689,6 +2685,10 @@ footer {
 .hero-paused .robot-svg-animated,
 .hero-paused .hero-backdrop-media,
 .hero-paused .hero-mist-layer,
+.hero-paused .hero-badge::after,
+.hero-paused .hero-tagline-card::after,
+.hero-paused #cursor1,
+.hero-paused #cursor2,
 .hero-paused #hero-scroll-indicator div {
   animation-play-state: paused !important;
 }
@@ -3109,11 +3109,7 @@ body {
   }
 
   .nav-bar-row {
-    height: 60px;
-  }
-
-  #navbar.scrolled .nav-bar-row {
-    height: 52px;
+    height: 54px;
   }
 
   #navbar .nav-desktop-links,
@@ -7955,6 +7951,15 @@ html.shimmer-paused .avatar-spin-ring {
     opacity: 1;
   }
 
+  .c4d-layer[data-visible="true"] .c4d-ring-wrap,
+  .c4d-layer[data-visible="true"] .c4d-core {
+    will-change: transform;
+  }
+
+  .c4d-layer[data-visible="true"] .c4d-pill[data-active="true"] {
+    will-change: transform, opacity;
+  }
+
   .c4d-layer[data-state="hidden"] {
     opacity: 0;
   }
@@ -7971,7 +7976,6 @@ html.shimmer-paused .avatar-spin-ring {
     pointer-events: none;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-    will-change: transform;
   }
 
   .c4d-ring {
@@ -8058,7 +8062,6 @@ html.shimmer-paused .avatar-spin-ring {
     opacity: 0.72;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-    will-change: transform;
     transition: opacity 0.2s ease, background-color 0.2s ease;
   }
 
@@ -8125,7 +8128,6 @@ html.shimmer-paused .avatar-spin-ring {
     opacity: 0;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-    will-change: transform, opacity;
     transition: opacity 0.2s ease;
   }
 
@@ -9300,6 +9302,9 @@ html.shimmer-paused .avatar-spin-ring {
   pointer-events: none;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+}
+
+.route-robot-stage[data-robot-mode="fixed"] .route-robot-carrier {
   will-change: transform, opacity;
 }
 
@@ -12571,6 +12576,7 @@ html.light .cs-feature-card {
   z-index: 0;
   pointer-events: none;
   transform-origin: 50% 42%;
+  contain: layout paint style;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
@@ -12590,9 +12596,8 @@ html.light .cs-feature-card {
 .depth-cover-img {
   object-fit: cover;
   object-position: center 25%;
-  opacity: 0.14;
-  filter: saturate(1.12) brightness(0.74) blur(2px);
-  transform: scale(1.06);
+  opacity: 0.13;
+  transform: scale(1.05);
 }
 
 .depth-cover-vignette {
@@ -12615,6 +12620,7 @@ html.light .cs-feature-card {
   flex-direction: column;
   gap: 0.35rem;
   max-width: 92vw;
+  contain: layout paint style;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }

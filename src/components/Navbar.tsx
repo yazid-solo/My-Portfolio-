@@ -121,7 +121,7 @@ export default function Navbar() {
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", onResize);
     };
-  }, [pathname, lang, scrolled, syncActivePill]);
+  }, [pathname, lang, syncActivePill]);
 
   // Auto-close tablet drawer when leaving tablet breakpoint (<= 768px uses MobileBottomNav, > 900px uses desktop nav)
   useEffect(() => {

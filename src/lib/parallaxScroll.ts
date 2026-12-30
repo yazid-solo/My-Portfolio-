@@ -45,6 +45,7 @@ interface DepthStageLayer {
   lastY: number;
   lastScale: number;
   lastOpacity: number;
+  lastHint: boolean;
   dirty: boolean;
 }
 
@@ -101,6 +102,7 @@ function clearDepthLayerStyles(el: HTMLElement): void {
   el.style.translate = "";
   el.style.scale = "";
   el.style.opacity = "";
+  el.style.willChange = "";
 }
 
 export function initParallaxScroll(): MotionController {
@@ -162,31 +164,57 @@ export function initParallaxScroll(): MotionController {
       const stage = depthStages[s];
       const stageBottom = stage.stageTop + stage.stageHeight;
       const inWindow = stageBottom >= viewTop && stage.stageTop <= viewBottom;
-      const rawProgress = clamp((scrollY - stage.stageTop) / stage.scrubDistance, 0, 1);
+      const clampedRaw = clamp((scrollY - stage.stageTop) / stage.scrubDistance, 0, 1);
+      // Snap micro-settle values (<= 0.8%) cleanly back to rest so returning to y = 0 leaves 0 stale transforms
+      const rawProgress = clampedRaw <= 0.008 ? 0 : clampedRaw;
+      const atRest = rawProgress === 0;
 
       for (let j = 0; j < stage.layers.length; j++) {
         const dl = stage.layers[j];
-        if (!inWindow && !dl.dirty) continue;
+        if (!inWindow && !dl.dirty) {
+          if (dl.lastHint) {
+            dl.lastHint = false;
+            dl.el.style.willChange = "";
+          }
+          continue;
+        }
 
-        const nextY = rawProgress * dl.travelPx;
-        if (dl.dirty || Math.abs(nextY - dl.lastY) >= WRITE_EPSILON_PX) {
+        // Promote GPU raster lock strictly while actively scrubbing inside viewport (0 idle VRAM at rest/offscreen)
+        const wantHint = inWindow && rawProgress > 0 && rawProgress < 0.996;
+        if (wantHint !== dl.lastHint) {
+          dl.lastHint = wantHint;
+          if (!wantHint) {
+            dl.el.style.willChange = "";
+          } else if (dl.scaleDelta !== 0 && dl.fadeStrength > 0) {
+            dl.el.style.willChange = "translate, scale, opacity";
+          } else if (dl.scaleDelta !== 0) {
+            dl.el.style.willChange = "translate, scale";
+          } else if (dl.fadeStrength > 0) {
+            dl.el.style.willChange = "translate, opacity";
+          } else {
+            dl.el.style.willChange = "translate";
+          }
+        }
+
+        const nextY = atRest ? 0 : rawProgress * dl.travelPx;
+        if (dl.dirty || (atRest && dl.lastY !== 0) || Math.abs(nextY - dl.lastY) >= WRITE_EPSILON_PX) {
           dl.lastY = nextY;
-          dl.el.style.translate = Math.abs(nextY) < 0.08 ? "" : `0px ${nextY.toFixed(2)}px 0px`;
+          dl.el.style.translate = atRest || Math.abs(nextY) < 0.08 ? "" : `0px ${nextY.toFixed(2)}px 0px`;
         }
 
         if (dl.scaleDelta !== 0) {
-          const nextScale = 1 + rawProgress * dl.scaleDelta;
-          if (dl.dirty || Math.abs(nextScale - dl.lastScale) >= 0.0008) {
+          const nextScale = atRest ? 1 : 1 + rawProgress * dl.scaleDelta;
+          if (dl.dirty || (atRest && dl.lastScale !== 1) || Math.abs(nextScale - dl.lastScale) >= 0.0008) {
             dl.lastScale = nextScale;
-            dl.el.style.scale = Math.abs(nextScale - 1) < 0.0005 ? "" : nextScale.toFixed(4);
+            dl.el.style.scale = atRest || Math.abs(nextScale - 1) < 0.0005 ? "" : nextScale.toFixed(4);
           }
         }
 
         if (dl.fadeStrength > 0) {
-          const nextOpacity = clamp(1 - rawProgress * dl.fadeStrength, 0.12, 1);
-          if (dl.dirty || Math.abs(nextOpacity - dl.lastOpacity) >= 0.004) {
+          const nextOpacity = atRest ? 1 : clamp(1 - rawProgress * dl.fadeStrength, 0.12, 1);
+          if (dl.dirty || (atRest && dl.lastOpacity !== 1) || Math.abs(nextOpacity - dl.lastOpacity) >= 0.004) {
             dl.lastOpacity = nextOpacity;
-            dl.el.style.opacity = nextOpacity >= 0.996 ? "" : nextOpacity.toFixed(3);
+            dl.el.style.opacity = atRest || nextOpacity >= 0.996 ? "" : nextOpacity.toFixed(3);
           }
         }
 
@@ -389,6 +417,7 @@ export function initParallaxScroll(): MotionController {
           lastY: Number.NaN,
           lastScale: Number.NaN,
           lastOpacity: Number.NaN,
+          lastHint: false,
           dirty: true,
         });
       }

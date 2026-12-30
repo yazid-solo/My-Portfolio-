@@ -79,7 +79,7 @@ export default function SplashIntro() {
     const updateScrollCurtain = (y = window.scrollY) => {
       const h = cachedH;
       const raw = Math.min(1, Math.max(0, y / (h * 0.96)));
-      if (Math.abs(raw - lastProgress) < 0.0005) return;
+      if (Math.abs(raw - lastProgress) < 0.0005 && !(raw === 0 && lastProgress !== 0)) return;
       lastProgress = raw;
 
       const eased = smoothstep(raw);
@@ -460,8 +460,8 @@ export default function SplashIntro() {
     };
 
     const isSplashOnScreen = (y = window.scrollY) => {
-      // Splash curtain dissolves cleanly to opacity 0 at 0.44 * H; stop canvas right after 0.50 * H (0 overlap waste)
-      return y <= cachedSectionH * 0.5;
+      // Keep canvas & coastal drift alive across the full visible dissolve window (reaches opacity 0 at 0.96 * H)
+      return y <= cachedSectionH * 0.94;
     };
 
     const syncPausedClass = () => {
