@@ -357,12 +357,12 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "All"
   },
   "prj_filter_web": {
-    "id": "Web Dev",
-    "en": "Web Dev"
+    "id": "Web App",
+    "en": "Web Apps"
   },
   "prj_filter_ui_d": {
-    "id": "UI Design",
-    "en": "UI Design"
+    "id": "Desain",
+    "en": "Design"
   },
   "prj_filter_mini": {
     "id": "Mini Apps",
@@ -461,8 +461,8 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Always Sharpening Skills"
   },
   "prj_hero_desc": {
-    "id": "Kumpulan proyek web, desain antarmuka, dan mini app yang saya kerjakan, baik secara mandiri, bersama tim, maupun dalam kompetisi.",
-    "en": "A collection of web projects, interface designs, and mini apps built independently, with teams, and in competitions."
+    "id": "Kurasi aplikasi web full-stack, REST API, serta rancangan antarmuka UI/UX dan visual yang saya bangun secara mandiri, kolaborasi tim, maupun dalam kompetisi.",
+    "en": "Curated full-stack web applications, REST APIs, and UI/UX & visual designs crafted independently, with teams, and in competitions."
   },
   "prj_hero_repo": {
     "id": "Saya terus belajar dan mengeksplorasi tantangan pengembangan perangkat lunak baru. Follow GitHub saya untuk update kode dan teknologi terbaru.",

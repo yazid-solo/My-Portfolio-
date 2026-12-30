@@ -3,12 +3,30 @@ import type { LocalizedText, ProjectItem } from "@/types/portfolio";
 
 export const SITE_BASE_URL = "https://portfolio-yazid-ardani.vercel.app";
 
+export type ProjectTrack = "webapp" | "design";
+export type DesignSubTrack = "all" | "figma" | "canva";
+
 export const PROJECT_CATEGORY_LABELS: Record<string, string> = {
-  web: "Web Dev",
+  web: "Web App",
   fullstack: "Full-Stack",
   ui: "UI/UX & Design",
-  mini: "Mini App",
+  mini: "Web App",
 };
+
+export function getProjectTrack(project: ProjectItem): ProjectTrack {
+  return project.category === "ui" ? "design" : "webapp";
+}
+
+export function getDesignTool(project: ProjectItem): "figma" | "canva" {
+  const embed = (project.embed || "").toLowerCase();
+  if (embed.includes("canva.com")) return "canva";
+  if (embed.includes("figma.com")) return "figma";
+  const hasCanvaTag = project.tags.some((tag) => {
+    const raw = typeof tag === "string" ? tag : `${tag.id} ${tag.en}`;
+    return raw.toLowerCase().includes("canva");
+  });
+  return hasCanvaTag ? "canva" : "figma";
+}
 
 const EXPLICIT_PROJECT_SLUGS: Record<number, string> = {
   15: "catatresik",

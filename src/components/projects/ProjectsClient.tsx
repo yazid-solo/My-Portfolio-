@@ -11,17 +11,22 @@ import { useSheetDrag } from "@/hooks/useSheetDrag";
 import { useSlidingPill } from "@/hooks/useSlidingPill";
 import {
   PROJECT_CATEGORY_LABELS,
+  getDesignTool,
   getProjectSlug,
+  getProjectTrack,
   isSafeEmbedUrl,
   isSafeExternalUrl,
+  type DesignSubTrack,
 } from "@/lib/projectSlug";
 import { ChevronDownIcon, GitHubIcon } from "@/components/Icons";
 import DropdownMenu from "@/components/ui/DropdownMenu";
 import HorizontalScrollExhibition from "@/components/ui/HorizontalScrollExhibition";
 import DepthStageBackdrop from "@/components/ui/DepthStageBackdrop";
+import ProjectShowcaseCard from "@/components/projects/ProjectShowcaseCard";
 import type { ProjectItem } from "@/types/portfolio";
 
 type ProjectSortMode = "featured" | "newest" | "oldest" | "alpha";
+type ProjectFilterMode = "all" | "webapp" | "design";
 
 function parseProjectYear(raw?: string, bound: "max" | "min" = "max"): number {
   const matches = String(raw || "").match(/\d{4}/g);
@@ -32,7 +37,8 @@ function parseProjectYear(raw?: string, bound: "max" | "min" = "max"): number {
 
 export default function ProjectsClient() {
   const { d, t, lang } = usePortfolio();
-  const [filter, setFilter] = useState<string>("all");
+  const [filter, setFilter] = useState<ProjectFilterMode>("all");
+  const [designSub, setDesignSub] = useState<DesignSubTrack>("all");
   const [sortBy, setSortBy] = useState<ProjectSortMode>("featured");
   const [viewMode, setViewMode] = useState<"grid" | "gallery">("grid");
   const [search, setSearch] = useState<string>("");
@@ -43,6 +49,23 @@ export default function ProjectsClient() {
   const filterPillSliderRef = useRef<HTMLSpanElement>(null);
   const modalOverlayRef = useRef<HTMLDivElement>(null);
   const modalBoxRef = useRef<HTMLDivElement>(null);
+
+  const trackCounts = useMemo(() => {
+    let webapp = 0;
+    let design = 0;
+    let figma = 0;
+    let canva = 0;
+    for (const p of PROJECTS) {
+      if (getProjectTrack(p) === "design") {
+        design++;
+        if (getDesignTool(p) === "canva") canva++;
+        else figma++;
+      } else {
+        webapp++;
+      }
+    }
+    return { all: PROJECTS.length, webapp, design, figma, canva };
+  }, []);
 
   useEffect(() => {
     setMounted(true);
@@ -84,7 +107,16 @@ export default function ProjectsClient() {
 
   const filteredProjects = useMemo(() => {
     const q = trimmedQuery.toLowerCase();
-    const byCategory = PROJECTS.filter((p) => filter === "all" || p.category === filter);
+    const byTrack = PROJECTS.filter((p) => {
+      const track = getProjectTrack(p);
+      if (filter === "webapp") return track === "webapp";
+      if (filter === "design") {
+        if (track !== "design") return false;
+        if (designSub !== "all") return getDesignTool(p) === designSub;
+        return true;
+      }
+      return true;
+    });
 
     const compareBySort = (a: ProjectItem, b: ProjectItem): number => {
       if (sortBy === "newest") {
@@ -100,16 +132,17 @@ export default function ProjectsClient() {
     };
 
     if (!q) {
-      return sortBy === "featured" ? byCategory : [...byCategory].sort(compareBySort);
+      return sortBy === "featured" ? byTrack : [...byTrack].sort(compareBySort);
     }
 
-    const scored = byCategory
+    const scored = byTrack
       .map((p) => {
         const title = t(p.title).toLowerCase();
         const titleWords = title.split(/[\s:/_-]+/).filter(Boolean);
         const tags = p.tags.map((tag) => t(tag).toLowerCase());
         const tagWords = tags.flatMap((tg) => tg.split(/[\s./_-]+/).filter(Boolean));
         const categoryLabel = (PROJECT_CATEGORY_LABELS[p.category] || "").toLowerCase();
+        const trackKeywords = getProjectTrack(p) === "design" ? "desain design ui ux" : "webapp pemrograman web app";
         const year = String(p.year || "").toLowerCase();
         const desc = t(p.desc).toLowerCase();
         const roleText = p.role ? t(p.role).toLowerCase() : "";
@@ -125,8 +158,17 @@ export default function ProjectsClient() {
           else if (titleWords.some((w) => w.startsWith(q))) score = 85;
           else if (title.includes(q)) score = 70;
           else if (tags.some((tg) => tg.startsWith(q)) || tagWords.some((w) => w.startsWith(q))) score = 55;
-          else if (tags.some((tg) => tg.includes(q)) || categoryLabel.includes(q) || year.includes(q) || roleText.includes(q)) score = 40;
-          else if (desc.includes(q)) score = 20;
+          else if (
+            tags.some((tg) => tg.includes(q)) ||
+            categoryLabel.includes(q) ||
+            trackKeywords.includes(q) ||
+            year.includes(q) ||
+            roleText.includes(q)
+          ) {
+            score = 40;
+          } else if (desc.includes(q)) {
+            score = 20;
+          }
         }
         return { project: p, score };
       })
@@ -134,14 +176,14 @@ export default function ProjectsClient() {
 
     scored.sort((a, b) => b.score - a.score || compareBySort(a.project, b.project));
     return scored.map((item) => item.project);
-  }, [filter, sortBy, trimmedQuery, t]);
+  }, [filter, designSub, sortBy, trimmedQuery, t]);
 
   // Re-trigger fresh staggered entrance & horizontal/pinned recalculation on filter/sort/view changes
   useEffect(() => {
     window.dispatchEvent(
       new CustomEvent("portfolio:dom-updated", { detail: { resetVisible: false } })
     );
-  }, [filter, sortBy, search, viewMode]);
+  }, [filter, designSub, sortBy, search, viewMode]);
 
   const sortLabels: Record<ProjectSortMode, string> = {
     featured: t({ id: "Unggulan", en: "Featured" }),
@@ -198,12 +240,22 @@ export default function ProjectsClient() {
     axis: "sheet",
   });
 
-  const pills = [
-    { id: "all", key: "prj_filter_all", fallback: "Semua" },
-    { id: "web", key: "prj_filter_web", fallback: "Web Dev" },
-    { id: "ui", key: "prj_filter_ui_d", fallback: "UI Design" },
-    { id: "mini", key: "prj_filter_mini", fallback: "Mini Apps" },
+  const pills: Array<{ id: ProjectFilterMode; key: string; fallback: string; count: number }> = [
+    { id: "all", key: "prj_filter_all", fallback: "Semua", count: trackCounts.all },
+    { id: "webapp", key: "prj_filter_web", fallback: "Web App", count: trackCounts.webapp },
+    { id: "design", key: "prj_filter_ui_d", fallback: "Desain", count: trackCounts.design },
   ];
+
+  const designSubPills: Array<{ id: DesignSubTrack; label: string; count: number }> = [
+    { id: "all", label: t({ id: "Semua Desain", en: "All Design" }), count: trackCounts.design },
+    { id: "figma", label: t({ id: "UI/UX Figma", en: "Figma UI/UX" }), count: trackCounts.figma },
+    { id: "canva", label: t({ id: "Grafis Canva", en: "Canva Visual" }), count: trackCounts.canva },
+  ];
+
+  const handleSelectTrack = (next: ProjectFilterMode) => {
+    setFilter(next);
+    if (next === "webapp") setDesignSub("all");
+  };
 
   return (
     <>
@@ -216,7 +268,7 @@ export default function ProjectsClient() {
         >
           <DepthStageBackdrop
             watermark="ARCHIVE"
-            watermarkSub={`SELECTED WORKS · ${PROJECTS.length}`}
+            watermarkSub={`${trackCounts.webapp} WEB APPS · ${trackCounts.design} DESIGNS`}
             align="right"
             nextBg="bg"
             compact
@@ -269,10 +321,12 @@ export default function ProjectsClient() {
                   <button
                     key={pill.id}
                     type="button"
-                    onClick={() => setFilter(pill.id)}
+                    onClick={() => handleSelectTrack(pill.id)}
                     className={`filter-pill ${filter === pill.id ? "active" : ""}`}
+                    aria-pressed={filter === pill.id}
                   >
-                    {d(pill.key, pill.fallback)}
+                    <span>{d(pill.key, pill.fallback)}</span>
+                    <span className="filter-pill-count tabular-num">{pill.count}</span>
                   </button>
                 ))}
               </div>
@@ -359,67 +413,38 @@ export default function ProjectsClient() {
           </div>
         </section>
 
-        {/* ========== PROJECTS CATALOG (Grid or 4D Horizontal Exhibition) ========== */}
+        {/* ========== DUAL-TRACK STUDIO SHOWCASE (Grid or 4D Horizontal Reel) ========== */}
         {(() => {
-          const renderProjectCard = (p: ProjectItem, idx: number, isHorizontal: boolean) => {
-            const categoryLabel = PROJECT_CATEGORY_LABELS[p.category] || "Project";
-            const isDone = (typeof p.status === "object" ? p.status.id : p.status) === "Selesai";
+          const isCuratedDualTrack =
+            viewMode === "grid" && filter === "all" && !trimmedQuery && sortBy === "featured";
 
-            return (
-              <div
-                key={`${filter}-${sortBy}-${p.id}`}
-                data-hscroll-card={isHorizontal ? "" : undefined}
-                className={`project-card tilt-card ${!isHorizontal ? "catalog-stagger-item" : ""}`.trim()}
-                style={!isHorizontal ? ({ ["--stagger-i" as string]: Math.min(idx, 7) } as React.CSSProperties) : undefined}
-                onClick={() => setSelectedProject(p)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    setSelectedProject(p);
-                  }
-                }}
-                tabIndex={0}
-                role="button"
-                aria-label={t({ id: `Lihat detail ${t(p.title)}`, en: `View details for ${t(p.title)}` })}
-              >
-                <div className="pc-img-wrapper skel-media">
-                  <Image
-                    src={p.image}
-                    alt={t(p.title)}
-                    fill
-                    quality={72}
-                    loading={idx < 3 ? "eager" : "lazy"}
-                    sizes="(max-width: 640px) 84vw, (max-width: 1024px) 50vw, 360px"
-                    style={{ objectFit: "cover" }}
-                    onLoad={(e) => e.currentTarget.parentElement?.setAttribute("data-loaded", "true")}
-                  />
-                  <span className="pc-category">{categoryLabel}</span>
-                  <span className="pc-year">{p.year}</span>
-                  <div className="pc-arrow-hint">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M7 17L17 7M17 7H7M17 7v10" />
-                    </svg>
-                  </div>
-                </div>
-                <div className="pc-body">
-                  <div className="pc-title-row">
-                    <h3 className="pc-title">{t(p.title)}</h3>
-                    <span className={`status-badge ${isDone ? "status-done" : "status-wip"}`}>
-                      {t(p.status)}
-                    </span>
-                  </div>
-                  <p className="pc-desc">{t(p.desc)}</p>
-                  <div className="pc-tags">
-                    {p.tags.slice(0, 4).map((tag, ti) => (
-                      <span key={ti} className="project-tag">
-                        {t(tag)}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            );
-          };
+          const webAppList = filteredProjects.filter((p) => getProjectTrack(p) === "webapp");
+          const designListAll = filteredProjects.filter((p) => getProjectTrack(p) === "design");
+          const visibleDesignInAll =
+            designSub === "all"
+              ? designListAll
+              : designListAll.filter((p) => getDesignTool(p) === designSub);
+
+          const renderDesignSubChips = () => (
+            <div
+              className="proj-subfilter-row"
+              role="group"
+              aria-label={t({ id: "Filter kategori desain", en: "Design discipline filter" })}
+            >
+              {designSubPills.map((sub) => (
+                <button
+                  key={sub.id}
+                  type="button"
+                  onClick={() => setDesignSub(sub.id)}
+                  className={`proj-subfilter-chip ${designSub === sub.id ? "active" : ""}`}
+                  aria-pressed={designSub === sub.id}
+                >
+                  <span>{sub.label}</span>
+                  <span className="proj-subfilter-count tabular-num">{sub.count}</span>
+                </button>
+              ))}
+            </div>
+          );
 
           if (viewMode === "gallery" && filteredProjects.length > 0) {
             return (
@@ -446,7 +471,17 @@ export default function ProjectsClient() {
                 prevAriaLabel={t({ id: "Proyek sebelumnya", en: "Previous project" })}
                 nextAriaLabel={t({ id: "Proyek berikutnya", en: "Next project" })}
               >
-                {filteredProjects.map((p, idx) => renderProjectCard(p, idx, true))}
+                {filteredProjects.map((p, idx) => (
+                  <ProjectShowcaseCard
+                    key={`reel-${filter}-${designSub}-${sortBy}-${p.id}`}
+                    project={p}
+                    variant={getProjectTrack(p) === "design" ? "design" : "webapp"}
+                    index={idx}
+                    eagerImage={idx < 3}
+                    isHorizontal
+                    onQuickPreview={setSelectedProject}
+                  />
+                ))}
               </HorizontalScrollExhibition>
             );
           }
@@ -461,25 +496,9 @@ export default function ProjectsClient() {
                 <h2 className="sr-only">
                   {t({ id: "Daftar Proyek", en: "Project Catalog" })}
                 </h2>
+
                 {trimmedQuery && (
-                  <div
-                    aria-live="polite"
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      flexWrap: "wrap",
-                      gap: "0.75rem",
-                      marginBottom: "1.5rem",
-                      padding: "0.65rem 1rem",
-                      borderRadius: "12px",
-                      background: "rgba(var(--accent-rgb), 0.06)",
-                      border: "1px solid rgba(var(--accent-rgb), 0.18)",
-                      fontFamily: "var(--font-mono)",
-                      fontSize: "0.8rem",
-                      color: "var(--text-muted)",
-                    }}
-                  >
+                  <div aria-live="polite" className="proj-search-banner">
                     <span>
                       {t({
                         id: `Menampilkan ${filteredProjects.length} proyek untuk "${trimmedQuery}"`,
@@ -488,56 +507,258 @@ export default function ProjectsClient() {
                     </span>
                     <button
                       type="button"
-                      className="action-chip-link"
+                      className="action-chip-link proj-search-reset"
                       onClick={() => {
                         setSearch("");
                         searchInputRef.current?.focus();
-                      }}
-                      style={{
-                        background: "transparent",
-                        border: "1px solid var(--border)",
-                        color: "var(--accent)",
-                        borderRadius: "99px",
-                        padding: "0.25rem 0.75rem",
-                        fontSize: "0.75rem",
-                        fontFamily: "var(--font-mono)",
-                        cursor: "pointer",
                       }}
                     >
                       {t({ id: "Reset", en: "Clear" })}
                     </button>
                   </div>
                 )}
-                <div
-                  id="projects-grid"
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "repeat(auto-fill,minmax(min(100%, 300px), 1fr))",
-                    gap: "1.25rem",
-                  }}
-                >
-                  {filteredProjects.length === 0 ? (
-                    <div style={{ gridColumn: "1/-1", textAlign: "center", padding: "3rem", color: "var(--text-dim)" }}>
-                      <p style={{ marginBottom: "1rem" }}>
-                        {t({ id: "Tidak ada proyek yang ditemukan.", en: "No matching projects found." })}
-                      </p>
-                      {trimmedQuery && (
+
+                {filteredProjects.length === 0 ? (
+                  <div id="projects-grid" className="proj-empty-state">
+                    <p style={{ marginBottom: "1rem" }}>
+                      {t({ id: "Tidak ada proyek yang ditemukan.", en: "No matching projects found." })}
+                    </p>
+                    <button
+                      type="button"
+                      className="btn-ghost"
+                      onClick={() => {
+                        setSearch("");
+                        setFilter("all");
+                        setDesignSub("all");
+                        searchInputRef.current?.focus();
+                      }}
+                    >
+                      {t({ id: "Reset Filter & Pencarian", en: "Reset Filters & Search" })}
+                    </button>
+                  </div>
+                ) : isCuratedDualTrack ? (
+                  <div id="projects-grid" className="proj-dual-track-wrap">
+                    {/* ── TRACK 01: WEB APP & ENGINEERING (8) ── */}
+                    <div className="proj-track-block">
+                      <div className="proj-track-header">
+                        <div className="proj-track-title-group">
+                          <div className="proj-track-eyebrow">
+                            <span className="proj-track-num">01</span>
+                            <span className="proj-track-sep" aria-hidden="true">/</span>
+                            <span>{t({ id: "PEMROGRAMAN & WEB APP", en: "WEB APP & ENGINEERING" })}</span>
+                            <span className="proj-track-count-pill tabular-num">
+                              {String(webAppList.length).padStart(2, "0")}{" "}
+                              {t({ id: "Proyek", en: "Apps" })}
+                            </span>
+                          </div>
+                          <h2 className="proj-track-heading">
+                            {t({ id: "Aplikasi Web & Sistem", en: "Web Applications & Systems" })}
+                          </h2>
+                          <p className="proj-track-sub">
+                            {t({
+                              id: "Aplikasi web full-stack, integrasi REST API, database relasional, dan PWA yang siap digunakan.",
+                              en: "Full-stack web apps, REST API integrations, relational databases, and production-ready PWAs.",
+                            })}
+                          </p>
+                        </div>
+
                         <button
                           type="button"
-                          className="btn-ghost"
-                          onClick={() => {
-                            setSearch("");
-                            searchInputRef.current?.focus();
-                          }}
+                          className="proj-track-focus-btn"
+                          onClick={() => handleSelectTrack("webapp")}
                         >
-                          {t({ id: "Reset Pencarian", en: "Reset Search" })}
+                          <span>{t({ id: "Fokus Web App", en: "Only Web Apps" })}</span>
+                          <span aria-hidden="true">→</span>
                         </button>
+                      </div>
+
+                      {/* Flagship Spotlight Row (CatatResik) */}
+                      {webAppList[0] && (
+                        <div className="proj-spotlight-slot">
+                          <ProjectShowcaseCard
+                            key={`spot-${webAppList[0].id}`}
+                            project={webAppList[0]}
+                            variant="spotlight"
+                            index={0}
+                            eagerImage
+                            onQuickPreview={setSelectedProject}
+                          />
+                        </div>
+                      )}
+
+                      {/* Remaining 7 Web App Cards */}
+                      <div className="proj-webapp-grid">
+                        {webAppList.slice(1).map((p, idx) => (
+                          <ProjectShowcaseCard
+                            key={`web-${p.id}`}
+                            project={p}
+                            variant="webapp"
+                            index={idx + 1}
+                            eagerImage={idx < 2}
+                            onQuickPreview={setSelectedProject}
+                          />
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Architectural Divider */}
+                    <div className="proj-track-divider" aria-hidden="true">
+                      <span className="proj-track-divider-line" />
+                      <span className="proj-track-divider-node" />
+                      <span className="proj-track-divider-line" />
+                    </div>
+
+                    {/* ── TRACK 02: UI/UX & VISUAL DESIGN (7) ── */}
+                    <div className="proj-track-block">
+                      <div className="proj-track-header">
+                        <div className="proj-track-title-group">
+                          <div className="proj-track-eyebrow proj-eyebrow-design">
+                            <span className="proj-track-num">02</span>
+                            <span className="proj-track-sep" aria-hidden="true">/</span>
+                            <span>{t({ id: "UI/UX & DESAIN VISUAL", en: "UI/UX & VISUAL DESIGN" })}</span>
+                            <span className="proj-track-count-pill tabular-num">
+                              {String(visibleDesignInAll.length).padStart(2, "0")}{" "}
+                              {t({ id: "Karya", en: "Works" })}
+                            </span>
+                          </div>
+                          <h2 className="proj-track-heading">
+                            {t({ id: "Galeri Desain & Prototipe", en: "Design & Prototype Studio" })}
+                          </h2>
+                          <p className="proj-track-sub">
+                            {t({
+                              id: "Prototipe interaktif Figma, sistem desain produk digital, serta poster, infografis, dan sertifikat acara.",
+                              en: "Interactive Figma prototypes, digital product design systems, plus event posters, infographics, and certificates.",
+                            })}
+                          </p>
+                        </div>
+
+                        {renderDesignSubChips()}
+                      </div>
+
+                      <div className="proj-design-grid">
+                        {visibleDesignInAll.map((p, idx) => (
+                          <ProjectShowcaseCard
+                            key={`des-${designSub}-${p.id}`}
+                            project={p}
+                            variant="design"
+                            index={idx}
+                            onQuickPreview={setSelectedProject}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                ) : filter === "webapp" ? (
+                  <div id="projects-grid" className="proj-dual-track-wrap">
+                    <div className="proj-track-block">
+                      <div className="proj-track-header">
+                        <div className="proj-track-title-group">
+                          <div className="proj-track-eyebrow">
+                            <span className="proj-track-num">01</span>
+                            <span className="proj-track-sep" aria-hidden="true">/</span>
+                            <span>{t({ id: "PEMROGRAMAN & WEB APP", en: "WEB APP & ENGINEERING" })}</span>
+                            <span className="proj-track-count-pill tabular-num">
+                              {String(filteredProjects.length).padStart(2, "0")}{" "}
+                              {t({ id: "Proyek", en: "Apps" })}
+                            </span>
+                          </div>
+                          <h2 className="proj-track-heading">
+                            {t({ id: "Aplikasi Web & Sistem", en: "Web Applications & Systems" })}
+                          </h2>
+                        </div>
+                      </div>
+
+                      {!trimmedQuery && sortBy === "featured" && filteredProjects[0]?.id === 15 ? (
+                        <>
+                          <div className="proj-spotlight-slot">
+                            <ProjectShowcaseCard
+                              key={`spot-only-${filteredProjects[0].id}`}
+                              project={filteredProjects[0]}
+                              variant="spotlight"
+                              index={0}
+                              eagerImage
+                              onQuickPreview={setSelectedProject}
+                            />
+                          </div>
+                          <div className="proj-webapp-grid">
+                            {filteredProjects.slice(1).map((p, idx) => (
+                              <ProjectShowcaseCard
+                                key={`web-only-${sortBy}-${p.id}`}
+                                project={p}
+                                variant="webapp"
+                                index={idx + 1}
+                                eagerImage={idx < 2}
+                                onQuickPreview={setSelectedProject}
+                              />
+                            ))}
+                          </div>
+                        </>
+                      ) : (
+                        <div className="proj-webapp-grid">
+                          {filteredProjects.map((p, idx) => (
+                            <ProjectShowcaseCard
+                              key={`web-flat-${sortBy}-${p.id}`}
+                              project={p}
+                              variant="webapp"
+                              index={idx}
+                              eagerImage={idx < 3}
+                              onQuickPreview={setSelectedProject}
+                            />
+                          ))}
+                        </div>
                       )}
                     </div>
-                  ) : (
-                    filteredProjects.map((p, idx) => renderProjectCard(p, idx, false))
-                  )}
-                </div>
+                  </div>
+                ) : filter === "design" ? (
+                  <div id="projects-grid" className="proj-dual-track-wrap">
+                    <div className="proj-track-block">
+                      <div className="proj-track-header">
+                        <div className="proj-track-title-group">
+                          <div className="proj-track-eyebrow proj-eyebrow-design">
+                            <span className="proj-track-num">02</span>
+                            <span className="proj-track-sep" aria-hidden="true">/</span>
+                            <span>{t({ id: "UI/UX & DESAIN VISUAL", en: "UI/UX & VISUAL DESIGN" })}</span>
+                            <span className="proj-track-count-pill tabular-num">
+                              {String(filteredProjects.length).padStart(2, "0")}{" "}
+                              {t({ id: "Karya", en: "Works" })}
+                            </span>
+                          </div>
+                          <h2 className="proj-track-heading">
+                            {t({ id: "Galeri Desain & Prototipe", en: "Design & Prototype Studio" })}
+                          </h2>
+                        </div>
+
+                        {renderDesignSubChips()}
+                      </div>
+
+                      <div className="proj-design-grid">
+                        {filteredProjects.map((p, idx) => (
+                          <ProjectShowcaseCard
+                            key={`des-only-${designSub}-${sortBy}-${p.id}`}
+                            project={p}
+                            variant="design"
+                            index={idx}
+                            eagerImage={idx < 3}
+                            onQuickPreview={setSelectedProject}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div id="projects-grid" className="proj-webapp-grid">
+                    {filteredProjects.map((p, idx) => (
+                      <ProjectShowcaseCard
+                        key={`search-${filter}-${sortBy}-${p.id}`}
+                        project={p}
+                        variant={getProjectTrack(p) === "design" ? "design" : "webapp"}
+                        index={idx}
+                        eagerImage={idx < 3}
+                        onQuickPreview={setSelectedProject}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
             </section>
           );
