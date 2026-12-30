@@ -288,23 +288,55 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
     let domResizeRaf = 0;
     let onLenisScroll: ((e: Lenis) => void) | null = null;
 
-    // Liquid-silk desktop inertia with native on-demand autoRaf (0 RAF/s when idle, instant wake on wheel/scroll)
+    // Liquid-silk desktop inertia using TRUE exponential lerp damping (omitting `easing` on constructor so Lenis
+    // never silently overrides `lerp` into `duration: 1`!). Controlled wheelMultiplier + soft burst backlog damping
+    // prevents overshooting short sections while preserving effortless 60-120fps glide.
     lenis = new Lenis({
       autoRaf: true,
       autoResize: false,
       smoothWheel: true,
       syncTouch: false,
       autoToggle: false,
-      lerp: 0.078,
-      wheelMultiplier: 0.92,
-      easing: EXPO_OUT_EASING,
-      anchors: { offset: -108, duration: 1.08 },
-      allowNestedScroll: true,
+      lerp: 0.1,
+      wheelMultiplier: 0.86,
+      anchors: { offset: -108, duration: 1.02, easing: EXPO_OUT_EASING },
+      allowNestedScroll: false,
+      prevent: (node) =>
+        node instanceof HTMLTextAreaElement && node.scrollHeight > node.clientHeight,
+      virtualScroll: (data) => {
+        if (!lenis || !data.event || data.event.type !== "wheel") return true;
+        let dy = data.deltaY;
+        const absDy = Math.abs(dy);
+        // Compress isolated extreme wheel spikes (> 135px) smoothly without affecting normal mouse/trackpad ticks
+        if (absDy > 135) {
+          dy = Math.sign(dy) * (135 + (absDy - 135) * 0.35);
+        }
+        // Prevent runaway targetScroll backlog when spinning fast through tall sections (stops catapult-skipping next section)
+        const backlog = lenis.targetScroll - lenis.animatedScroll;
+        if (Math.sign(backlog) === Math.sign(dy)) {
+          const absBacklog = Math.abs(backlog);
+          if (absBacklog > 440) {
+            dy *= absBacklog > 640 ? 0.2 : 0.45;
+          }
+        }
+        data.deltaY = dy;
+        return true;
+      },
       stopInertiaOnNavigate: true,
       respectReducedMotion: true,
     });
     lenisRef.current = lenis;
     setExternalScrollDriver(true);
+
+    // Safe dimension sync that updates scroll bounds WITHOUT killing active scroll inertia (`targetScroll`)
+    const syncLenisBoundsSafely = () => {
+      if (!lenis) return;
+      if (lenis.isScrolling) {
+        lenis.dimensions.resize();
+      } else {
+        lenis.resize();
+      }
+    };
 
     onLenisScroll = (instance: Lenis) => {
       const y = instance.scroll || 0;
@@ -321,11 +353,13 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
       if (domResizeRaf) return;
       domResizeRaf = requestAnimationFrame(() => {
         domResizeRaf = 0;
-        lenis?.resize();
+        syncLenisBoundsSafely();
         const total = document.documentElement.scrollHeight - window.innerHeight;
         const y = window.scrollY;
         syncProgressAndVelocity(total > 0 ? y / total : 0, 0);
-        emitScrollFrame(y, 0, 0);
+        if (!lenis?.isScrolling) {
+          emitScrollFrame(y, 0, 0);
+        }
       });
     };
     window.addEventListener("portfolio:dom-updated", onDomUpdated);
@@ -335,7 +369,7 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
     if (document.fonts?.ready) {
       document.fonts.ready.then(() => {
         if (!cancelled) {
-          lenis?.resize();
+          syncLenisBoundsSafely();
         }
       });
     }
@@ -343,7 +377,7 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
     // Shared debounced layout/viewport resize observer (eliminates duplicate ResizeObserver(document.body))
     const unsubResize = subscribeLayoutResize(() => {
       if (!cancelled) {
-        lenis?.resize();
+        syncLenisBoundsSafely();
       }
     });
 

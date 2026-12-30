@@ -2651,10 +2651,24 @@ footer {
 }
 
 /* Pause ambient/shimmer animations inside off-screen sections (>300px) & off-screen cards/media (>160px)
-   Uses targeted pseudo/leaf selectors on .card-offscreen (ZERO universal * descendant invalidation during scroll!) */
-.sec-offscreen *,
-.sec-offscreen *::before,
-.sec-offscreen *::after,
+   Strictly targeted leaf selectors ONLY (ZERO universal * descendant invalidation during scroll!) */
+.sec-offscreen .avatar-ring::before,
+.sec-offscreen .about-stat-bar-fill::after,
+.sec-offscreen .edu-node-3d,
+.sec-offscreen .cta-bg-glow,
+.sec-offscreen .cta-floating-orb,
+.sec-offscreen .ring-1,
+.sec-offscreen .ring-2,
+.sec-offscreen .collab-icon-wrap,
+.sec-offscreen .collab-icon-orbit,
+.sec-offscreen .cs-bg-glow,
+.sec-offscreen .cs-floating-orb,
+.sec-offscreen .cs-ring-1,
+.sec-offscreen .cs-ring-2,
+.sec-offscreen .btn-primary::after,
+.sec-offscreen .btn-footer-collab::after,
+.sec-offscreen .cta-btn-primary::after,
+.sec-offscreen .cs-btn-github::after,
 .card-offscreen::before,
 .card-offscreen::after,
 .hl-card-new.card-offscreen .hl-particle,
@@ -12801,15 +12815,15 @@ html.light .cs-feature-card {
   display: flex;
   flex-direction: column;
   background: linear-gradient(152deg, #101930 0%, #090e1d 60%, #060a16 100%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.11);
   box-shadow:
-    0 24px 56px rgba(0, 0, 0, 0.52),
-    0 4px 16px rgba(0, 0, 0, 0.34),
+    0 18px 42px rgba(0, 0, 0, 0.48),
     inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  contain: layout paint style;
+  transform: translate3d(0, 0, 0);
   transform-origin: center top;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  transition: border-color 0.28s ease, box-shadow 0.28s ease;
 }
 
 .stack-variant-experience .stack-card-article {
@@ -12818,11 +12832,15 @@ html.light .cs-feature-card {
 }
 
 .stack-card-article[data-stack-front="true"] {
-  border-color: rgba(255, 255, 255, 0.17);
-  box-shadow:
-    0 28px 64px rgba(0, 0, 0, 0.6),
-    0 0 28px rgba(0, 0, 0, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Deeply buried cards (>= 3.4 strata below active front card) skip painting occluded inner content (O(1) GPU raster cost!) */
+.stack-card-article[data-stack-occluded="true"] .stack-card-bg,
+.stack-card-article[data-stack-occluded="true"] .stack-card-inner,
+.stack-card-article[data-stack-occluded="true"] .stack-card-ghost-idx,
+.stack-card-article[data-stack-occluded="true"] .stack-card-vcount {
+  visibility: hidden;
 }
 
 .stack-card-bg {
@@ -12836,7 +12854,8 @@ html.light .cs-feature-card {
 .stack-card-media {
   position: absolute;
   inset: 0;
-  opacity: 0.44;
+  opacity: 0.46;
+  transform: translate3d(0, 0, 0);
   transform-origin: center center;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
@@ -12848,8 +12867,7 @@ html.light .cs-feature-card {
   object-fit: cover;
   display: block;
   opacity: 0;
-  filter: saturate(1.12) contrast(1.04);
-  transition: opacity 0.45s ease;
+  transition: opacity 0.38s ease;
 }
 
 .stack-card-vignette {
@@ -12892,10 +12910,9 @@ html.light .cs-feature-card {
   background: linear-gradient(
     90deg,
     var(--card-accent, var(--accent)) 0%,
-    rgba(255, 255, 255, 0.72) 48%,
+    rgba(255, 255, 255, 0.78) 48%,
     var(--card-accent, var(--accent)) 100%
   );
-  box-shadow: 0 0 18px var(--card-glow, rgba(0, 212, 255, 0.35));
 }
 
 .stack-card-ghost-idx {
@@ -13161,6 +13178,7 @@ html.light .cs-feature-card {
   background: #050914;
   opacity: 0;
   pointer-events: none;
+  transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }

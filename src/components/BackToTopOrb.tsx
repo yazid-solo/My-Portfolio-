@@ -67,7 +67,7 @@ export default function BackToTopOrb() {
     };
 
     // Hide floating orb automatically when the Footer's full Back-to-Top CTA enters viewport (zero duplicate controls!)
-    const footerEl = document.querySelector("footer");
+    const footerEl = document.querySelector("footer.pro-footer");
     let footerObserver: IntersectionObserver | null = null;
     if (footerEl && typeof IntersectionObserver !== "undefined") {
       footerObserver = new IntersectionObserver(

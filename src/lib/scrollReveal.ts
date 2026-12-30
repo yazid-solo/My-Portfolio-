@@ -246,7 +246,7 @@ export function initScrollReveal(): ScrollRevealController {
 
   function onScrollScheduleSweep(): void {
     window.clearTimeout(scrollSweepTimer);
-    scrollSweepTimer = window.setTimeout(revealInViewportNow, 140);
+    scrollSweepTimer = window.setTimeout(revealInViewportNow, 220);
   }
 
   const registerTargets = (): void => {

@@ -278,6 +278,7 @@ export function initSpotlightCards(): SpotlightController {
   const runningSet = new Set<SpotlightCardState>();
   const litSet = new Set<SpotlightCardState>();
   let rectsDirty = true;
+  let scrollQuietUntil = 0;
   let rafId: number | null = null;
   let lastTime = 0;
   let destroyed = false;
@@ -484,6 +485,8 @@ export function initSpotlightCards(): SpotlightController {
   const processPointerMove = (): void => {
     pointerRaf = 0;
     if (destroyed || document.hidden) return;
+    // Skip spotlight geometry reads during active scroll bursts (eliminates forced sync reflow if cursor shifts while scrolling)
+    if (performance.now() < scrollQuietUntil) return;
 
     const mx = pendingMx;
     const my = pendingMy;
@@ -607,6 +610,12 @@ export function initSpotlightCards(): SpotlightController {
     dimAll();
   };
 
+  const markScrollDirty = (): void => {
+    scrollQuietUntil = performance.now() + 120;
+    if (!rectsDirty) rectsDirty = true;
+    if (litSet.size > 0) dimAll();
+  };
+
   const onVisibilityChange = (): void => {
     if (document.hidden) {
       if (rafId !== null) {
@@ -631,7 +640,7 @@ export function initSpotlightCards(): SpotlightController {
   document.addEventListener("pointerout", onPointerOut, { passive: true });
   document.addEventListener("pointerleave", dimAll, { passive: true });
   window.addEventListener("blur", dimAll, { passive: true });
-  const unsubScroll = subscribeScrollFrame(markDirty);
+  const unsubScroll = subscribeScrollFrame(markScrollDirty);
   const unsubResize = subscribeLayoutResize(markDirty);
   document.addEventListener("visibilitychange", onVisibilityChange);
 

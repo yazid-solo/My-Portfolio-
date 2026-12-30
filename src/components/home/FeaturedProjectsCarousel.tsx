@@ -162,7 +162,22 @@ export default function FeaturedProjectsCarousel() {
       syncLoop();
     };
 
-    // Defer 3D cylinder geometry & RAF loop until carousel approaches viewport (0ms layout/GPU cost on Hero first load!)
+    // Pre-warm 3D cylinder geometry well before section enters viewport (0ms layout/GPU spike at section boundary)
+    const warmIo = new IntersectionObserver(
+      (entries) => {
+        const latest = entries[entries.length - 1];
+        if (!latest?.isIntersecting) return;
+        if (!radiusApplied) {
+          applyRadius();
+          updateCards();
+        }
+        warmIo.disconnect();
+      },
+      { rootMargin: "900px 0px", threshold: 0 }
+    );
+    warmIo.observe(el);
+
+    // Activate 60-120fps rotation loop only when carousel is near viewport
     const io = new IntersectionObserver(
       (entries) => {
         const latest = entries[entries.length - 1];
@@ -174,7 +189,7 @@ export default function FeaturedProjectsCarousel() {
         }
         syncLoop();
       },
-      { rootMargin: "320px 0px", threshold: 0 }
+      { rootMargin: "280px 0px", threshold: 0 }
     );
     io.observe(el);
     document.addEventListener("visibilitychange", onVisibilityChange);
@@ -314,6 +329,7 @@ export default function FeaturedProjectsCarousel() {
     (el as HTMLDivElement & { __wasDragged?: () => boolean }).__wasDragged = () => dragMoved;
 
     return () => {
+      warmIo.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
       clearTimeout(resumeTimer);

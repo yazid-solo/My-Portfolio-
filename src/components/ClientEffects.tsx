@@ -151,7 +151,7 @@ export default function ClientEffects() {
 
       const targets = Array.from(
         document.querySelectorAll<HTMLElement>(
-          "main > section:not(#splash-intro):not(.projects-filter-bar), footer"
+          "main > section:not(#splash-intro):not(.projects-filter-bar), footer.pro-footer"
         )
       );
       crossfadeEntries = targets.map((el, idx) => {
@@ -208,11 +208,12 @@ export default function ClientEffects() {
             inner.style.opacity = heroIn >= 0.996 ? "" : heroIn.toFixed(3);
           }
         } else if (!(isTopPageHeader && scrollY <= 4)) {
-          const exitStart = isTopPageHeader ? vh * 0.42 : vh * 0.34;
-          const exitSpan = isTopPageHeader ? vh * 0.42 : vh * 0.36;
+          // Keep the central reading band 100% opaque (opacity: 1) and crossfade smoothly right at viewport edges
+          const exitStart = isTopPageHeader ? vh * 0.28 : vh * 0.22;
+          const exitSpan = isTopPageHeader ? vh * 0.28 : vh * 0.22;
           const exitUp = smoothstep((exitStart - bottom) / Math.max(1, exitSpan));
 
-          let exitDown = isTopPageHeader ? 0 : smoothstep((top - vh * 0.76) / Math.max(1, vh * 0.28));
+          let exitDown = isTopPageHeader ? 0 : smoothstep((top - vh * 0.86) / Math.max(1, vh * 0.18));
 
           if (bottom <= vh + 64 && remainingBottom < vh * 0.38) {
             const endFactor = smoothstep(1 - remainingBottom / Math.max(1, vh * 0.38));
@@ -220,7 +221,7 @@ export default function ClientEffects() {
           }
 
           vis = Math.max(0, Math.min(1, (1 - exitUp) * (1 - exitDown)));
-          dy = skipInnerShift ? 0 : exitDown * 14 - exitUp * 12;
+          dy = skipInnerShift ? 0 : exitDown * 12 - exitUp * 10;
         }
 
         if (prev && Math.abs(prev.vis - vis) < 0.0025 && Math.abs(prev.dy - dy) < 0.12) {
@@ -262,7 +263,7 @@ export default function ClientEffects() {
     const observeSections = () => {
       if (!prefersReduced) collectCrossfadeTargets();
       if (sectionVisibilityObserver) {
-        document.querySelectorAll<HTMLElement>("main section, footer").forEach((sec) => {
+        document.querySelectorAll<HTMLElement>("main > section, footer.pro-footer").forEach((sec) => {
           if (!observedSections.has(sec)) {
             observedSections.add(sec);
             sectionVisibilityObserver.observe(sec);

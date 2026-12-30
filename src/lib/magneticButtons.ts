@@ -212,6 +212,7 @@ export function initMagneticButtons(): MagneticController {
   const runningSet = new Set<MagneticSpringState>();
   let focusedState: MagneticSpringState | null = null;
   let rectsDirty = true;
+  let scrollQuietUntil = 0;
   let rafId: number | null = null;
   let lastTime = 0;
   let destroyed = false;
@@ -494,6 +495,8 @@ export function initMagneticButtons(): MagneticController {
   const processPointerMove = (): void => {
     pointerRaf = 0;
     if (destroyed || document.hidden) return;
+    // Defer button rect re-measurement until active scroll settles (zero forced reflow if cursor drifts mid-scroll)
+    if (performance.now() < scrollQuietUntil) return;
 
     const mx = pendingMx;
     const my = pendingMy;
@@ -607,6 +610,15 @@ export function initMagneticButtons(): MagneticController {
     }
   };
 
+  const markScrollDirty = (): void => {
+    scrollQuietUntil = performance.now() + 120;
+    if (!rectsDirty) rectsDirty = true;
+    if (focusedState) {
+      releaseState(focusedState);
+      focusedState = null;
+    }
+  };
+
   const onVisibilityChange = (): void => {
     if (document.hidden) {
       if (rafId !== null) {
@@ -633,7 +645,7 @@ export function initMagneticButtons(): MagneticController {
   window.addEventListener("pointercancel", releaseAll, { passive: true });
   document.addEventListener("pointerleave", releaseAll, { passive: true });
   window.addEventListener("blur", releaseAll, { passive: true });
-  const unsubScroll = subscribeScrollFrame(markDirty);
+  const unsubScroll = subscribeScrollFrame(markScrollDirty);
   const unsubResize = subscribeLayoutResize(markDirty);
   document.addEventListener("visibilitychange", onVisibilityChange);
 
