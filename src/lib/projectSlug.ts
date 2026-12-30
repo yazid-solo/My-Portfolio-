@@ -29,6 +29,7 @@ export function getDesignTool(project: ProjectItem): "figma" | "canva" {
 }
 
 const EXPLICIT_PROJECT_SLUGS: Record<number, string> = {
+  16: "gitarch",
   15: "catatresik",
   6: "cms-sibuku",
   5: "jogjacourt",

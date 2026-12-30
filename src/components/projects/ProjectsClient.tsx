@@ -538,7 +538,7 @@ export default function ProjectsClient() {
                   </div>
                 ) : isCuratedDualTrack ? (
                   <div id="projects-grid" className="proj-dual-track-wrap">
-                    {/* ── TRACK 01: WEB APP & ENGINEERING (8) ── */}
+                    {/* ── TRACK 01: WEB APP & ENGINEERING ── */}
                     <div className="proj-track-block">
                       <div className="proj-track-header">
                         <div className="proj-track-title-group">
@@ -572,7 +572,7 @@ export default function ProjectsClient() {
                         </button>
                       </div>
 
-                      {/* Flagship Spotlight Row (CatatResik) */}
+                      {/* Flagship Spotlight Row */}
                       {webAppList[0] && (
                         <div className="proj-spotlight-slot">
                           <ProjectShowcaseCard
@@ -586,7 +586,7 @@ export default function ProjectsClient() {
                         </div>
                       )}
 
-                      {/* Remaining 7 Web App Cards */}
+                      {/* Remaining Web App Cards */}
                       <div className="proj-webapp-grid">
                         {webAppList.slice(1).map((p, idx) => (
                           <ProjectShowcaseCard
@@ -668,7 +668,7 @@ export default function ProjectsClient() {
                         </div>
                       </div>
 
-                      {!trimmedQuery && sortBy === "featured" && filteredProjects[0]?.id === 15 ? (
+                      {!trimmedQuery && sortBy === "featured" && filteredProjects.length > 0 ? (
                         <>
                           <div className="proj-spotlight-slot">
                             <ProjectShowcaseCard

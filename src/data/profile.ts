@@ -308,7 +308,7 @@ export const PROFILE: ProfileData = {
         "id": "Proyek Portofolio",
         "en": "Portfolio Projects"
       },
-      "value": "15"
+      "value": "16"
     },
     {
       "label": {
@@ -1409,6 +1409,62 @@ export const PROFILE: ProfileData = {
 };
 
 export const PROJECTS: ProjectItem[] = [
+  {
+    "id": 16,
+    "title": "GitArch",
+    "category": "web",
+    "tags": [
+      "FastAPI",
+      "Python",
+      "Supabase",
+      "PostgreSQL",
+      "Vue 3",
+      "Three.js",
+      "Agentic AI"
+    ],
+    "desc": {
+      "id": "Aplikasi web co-pilot arsitektur rumah berbasis Agentic AI untuk perancangan denah presisi 2D/3D dan estimasi RAB Indonesia, dibangun bersama tim pada kompetisi Tech League 2026 (GDGoC IPB University). Berperan sebagai Backend Developer yang merancang FastAPI REST API, skema Supabase PostgreSQL 17 dengan RLS, orkestrator agen 8-tool dengan 2 approval gate Human-in-the-Loop, 5-tier AI gateway, deterministic spatial solver (4 invariant geometri & grid kolom SNI), auditor tropis/Pre-PBG, kalkulator RAB AHSP (40 wilayah), ekspor PDF 2-mode & Excel BoQ, serta webhook anti-SSRF yang teruji dengan 6 suite pytest.",
+      "en": "Agentic AI architectural co-pilot web application for precision 2D/3D Indonesian house floorplans and deterministic RAB cost estimation, built with a team for Tech League 2026 (GDGoC IPB University). Served as Backend Developer building the FastAPI REST API, Supabase PostgreSQL 17 schema with RLS, 8-tool agentic orchestrator with 2 Human-in-the-Loop approval gates, 5-tier AI gateway, deterministic spatial solver (4 geometric invariants & SNI column grid), tropical/Pre-PBG auditor, integer-IDR AHSP RAB calculator (40 regions), 2-mode PDF & Excel BoQ exporters, and anti-SSRF webhooks verified by 6 pytest suites."
+    },
+    "role": {
+      "id": "Backend Developer (Tim Lomba Tech League 2026)",
+      "en": "Backend Developer (Tech League 2026 Competition Team)"
+    },
+    "challenge": {
+      "id": "Mencegah halusinasi skala denah serta ketidakcocokan antara visual 2D/3D dan anggaran biaya dengan memisahkan penalaran LLM (JSON tervalidasi Pydantic) dari mesin deterministik Python (4 invariant geometri dan kalkulasi RAB integer Rupiah), mengunci 2 gerbang persetujuan HITL di server, serta menjaga keamanan multi-tenant via Supabase RLS dan validasi webhook anti-SSRF.",
+      "en": "Prevented floorplan scale hallucinations and mismatches between 2D/3D geometry and budget estimates by separating Pydantic-validated LLM reasoning from deterministic Python engines (4 geometric invariants and integer-IDR RAB calculation), enforcing 2 server-side HITL approval gates, and hardening multi-tenant security via Supabase RLS and anti-SSRF webhook validation."
+    },
+    "features": [
+      {
+        "id": "Orkestrator Agen 8-Tool, 2 Approval Gate (HITL) & 5-Tier AI Gateway",
+        "en": "8-Tool Agentic Orchestrator, 2 HITL Approval Gates & 5-Tier AI Gateway"
+      },
+      {
+        "id": "Deterministic Spatial Solver (4 Invariant Geometri & Grid Kolom SNI)",
+        "en": "Deterministic Spatial Solver (4 Geometric Invariants & SNI Column Grid)"
+      },
+      {
+        "id": "Auditor Kenyamanan Tropis, Arah Kiblat, MEP & Pre-PBG",
+        "en": "Tropical Comfort, Qibla, MEP & Pre-PBG Compliance Auditor"
+      },
+      {
+        "id": "Kalkulator RAB AHSP Integer Rupiah (40 Wilayah) + Ekspor PDF & Excel BoQ",
+        "en": "Integer-IDR AHSP RAB Calculator (40 Regions) + 2-Mode PDF & Excel BoQ Export"
+      },
+      {
+        "id": "Studio Denah 2D SVG & 3D Three.js, Supabase RLS, Anti-SSRF & 6 Suite Pytest",
+        "en": "2D SVG & 3D Three.js Studio, Supabase RLS, Anti-SSRF Webhooks & 6 Pytest Suites"
+      }
+    ],
+    "demo": "https://gitarch.vercel.app/login?redirect=/projects",
+    "github": "https://github.com/yazid-solo/gitarch",
+    "image": "/assets/Foto_Project/GitArch.png",
+    "status": {
+      "id": "Aktif & Dikembangkan",
+      "en": "Live & In Development"
+    },
+    "year": "2026"
+  },
   {
     "id": 15,
     "title": "CatatResik",
