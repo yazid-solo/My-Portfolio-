@@ -13,6 +13,7 @@ import ClientEffects from "@/components/ClientEffects";
 import SmoothScrollProvider from "@/components/SmoothScrollProvider";
 import RouteRobotCompanion from "@/components/RouteRobotCompanion";
 import { PROFILE, PROJECTS } from "@/data/profile";
+import { getProjectSlug } from "@/lib/projectSlug";
 
 const sora = localFont({
   src: "../fonts/Sora-Latin.woff2",
@@ -50,7 +51,7 @@ export const metadata: Metadata = {
     template: "Portfolio Yazid · %s",
   },
   description:
-    "Portofolio Muchamad Yazid Ardani, Mahasiswa Informatika UNU Yogyakarta, Web Developer & UI/UX Enthusiast.",
+    "Portofolio Muchamad Yazid Ardani, Mahasiswa Semester 5 Teknik Informatika UNU Yogyakarta — Web & Backend Developer serta UI/UX.",
   alternates: {
     canonical: "/",
   },
@@ -62,13 +63,13 @@ export const metadata: Metadata = {
     url: `${SITE_URL}/`,
     title: "Portfolio Yazid · Muchamad Yazid Ardani",
     description:
-      "Mahasiswa Semester 5 Teknik Informatika UNU Yogyakarta dengan fokus pada Web Development, REST API & Database, serta UI/UX.",
+      "Mahasiswa Semester 5 Teknik Informatika UNU Yogyakarta dengan fokus pada Web Development, Backend REST API & Database, serta UI/UX.",
     images: [
       {
         url: "/assets/og-portfolio.png",
         width: 1200,
         height: 630,
-        alt: "Portfolio Muchamad Yazid Ardani · Web Developer & Informatics Student",
+        alt: "Portfolio Muchamad Yazid Ardani · Web & Backend Developer",
       },
     ],
   },
@@ -76,7 +77,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Portfolio Yazid · Muchamad Yazid Ardani",
     description:
-      "Mahasiswa Semester 5 Teknik Informatika UNU Yogyakarta dengan fokus Web Development, API & Database, dan UI/UX.",
+      "Mahasiswa Semester 5 Teknik Informatika UNU Yogyakarta dengan fokus Web Development, Backend API & Database, dan UI/UX.",
     images: ["/assets/og-portfolio.png"],
   },
 };
@@ -111,7 +112,7 @@ const STRUCTURED_DATA_JSON = JSON.stringify({
       name: PROFILE.name,
       url: SITE_URL,
       image: `${SITE_URL}/assets/Foto_Profil/foto-profile.png`,
-      jobTitle: "Web Developer & UI/UX Enthusiast",
+      jobTitle: "Web & Backend Developer · UI/UX",
       alumniOf: {
         "@type": "CollegeOrUniversity",
         name: "Universitas Nahdlatul Ulama Yogyakarta",
@@ -136,7 +137,7 @@ const STRUCTURED_DATA_JSON = JSON.stringify({
           name: typeof proj.title === "string" ? proj.title : proj.title.id,
           description: typeof proj.desc === "string" ? proj.desc : proj.desc.id,
           dateCreated: proj.year,
-          url: proj.demo || proj.github || `${SITE_URL}/projects`,
+          url: `${SITE_URL}/projects/${getProjectSlug(proj)}`,
           author: { "@id": `${SITE_URL}/#person` },
         },
       })),

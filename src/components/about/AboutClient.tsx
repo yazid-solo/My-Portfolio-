@@ -25,7 +25,7 @@ const CORE_VALUES = [
   {
     icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>`,
     title: "Kerja Tim",
-    desc: "Pernah memimpin organisasi, saya memahami pentingnya kolaborasi, empati, dan komunikasi efektif.",
+    desc: "Pengalaman memimpin organisasi melatih saya menjaga komunikasi yang jelas, saling menghargai, dan berbagi tanggung jawab.",
     bg: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=600&q=80",
     color: "#a78bfa",
   },
@@ -39,21 +39,21 @@ const CORE_VALUES = [
   {
     icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>`,
     title: "Sistematis & Terstruktur",
-    desc: "Berbekal kecakapan administratif dan manajerial, saya memastikan setiap kode, dokumentasi, dan pelaporan data terkelola secara rapi dan profesional.",
+    desc: "Menjaga kerapian struktur kode, penamaan file, catatan kerja, dan pelaporan data agar mudah ditelusuri kembali.",
     bg: "https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=600&q=80",
     color: "#10b981",
   },
   {
     icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`,
-    title: "Problem Solver",
-    desc: "Berorientasi pada solusi. Saya melihat error sebagai tantangan menarik, bukan hambatan yang menghentikan.",
+    title: "Pemecahan Masalah",
+    desc: "Mencari akar kendala secara tenang saat menghadapi error, menguji hipotesis, lalu mendokumentasikan solusinya.",
     bg: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600&q=80",
     color: "#f43f5e",
   },
   {
     icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>`,
-    title: "Pemikiran Analitis",
-    desc: "Membongkar masalah sistem kompleks menjadi bagian kecil yang dapat dikelola, dan dieksekusi secara terstruktur.",
+    title: "Berpikir Analitis",
+    desc: "Memecah kebutuhan fitur yang besar menjadi bagian kecil yang terukur sehingga lebih mudah dikerjakan dan diuji.",
     bg: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=600&q=80",
     color: "#3b82f6",
   },
@@ -74,7 +74,7 @@ const CORE_VALUES = [
   {
     icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>`,
     title: "Administrasi Office",
-    desc: "Terampil mengoperasikan Microsoft Office (Word, Excel, PowerPoint) untuk menyusun dokumentasi, pelaporan, dan pengelolaan data administratif secara efisien.",
+    desc: "Terbiasa menyusun dokumen kerja, pengolahan data spreadsheet, dan presentasi dengan Microsoft Office (Word, Excel, PowerPoint).",
     bg: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=600&q=80",
     color: "#14b8a6",
   },
@@ -452,7 +452,7 @@ export default function AboutClient() {
                 </h2>
                 <div style={{ display: "inline-block", padding: "5px 14px", background: "rgba(var(--accent-rgb),0.08)", border: "1px solid rgba(var(--accent-rgb),0.2)", borderRadius: "50px", marginBottom: "1.05rem", boxShadow: "inset 0 0 10px rgba(var(--accent-rgb),0.05)" }}>
                   <p style={{ fontSize: "0.72rem", color: "var(--accent)", fontFamily: "var(--font-mono)", margin: 0, fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase" }}>
-                    Web Developer · UI/UX Enthusiast
+                    {t({ id: "Web & Backend Developer · UI/UX", en: "Web & Backend Developer · UI/UX" })}
                   </p>
                 </div>
 

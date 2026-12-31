@@ -9,7 +9,7 @@ interface DepthStageBackdropProps {
   watermarkSub?: string;
   /** Alignment of the editorial watermark plane */
   align?: "left" | "center" | "right";
-  /** Optional darkened background image for Layer 1 (used on all 15 /projects/[slug] case study pages) */
+  /** Optional darkened background image for Layer 1 (used on all /projects/[slug] case study pages) */
   coverImage?: string;
   /** Target background color token for the rising Layer 4 horizon curtain */
   nextBg?: "bg" | "bg2";

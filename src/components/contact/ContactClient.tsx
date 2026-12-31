@@ -386,7 +386,7 @@ export default function ContactClient() {
 
               <div className="reveal reveal-delay-2">
                 <h2 style={{ fontSize: "0.8rem", color: "var(--text-muted)", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "1rem" }}>
-                  Social Media
+                  {t({ id: "Media Sosial", en: "Social Media" })}
                 </h2>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
                   <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" className="glass-card tilt-card social-3d" style={{ padding: "1rem", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "0.5rem", textDecoration: "none", color: "inherit", textAlign: "center" }}>

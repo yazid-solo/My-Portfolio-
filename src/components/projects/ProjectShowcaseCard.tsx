@@ -8,6 +8,7 @@ import {
   formatDisplayHost,
   getDesignTool,
   getProjectSlug,
+  getProjectStatusClass,
   getProjectTrack,
   isSafeEmbedUrl,
   isSafeExternalUrl,
@@ -57,7 +58,7 @@ export default function ProjectShowcaseCard({
   const hasRepo = isSafeExternalUrl(project.github);
   const isGitLab = hasRepo && project.github.includes("gitlab");
   const hasEmbed = isSafeEmbedUrl(project.embed);
-  const isDone = (typeof project.status === "object" ? project.status.id : project.status) === "Selesai";
+  const statusClass = getProjectStatusClass(project.status);
   const displayHost =
     formatDisplayHost(project.demo) ||
     formatDisplayHost(project.github) ||
@@ -131,7 +132,7 @@ export default function ProjectShowcaseCard({
           <div className="proj-spotlight-eyebrow">
             <span className="proj-track-dot" aria-hidden="true" />
             <span>{t({ id: "WEB APP · FULL-STACK & AI", en: "WEB APP · FULL-STACK & AI" })}</span>
-            <span className={`status-badge ${isDone ? "status-done" : "status-wip"}`}>
+            <span className={`status-badge ${statusClass}`}>
               {t(project.status)}
             </span>
           </div>
@@ -270,7 +271,7 @@ export default function ProjectShowcaseCard({
         <div className="pc-body proj-design-body">
           <div className="pc-title-row">
             <h3 className="pc-title">{titleText}</h3>
-            <span className={`status-badge ${isDone ? "status-done" : "status-wip"}`}>
+            <span className={`status-badge ${statusClass}`}>
               {t(project.status)}
             </span>
           </div>
@@ -314,7 +315,7 @@ export default function ProjectShowcaseCard({
   }
 
   // Default: `webapp` Engineering Card
-  const isPwa = project.category === "mini";
+  const cardBadgeLabel = project.category === "fullstack" ? "Full-Stack" : "Web App";
 
   return (
     <article
@@ -361,7 +362,7 @@ export default function ProjectShowcaseCard({
           }}
           onLoad={(e) => e.currentTarget.parentElement?.setAttribute("data-loaded", "true")}
         />
-        <span className="pc-category">{isPwa ? "Web App · PWA" : "Web App"}</span>
+        <span className="pc-category">{cardBadgeLabel}</span>
         <span className="pc-year">{project.year}</span>
         <span className="proj-quick-cue" aria-hidden="true">
           {t({ id: "Pratinjau", en: "Preview" })} ↗
@@ -371,7 +372,7 @@ export default function ProjectShowcaseCard({
       <div className="pc-body">
         <div className="pc-title-row">
           <h3 className="pc-title">{titleText}</h3>
-          <span className={`status-badge ${isDone ? "status-done" : "status-wip"}`}>
+          <span className={`status-badge ${statusClass}`}>
             {t(project.status)}
           </span>
         </div>

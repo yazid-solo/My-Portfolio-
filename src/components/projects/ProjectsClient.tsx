@@ -13,6 +13,7 @@ import {
   PROJECT_CATEGORY_LABELS,
   getDesignTool,
   getProjectSlug,
+  getProjectStatusClass,
   getProjectTrack,
   isSafeEmbedUrl,
   isSafeExternalUrl,
@@ -824,7 +825,7 @@ export default function ProjectsClient() {
                 const hasDemo = isSafeExternalUrl(p.demo);
                 const hasGithub = isSafeExternalUrl(p.github);
                 const isGitLab = hasGithub && p.github.includes("gitlab");
-                const isDone = (typeof p.status === "object" ? p.status.id : p.status) === "Selesai";
+                const statusClass = getProjectStatusClass(p.status);
                 const categoryLabel = PROJECT_CATEGORY_LABELS[p.category] || "Project";
                 const projectSlug = getProjectSlug(p);
 
@@ -861,7 +862,7 @@ export default function ProjectsClient() {
                     <div className="modal-body">
                       <div className="modal-stagger modal-title-row">
                         <h2 className="modal-title">{t(p.title)}</h2>
-                        <span className={`status-badge ${isDone ? "status-done" : "status-wip"}`}>
+                        <span className={`status-badge ${statusClass}`}>
                           {t(p.status)}
                         </span>
                       </div>

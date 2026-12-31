@@ -11,6 +11,7 @@ import {
   formatDisplayHost,
   getAdjacentProjects,
   getProjectSlug,
+  getProjectStatusClass,
   isSafeEmbedUrl,
   isSafeExternalUrl,
 } from "@/lib/projectSlug";
@@ -33,7 +34,7 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
   const titleText = t(project.title);
   const descText = t(project.desc);
   const categoryLabel = PROJECT_CATEGORY_LABELS[project.category] || "Project";
-  const isDone = (typeof project.status === "object" ? project.status.id : project.status) === "Selesai";
+  const statusClass = getProjectStatusClass(project.status);
   const hasDemo = isSafeExternalUrl(project.demo);
   const hasGithub = isSafeExternalUrl(project.github);
   const hasEmbed = isSafeEmbedUrl(project.embed);
@@ -103,7 +104,7 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
               <span className="cs-case-num">CASE · {caseNumber}</span>
               <span className="cs-cat-pill">{categoryLabel}</span>
               <span className="cs-year-pill">{project.year}</span>
-              <span className={`status-badge ${isDone ? "status-done" : "status-wip"}`}>
+              <span className={`status-badge ${statusClass}`}>
                 {t(project.status)}
               </span>
             </div>

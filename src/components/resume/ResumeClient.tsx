@@ -51,10 +51,10 @@ const COMPETENCIES = [
   {
     title: { id: "Kolaborasi Tim & Git Workflow", en: "Collaborative Team & Git Workflow" },
     desc: {
-      id: "Pengalaman membangun 4 proyek kolaboratif (CatatResik, Warehouse Management System, CMS Sibuku, dan CASHNOTE) bersama tim lintas peran menggunakan Git branching dan code review.",
-      en: "Built 4 collaborative projects (CatatResik, Warehouse Management System, CMS Sibuku, and CASHNOTE) across multi-role teams using Git branching and code reviews.",
+      id: "Pengalaman membangun 5 proyek web kolaboratif (GitArch, CatatResik, Warehouse Management System, CMS Sibuku, dan CASHNOTE) bersama tim lintas peran menggunakan GitHub/GitLab branching dan code review.",
+      en: "Built 5 collaborative web projects (GitArch, CatatResik, Warehouse Management System, CMS Sibuku, and CASHNOTE) across multi-role teams using GitHub/GitLab branching and code reviews.",
     },
-    tags: ["Git Flow", "Teamwork", "Code Review"],
+    tags: ["GitHub & GitLab", "Teamwork", "Code Review"],
     accentLine: "linear-gradient(90deg,#10b981,#34d399)",
     glow: "radial-gradient(ellipse at top left,rgba(16,185,129,0.18),transparent 65%)",
     iconBg: "rgba(16,185,129,0.18)",
@@ -65,12 +65,12 @@ const COMPETENCIES = [
     icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
   },
   {
-    title: { id: "Modern Web & AI-Assisted Workflow", en: "Modern Web & AI-Assisted Workflow" },
+    title: { id: "Modern Web & Agentic AI Integration", en: "Modern Web & Agentic AI Integration" },
     desc: {
-      id: "Membangun aplikasi web dengan Next.js, React, dan TypeScript serta memanfaatkan AI API (Gemini) dan alat bantu AI secara terukur untuk riset dokumentasi, pengujian, dan debugging.",
-      en: "Building web apps with Next.js, React, and TypeScript while integrating AI APIs (Gemini) and selectively using AI tools for documentation research, testing, and debugging.",
+      id: "Membangun aplikasi web dengan Next.js, React, dan TypeScript serta mengintegrasikan AI API terukur di sisi backend, mulai dari Gemini multimodal (CatatResik) hingga orkestrator Agentic AI 8-tool & 5-tier AI gateway (GitArch).",
+      en: "Building web apps with Next.js, React, and TypeScript while implementing structured backend AI integrations, from multimodal Gemini AI (CatatResik) to an 8-tool Agentic AI orchestrator & 5-tier AI gateway (GitArch).",
     },
-    tags: ["Next.js", "TypeScript", "Gemini API"],
+    tags: ["Next.js", "Agentic AI", "Gemini API"],
     accentLine: "linear-gradient(90deg,#06b6d4,#22d3ee)",
     glow: "radial-gradient(ellipse at top left,rgba(6,182,212,0.18),transparent 65%)",
     iconBg: "rgba(6,182,212,0.18)",
@@ -81,12 +81,12 @@ const COMPETENCIES = [
     icon: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
   },
   {
-    title: { id: "Database Design & API Integration", en: "Database Design & API Integration" },
+    title: { id: "Backend Architecture, Security & Testing", en: "Backend Architecture, Security & Testing" },
     desc: {
-      id: "Merancang skema relasional dan menghubungkan frontend ke REST API backend pada proyek web nyata menggunakan FastAPI, Node.js, PostgreSQL, MySQL, Supabase, dan Postman.",
-      en: "Designing relational schemas and connecting frontends to REST API backends across real web projects using FastAPI, Node.js, PostgreSQL, MySQL, Supabase, and Postman.",
+      id: "Merancang REST API FastAPI (Pydantic) dan Node.js (Express), skema PostgreSQL/MySQL, isolasi multi-tenant Supabase RLS, validasi webhook anti-SSRF, serta pengujian otomatis dengan pytest dan Postman.",
+      en: "Architecting FastAPI (Pydantic) and Node.js (Express) REST APIs, PostgreSQL/MySQL schemas, Supabase RLS multi-tenant isolation, anti-SSRF webhook guards, and automated verification with pytest and Postman.",
     },
-    tags: ["PostgreSQL", "REST API", "Postman"],
+    tags: ["FastAPI", "Supabase RLS", "Pytest"],
     accentLine: "linear-gradient(90deg,#f59e0b,#fbbf24)",
     glow: "radial-gradient(ellipse at top left,rgba(245,158,11,0.18),transparent 65%)",
     iconBg: "rgba(245,158,11,0.18)",
@@ -248,12 +248,12 @@ export default function ResumeClient() {
 
   const primaryCvHref =
     lang === "en"
-      ? "/assets/CV/CV_English_MuchamadYazidArdani.pdf?v=2026c"
-      : "/assets/CV/CV_Utama_MuchamadYazidArdani.pdf?v=2026c";
+      ? "/assets/CV/CV_English_MuchamadYazidArdani.pdf?v=2027a"
+      : "/assets/CV/CV_Utama_MuchamadYazidArdani.pdf?v=2027a";
   const secondaryCvHref =
     lang === "en"
-      ? "/assets/CV/CV_Utama_MuchamadYazidArdani.pdf?v=2026c"
-      : "/assets/CV/CV_English_MuchamadYazidArdani.pdf?v=2026c";
+      ? "/assets/CV/CV_Utama_MuchamadYazidArdani.pdf?v=2027a"
+      : "/assets/CV/CV_English_MuchamadYazidArdani.pdf?v=2027a";
 
   return (
     <main id="main-content">
@@ -265,7 +265,7 @@ export default function ResumeClient() {
       >
         <DepthStageBackdrop
           watermark="CURRICULUM"
-          watermarkSub="DOSSIER · 2026"
+          watermarkSub="DOSSIER · 2027"
           align="right"
           nextBg="bg"
           compact
@@ -348,7 +348,7 @@ export default function ResumeClient() {
                     <span>{d("res_cv_label", "File CV (PDF)")}</span>
                   </div>
                   <div className="cv-badge">
-                    <span>{d("res_cv_update", "Diperbarui 2026")}</span>
+                    <span>{d("res_cv_update", "Diperbarui 2027")}</span>
                   </div>
                   <div className="cv-badge">
                     <span>{d("res_cv_click", "Klik untuk Pratinjau")}</span>
@@ -824,7 +824,7 @@ export default function ResumeClient() {
                         className="btn-primary"
                         style={{ padding: "8px 14px", fontSize: "0.75rem" }}
                       >
-                        PDF View
+                        {t({ id: "Buka PDF", en: "Open PDF" })}
                       </a>
                     )}
                   </div>

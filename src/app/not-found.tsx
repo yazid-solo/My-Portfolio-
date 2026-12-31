@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePortfolio } from "@/context/PortfolioContext";
 
 export default function NotFound() {
-  const { d } = usePortfolio();
+  const { d, t } = usePortfolio();
 
   return (
     <main id="main-content" style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -82,8 +82,12 @@ export default function NotFound() {
             }}
           >
             <div style={{ color: "var(--text-dim)", marginBottom: "0.4rem" }}>$ find page --name &quot;requested&quot;</div>
-            <div style={{ color: "#ef4444" }}>Error: No matching file found</div>
-            <div style={{ color: "var(--accent)" }}>→ Try navigating home instead</div>
+            <div style={{ color: "#ef4444" }}>
+              {t({ id: "Error: Halaman tidak ditemukan", en: "Error: No matching file found" })}
+            </div>
+            <div style={{ color: "var(--accent)" }}>
+              {t({ id: "→ Kembali ke halaman beranda", en: "→ Try navigating home instead" })}
+            </div>
           </div>
 
           <br />

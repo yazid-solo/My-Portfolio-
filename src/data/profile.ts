@@ -9,12 +9,12 @@ export const PROFILE: ProfileData = {
   "name": "Muchamad Yazid Ardani",
   "nickname": "Yazid",
   "tagline": {
-    "id": "Mahasiswa Teknik Informatika · Web Developer · UI/UX",
-    "en": "Informatics Student · Web Developer · UI/UX"
+    "id": "Mahasiswa Teknik Informatika · Web & Backend Developer · UI/UX",
+    "en": "Informatics Student · Web & Backend Developer · UI/UX"
   },
   "taglineSub": {
-    "id": "Mahasiswa Semester 5 Teknik Informatika UNU Yogyakarta yang fokus membangun aplikasi web fungsional, REST API, dan antarmuka yang rapi melalui proyek nyata.",
-    "en": "5th-semester Informatics student at UNU Yogyakarta focused on building functional web applications, REST APIs, and clean interfaces through real projects."
+    "id": "Mahasiswa Semester 5 Teknik Informatika UNU Yogyakarta yang membangun aplikasi web full-stack, backend REST API teruji, dan antarmuka responsif melalui proyek nyata.",
+    "en": "5th-semester Informatics student at UNU Yogyakarta building full-stack web apps, tested backend REST APIs, and responsive interfaces through real projects."
   },
   "email": "muhzee16@gmail.com",
   "phone": "+62819 1568 0315",
@@ -28,12 +28,12 @@ export const PROFILE: ProfileData = {
   "faculty": "Fakultas Teknologi Informasi",
   "major": "Teknik Informatika",
   "bio": {
-    "id": "Mahasiswa Semester 5 Teknik Informatika di UNU Yogyakarta dengan fokus pada pengembangan web, integrasi API & database, serta desain antarmuka. Terbiasa bekerja mandiri maupun kolaborasi tim untuk mengubah kebutuhan pengguna menjadi aplikasi yang jelas alurnya dan nyaman digunakan.",
-    "en": "5th-semester Informatics student at UNU Yogyakarta focused on web development, API & database integration, and interface design. Experienced working independently and in teams to turn user needs into clear, usable web applications."
+    "id": "Mahasiswa Semester 5 Teknik Informatika di UNU Yogyakarta dengan fokus pada pengembangan web full-stack, arsitektur backend API & basis data, serta desain antarmuka. Terbiasa bekerja mandiri maupun bersama tim untuk mewujudkan kebutuhan nyata menjadi aplikasi yang terstruktur dan teruji.",
+    "en": "5th-semester Informatics student at UNU Yogyakarta focused on full-stack web development, backend API & database architecture, and interface design. Experienced working solo and in teams to turn real requirements into structured, tested applications."
   },
   "about": {
-    "id": "Saya adalah mahasiswa Semester 5 Teknik Informatika di Universitas Nahdlatul Ulama Yogyakarta yang berfokus pada pengembangan web modern, perancangan REST API dan basis data, serta desain antarmuka (UI/UX). Melalui proyek kuliah, bootcamp industri, dan kompetisi hackathon, saya terbiasa menulis kode yang terstruktur, menggunakan kontrol versi Git, dan menelusuri bug secara sistematis.\n\nDi samping pengembangan perangkat lunak, pengalaman praktik kerja lapangan, organisasi kampus, dan sertifikasi Microsoft Office melatih saya menjaga kerapian dokumentasi, disiplin jadwal, serta komunikasi kerja yang jelas.",
-    "en": "I am a 5th-semester Informatics student at Universitas Nahdlatul Ulama Yogyakarta focused on modern web development, REST API and database design, and UI/UX prototyping. Across university projects, an industry bootcamp, and hackathon builds, I practice writing structured code, working with Git, and debugging systematically.\n\nAlongside software development, field internships, campus leadership, and Microsoft Office certification trained me to keep documentation tidy, meet schedules reliably, and communicate clearly."
+    "id": "Saya adalah mahasiswa Semester 5 Teknik Informatika di Universitas Nahdlatul Ulama Yogyakarta yang berfokus pada pengembangan web modern, perancangan REST API dan basis data relasional, serta desain antarmuka (UI/UX). Melalui proyek perkuliahan, bootcamp industri, dan kompetisi perangkat lunak, saya terbiasa menulis kode terstruktur, menerapkan kontrol versi Git, menguji endpoint dengan pytest/Postman, serta menelusuri bug secara sistematis.\n\nDi samping pengembangan perangkat lunak, pengalaman praktik kerja lapangan, organisasi kampus, dan sertifikasi Microsoft Office melatih saya menjaga kerapian dokumentasi, disiplin jadwal, serta komunikasi kerja yang jelas.",
+    "en": "I am a 5th-semester Informatics student at Universitas Nahdlatul Ulama Yogyakarta focused on modern web development, REST API and relational database design, and UI/UX prototyping. Across university projects, an industry bootcamp, and software competitions, I practice writing structured code, working with Git, verifying APIs with pytest/Postman, and debugging systematically.\n\nAlongside software development, field internships, campus leadership, and Microsoft Office certification trained me to keep documentation tidy, meet schedules reliably, and communicate clearly."
   },
   "highlights": [
     {
@@ -205,8 +205,8 @@ export const PROFILE: ProfileData = {
         "en": "Backend & Database"
       },
       "desc": {
-        "id": "Merancang endpoint RESTful API dengan FastAPI dan Node.js (Express), autentikasi JWT, serta skema relasional di PostgreSQL, MySQL, dan Supabase.",
-        "en": "Designing RESTful APIs with FastAPI and Node.js (Express), JWT authentication, and relational schemas across PostgreSQL, MySQL, and Supabase."
+        "id": "Merancang RESTful API dengan FastAPI (Pydantic, pytest) dan Node.js (Express), autentikasi JWT, isolasi multi-tenant Supabase RLS, keamanan anti-SSRF, serta skema PostgreSQL dan MySQL.",
+        "en": "Designing RESTful APIs with FastAPI (Pydantic, pytest) and Node.js (Express), JWT authentication, Supabase RLS multi-tenant isolation, anti-SSRF validation, and PostgreSQL/MySQL schemas."
       },
       "color": "rgba(59,130,246,0.2)",
       "accentColor": "#3b82f6",
@@ -214,9 +214,9 @@ export const PROFILE: ProfileData = {
       "borderHover": "rgba(59,130,246,0.4)",
       "tags": [
         "FastAPI",
-        "Node.js",
-        "Supabase",
-        "PostgreSQL"
+        "PostgreSQL",
+        "Supabase RLS",
+        "Pytest"
       ],
       "image": "https://images.unsplash.com/photo-1555099962-4199c345e5dd?w=960&q=80&auto=format&fit=crop"
     },
@@ -245,19 +245,19 @@ export const PROFILE: ProfileData = {
     {
       "icon": "devops",
       "title": {
-        "id": "Eksplorasi DevOps",
+        "id": "Deployment & Docker",
         "en": "Deployment & Docker"
       },
       "desc": {
-        "id": "Mengelola alur rilis aplikasi web di Vercel dan Netlify, kontrol versi Git/GitHub, serta mempraktikkan dasar kontainerisasi dengan Docker.",
-        "en": "Managing web deployments on Vercel and Netlify, Git/GitHub version control, and practicing containerization fundamentals with Docker."
+        "id": "Mengelola rilis aplikasi web di Vercel dan Netlify, kolaborasi branch melalui GitHub dan GitLab, serta menyusun konfigurasi dasar Dockerfile untuk kontainerisasi backend.",
+        "en": "Managing web releases on Vercel and Netlify, branch workflows across GitHub and GitLab, and writing foundational Dockerfile setups for backend containerization."
       },
       "color": "rgba(14,165,233,0.2)",
       "accentColor": "#0ea5e9",
       "glowColor": "rgba(14,165,233,0.3)",
       "borderHover": "rgba(14,165,233,0.4)",
       "tags": [
-        "Git",
+        "Git/GitLab",
         "Docker",
         "Vercel",
         "Netlify"
@@ -268,11 +268,11 @@ export const PROFILE: ProfileData = {
       "icon": "workflow",
       "title": {
         "id": "Integrasi AI",
-        "en": "AI-Assisted Workflow"
+        "en": "AI & Agentic Integration"
       },
       "desc": {
-        "id": "Menggunakan alat bantu AI secara terukur untuk riset dokumentasi, penelusuran bug, serta integrasi API (seperti Gemini AI pada proyek CatatResik).",
-        "en": "Applying AI tools selectively for documentation research, debugging, and API integration (such as Gemini AI in the CatatResik project)."
+        "id": "Merancang integrasi AI API terukur di sisi backend, mulai dari multimodal Gemini AI pada CatatResik hingga orkestrator Agentic AI 8-tool dan 5-tier AI gateway pada GitArch.",
+        "en": "Building structured backend AI integrations, from multimodal Gemini AI in CatatResik to an 8-tool Agentic AI orchestrator and 5-tier AI gateway in GitArch."
       },
       "color": "rgba(217,70,239,0.2)",
       "accentColor": "#e879f9",
@@ -280,16 +280,16 @@ export const PROFILE: ProfileData = {
       "borderHover": "rgba(217,70,239,0.4)",
       "tags": [
         {
+          "id": "Agentic AI",
+          "en": "Agentic AI"
+        },
+        {
           "id": "Gemini API",
           "en": "Gemini API"
         },
         {
-          "id": "Code Review",
-          "en": "Code Review"
-        },
-        {
-          "id": "Riset Teknis",
-          "en": "Tech Research"
+          "id": "AI Gateway",
+          "en": "AI Gateway"
         }
       ],
       "image": "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=960&q=80&auto=format&fit=crop"
@@ -368,9 +368,19 @@ export const PROFILE: ProfileData = {
       "color": "#38bdf8"
     },
     {
+      "name": "Bootstrap",
+      "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/bootstrap/bootstrap-original.svg",
+      "color": "#7952b3"
+    },
+    {
       "name": "FastAPI",
       "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/fastapi/fastapi-original.svg",
       "color": "#009688"
+    },
+    {
+      "name": "Pydantic",
+      "icon": "/assets/Foto_Logo/pydantic.svg",
+      "color": "#e92063"
     },
     {
       "name": "Vite",
@@ -378,9 +388,20 @@ export const PROFILE: ProfileData = {
       "color": "#646CFF"
     },
     {
+      "name": "Zustand",
+      "icon": "/assets/Foto_Logo/zustand.svg",
+      "color": "#d49a6a"
+    },
+    {
       "name": "Node.js",
       "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg",
       "color": "#339933"
+    },
+    {
+      "name": "Express.js",
+      "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/express/express-original.svg",
+      "style": "filter: invert(1);",
+      "color": "#ffffff"
     },
     {
       "name": "Figma",
@@ -396,6 +417,11 @@ export const PROFILE: ProfileData = {
       "name": "GitHub",
       "icon": "https://cdn.simpleicons.org/github/white",
       "color": "#ffffff"
+    },
+    {
+      "name": "GitLab",
+      "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/gitlab/gitlab-original.svg",
+      "color": "#fc6d26"
     },
     {
       "name": "Vercel",
@@ -451,6 +477,17 @@ export const PROFILE: ProfileData = {
       "icon": "/assets/Foto_Logo/word.svg",
       "style": "width: 24px; height: 24px;",
       "color": "#2b579a"
+    },
+    {
+      "name": "MS PowerPoint",
+      "icon": "/assets/Foto_Logo/powerpoint.svg",
+      "style": "width: 24px; height: 24px;",
+      "color": "#d24726"
+    },
+    {
+      "name": "Pytest",
+      "icon": "/assets/Foto_Logo/pytest.svg",
+      "color": "#0a9edc"
     },
     {
       "name": "Docker",
@@ -556,12 +593,25 @@ export const PROFILE: ProfileData = {
           "icon": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Vitejs-logo.svg"
         },
         {
+          "name": "Zustand",
+          "icon": "/assets/Foto_Logo/zustand.svg"
+        },
+        {
           "name": "Node.js",
           "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg"
         },
         {
+          "name": "Express.js",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/express/express-original.svg",
+          "filter": "invert(1)"
+        },
+        {
           "name": "FastAPI",
           "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/fastapi/fastapi-original.svg"
+        },
+        {
+          "name": "Pydantic",
+          "icon": "/assets/Foto_Logo/pydantic.svg"
         }
       ]
     },
@@ -597,8 +647,12 @@ export const PROFILE: ProfileData = {
           "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg"
         },
         {
+          "name": "GitLab",
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/gitlab/gitlab-original.svg"
+        },
+        {
           "name": "Vercel",
-          "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNTYiIHI9IjI1NiIgZmlsbD0iYmxhY2siLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMjgsIDEyOCkgc2NhbGUoLjUpIj48cG9seWdvbiBmaWxsPSJ3aGl0ZSIgcG9pbnRzPSIyNTYsNDggNDk2LDQ2NCAxNiw0NjQiLz48L2c+PC9zdmc+"
+          "icon": "https://cdn.simpleicons.org/vercel/white"
         },
         {
           "name": "Netlify",
@@ -616,8 +670,8 @@ export const PROFILE: ProfileData = {
     },
     {
       "category": {
-        "id": "Database & API",
-        "en": "Database & API"
+        "id": "Database, API & Testing",
+        "en": "Database, API & Testing"
       },
       "image": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&q=80",
       "items": [
@@ -630,8 +684,12 @@ export const PROFILE: ProfileData = {
           "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg"
         },
         {
-          "name": "Supabase",
+          "name": "Supabase (RLS)",
           "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/supabase/supabase-original.svg"
+        },
+        {
+          "name": "Pytest",
+          "icon": "/assets/Foto_Logo/pytest.svg"
         },
         {
           "name": "Postman",
@@ -1162,7 +1220,10 @@ export const PROFILE: ProfileData = {
       "pdfUrl": "/assets/Sertifikat/Sertifikat Samsung Innovation Campus.pdf"
     },
     {
-      "name": "Learning Track Digital Marketing - Future Talent Hub 2026 (Nilai 92,0 · Predikat A)",
+      "name": {
+        "id": "Learning Track Digital Marketing - Future Talent Hub 2026 (Nilai 92,0 · Predikat A)",
+        "en": "Learning Track Digital Marketing - Future Talent Hub 2026 (Score 92.0 · Grade A)"
+      },
       "issuer": "Pijar Foundation x Temasek Foundation",
       "year": "2026",
       "category": "bootcamp",
@@ -1170,7 +1231,10 @@ export const PROFILE: ProfileData = {
       "pdfUrl": "/assets/Sertifikat/Sertifikat Learning Track Digital Marketing-Future Talent Hub 2026.pdf"
     },
     {
-      "name": "Bootcamp Sertifikasi Microsoft Office Specialist (Predikat Expert · 25 JP)",
+      "name": {
+        "id": "Bootcamp Sertifikasi Microsoft Office Specialist (Predikat Expert · 25 JP)",
+        "en": "Microsoft Office Specialist Certification Bootcamp (Expert Predicate · 25 Hours)"
+      },
       "issuer": "KarirNex",
       "year": "2026",
       "category": "bootcamp",
@@ -1224,7 +1288,10 @@ export const PROFILE: ProfileData = {
       "pdfUrl": "/assets/Sertifikat/Sertifikat_Graphic_Design_UIUX_Series.pdf"
     },
     {
-      "name": "Ketua UKM Badminton Universitas Nahdlatul Ulama Yogyakarta",
+      "name": {
+        "id": "Ketua UKM Badminton Universitas Nahdlatul Ulama Yogyakarta",
+        "en": "Chair, Badminton Student Club (UKM) UNU Yogyakarta"
+      },
       "issuer": "UNU Yogyakarta",
       "year": "2025/2026",
       "category": "organization",
@@ -1232,7 +1299,10 @@ export const PROFILE: ProfileData = {
       "pdfUrl": "/assets/Sertifikat/Sertifikat UKM Ketua Badminton UNUYO.pdf"
     },
     {
-      "name": "Media Divisi Kaligrafi UKM JQH IAC Universitas Nahdlatul Ulama Yogyakarta",
+      "name": {
+        "id": "Media Divisi Kaligrafi UKM JQH IAC Universitas Nahdlatul Ulama Yogyakarta",
+        "en": "Calligraphy Division Media, UKM JQH IAC UNU Yogyakarta"
+      },
       "issuer": "UKM JQH IAC UNU Yogyakarta",
       "year": "2025/2026",
       "category": "organization",
@@ -1267,7 +1337,10 @@ export const PROFILE: ProfileData = {
       "pdfUrl": "/assets/Sertifikat/Sertifikat Praktik Kerja Lapangan.pdf"
     },
     {
-      "name": "Lomba Kaligrafi Al-Mizan Fest 1444 H (Peserta)",
+      "name": {
+        "id": "Lomba Kaligrafi Al-Mizan Fest 1444 H (Peserta)",
+        "en": "Al-Mizan Fest 1444 H Calligraphy Competition (Participant)"
+      },
       "issuer": "UKKI Politeknik YKPN Yogyakarta",
       "year": "2022",
       "category": "organization",
@@ -1366,7 +1439,10 @@ export const PROFILE: ProfileData = {
       "pdfUrl": "/assets/Sertifikat/Sertifikat Stop Designing Without Structure.pdf"
     },
     {
-      "name": "Kenapa Game Roblox Kamu Gampang Di-Hack?",
+      "name": {
+        "id": "Kenapa Game Roblox Kamu Gampang Di-Hack?",
+        "en": "Why Are Roblox Games Easily Hacked? (Security Basics)"
+      },
       "issuer": "Codelamp Indonesia",
       "year": "2026",
       "category": "workshop",
@@ -1423,8 +1499,8 @@ export const PROJECTS: ProjectItem[] = [
       "Agentic AI"
     ],
     "desc": {
-      "id": "Aplikasi web co-pilot arsitektur rumah berbasis Agentic AI untuk perancangan denah presisi 2D/3D dan estimasi RAB Indonesia, dibangun bersama tim pada kompetisi Tech League 2026 (GDGoC IPB University). Berperan sebagai Backend Developer yang merancang FastAPI REST API, skema Supabase PostgreSQL 17 dengan RLS, orkestrator agen 8-tool dengan 2 approval gate Human-in-the-Loop, 5-tier AI gateway, deterministic spatial solver (4 invariant geometri & grid kolom SNI), auditor tropis/Pre-PBG, kalkulator RAB AHSP (40 wilayah), ekspor PDF 2-mode & Excel BoQ, serta webhook anti-SSRF yang teruji dengan 6 suite pytest.",
-      "en": "Agentic AI architectural co-pilot web application for precision 2D/3D Indonesian house floorplans and deterministic RAB cost estimation, built with a team for Tech League 2026 (GDGoC IPB University). Served as Backend Developer building the FastAPI REST API, Supabase PostgreSQL 17 schema with RLS, 8-tool agentic orchestrator with 2 Human-in-the-Loop approval gates, 5-tier AI gateway, deterministic spatial solver (4 geometric invariants & SNI column grid), tropical/Pre-PBG auditor, integer-IDR AHSP RAB calculator (40 regions), 2-mode PDF & Excel BoQ exporters, and anti-SSRF webhooks verified by 6 pytest suites."
+      "id": "Aplikasi web co-pilot arsitektur rumah berbasis Agentic AI untuk perancangan denah presisi 2D/3D dan estimasi RAB Indonesia, dibangun bersama tim pada kompetisi Tech League 2026 (GDGoC IPB University). Berperan sebagai Backend Developer yang merancang seluruh layanan FastAPI REST API, skema Supabase PostgreSQL 17 dengan RLS, orkestrator agen 8-tool dengan 2 approval gate Human-in-the-Loop, 5-tier AI gateway, deterministic spatial solver (4 invariant geometri & grid kolom SNI), auditor tropis/Pre-PBG, kalkulator RAB AHSP (40 wilayah), ekspor PDF 2-mode & Excel BoQ, serta webhook anti-SSRF yang teruji dengan 6 suite pytest; terhubung dengan antarmuka Studio 2D/3D Vue 3 & Three.js yang terus dikembangkan.",
+      "en": "Agentic AI architectural co-pilot web application for precision 2D/3D Indonesian house floorplans and deterministic RAB cost estimation, built with a team for Tech League 2026 (GDGoC IPB University). Served as Backend Developer architecting the FastAPI REST API, Supabase PostgreSQL 17 schema with RLS, 8-tool agentic orchestrator with 2 Human-in-the-Loop approval gates, 5-tier AI gateway, deterministic spatial solver (4 geometric invariants & SNI column grid), tropical/Pre-PBG auditor, integer-IDR AHSP RAB calculator (40 regions), 2-mode PDF & Excel BoQ exporters, and anti-SSRF webhooks verified by 6 pytest suites, connected to an actively evolving Vue 3 & Three.js 2D/3D Studio frontend."
     },
     "role": {
       "id": "Backend Developer (Tim Lomba Tech League 2026)",
@@ -1533,6 +1609,10 @@ export const PROJECTS: ProjectItem[] = [
       "id": "Sistem inventarisasi dan e-commerce buku (CMS) yang dikembangkan secara kolaboratif untuk menggantikan pencatatan manual. Menggunakan React, FastAPI, dan Supabase untuk memusatkan data katalog, transaksi, dan pelacakan pesanan pelanggan secara real-time.",
       "en": "Book inventory and e-commerce system (CMS) built collaboratively to replace manual record-keeping. Uses React, FastAPI, and Supabase to centralize catalog data, transactions, and real-time order tracking."
     },
+    "role": {
+      "id": "Web Developer (Proyek Tim)",
+      "en": "Web Developer (Team Project)"
+    },
     "challenge": {
       "id": "Memusatkan katalog buku dinamis, autentikasi multi-role (Admin/User), keranjang belanja, dan pelacakan pesanan dalam satu alur REST API yang sinkron antara React, FastAPI, dan Supabase.",
       "en": "Centralized dynamic book catalogs, multi-role authentication (Admin/User), shopping cart flows, and order tracking in a synchronized REST API pipeline across React, FastAPI, and Supabase."
@@ -1571,7 +1651,7 @@ export const PROJECTS: ProjectItem[] = [
   {
     "id": 5,
     "title": "JogjaCourt",
-    "category": "web",
+    "category": "fullstack",
     "tags": [
       "React",
       "Tailwind CSS",
@@ -1579,8 +1659,12 @@ export const PROJECTS: ProjectItem[] = [
       "Supabase"
     ],
     "desc": {
-      "id": "Platform reservasi lapangan olahraga di Yogyakarta yang dibangun untuk merespons kendala bentrok jadwal pemesanan manual. Menggunakan React, Tailwind CSS, FastAPI, dan Supabase agar pengguna dapat memeriksa ketersediaan dan melakukan booking mandiri sehingga meminimalkan double-booking.",
-      "en": "Sports court reservation platform in Yogyakarta built to address manual scheduling conflicts. Uses React, Tailwind CSS, FastAPI, and Supabase so users can check availability and book slots directly, minimizing double-bookings."
+      "id": "Platform reservasi lapangan olahraga full-stack di Yogyakarta yang dibangun untuk merespons kendala bentrok jadwal pemesanan manual. Menggunakan React, Tailwind CSS, FastAPI, dan Supabase agar pengguna dapat memeriksa ketersediaan dan melakukan booking mandiri sehingga meminimalkan double-booking.",
+      "en": "Full-stack sports court reservation platform in Yogyakarta built to address manual scheduling conflicts. Uses React, Tailwind CSS, FastAPI, and Supabase so users can check availability and book slots directly, minimizing double-bookings."
+    },
+    "role": {
+      "id": "Full-Stack Developer",
+      "en": "Full-Stack Developer"
     },
     "challenge": {
       "id": "Meminimalkan bentrok jadwal (double-booking) pada pemesanan manual melalui pengecekan ketersediaan slot secara real-time serta pemisahan alur manajemen dasbor admin dan pengguna.",
@@ -1724,7 +1808,7 @@ export const PROJECTS: ProjectItem[] = [
       "id": "Aktif & Dikembangkan",
       "en": "Live & Maintained"
     },
-    "year": "2025-2026"
+    "year": "2025-2027"
   },
   {
     "id": 8,
@@ -1786,16 +1870,21 @@ export const PROJECTS: ProjectItem[] = [
       "id": "AkademiQ: Kalkulator Akademik IPK",
       "en": "AkademiQ: Academic GPA Calculator"
     },
-    "category": "mini",
+    "category": "fullstack",
     "tags": [
       "React",
       "TypeScript",
       "Tailwind CSS",
-      "Vite"
+      "Zustand",
+      "PWA"
     ],
     "desc": {
-      "id": "Progressive Web App (PWA) kalkulator akademik untuk membantu mahasiswa menghitung Indeks Prestasi Kumulatif (IPK) dan target nilai tanpa hitung manual. Dibangun dengan React 19, TypeScript, Tailwind CSS v4, dan Zustand, serta mendukung penyimpanan lokal via IndexedDB agar tetap berjalan offline.",
-      "en": "Progressive Web App (PWA) academic calculator helping students calculate cumulative GPA and grade targets without manual spreadsheets. Built with React 19, TypeScript, Tailwind CSS v4, and Zustand, using IndexedDB for offline-ready local persistence."
+      "id": "Progressive Web App (PWA) kalkulator akademik yang dikembangkan end-to-end untuk membantu mahasiswa menghitung Indeks Prestasi Kumulatif (IPK) dan target nilai tanpa hitung manual. Dibangun dengan React 19, TypeScript, Tailwind CSS v4, dan Zustand, serta mendukung penyimpanan lokal via IndexedDB agar tetap berjalan offline.",
+      "en": "End-to-end Progressive Web App (PWA) academic calculator helping students calculate cumulative GPA and grade targets without manual spreadsheets. Built with React 19, TypeScript, Tailwind CSS v4, and Zustand, using IndexedDB for offline-ready local persistence."
+    },
+    "role": {
+      "id": "Full-Stack Developer",
+      "en": "Full-Stack Developer"
     },
     "challenge": {
       "id": "Menyimpan data mata kuliah, SKS, dan simulasi target IPK secara lokal berbasis IndexedDB dan Zustand agar aplikasi PWA tetap cepat dan dapat dipakai tanpa koneksi internet.",
@@ -1969,7 +2058,7 @@ export const PROJECTS: ProjectItem[] = [
   {
     "id": 4,
     "title": "Warmindo App",
-    "category": "mini",
+    "category": "fullstack",
     "tags": [
       "JavaScript",
       "HTML",
@@ -1979,8 +2068,16 @@ export const PROJECTS: ProjectItem[] = [
       "REST API"
     ],
     "desc": {
-      "id": "Aplikasi web pemesanan makanan dan kasir ringan (POS) yang menghubungkan backend FastAPI dan Supabase dengan antarmuka JavaScript serta Tailwind CSS untuk pengelolaan menu dan pencatatan pesanan.",
-      "en": "Food ordering and lightweight point-of-sale (POS) web app connecting a FastAPI and Supabase backend with a JavaScript and Tailwind CSS frontend for menu and order management."
+      "id": "Aplikasi web full-stack pemesanan makanan dan kasir ringan (POS) yang menghubungkan backend FastAPI dan Supabase dengan antarmuka JavaScript serta Tailwind CSS untuk pengelolaan menu dan pencatatan pesanan.",
+      "en": "Full-stack food ordering and lightweight point-of-sale (POS) web app connecting a FastAPI and Supabase backend with a JavaScript and Tailwind CSS frontend for menu and order management."
+    },
+    "role": {
+      "id": "Full-Stack Developer",
+      "en": "Full-Stack Developer"
+    },
+    "challenge": {
+      "id": "Menyatukan pengelolaan katalog menu CRUD, pencatatan pesanan kasir (POS), dan sinkronisasi data Supabase melalui endpoint REST API FastAPI dalam antarmuka web yang ringan dan responsif.",
+      "en": "Unified CRUD menu management, lightweight POS order recording, and Supabase persistence behind FastAPI REST endpoints inside a fast, responsive web interface."
     },
     "features": [
       {

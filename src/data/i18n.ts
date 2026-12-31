@@ -65,8 +65,8 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "OPEN TO WORK"
   },
   "footer_bio": {
-    "id": "Mahasiswa Semester 5 Teknik Informatika di UNU Yogyakarta dengan fokus pada Web Development, API & Database, dan UI/UX. Membangun kemampuan melalui proyek nyata, kolaborasi tim, dan dokumentasi yang rapi.",
-    "en": "5th-semester Informatics student at UNU Yogyakarta focused on Web Development, APIs & Databases, and UI/UX. Growing through real projects, teamwork, and clear documentation."
+    "id": "Mahasiswa Semester 5 Teknik Informatika UNU Yogyakarta dengan fokus pada Web Development, Backend API & Database, dan UI/UX. Membangun karya nyata bersama tim maupun mandiri dengan kode yang rapi dan teruji.",
+    "en": "5th-semester Informatics student at UNU Yogyakarta focused on Web Development, Backend APIs & Databases, and UI/UX. Shipping real solo and team projects with clean, tested code."
   },
   "footer_nav_title": {
     "id": "Navigasi",
@@ -97,8 +97,8 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Open to Internships &amp; Collaboration"
   },
   "hero_tagline": {
-    "id": "Mahasiswa <strong style=\"color:#fff;font-weight:700;\">Semester 5 Teknik Informatika</strong> di <strong style=\"color:var(--accent);font-weight:600;\">UNU Yogyakarta</strong> yang berfokus pada pengembangan aplikasi <em>Web</em>, perancangan <span style=\"color:var(--accent);font-weight:700;\">API &amp; Database</span>, serta desain <span style=\"color:var(--accent);font-weight:700;\">UI/UX</span>. Terbiasa membangun proyek nyata secara mandiri maupun kolaborasi tim menggunakan <em>Git</em>, mulai dari antarmuka React/Next.js hingga layanan backend FastAPI, Node.js, dan dasar <em>Docker</em>. Saya juga terampil dalam pengolahan dokumen serta administrasi data dengan <span style=\"color:var(--accent);font-weight:700;\">Microsoft Office</span>.",
-    "en": "A <strong style=\"color:#fff;font-weight:700;\">5th-Semester Informatics</strong> student at <strong style=\"color:var(--accent);font-weight:600;\">UNU Yogyakarta</strong> focused on <em>Web</em> application development, <span style=\"color:var(--accent);font-weight:700;\">API &amp; Database</span> design, and <span style=\"color:var(--accent);font-weight:700;\">UI/UX</span>. Experienced building real projects independently and in teams with <em>Git</em>, spanning React/Next.js interfaces, FastAPI and Node.js backends, and <em>Docker</em> fundamentals, alongside structured data work in <span style=\"color:var(--accent);font-weight:700;\">Microsoft Office</span>."
+    "id": "Mahasiswa <strong style=\"color:#fff;font-weight:700;\">Semester 5 Teknik Informatika</strong> di <strong style=\"color:var(--accent);font-weight:600;\">UNU Yogyakarta</strong> yang membangun aplikasi <span style=\"color:var(--accent);font-weight:700;\">Web Full-Stack</span>, layanan <span style=\"color:var(--accent);font-weight:700;\">Backend API &amp; Database</span> (FastAPI, Node.js, PostgreSQL, Supabase RLS), serta antarmuka <span style=\"color:var(--accent);font-weight:700;\">UI/UX</span>. Terbiasa bekerja dengan <em>Git</em>, <em>unit testing</em>, integrasi AI API terukur, dasar <em>Docker</em>, dan pengolahan data <span style=\"color:var(--accent);font-weight:700;\">Microsoft Office</span>.",
+    "en": "A <strong style=\"color:#fff;font-weight:700;\">5th-Semester Informatics</strong> student at <strong style=\"color:var(--accent);font-weight:600;\">UNU Yogyakarta</strong> building <span style=\"color:var(--accent);font-weight:700;\">Full-Stack Web</span> apps, <span style=\"color:var(--accent);font-weight:700;\">Backend API &amp; Database</span> services (FastAPI, Node.js, PostgreSQL, Supabase RLS), and <span style=\"color:var(--accent);font-weight:700;\">UI/UX</span> interfaces. Experienced with <em>Git</em> workflows, <em>unit testing</em>, practical AI API integration, <em>Docker</em> fundamentals, and <span style=\"color:var(--accent);font-weight:700;\">Microsoft Office</span> data administration."
   },
   "idx_focus_desc": {
     "id": "Bidang utama yang saya tekuni dan terapkan secara konsisten melalui proyek web, desain antarmuka, dan kerja tim.",
@@ -145,8 +145,8 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "One Journey,<br><span style=\"background:linear-gradient(135deg,var(--accent),rgba(var(--accent-rgb),0.5));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;\">Many Lessons</span>"
   },
   "idx_about_desc": {
-    "id": "Sebagai mahasiswa Teknik Informatika, saya terbiasa membangun aplikasi web yang rapi dan fungsional, mulai dari antarmuka <strong style=\"color:#fff;\">Web Development</strong>, integrasi <strong style=\"color:#fff;\">API &amp; Database</strong>, hingga rancangan <strong style=\"color:#fff;\">UI/UX</strong>. Saya memadukan pengembangan kode dengan kontrol versi <strong style=\"color:#fff;\">Git</strong>, dasar <em>deployment</em> (<strong style=\"color:#fff;\">Docker</strong>), serta pencatatan data yang terstruktur agar proyek mudah dirawat bersama tim.",
-    "en": "As an Informatics student, I focus on building clean, functional web applications spanning <strong style=\"color:#fff;\">Web Development</strong> interfaces, <strong style=\"color:#fff;\">API &amp; Database</strong> integration, and <strong style=\"color:#fff;\">UI/UX</strong> design. I pair code development with <strong style=\"color:#fff;\">Git</strong> version control, <em>deployment</em> basics (<strong style=\"color:#fff;\">Docker</strong>), and structured documentation so projects stay maintainable in team settings."
+    "id": "Berangkat dari latar vokasi teknis dan organisasi hingga kuliah Informatika, saya terbiasa memecah kebutuhan nyata menjadi arsitektur yang jelas. Mulai dari prototipe <strong style=\"color:#fff;\">UI/UX</strong>, kode <strong style=\"color:#fff;\">Web &amp; Backend</strong> yang teruji, hingga kontrol versi <strong style=\"color:#fff;\">Git</strong> dan dokumentasi yang rapi agar proyek mudah dilanjutkan bersama tim.",
+    "en": "Moving from vocational technical training and student leadership into Informatics, I turn real requirements into clear engineering systems. From <strong style=\"color:#fff;\">UI/UX</strong> prototypes and tested <strong style=\"color:#fff;\">Web &amp; Backend</strong> services to <strong style=\"color:#fff;\">Git</strong> workflows and tidy documentation, I aim to keep every project maintainable for teams."
   },
   "idx_stat_sem": {
     "id": "Semester Aktif",
@@ -161,8 +161,8 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Portfolio Projects"
   },
   "idx_stat_proj_sub": {
-    "id": "Web, UI & Mini Apps",
-    "en": "Web, UI & Mini Apps"
+    "id": "Web App & Desain UI/Visual",
+    "en": "Web Apps & UI/Visual Design"
   },
   "idx_stat_cert": {
     "id": "Sertifikat",
@@ -364,13 +364,9 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "id": "Desain",
     "en": "Design"
   },
-  "prj_filter_mini": {
-    "id": "Mini Apps",
-    "en": "Mini Apps"
-  },
   "prj_coming_soon": {
-    "id": "Lebih Banyak Project Coming Soon",
-    "en": "More Projects Coming Soon"
+    "id": "Eksplorasi Kode Lainnya di GitHub",
+    "en": "More Code & Experiments on GitHub"
   },
   "prj_view_github": {
     "id": "Lihat GitHub Repository",
@@ -385,8 +381,8 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Profile Summary"
   },
   "res_prof_p1": {
-    "id": "Mahasiswa Semester 5 Teknik Informatika di Universitas Nahdlatul Ulama Yogyakarta dengan fokus pada <strong style=\"color:var(--accent);font-weight:600;\">Web Development</strong> (Next.js, React, TypeScript), integrasi <strong style=\"color:var(--accent);font-weight:600;\">API &amp; Database</strong> (FastAPI, Node.js, PostgreSQL/Supabase), serta perancangan <strong style=\"color:var(--accent);font-weight:600;\">UI/UX</strong> di Figma. Memiliki pemahaman dasar <strong>Docker</strong> dan kontrol versi <strong>Git</strong>, serta berpengalaman dalam pengolahan data administratif dengan Microsoft Office.",
-    "en": "5th-semester Informatics student at Universitas Nahdlatul Ulama Yogyakarta focused on <strong style=\"color:var(--accent);font-weight:600;\">Web Development</strong> (Next.js, React, TypeScript), <strong style=\"color:var(--accent);font-weight:600;\">API &amp; Database</strong> integration (FastAPI, Node.js, PostgreSQL/Supabase), and <strong style=\"color:var(--accent);font-weight:600;\">UI/UX</strong> design in Figma. Familiar with <strong>Docker</strong> basics and <strong>Git</strong> version control, alongside structured data administration in Microsoft Office."
+    "id": "Mahasiswa Semester 5 Teknik Informatika di Universitas Nahdlatul Ulama Yogyakarta dengan fokus pada <strong style=\"color:var(--accent);font-weight:600;\">Web &amp; Backend Development</strong> (Next.js, React, TypeScript, FastAPI, Node.js/Express), <strong style=\"color:var(--accent);font-weight:600;\">Database &amp; Keamanan API</strong> (PostgreSQL, MySQL, Supabase RLS, Pydantic, pytest), serta prototipe <strong style=\"color:var(--accent);font-weight:600;\">UI/UX</strong> di Figma. Berpengalaman membangun integrasi <strong>AI API / Agentic Workflow</strong>, kontrol versi <strong>Git/GitLab</strong>, dasar <strong>Docker</strong>, dan administrasi data Microsoft Office (Predikat Expert).",
+    "en": "5th-semester Informatics student at Universitas Nahdlatul Ulama Yogyakarta focused on <strong style=\"color:var(--accent);font-weight:600;\">Web &amp; Backend Development</strong> (Next.js, React, TypeScript, FastAPI, Node.js/Express), <strong style=\"color:var(--accent);font-weight:600;\">Databases &amp; API Hardening</strong> (PostgreSQL, MySQL, Supabase RLS, Pydantic, pytest), and <strong style=\"color:var(--accent);font-weight:600;\">UI/UX</strong> prototyping in Figma. Experienced with <strong>AI API / Agentic Workflows</strong>, <strong>Git/GitLab</strong> collaboration, <strong>Docker</strong> basics, and Microsoft Office administration (Expert predicate)."
   },
   "res_prof_p2": {
     "id": "Terbiasa bekerja mandiri maupun berkolaborasi dalam tim proyek kuliah, bootcamp industri, dan kompetisi hackathon. Saat ini siap berkontribusi pada peluang <strong style=\"color:var(--text);font-weight:700;\">magang (internship), posisi entry-level, maupun kolaborasi proyek</strong> untuk menerapkan keterampilan teknis dan terus berkembang di lingkungan kerja profesional.",
@@ -465,8 +461,8 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Curated full-stack web applications, REST APIs, and UI/UX & visual designs crafted independently, with teams, and in competitions."
   },
   "prj_hero_repo": {
-    "id": "Saya terus belajar dan mengeksplorasi tantangan pengembangan perangkat lunak baru. Follow GitHub saya untuk update kode dan teknologi terbaru.",
-    "en": "I continuously learn and explore new software development challenges. Follow my GitHub for the latest code and technology updates."
+    "id": "Pantau repositori GitHub saya untuk pembaruan kode, arsitektur backend, dan proyek eksperimen terbaru.",
+    "en": "Follow my GitHub repositories for recent code updates, backend architectures, and new experiments."
   },
   "prj_search_placeholder": {
     "id": "Cari di sini...",
@@ -493,8 +489,8 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Send Message"
   },
   "con_form_desc": {
-    "id": "Saat ini saya terbuka untuk peluang Magang (Internship), Posisi Entry-Level, maupun kolaborasi proyek lepas (Freelance). Jika Anda mencari developer yang adaptif, komunikatif, dan terbiasa bekerja dengan target, mari berdiskusi. Silakan isi form di bawah ini.",
-    "en": "I am currently open to Internship opportunities, Entry-Level Roles, or Freelance project collaborations. If you are looking for an adaptive, communicative developer who is accustomed to working with targets, let's discuss. Please fill out the form below."
+    "id": "Punya kebutuhan magang, posisi entry-level, atau kolaborasi proyek web & backend? Pilih topik cepat atau tuliskan detail singkat Anda di bawah agar saya bisa langsung merespons.",
+    "en": "Have an internship opening, entry-level role, or web/backend project in mind? Pick a quick topic or share a brief note below so I can reply directly."
   },
   "con_lbl_sub": {
     "id": "Subjek (Opsional)",
@@ -525,8 +521,8 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "CV File (PDF)"
   },
   "res_cv_update": {
-    "id": "Diperbarui 2026",
-    "en": "Updated 2026"
+    "id": "Diperbarui 2027",
+    "en": "Updated 2027"
   },
   "res_cv_click": {
     "id": "Klik untuk Pratinjau",

@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
-import { getProjectSlug } from "@/lib/projectSlug";
+import { getProjectSlug, getProjectStatusClass } from "@/lib/projectSlug";
 
 const GLOW_COLORS = [
   "rgba(0,212,255,0.6)",
@@ -447,7 +447,7 @@ export default function FeaturedProjectsCarousel() {
                   const glow = GLOW_COLORS[i % GLOW_COLORS.length];
                   const border = BORDER_COLORS[i % BORDER_COLORS.length];
                   const num = String(i + 1).padStart(2, "0");
-                  const isDone = (typeof p.status === "object" ? p.status.id : p.status) === "Selesai";
+                  const statusClass = getProjectStatusClass(p.status);
 
                   const initAngle = i * anglePerItem;
                   const initNorm = Math.min(initAngle, 360 - initAngle);
@@ -532,7 +532,7 @@ export default function FeaturedProjectsCarousel() {
                             {num}
                           </div>
                           <div style={{ position: "absolute", top: "12px", right: "12px", zIndex: 3 }}>
-                            <span className={`status-badge ${isDone ? "status-done" : "status-wip"}`} style={{ background: "rgba(15, 23, 42, 0.88)", fontSize: "0.74rem" }}>
+                            <span className={`status-badge ${statusClass}`} style={{ background: "rgba(15, 23, 42, 0.88)", fontSize: "0.74rem" }}>
                               {t(p.status)}
                             </span>
                           </div>

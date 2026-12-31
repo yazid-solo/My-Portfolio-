@@ -10,9 +10,9 @@ import HangingIdCard from "./HangingIdCard";
 
 const ROLES = [
   "Web Developer",
+  "Backend & API Developer",
   "Informatics Student",
-  "Frontend & API Builder",
-  "UI/UX Enthusiast",
+  "UI/UX Designer",
   "Problem Solver",
 ];
 

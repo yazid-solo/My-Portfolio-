@@ -17,6 +17,22 @@ export function getProjectTrack(project: ProjectItem): ProjectTrack {
   return project.category === "ui" ? "design" : "webapp";
 }
 
+export type ProjectStatusTone = "done" | "live" | "wip";
+
+export function getProjectStatusTone(status: LocalizedText): ProjectStatusTone {
+  const raw = (typeof status === "object" ? status.id : status).toLowerCase().trim();
+  if (raw === "selesai" || raw === "prototipe selesai") return "done";
+  if (raw.includes("aktif") || raw.includes("selesai &")) return "live";
+  return "wip";
+}
+
+export function getProjectStatusClass(status: LocalizedText): string {
+  const tone = getProjectStatusTone(status);
+  if (tone === "done") return "status-done";
+  if (tone === "live") return "status-live";
+  return "status-wip";
+}
+
 export function getDesignTool(project: ProjectItem): "figma" | "canva" {
   const embed = (project.embed || "").toLowerCase();
   if (embed.includes("canva.com")) return "canva";
