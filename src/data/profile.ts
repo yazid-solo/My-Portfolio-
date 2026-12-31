@@ -1430,8 +1430,8 @@ export const PROFILE: ProfileData = {
         "en": "Indonesian"
       },
       "level": {
-        "id": "Bahasa Ibu (Fasih)",
-        "en": "Native"
+        "id": "Fasih (Aktif)",
+        "en": "Fluent (Native)"
       }
     },
     {

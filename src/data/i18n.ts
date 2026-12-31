@@ -464,10 +464,6 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "id": "Pantau repositori GitHub saya untuk pembaruan kode, arsitektur backend, dan proyek eksperimen terbaru.",
     "en": "Follow my GitHub repositories for recent code updates, backend architectures, and new experiments."
   },
-  "prj_search_placeholder": {
-    "id": "Cari di sini...",
-    "en": "Search here..."
-  },
   "con_hero_title": {
     "id": "Hubungi <span style='color:var(--accent);'>Saya</span>",
     "en": "Contact <span style='color:var(--accent);'>Me</span>"
