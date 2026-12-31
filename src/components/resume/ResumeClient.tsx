@@ -67,10 +67,10 @@ const COMPETENCIES = [
   {
     title: { id: "Modern Web & Agentic AI Integration", en: "Modern Web & Agentic AI Integration" },
     desc: {
-      id: "Membangun aplikasi web dengan Next.js, React, dan TypeScript serta mengintegrasikan AI API terukur di sisi backend, mulai dari Gemini multimodal (CatatResik) hingga orkestrator Agentic AI 8-tool & 5-tier AI gateway (GitArch).",
-      en: "Building web apps with Next.js, React, and TypeScript while implementing structured backend AI integrations, from multimodal Gemini AI (CatatResik) to an 8-tool Agentic AI orchestrator & 5-tier AI gateway (GitArch).",
+      id: "Membangun aplikasi web modern (Next.js, React, TypeScript) sekaligus mengintegrasikan AI dan alur kerja Agentic AI ke dalam berbagai proyek webapp—mencakup pemrosesan multimodal, orkestrasi tool-calling, validasi deterministik, dan multi-provider AI gateway.",
+      en: "Building modern web applications (Next.js, React, TypeScript) while integrating AI and Agentic AI workflows across web app projects—spanning multimodal input processing, tool-calling orchestration, deterministic validation, and multi-provider AI gateways.",
     },
-    tags: ["Next.js", "Agentic AI", "Gemini API"],
+    tags: ["Next.js", "Agentic AI", "AI Integration"],
     accentLine: "linear-gradient(90deg,#06b6d4,#22d3ee)",
     glow: "radial-gradient(ellipse at top left,rgba(6,182,212,0.18),transparent 65%)",
     iconBg: "rgba(6,182,212,0.18)",
@@ -248,12 +248,12 @@ export default function ResumeClient() {
 
   const primaryCvHref =
     lang === "en"
-      ? "/assets/CV/CV_English_MuchamadYazidArdani.pdf?v=2027a"
-      : "/assets/CV/CV_Utama_MuchamadYazidArdani.pdf?v=2027a";
+      ? "/assets/CV/CV_English_MuchamadYazidArdani.pdf?v=2027b"
+      : "/assets/CV/CV_Utama_MuchamadYazidArdani.pdf?v=2027b";
   const secondaryCvHref =
     lang === "en"
-      ? "/assets/CV/CV_Utama_MuchamadYazidArdani.pdf?v=2027a"
-      : "/assets/CV/CV_English_MuchamadYazidArdani.pdf?v=2027a";
+      ? "/assets/CV/CV_Utama_MuchamadYazidArdani.pdf?v=2027b"
+      : "/assets/CV/CV_English_MuchamadYazidArdani.pdf?v=2027b";
 
   return (
     <main id="main-content">

@@ -4,7 +4,7 @@ import ProjectsClient from "@/components/projects/ProjectsClient";
 export const metadata: Metadata = {
   title: "Projects",
   description:
-    "Kurasi 16 proyek Muchamad Yazid Ardani di bidang aplikasi web full-stack, backend REST API, serta desain UI/UX dan visual.",
+    "Kurasi 15 proyek nyata Muchamad Yazid Ardani di bidang aplikasi web full-stack, backend REST API, serta desain UI/UX dan visual.",
   alternates: {
     canonical: "/projects",
   },

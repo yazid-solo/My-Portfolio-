@@ -17,7 +17,7 @@ export const PROFILE: ProfileData = {
     "en": "5th-semester Informatics student at UNU Yogyakarta building full-stack web apps, tested backend REST APIs, and responsive interfaces through real projects."
   },
   "email": "muhzee16@gmail.com",
-  "phone": "+62819 1568 0315",
+  "phone": "+62 819-1568-0315",
   "location": "Yogyakarta, Indonesia",
   "github": "https://github.com/yazid-solo",
   "linkedin": "https://www.linkedin.com/in/muchamad-yazid-ardani-a88a0931b/",
@@ -271,8 +271,8 @@ export const PROFILE: ProfileData = {
         "en": "AI & Agentic Integration"
       },
       "desc": {
-        "id": "Merancang integrasi AI API terukur di sisi backend, mulai dari multimodal Gemini AI pada CatatResik hingga orkestrator Agentic AI 8-tool dan 5-tier AI gateway pada GitArch.",
-        "en": "Building structured backend AI integrations, from multimodal Gemini AI in CatatResik to an 8-tool Agentic AI orchestrator and 5-tier AI gateway in GitArch."
+        "id": "Mengintegrasikan kemampuan AI dan alur kerja Agentic AI ke dalam berbagai proyek aplikasi web secara menyeluruh—mencakup pemrosesan multimodal, orkestrasi tool-calling, validasi logika deterministik, hingga multi-provider AI gateway.",
+        "en": "Integrating AI capabilities and Agentic AI workflows across web application projects end-to-end—covering multimodal input handling, tool-calling orchestration, deterministic logic validation, and multi-provider AI gateways."
       },
       "color": "rgba(217,70,239,0.2)",
       "accentColor": "#e879f9",
@@ -284,8 +284,8 @@ export const PROFILE: ProfileData = {
           "en": "Agentic AI"
         },
         {
-          "id": "Gemini API",
-          "en": "Gemini API"
+          "id": "AI WebApp",
+          "en": "AI WebApp"
         },
         {
           "id": "AI Gateway",
@@ -308,7 +308,7 @@ export const PROFILE: ProfileData = {
         "id": "Proyek Portofolio",
         "en": "Portfolio Projects"
       },
-      "value": "16"
+      "value": "15"
     },
     {
       "label": {
@@ -732,8 +732,8 @@ export const PROFILE: ProfileData = {
     },
     {
       "category": {
-        "id": "Alat Bantu AI (Pendukung)",
-        "en": "AI Tools (Workflow Support)"
+        "id": "Integrasi AI & Alat Bantu",
+        "en": "AI Integration & Workflow Tools"
       },
       "image": "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=600&q=80",
       "items": [
@@ -756,14 +756,6 @@ export const PROFILE: ProfileData = {
         {
           "name": "Antigravity IDE",
           "icon": "/assets/Foto_Logo/antigravity.svg"
-        },
-        {
-          "name": "Kiro",
-          "icon": "/assets/Foto_Logo/kiro.svg"
-        },
-        {
-          "name": "Stitch",
-          "icon": "/assets/Foto_Logo/stitch.svg"
         }
       ]
     }
@@ -775,16 +767,16 @@ export const PROFILE: ProfileData = {
         "en": "Universitas Nahdlatul Ulama Yogyakarta"
       },
       "degree": {
-        "id": "S1 Teknik Informatika",
-        "en": "B.Sc. in Informatics Engineering"
+        "id": "S1 Teknik Informatika · IPK 3,84 / 4,00",
+        "en": "B.Sc. in Informatics Engineering · GPA 3.84 / 4.00"
       },
       "period": {
-        "id": "2024 - Sekarang",
-        "en": "2024 - Present"
+        "id": "2024 - Sekarang (Est. 2028)",
+        "en": "2024 - Present (Exp. 2028)"
       },
       "desc": {
-        "id": "Berfokus pada rekayasa perangkat lunak, struktur data, dan sistem informasi. Aktif membangun aplikasi web nyata melalui proyek kuliah, bootcamp industri, dan kompetisi hackathon.",
-        "en": "Focusing on software engineering, data structures, and information systems. Actively building real web applications through coursework, industry bootcamps, and hackathons."
+        "id": "Mahasiswa aktif Semester 5 (IPK 3,84 / 4,00) berfokus pada rekayasa perangkat lunak, struktur data, sistem basis data, dan pengembangan web melalui proyek kuliah, bootcamp industri, kompetisi perangkat lunak, serta organisasi kampus.",
+        "en": "5th-semester undergraduate (GPA 3.84 / 4.00) focusing on software engineering, data structures, database systems, and web development through coursework, an industry bootcamp, software competitions, and campus organizations."
       },
       "current": true,
       "image": "/assets/Foto_Instansi/UNU JOGJA.png",
@@ -809,25 +801,6 @@ export const PROFILE: ProfileData = {
       "image": "/assets/Foto_Instansi/SMK Almunawwir.png",
       "bgImage": "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=800&q=80",
       "mapUrl": "https://maps.app.goo.gl/Yaf47HziSARyHBvZ6"
-    },
-    {
-      "institution": {
-        "id": "MTs Riyadlus Sholihin, Probolinggo",
-        "en": "MTs Riyadlus Sholihin, Probolinggo"
-      },
-      "degree": {
-        "id": "Madrasah Tsanawiyah",
-        "en": "Junior High School"
-      },
-      "period": "2016 - 2019",
-      "desc": {
-        "id": "Menempuh pendidikan menengah pertama berbasis lingkungan pesantren yang menanamkan kemandirian, disiplin, dan kerja sama.",
-        "en": "Completed junior secondary education in a boarding school environment emphasizing independence, discipline, and teamwork."
-      },
-      "current": false,
-      "image": "/assets/Foto_Instansi/MTS Riyadlus Sholihin.png",
-      "bgImage": "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800&q=80",
-      "mapUrl": "https://maps.app.goo.gl/iSbbo94fYh9jnSop8"
     }
   ],
   "experience": [
@@ -1696,8 +1669,8 @@ export const PROJECTS: ProjectItem[] = [
     "github": "https://github.com/yazid-solo/Sistem-Boking-Lapangan-Badminton",
     "image": "/assets/Foto_Project/Sistem_boking_Lap.Badminton.png",
     "status": {
-      "id": "Selesai & Dalam Pengembangan",
-      "en": "Completed & Iterating"
+      "id": "Aktif & Dikembangkan",
+      "en": "Live & Maintained"
     },
     "year": "2026"
   },
@@ -1749,8 +1722,8 @@ export const PROJECTS: ProjectItem[] = [
     "github": "https://gitlab.com/bootcamp-stechoq/warehouse-system-cihuy",
     "image": "/assets/Foto_Project/Warehouse-system.png",
     "status": {
-      "id": "Selesai & Dalam Pengembangan",
-      "en": "Completed & Iterating"
+      "id": "Selesai",
+      "en": "Finished"
     },
     "year": "2026"
   },
@@ -1931,6 +1904,14 @@ export const PROJECTS: ProjectItem[] = [
       "id": "Prototipe antarmuka platform EduTech hasil kerja sama tim yang menyediakan jalur belajar terstruktur (Learning Path). Dirancang di Figma untuk membantu pengguna memilih kurikulum seperti Front-End, Cyber Security, hingga Machine Learning dengan navigasi yang jelas.",
       "en": "Collaborative EduTech platform interface prototype offering structured Learning Paths. Designed in Figma to guide learners through tracks such as Front-End, Cyber Security, and Machine Learning with clear navigation."
     },
+    "role": {
+      "id": "UI/UX Designer (Proyek Tim)",
+      "en": "UI/UX Designer (Team Project)"
+    },
+    "challenge": {
+      "id": "Menyusun alur pemilihan jalur belajar multi-bidang (Front-End, Cyber Security, Machine Learning) agar mudah dipahami pengguna baru tanpa navigasi berbelit, didukung komponen reusable dan Auto Layout di Figma.",
+      "en": "Structured a multi-track learning-path flow (Front-End, Cyber Security, Machine Learning) so new learners can pick curricula without friction, built with reusable Figma components and Auto Layout."
+    },
     "features": [
       {
         "id": "Interactive Prototype",
@@ -1977,6 +1958,14 @@ export const PROJECTS: ProjectItem[] = [
       "id": "Rancangan dasbor web B2B hasil kolaborasi tim untuk proyek Warehouse Management System. Mencakup modul pemantauan stok (Storage Bin), pendataan barang, dan manajemen pemasok dengan tata letak tabel dan ringkasan yang mudah dibaca operator.",
       "en": "Collaborative B2B web dashboard design created for the Warehouse Management System project. Covers stock monitoring (Storage Bin), inventory cataloging, and supplier views with clean layouts built for daily operators."
     },
+    "role": {
+      "id": "Kontributor Desain UI (Tim Bootcamp Stechoq x Innovative Academy)",
+      "en": "UI Design Contributor (Stechoq x Innovative Academy Bootcamp Team)"
+    },
+    "challenge": {
+      "id": "Menyajikan data operasional gudang yang padat (Storage Bin, stok barang, dan pemasok) dalam tata letak dasbor B2B yang rapi sehingga operator dapat memindai status stok dan menjalankan aksi harian secara cepat.",
+      "en": "Organized dense warehouse operational data (Storage Bins, stock records, and suppliers) into a clean B2B dashboard hierarchy so operators can scan inventory states and run daily actions efficiently."
+    },
     "features": [
       {
         "id": "Interactive Prototype",
@@ -2022,6 +2011,14 @@ export const PROJECTS: ProjectItem[] = [
     "desc": {
       "id": "Desain antarmuka aplikasi mobile pemesanan makanan (Warmindo) yang dikerjakan bersama tim di Figma. Berfokus pada navigasi kategori menu yang ringkas dan alur pemesanan yang mudah diikuti pengguna.",
       "en": "Collaborative mobile food-ordering interface design for a Warmindo concept built in Figma. Focused on clear menu categories and a straightforward checkout flow."
+    },
+    "role": {
+      "id": "UI/UX Designer (Proyek Tim)",
+      "en": "UI/UX Designer (Team Project)"
+    },
+    "challenge": {
+      "id": "Menyederhanakan alur pemesanan makanan mobile dari pencarian kategori menu hingga konfirmasi checkout agar ringkas, minim langkah, dan nyaman dioperasikan dengan satu tangan.",
+      "en": "Streamlined mobile food ordering from menu category browsing to checkout confirmation into minimal steps with comfortable one-handed touch hierarchy."
     },
     "features": [
       {
@@ -2127,6 +2124,14 @@ export const PROJECTS: ProjectItem[] = [
       "id": "Desain sertifikat penghargaan resmi untuk pemenang Juara 1 Lomba Kaligrafi pada pameran seni 'RUANG AKSARA' oleh UKM JQH IAC Divisi Kaligrafi UNU Yogyakarta. Menggunakan tata letak formal yang simetris dengan tipografi serif klasik dan hierarki informasi yang jelas.",
       "en": "Official award certificate design for the 1st Place winner of the Calligraphy Competition at the 'RUANG AKSARA' exhibition by UKM JQH IAC Calligraphy Division UNU Yogyakarta, using a formal symmetrical layout and classic serif hierarchy."
     },
+    "role": {
+      "id": "Desainer Visual (Media Divisi Kaligrafi UKM JQH IAC)",
+      "en": "Visual Designer (Media Officer, Calligraphy Division UKM JQH IAC)"
+    },
+    "challenge": {
+      "id": "Menjaga kesan resmi dan proporsional untuk dokumen penghargaan cetak agar selaras dengan identitas pameran seni Ruang Aksara, dengan keseimbangan tipografi serif klasik dan ruang bernapas yang rapi.",
+      "en": "Maintained formal balance and print-ready proportions aligned with the Ruang Aksara exhibition identity through classic serif typography and disciplined whitespace."
+    },
     "features": [
       {
         "id": "Desain Sertifikat Formal",
@@ -2171,6 +2176,14 @@ export const PROJECTS: ProjectItem[] = [
     "desc": {
       "id": "Desain spanduk dan infografis Struktur Organisasi Pengurus JQH Kaligrafi UNU Yogyakarta periode 2025/2026. Menggunakan gaya Scrapbook Modern yang mengombinasikan foto monokrom, aksen selotip (tape stickers), bingkai lengkung (arch frame), serta tipografi kuas (brush typography) kontras untuk label jabatan.",
       "en": "Organizational structure banner and infographic designed for the JQH Calligraphy Division of UNU Yogyakarta (2025/2026 term). Uses a Modern Scrapbook style combining monochrome photos, tape-sticker accents, arch frames, and high-contrast brush typography for role labels."
+    },
+    "role": {
+      "id": "Desainer Visual (Media Divisi Kaligrafi UKM JQH IAC)",
+      "en": "Visual Designer (Media Officer, Calligraphy Division UKM JQH IAC)"
+    },
+    "challenge": {
+      "id": "Memvisualisasikan susunan kepengurusan yang cukup banyak ke dalam satu infografis agar tetap rapi, mudah dibaca dari jarak pandang spanduk, namun terasa segar lewat gaya kolase scrapbook modern.",
+      "en": "Presented a multi-member organizational chart in a single visual layout that stays readable at banner distance while keeping a fresh modern scrapbook aesthetic."
     },
     "features": [
       {
@@ -2217,6 +2230,14 @@ export const PROJECTS: ProjectItem[] = [
       "id": "Desain poster promosi untuk Pameran Seni & Lomba Kaligrafi 'RUANG AKSARA' dengan palet cokelat hangat dan aksen emas. Menyajikan jadwal acara, informasi hadiah kompetisi, serta denah empat zona pameran (Lorong Waktu, Galeri Kompetisi, Eksibisi Karya, dan Papan Ekspresi) dalam grid yang mudah dibaca.",
       "en": "Promotional event poster for the 'RUANG AKSARA' Art Exhibition and Calligraphy Competition in warm brown and gold tones. Organizes schedules, competition prizes, and a four-zone exhibition map (Time Tunnel, Competition Gallery, Main Exhibition, and Expression Board) into a readable grid."
     },
+    "role": {
+      "id": "Desainer Visual (Media Divisi Kaligrafi UKM JQH IAC)",
+      "en": "Visual Designer (Media Officer, Calligraphy Division UKM JQH IAC)"
+    },
+    "challenge": {
+      "id": "Menyatukan informasi acara yang padat—jadwal, detail kompetisi, hadiah, dan denah 4 zona pameran—ke dalam satu poster promosi yang tetap terstruktur dan mudah dipindai lewat grid yang jelas.",
+      "en": "Consolidated dense event details—schedule, competition terms, prizes, and a 4-zone exhibition map—into a single promotional poster that stays scannable through a clear visual grid."
+    },
     "features": [
       {
         "id": "Desain Promosi Acara",
@@ -2244,46 +2265,5 @@ export const PROJECTS: ProjectItem[] = [
       "en": "Finished"
     },
     "year": "2026"
-  },
-  {
-    "id": 2,
-    "title": "UI Design: Warmindo UMKM",
-    "category": "ui",
-    "tags": [
-      "Figma",
-      "UI Design",
-      "UMKM"
-    ],
-    "desc": {
-      "id": "Konsep eksplorasi desain landing page untuk bisnis kuliner lokal (Warmindo) yang disusun sebagai latihan tata letak 9 section responsif dan komponen reusable di Figma.",
-      "en": "Exploratory landing page concept for a local culinary business (Warmindo), structured as a 9-section responsive layout and reusable component exercise in Figma."
-    },
-    "features": [
-      {
-        "id": "Konsep 9 section responsif",
-        "en": "9 responsive sections concept"
-      },
-      {
-        "id": "Pendekatan mobile-first",
-        "en": "Mobile-first layout approach"
-      },
-      {
-        "id": "Komponen reusable di Figma",
-        "en": "Reusable Figma components"
-      },
-      {
-        "id": "Palet warna kuliner hangat",
-        "en": "Warm culinary color palette"
-      }
-    ],
-    "demo": "",
-    "embed": "",
-    "github": "",
-    "image": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&q=80",
-    "status": {
-      "id": "Konsep / Dalam Pengerjaan",
-      "en": "Concept / In Progress"
-    },
-    "year": "2025"
   }
 ];

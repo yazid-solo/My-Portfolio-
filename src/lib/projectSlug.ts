@@ -60,7 +60,6 @@ const EXPLICIT_PROJECT_SLUGS: Record<number, string> = {
   12: "certificate-design-ruang-aksara",
   13: "infographic-struktur-kepengurusan",
   14: "event-poster-ruang-aksara",
-  2: "ui-design-warmindo-umkm",
 };
 
 const ALLOWED_EMBED_HOSTS = new Set(["embed.figma.com", "www.canva.com"]);
