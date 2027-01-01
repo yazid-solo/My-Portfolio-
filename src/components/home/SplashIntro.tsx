@@ -5,6 +5,7 @@ import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import { useCountUpGroup } from "@/hooks/useCountUpGroup";
+import CascadeText from "@/components/ui/CascadeText";
 import { subscribeScrollFrame } from "@/lib/scrollBus";
 import { subscribeLayoutResize } from "@/lib/resizeBus";
 
@@ -634,7 +635,7 @@ export default function SplashIntro() {
               Muchamad Yazid Ardani
             </span>
             <span className="splash-reveal splash-headline-line2" style={{ animationDelay: "120ms" }}>
-              {d("splash_role_line", "Web Developer & UI/UX")}
+              <CascadeText text={d("splash_role_line", "Web Developer & UI/UX")} variant="display" />
             </span>
           </p>
 
@@ -684,7 +685,9 @@ export default function SplashIntro() {
           className="splash-scroll-cue-btn"
         >
           <span ref={cueRef} className="splash-scroll-cue">
-            <span className="splash-scroll-cue-text">{d("splash_scroll_hint", "Scroll ke bawah")}</span>
+            <span className="splash-scroll-cue-text">
+              <CascadeText text={d("splash_scroll_hint", "Scroll ke bawah")} variant="tight" />
+            </span>
             <span className="splash-scroll-cue-line" aria-hidden="true" />
           </span>
         </button>

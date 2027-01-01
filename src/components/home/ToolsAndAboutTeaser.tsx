@@ -5,6 +5,7 @@ import Link from "next/link";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useCountUpGroup } from "@/hooks/useCountUpGroup";
+import CascadeText from "@/components/ui/CascadeText";
 import type { ToolItem } from "@/types/portfolio";
 
 const TECH_STACK_NAMES = new Set([
@@ -318,7 +319,7 @@ export function AboutTeaserSection() {
                 <circle cx="12" cy="12" r="10" />
                 <path d="M12 8v4l3 3" />
               </svg>
-              <span>{d("idx_hero_btn", "Baca Selengkapnya")}</span>
+              <CascadeText text={d("idx_hero_btn", "Baca Selengkapnya")} variant="ui" />
             </Link>
 
             <div className="pinned-inline-rail" aria-hidden="true">

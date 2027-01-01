@@ -14146,3 +14146,202 @@ html.light .cs-feature-card {
     height: 44px;
   }
 }
+
+/* ============================================================
+   KINETIC CASCADE ROLLING TEXT (.ct-*)
+   Pure-GPU `translate3d` + subtle organic hover tilt (0 JS loops,
+   0 CLS, WCAG/SEO safe via `.sr-only`, auto-gated for fine pointer)
+   ============================================================ */
+.ct-root {
+  display: inline;
+  position: relative;
+  --ct-step: 20ms;
+  --ct-dur: 0.42s;
+  --ct-tilt: -0.9deg;
+  --ct-hover-color: var(--accent);
+}
+
+.ct-variant-tight {
+  --ct-step: 17ms;
+  --ct-dur: 0.36s;
+  --ct-tilt: 0deg;
+}
+
+.ct-variant-display {
+  --ct-step: 26ms;
+  --ct-dur: 0.48s;
+  --ct-tilt: -1.8deg;
+}
+
+.ct-track {
+  display: inline-block;
+  transform-origin: left center;
+  transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.ct-word {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+.ct-slot {
+  display: inline-block;
+  position: relative;
+  overflow: hidden;
+  height: 1.24em;
+  line-height: 1.24em;
+  margin-block: -0.12em;
+  vertical-align: top;
+}
+
+.ct-glyph {
+  display: inline-block;
+  position: relative;
+  height: 1.24em;
+  line-height: 1.24em;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform var(--ct-dur) cubic-bezier(0.22, 1, 0.36, 1) calc(var(--ct-i, 0) * var(--ct-step));
+}
+
+.ct-glyph::after {
+  content: attr(data-char);
+  position: absolute;
+  left: 0;
+  top: 100%;
+  width: 100%;
+  height: 100%;
+  line-height: 1.24em;
+  color: var(--ct-hover-color);
+  -webkit-text-fill-color: var(--ct-hover-color);
+  pointer-events: none;
+}
+
+/* Surface-aware color overrides for 100% WCAG contrast across all themes & buttons */
+.nav-link .ct-root {
+  --ct-hover-color: var(--accent);
+}
+
+.nav-link.active .ct-root {
+  --ct-hover-color: #ffffff;
+}
+
+.nav-status-badge .ct-root {
+  --ct-hover-color: #34d399;
+}
+
+.logo-text-gahar:has(.ct-root),
+.logo-text:has(.ct-root) {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: initial;
+  color: #e0f7ff;
+  text-shadow: 0 0 14px rgba(0, 212, 255, 0.52), 0 0 26px rgba(139, 92, 246, 0.42);
+}
+
+.logo-text-gahar:has(.ct-root)::after {
+  display: none;
+}
+
+.logo-text-gahar .ct-root,
+.logo-text .ct-root {
+  --ct-hover-color: var(--accent);
+}
+
+.splash-headline-line2:has(.ct-root) {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: initial;
+  color: #e8f5ff;
+  text-shadow: 0 4px 24px rgba(4, 8, 20, 0.65), 0 0 24px rgba(var(--accent-rgb), 0.28);
+  cursor: default;
+}
+
+.splash-headline-line2 .ct-root {
+  --ct-hover-color: var(--accent);
+}
+
+.splash-headline-line2 .ct-glyph::after {
+  text-shadow: 0 0 22px rgba(var(--accent-rgb), 0.58), 0 4px 18px rgba(4, 8, 20, 0.55);
+}
+
+.splash-scroll-cue-btn .ct-root {
+  --ct-hover-color: var(--accent);
+}
+
+.btn-primary .ct-root {
+  --ct-hover-color: var(--accent);
+}
+
+.btn-footer-collab .ct-root {
+  --ct-hover-color: #020617;
+}
+
+.cta-btn-primary .ct-root {
+  --ct-hover-color: #ffffff;
+}
+
+.btn-ghost .ct-root,
+.cta-btn-ghost .ct-root,
+.footer-links a .ct-root,
+.proj-action-pill .ct-root,
+.proj-action-link .ct-root,
+.proj-track-focus-btn .ct-root,
+.copy-chip-btn .ct-root {
+  --ct-hover-color: var(--accent);
+}
+
+.action-chip-link .ct-root,
+.stack-card-cta .ct-root {
+  --ct-hover-color: #ffffff;
+}
+
+/* Activate pure-GPU kinetic cascade strictly on fine-pointer hover & keyboard focus */
+@media (hover: hover) and (pointer: fine) {
+  .ct-root:hover .ct-track,
+  .ct-trigger:hover .ct-track,
+  .ct-trigger:focus-visible .ct-track,
+  a:hover > .ct-root .ct-track,
+  a:hover .logo-text-gahar .ct-track,
+  a:focus-visible > .ct-root .ct-track,
+  button:hover > .ct-root .ct-track,
+  button:hover .splash-scroll-cue-text .ct-track,
+  button:focus-visible > .ct-root .ct-track,
+  .copy-chip-btn:hover .copy-chip-label .ct-track,
+  .copy-chip-btn:focus-visible .copy-chip-label .ct-track {
+    transform: rotate(var(--ct-tilt)) translate3d(0, -0.5px, 0);
+  }
+
+  .ct-root:hover .ct-glyph,
+  .ct-trigger:hover .ct-glyph,
+  .ct-trigger:focus-visible .ct-glyph,
+  a:hover > .ct-root .ct-glyph,
+  a:hover .logo-text-gahar .ct-glyph,
+  a:focus-visible > .ct-root .ct-glyph,
+  button:hover > .ct-root .ct-glyph,
+  button:hover .splash-scroll-cue-text .ct-glyph,
+  button:focus-visible > .ct-root .ct-glyph,
+  .copy-chip-btn:hover .copy-chip-label .ct-glyph,
+  .copy-chip-btn:focus-visible .copy-chip-label .ct-glyph {
+    transform: translate3d(0, -100%, 0);
+  }
+}
+
+/* Neutralize on touch screens & reduced-motion preferences */
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .ct-track,
+  .ct-glyph {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .ct-glyph::after {
+    display: none;
+  }
+}

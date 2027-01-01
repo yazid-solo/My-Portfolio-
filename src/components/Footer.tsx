@@ -5,6 +5,7 @@ import { PROFILE } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import CopyButton from "@/components/ui/CopyButton";
+import CascadeText from "@/components/ui/CascadeText";
 
 export default function Footer() {
   const { d, t } = usePortfolio();
@@ -30,7 +31,7 @@ export default function Footer() {
                 textShadow: "0 4px 15px rgba(var(--accent-rgb),0.3)",
               }}
             >
-              &lt;{PROFILE.nickname || "Yazid"} /&gt;
+              <CascadeText text={`<${PROFILE.nickname || "Yazid"} />`} variant="display" />
             </div>
             <p className="footer-desc">
               {d("footer_bio", t(PROFILE.bio))}
@@ -84,16 +85,16 @@ export default function Footer() {
             <h2 className="footer-heading">{d("footer_nav_title", "Navigasi")}</h2>
             <ul className="footer-links">
               <li>
-                <Link href="/">{d("nav_home", "Beranda")}</Link>
+                <Link href="/"><CascadeText text={d("nav_home", "Beranda")} variant="ui" /></Link>
               </li>
               <li>
-                <Link href="/about">{d("nav_about", "Tentang")}</Link>
+                <Link href="/about"><CascadeText text={d("nav_about", "Tentang")} variant="ui" /></Link>
               </li>
               <li>
-                <Link href="/projects">{d("nav_projects", "Proyek")}</Link>
+                <Link href="/projects"><CascadeText text={d("nav_projects", "Proyek")} variant="ui" /></Link>
               </li>
               <li>
-                <Link href="/resume">{d("nav_resume", "Resume")}</Link>
+                <Link href="/resume"><CascadeText text={d("nav_resume", "Resume")} variant="ui" /></Link>
               </li>
             </ul>
           </div>
@@ -110,7 +111,7 @@ export default function Footer() {
               )}
             </p>
             <Link href="/contact" className="btn-footer-collab">
-              <span>{d("footer_collab_btn", "Hubungi Saya")}</span>
+              <CascadeText text={d("footer_collab_btn", "Hubungi Saya")} variant="ui" />
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <path d="M5 12h14" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
                 <path d="M14 7l5 5-5 5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />

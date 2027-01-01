@@ -3,6 +3,7 @@
 import React, { Fragment } from "react";
 import Link from "next/link";
 import { CheckIcon, MapPinIcon } from "@/components/Icons";
+import CascadeText from "@/components/ui/CascadeText";
 
 export interface StackingDeckAction {
   label: string;
@@ -273,7 +274,7 @@ export default function StackingCardsDeck({
                               {item.action.icon === "map" && (
                                 <MapPinIcon size={13} strokeWidth={2.2} />
                               )}
-                              <span>{item.action.label}</span>
+                              <CascadeText text={item.action.label} variant="tight" />
                               <svg
                                 width="22"
                                 height="10"
@@ -293,7 +294,7 @@ export default function StackingCardsDeck({
                             </a>
                           ) : (
                             <Link href={item.action.href} className="stack-card-cta">
-                              <span>{item.action.label}</span>
+                              <CascadeText text={item.action.label} variant="tight" />
                               <svg
                                 width="22"
                                 height="10"

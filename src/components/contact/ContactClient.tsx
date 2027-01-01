@@ -7,6 +7,7 @@ import { AlertCircleIcon, CheckCircleIcon, ChevronDownIcon, GitHubIcon, MailIcon
 import DropdownMenu from "@/components/ui/DropdownMenu";
 import CopyButton from "@/components/ui/CopyButton";
 import DepthStageBackdrop from "@/components/ui/DepthStageBackdrop";
+import CascadeText from "@/components/ui/CascadeText";
 
 const COOLDOWN_MS = 30_000;
 const COOLDOWN_STORAGE_KEY = "pf-contact-last-sent";
@@ -594,7 +595,7 @@ export default function ContactClient() {
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ marginRight: "8px" }}>
                         <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
                       </svg>
-                      <span>{d("con_btn_wa", "Kirim via WA")}</span>
+                      <CascadeText text={d("con_btn_wa", "Kirim via WA")} variant="ui" hoverColor="#a7f3d0" />
                     </button>
                     <button
                       type="button"
@@ -605,13 +606,16 @@ export default function ContactClient() {
                       style={{ flex: 1, justifyContent: "center", padding: "1rem", fontSize: "0.9rem", fontWeight: 600, border: "1px solid rgba(255,255,255,0.1)", borderRadius: "10px", background: "rgba(255,255,255,0.03)" }}
                     >
                       <MailIcon size={18} style={{ marginRight: "8px" }} />
-                      <span>
-                        {sendingEmail
-                          ? lang === "en"
-                            ? "Sending..."
-                            : "Mengirim..."
-                          : d("con_btn_email", "Kirim Email")}
-                      </span>
+                      <CascadeText
+                        text={
+                          sendingEmail
+                            ? lang === "en"
+                              ? "Sending..."
+                              : "Mengirim..."
+                            : d("con_btn_email", "Kirim Email")
+                        }
+                        variant="ui"
+                      />
                     </button>
                   </div>
                 </form>

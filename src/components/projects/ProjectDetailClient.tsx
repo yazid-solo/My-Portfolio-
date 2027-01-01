@@ -18,6 +18,7 @@ import {
 import { GitHubIcon, ZoomInIcon } from "@/components/Icons";
 import CopyButton from "@/components/ui/CopyButton";
 import DepthStageBackdrop from "@/components/ui/DepthStageBackdrop";
+import CascadeText from "@/components/ui/CascadeText";
 
 interface ProjectDetailClientProps {
   slug: string;
@@ -249,7 +250,7 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
                         className="btn-primary"
                         style={{ alignSelf: "flex-start" }}
                       >
-                        <span>{t({ id: "Buka Aplikasi Langsung", en: "Open Live App" })}</span>
+                        <CascadeText text={t({ id: "Buka Aplikasi Langsung", en: "Open Live App" })} variant="ui" />
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                           <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
                           <polyline points="15 3 21 3 21 9" />
@@ -422,7 +423,7 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
                         <polyline points="15 3 21 3 21 9" />
                         <line x1="10" y1="14" x2="21" y2="3" />
                       </svg>
-                      <span>Live Demo</span>
+                      <CascadeText text="Live Demo" variant="ui" />
                     </a>
                   )}
 
@@ -440,11 +441,14 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
                       ) : (
                         <GitHubIcon size={15} />
                       )}
-                      <span>
-                        {isGitLab
-                          ? t({ id: "Lihat Repositori GitLab", en: "View GitLab Repo" })
-                          : t({ id: "Lihat Repositori GitHub", en: "View GitHub Repo" })}
-                      </span>
+                      <CascadeText
+                        text={
+                          isGitLab
+                            ? t({ id: "Lihat Repositori GitLab", en: "View GitLab Repo" })
+                            : t({ id: "Lihat Repositori GitHub", en: "View GitHub Repo" })
+                        }
+                        variant="ui"
+                      />
                     </a>
                   )}
 
@@ -473,7 +477,7 @@ export default function ProjectDetailClient({ slug }: ProjectDetailClientProps) 
                     })}
                   </p>
                   <Link href="/contact" className="cs-nudge-link">
-                    <span>{t({ id: "Hubungi Saya", en: "Get in Touch" })}</span>
+                    <CascadeText text={t({ id: "Hubungi Saya", en: "Get in Touch" })} variant="tight" hoverColor="#ffffff" />
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                       <path d="M5 12h14M12 5l7 7-7 7" />
                     </svg>

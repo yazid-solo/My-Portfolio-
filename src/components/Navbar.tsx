@@ -8,6 +8,7 @@ import { useModalA11y } from "@/hooks/useModalA11y";
 import { NAV_LINKS, isNavActive } from "@/data/navigation";
 import { subscribeScrollFrame } from "@/lib/scrollBus";
 import DropdownMenu from "@/components/ui/DropdownMenu";
+import CascadeText from "@/components/ui/CascadeText";
 import { ChevronDownIcon } from "@/components/Icons";
 import type { AccentColor, Lang } from "@/types/portfolio";
 
@@ -321,7 +322,9 @@ export default function Navbar() {
                   <div className="logo-face bottom" />
                 </div>
               </div>
-              <span className="logo-text-gahar">&lt;Yazid /&gt;</span>
+              <span className="logo-text-gahar">
+                <CascadeText text="<Yazid />" variant="tight" />
+              </span>
             </Link>
 
             {/* Desktop Nav with liquid-crystal sliding capsule (hidden <= 900px via CSS) */}
@@ -341,7 +344,7 @@ export default function Navbar() {
                   onFocus={(e) => movePillTo(e.currentTarget, false, true)}
                   onBlur={() => syncActivePill(false)}
                 >
-                  <span>{d(link.key, link.fallback)}</span>
+                  <CascadeText text={d(link.key, link.fallback)} variant="ui" />
                 </Link>
               ))}
             </div>
@@ -350,7 +353,7 @@ export default function Navbar() {
             <div className="nav-right-controls">
               {/* Architectural editorial status link (hidden <= 1080px via CSS so tablet landscape never squeezes) */}
               <Link href="/contact" className="hide-mobile nav-status-badge">
-                <span>{d("nav_open_to_work", "OPEN TO WORK")}</span>
+                <CascadeText text={d("nav_open_to_work", "OPEN TO WORK")} variant="tight" />
               </Link>
 
               {/* Language 4D Dropdown */}

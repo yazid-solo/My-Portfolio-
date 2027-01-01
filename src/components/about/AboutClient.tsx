@@ -13,6 +13,7 @@ import PinnedStageMonitor from "@/components/ui/PinnedStageMonitor";
 import HorizontalScrollExhibition from "@/components/ui/HorizontalScrollExhibition";
 import DepthStageBackdrop from "@/components/ui/DepthStageBackdrop";
 import StackingCardsDeck from "@/components/ui/StackingCardsDeck";
+import CascadeText from "@/components/ui/CascadeText";
 
 const CORE_VALUES = [
   {
@@ -466,7 +467,7 @@ export default function AboutClient() {
 
                 <Link href="/contact" className="btn-primary" style={{ marginTop: "1.15rem", width: "100%", justifyContent: "center", fontSize: "0.86rem", padding: "0.76rem", fontWeight: 700, boxShadow: "0 10px 25px rgba(var(--accent-rgb),0.4)" }}>
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>
-                  <span>{d("abt_contact", "Hubungi Saya")}</span>
+                  <CascadeText text={d("abt_contact", "Hubungi Saya")} variant="ui" />
                 </Link>
               </div>
 
@@ -639,7 +640,7 @@ export default function AboutClient() {
                     whiteSpace: "nowrap",
                   }}
                 >
-                  <span>{t({ id: "Detail di Resume", en: "Full Timeline in Resume" })}</span>
+                  <CascadeText text={t({ id: "Detail di Resume", en: "Full Timeline in Resume" })} variant="tight" />
                   <span aria-hidden="true">→</span>
                 </Link>
               </div>
@@ -814,14 +815,14 @@ export default function AboutClient() {
 
               <div className="cta-action-group">
                 <Link href="/contact" className="cta-btn-primary">
-                  <span>{d("abt_contact", "Hubungi Saya")}</span>
+                  <CascadeText text={d("abt_contact", "Hubungi Saya")} variant="ui" />
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
                     <line x1="5" y1="12" x2="19" y2="12" />
                     <polyline points="12 5 19 12 12 19" />
                   </svg>
                 </Link>
                 <Link href="/resume" className="cta-btn-ghost">
-                  <span>{d("abt_cta_btn2", "Lihat Resume Resmi")}</span>
+                  <CascadeText text={d("abt_cta_btn2", "Lihat Resume Resmi")} variant="ui" />
                 </Link>
               </div>
             </div>

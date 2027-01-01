@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
+import CascadeText from "@/components/ui/CascadeText";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { PROJECTS } from "@/data/profile";
@@ -393,7 +394,7 @@ export default function FeaturedProjectsCarousel() {
             </p>
           </div>
           <Link href="/projects" className="btn-ghost" style={{ display: "inline-flex", alignItems: "center", gap: "8px", whiteSpace: "nowrap" }}>
-            <span>{d("idx_proj_btn", "Lihat Semua")}</span>
+            <CascadeText text={d("idx_proj_btn", "Lihat Semua")} variant="ui" />
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M5 12h14M12 5l7 7-7 7" />
             </svg>

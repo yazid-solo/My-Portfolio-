@@ -14,6 +14,7 @@ import {
   isSafeExternalUrl,
 } from "@/lib/projectSlug";
 import { GitHubIcon } from "@/components/Icons";
+import CascadeText from "@/components/ui/CascadeText";
 import type { ProjectItem } from "@/types/portfolio";
 
 export type ProjectCardVariant = "spotlight" | "webapp" | "design";
@@ -164,7 +165,7 @@ export default function ProjectShowcaseCard({
 
           <div className="proj-card-actions proj-spotlight-actions">
             <Link href={`/projects/${slug}`} className="btn-primary proj-action-primary">
-              <span>{t({ id: "Studi Kasus", en: "Case Study" })}</span>
+              <CascadeText text={t({ id: "Studi Kasus", en: "Case Study" })} variant="tight" />
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" aria-hidden="true">
                 <path d="M5 12h14M12 5l7 7-7 7" />
               </svg>
@@ -177,7 +178,7 @@ export default function ProjectShowcaseCard({
                 rel="noopener noreferrer"
                 className="proj-action-pill proj-action-live"
               >
-                <span>Live Demo</span>
+                <CascadeText text="Live Demo" variant="tight" />
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                   <path d="M7 17L17 7M17 7H8M17 7v9" />
                 </svg>
@@ -202,7 +203,7 @@ export default function ProjectShowcaseCard({
               className="proj-action-pill"
               onClick={() => onQuickPreview(project)}
             >
-              {t({ id: "Ringkasan", en: "Quick View" })}
+              <CascadeText text={t({ id: "Ringkasan", en: "Quick View" })} variant="tight" />
             </button>
           </div>
         </div>
@@ -292,18 +293,21 @@ export default function ProjectShowcaseCard({
               className="proj-action-pill proj-action-design"
               onClick={() => onQuickPreview(project)}
             >
-              <span>
-                {hasEmbed
-                  ? t({ id: "Pratinjau Embed", en: "Live Preview" })
-                  : t({ id: "Pratinjau", en: "Preview" })}
-              </span>
+              <CascadeText
+                text={
+                  hasEmbed
+                    ? t({ id: "Pratinjau Embed", en: "Live Preview" })
+                    : t({ id: "Pratinjau", en: "Preview" })
+                }
+                variant="tight"
+              />
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                 <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
               </svg>
             </button>
 
             <Link href={`/projects/${slug}`} className="proj-action-link">
-              <span>{t({ id: "Detail", en: "Details" })}</span>
+              <CascadeText text={t({ id: "Detail", en: "Details" })} variant="tight" />
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                 <path d="M5 12h14M12 5l7 7-7 7" />
               </svg>
@@ -389,7 +393,7 @@ export default function ProjectShowcaseCard({
 
         <div className="proj-card-actions">
           <Link href={`/projects/${slug}`} className="proj-action-pill proj-action-case">
-            <span>{t({ id: "Studi Kasus", en: "Case Study" })}</span>
+            <CascadeText text={t({ id: "Studi Kasus", en: "Case Study" })} variant="tight" />
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
               <path d="M5 12h14M12 5l7 7-7 7" />
             </svg>

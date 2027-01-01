@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { CheckIcon, CopyIcon } from "@/components/Icons";
 import { copyTextToClipboard } from "@/lib/clipboard";
+import CascadeText from "@/components/ui/CascadeText";
 
 interface CopyButtonProps {
   value: string;
@@ -63,7 +64,12 @@ export default function CopyButton({
         </span>
       </span>
       {(label || copiedLabel) && (
-        <span className="copy-chip-label">{copied && copiedLabel ? copiedLabel : label}</span>
+        <span className="copy-chip-label">
+          <CascadeText
+            text={(copied && copiedLabel ? copiedLabel : label) || ""}
+            variant="tight"
+          />
+        </span>
       )}
     </button>
   );

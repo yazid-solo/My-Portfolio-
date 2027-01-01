@@ -21,6 +21,7 @@ import {
 } from "@/lib/projectSlug";
 import { GitHubIcon } from "@/components/Icons";
 import DepthStageBackdrop from "@/components/ui/DepthStageBackdrop";
+import CascadeText from "@/components/ui/CascadeText";
 import ProjectShowcaseCard from "@/components/projects/ProjectShowcaseCard";
 import type { ProjectItem } from "@/types/portfolio";
 
@@ -312,7 +313,7 @@ export default function ProjectsClient() {
                           className="proj-track-focus-btn"
                           onClick={() => handleSelectTrack("webapp")}
                         >
-                          <span>{t({ id: "Fokus Web App", en: "Only Web Apps" })}</span>
+                          <CascadeText text={t({ id: "Fokus Web App", en: "Only Web Apps" })} variant="tight" />
                           <span aria-hidden="true">→</span>
                         </button>
                       </div>

@@ -7,6 +7,7 @@ import { subscribeScrollFrame } from "@/lib/scrollBus";
 import { subscribeLayoutResize } from "@/lib/resizeBus";
 import RobotScene from "./RobotScene";
 import HangingIdCard from "./HangingIdCard";
+import CascadeText from "@/components/ui/CascadeText";
 
 const ROLES = [
   "Web Developer",
@@ -987,13 +988,13 @@ export default function HeroSection() {
                   <rect x="14" y="14" width="7" height="7" />
                   <rect x="3" y="14" width="7" height="7" />
                 </svg>
-                <span>{t({ id: "Lihat Proyek", en: "View Projects" })}</span>
+                <CascadeText text={t({ id: "Lihat Proyek", en: "View Projects" })} variant="ui" />
               </Link>
               <Link href="/contact" className="btn-ghost">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
                 </svg>
-                <span>{t({ id: "Hubungi Saya", en: "Contact Me" })}</span>
+                <CascadeText text={t({ id: "Hubungi Saya", en: "Contact Me" })} variant="ui" />
               </Link>
             </div>
           </div>

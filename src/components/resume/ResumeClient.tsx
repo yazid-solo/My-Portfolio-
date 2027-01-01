@@ -14,6 +14,7 @@ import PinnedStageMonitor from "@/components/ui/PinnedStageMonitor";
 import HorizontalScrollExhibition from "@/components/ui/HorizontalScrollExhibition";
 import DepthStageBackdrop from "@/components/ui/DepthStageBackdrop";
 import StackingCardsDeck from "@/components/ui/StackingCardsDeck";
+import CascadeText from "@/components/ui/CascadeText";
 import type { CertificateCategory } from "@/types/portfolio";
 
 const COMPETENCIES = [
@@ -473,7 +474,7 @@ export default function ResumeClient() {
                     <polyline points="7 10 12 15 17 10" />
                     <line x1="12" y1="15" x2="12" y2="3" />
                   </svg>
-                  <span>{d("res_cv_download", "Unduh CV (ID)")}</span>
+                  <CascadeText text={d("res_cv_download", "Unduh CV (ID)")} variant="ui" />
                 </a>
                 <a
                   href={secondaryCvHref}
@@ -486,11 +487,14 @@ export default function ResumeClient() {
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                     <polyline points="14 2 14 8 20 8" />
                   </svg>
-                  <span>
-                    {lang === "en"
-                      ? d("res_cv_download_id", "Indonesian CV (PDF)")
-                      : d("res_cv_download_en", "CV Bahasa Inggris")}
-                  </span>
+                  <CascadeText
+                    text={
+                      lang === "en"
+                        ? d("res_cv_download_id", "Indonesian CV (PDF)")
+                        : d("res_cv_download_en", "CV Bahasa Inggris")
+                    }
+                    variant="ui"
+                  />
                 </a>
               </div>
             </div>
@@ -935,9 +939,14 @@ export default function ResumeClient() {
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d={trainingExpanded ? "M18 15l-6-6-6 6" : "M6 9l6 6 6-6"} />
                 </svg>
-                {trainingExpanded
-                  ? t({ id: "Tampilkan Lebih Sedikit", en: "Show Less" })
-                  : `${t({ id: "Lihat Semua", en: "View All" })} (${PROFILE.training.length})`}
+                <CascadeText
+                  text={
+                    trainingExpanded
+                      ? t({ id: "Tampilkan Lebih Sedikit", en: "Show Less" })
+                      : `${t({ id: "Lihat Semua", en: "View All" })} (${PROFILE.training.length})`
+                  }
+                  variant="tight"
+                />
               </button>
             </div>
           )}
@@ -1073,9 +1082,14 @@ export default function ResumeClient() {
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d={certsExpanded ? "M18 15l-6-6-6 6" : "M6 9l6 6 6-6"} />
                 </svg>
-                {certsExpanded
-                  ? t({ id: "Tampilkan Lebih Sedikit", en: "Show Less" })
-                  : `${t({ id: "Lihat Semua", en: "View All" })} (${filteredCerts.length})`}
+                <CascadeText
+                  text={
+                    certsExpanded
+                      ? t({ id: "Tampilkan Lebih Sedikit", en: "Show Less" })
+                      : `${t({ id: "Lihat Semua", en: "View All" })} (${filteredCerts.length})`
+                  }
+                  variant="tight"
+                />
               </button>
             </div>
           ) : null;
@@ -1160,7 +1174,7 @@ export default function ResumeClient() {
                       <line x1="12" y1="18" x2="12" y2="12" />
                       <line x1="9" y1="15" x2="15" y2="15" />
                     </svg>
-                    {t({ id: "Buka PDF", en: "Open PDF" })}
+                    <CascadeText text={t({ id: "Buka PDF", en: "Open PDF" })} variant="tight" />
                   </a>
                 </div>
               )}
@@ -1233,7 +1247,7 @@ export default function ResumeClient() {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: "1.5rem" }}>
             <Link
               href="/projects"
-              className="glass-card tilt-card reveal"
+              className="glass-card tilt-card reveal ct-trigger"
               style={{
                 padding: "1.85rem 2rem",
                 textDecoration: "none",
@@ -1260,14 +1274,14 @@ export default function ResumeClient() {
                 </p>
               </div>
               <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.78rem", fontWeight: 700, color: "var(--accent)", display: "inline-flex", alignItems: "center", gap: "6px" }}>
-                <span>{t({ id: "Buka Halaman Proyek", en: "Open Projects Page" })}</span>
+                <CascadeText text={t({ id: "Buka Halaman Proyek", en: "Open Projects Page" })} variant="tight" hoverColor="#ffffff" />
                 <span aria-hidden="true">→</span>
               </span>
             </Link>
 
             <Link
               href="/about#about-org-section"
-              className="glass-card tilt-card reveal"
+              className="glass-card tilt-card reveal ct-trigger"
               style={{
                 padding: "1.85rem 2rem",
                 textDecoration: "none",
@@ -1294,7 +1308,7 @@ export default function ResumeClient() {
                 </p>
               </div>
               <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.78rem", fontWeight: 700, color: "#c4b5fd", display: "inline-flex", alignItems: "center", gap: "6px" }}>
-                <span>{t({ id: "Lihat Organisasi di Tentang", en: "View Leadership on About" })}</span>
+                <CascadeText text={t({ id: "Lihat Organisasi di Tentang", en: "View Leadership on About" })} variant="tight" hoverColor="#ffffff" />
                 <span aria-hidden="true">→</span>
               </span>
             </Link>
