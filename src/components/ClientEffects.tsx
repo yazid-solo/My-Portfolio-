@@ -260,8 +260,7 @@ export default function ClientEffects() {
       }, 60);
     };
 
-    const observeSections = () => {
-      if (!prefersReduced) collectCrossfadeTargets();
+    const observeVisibility = () => {
       if (sectionVisibilityObserver) {
         document.querySelectorAll<HTMLElement>("main > section, footer.pro-footer").forEach((sec) => {
           if (!observedSections.has(sec)) {
@@ -279,36 +278,83 @@ export default function ClientEffects() {
         });
       }
     };
-    observeSections();
-    let unsubscribeCrossfade: (() => void) | null = null;
-    let unsubscribeLayoutResize: (() => void) | null = null;
-    if (!prefersReduced) {
-      updateSectionCrossfade(window.scrollY);
-      unsubscribeLayoutResize = subscribeLayoutResize(scheduleLayoutRemeasure);
-      unsubscribeCrossfade = subscribeScrollFrame(({ scrollY }) => {
-        updateSectionCrossfade(scrollY);
-      });
-    }
 
-    // 4. Modular Interactive & Editorial Motion Engines (Zero Duplication)
+    const observeSections = () => {
+      if (!prefersReduced) collectCrossfadeTargets();
+      observeVisibility();
+    };
+
+    // Attach lightweight visibility observers immediately without forcing synchronous layout during React hydration
+    observeVisibility();
+
+    // 4. Modular Interactive & Editorial Motion Engines (Zero Duplication, Yielded Boot to Eliminate Hydration TBT)
+    let unmounted = false;
     const scrollRevealController = initScrollReveal();
-    const horizontalController = initHorizontalScroll();
-    const parallaxController = initParallaxScroll();
-    const pinnedController = initPinnedSections();
-    const stackingController = initStackingCards();
     const magneticController = initMagneticButtons();
     const spotlightController = initSpotlightCards();
     const tiltController = initTiltCards();
 
+    let horizontalController: MotionController | null = null;
+    let parallaxController: MotionController | null = null;
+    let pinnedController: MotionController | null = null;
+    let stackingController: MotionController | null = null;
+    let unsubscribeCrossfade: (() => void) | null = null;
+    let unsubscribeLayoutResize: (() => void) | null = null;
+    let stage1Done = false;
+    let stage2Done = false;
+    let stage1Timer = 0;
+    let stage2Timer = 0;
+
+    const bootStage1 = () => {
+      if (stage1Done || unmounted) return;
+      stage1Done = true;
+      if (!prefersReduced) {
+        collectCrossfadeTargets();
+        updateSectionCrossfade(window.scrollY);
+        unsubscribeLayoutResize = subscribeLayoutResize(scheduleLayoutRemeasure);
+        unsubscribeCrossfade = subscribeScrollFrame(({ scrollY }) => {
+          updateSectionCrossfade(scrollY);
+        });
+      }
+      horizontalController = initHorizontalScroll();
+      parallaxController = initParallaxScroll();
+    };
+
+    const bootStage2 = () => {
+      if (stage2Done || unmounted) return;
+      stage2Done = true;
+      pinnedController = initPinnedSections();
+      stackingController = initStackingCards();
+    };
+
+    const bootAllNow = () => {
+      window.clearTimeout(stage1Timer);
+      window.clearTimeout(stage2Timer);
+      bootStage1();
+      bootStage2();
+      window.removeEventListener("scroll", bootAllNow);
+    };
+
+    // Yield layout-measuring scroll engines out of the synchronous hydration frame (wakes immediately on early scroll!)
+    window.addEventListener("scroll", bootAllNow, { passive: true, once: true });
+    stage1Timer = window.setTimeout(() => {
+      bootStage1();
+      stage2Timer = window.setTimeout(() => {
+        bootStage2();
+        window.removeEventListener("scroll", bootAllNow);
+      }, 48);
+    }, 64);
+
     const onDomUpdated = () => {
+      bootAllNow();
       injectStars();
       scrollRevealController.refresh();
-      horizontalController.refresh();
+      horizontalController?.refresh();
       observeSections();
       scheduleCrossfade();
-      parallaxController.refresh();
-      pinnedController.refresh();
-      stackingController.refresh();
+      parallaxController?.refresh();
+      pinnedController?.refresh();
+      stackingController?.refresh();
       magneticController.refresh();
       spotlightController.refresh();
       tiltController.refresh();
@@ -317,10 +363,10 @@ export default function ClientEffects() {
 
     // Single lightweight post-font settle pass (parallax/pinned/horizontal already subscribe to document.fonts.ready)
     let settled = false;
-    let unmounted = false;
     const runSingleSettle = () => {
       if (settled || unmounted) return;
       settled = true;
+      bootAllNow();
       injectStars();
       observeSections();
       scheduleCrossfade();
@@ -330,7 +376,7 @@ export default function ClientEffects() {
       tiltController.refresh();
     };
 
-    const settleTimer = window.setTimeout(runSingleSettle, 420);
+    const settleTimer = window.setTimeout(runSingleSettle, 460);
     if (document.fonts?.ready) {
       document.fonts.ready.then(() => {
         if (!unmounted && !settled) {
@@ -342,11 +388,14 @@ export default function ClientEffects() {
 
     return () => {
       unmounted = true;
+      window.clearTimeout(stage1Timer);
+      window.clearTimeout(stage2Timer);
+      window.removeEventListener("scroll", bootAllNow);
       scrollRevealController.destroy();
-      horizontalController.destroy();
-      parallaxController.destroy();
-      pinnedController.destroy();
-      stackingController.destroy();
+      horizontalController?.destroy();
+      parallaxController?.destroy();
+      pinnedController?.destroy();
+      stackingController?.destroy();
       magneticController.destroy();
       spotlightController.destroy();
       tiltController.destroy();

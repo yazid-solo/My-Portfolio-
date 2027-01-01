@@ -347,7 +347,7 @@ export default function FeaturedProjectsCarousel() {
 
   return (
     <section
-      className="section-pad below-fold-section"
+      className="section-pad below-fold-section cv-auto-carousel"
       style={{
         position: "relative",
         overflow: "hidden",

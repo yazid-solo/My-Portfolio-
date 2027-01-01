@@ -16,7 +16,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="pro-footer">
+    <footer className="pro-footer cv-auto-footer">
       <div className="pro-footer-glow" />
       <div className="container">
         <div className="footer-grid reveal">

@@ -761,6 +761,7 @@ export default function HeroSection() {
                 <img
                   src="/assets/hero-radiant-night-left.webp"
                   alt=""
+                  loading="lazy"
                   fetchPriority="low"
                   decoding="async"
                   className="hero-backdrop-img"

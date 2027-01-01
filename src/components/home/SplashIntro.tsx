@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
@@ -18,7 +18,6 @@ export default function SplashIntro() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const statsRef = useRef<HTMLDivElement>(null);
   const statNumRefs = useRef<Array<HTMLDivElement | null>>([]);
-  const [entered, setEntered] = useState(false);
 
   const targetStats = [
     { label: t({ id: "Semester Aktif", en: "Active Semester" }), value: PROFILE.semester || 5 },
@@ -40,25 +39,6 @@ export default function SplashIntro() {
     duration: 900,
     threshold: 0.05,
   });
-
-  // Trigger opening editorial stagger entrance cleanly on first settled paint
-  useEffect(() => {
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) {
-      setEntered(true);
-      return;
-    }
-    let raf2 = 0;
-    const raf1 = requestAnimationFrame(() => {
-      raf2 = requestAnimationFrame(() => {
-        setEntered(true);
-      });
-    });
-    return () => {
-      cancelAnimationFrame(raf1);
-      cancelAnimationFrame(raf2);
-    };
-  }, []);
 
   // Zero-re-render 4-Layer Theatrical Depth-Sandwich Scrub into #hero (0-frame lag via scrollBus)
   // Layer 1 (Bay Artwork) slowest -> Layer 2 (Water Canvas) mid -> Layer 3 (Title & Stats) sinks behind -> Layer 4 (Nocturnal Ridge Curtain) rises cleanly
@@ -91,9 +71,15 @@ export default function SplashIntro() {
       if (sectionOpacity >= 0.996) {
         sectionEl.style.opacity = "";
         sectionEl.style.pointerEvents = "";
+        sectionEl.style.visibility = "";
+      } else if (sectionOpacity <= 0.004) {
+        sectionEl.style.opacity = "0";
+        sectionEl.style.pointerEvents = "none";
+        sectionEl.style.visibility = "hidden";
       } else {
         sectionEl.style.opacity = sectionOpacity.toFixed(3);
         sectionEl.style.pointerEvents = sectionOpacity < 0.08 ? "none" : "";
+        sectionEl.style.visibility = "";
       }
 
       // Layer 1 (70% depth ratio): Far coastal bay artwork holds back + cinematic dolly scale
@@ -155,6 +141,7 @@ export default function SplashIntro() {
       unsubResize();
       sectionEl.style.opacity = "";
       sectionEl.style.pointerEvents = "";
+      sectionEl.style.visibility = "";
       if (mediaParallaxRef.current) mediaParallaxRef.current.style.transform = "";
       if (canvasRef.current) canvasRef.current.style.transform = "";
       if (contentRef.current) {
@@ -543,17 +530,25 @@ export default function SplashIntro() {
     const unsubCanvasScroll = subscribeScrollFrame(({ scrollY }) => onScrollSync(scrollY));
     document.addEventListener("visibilitychange", onVisibilityChange);
 
+    let loopStartTimer = 0;
     const bootRaf = requestAnimationFrame(() => {
       accent = readAccent();
       refreshSplashBounds();
       resize();
       renderFrame(0);
       inViewport = isSplashOnScreen();
-      syncLoop();
+      // Paint crisp static frame 0 immediately; start continuous 60fps water/petal loop once initial LCP/hydration settles
+      if (!prefersReduced) {
+        loopStartTimer = window.setTimeout(() => {
+          inViewport = isSplashOnScreen();
+          syncLoop();
+        }, 380);
+      }
     });
 
     return () => {
       cancelAnimationFrame(bootRaf);
+      window.clearTimeout(loopStartTimer);
       window.clearTimeout(resizeDebounceTimer);
       io.disconnect();
       ro.disconnect();
@@ -573,7 +568,7 @@ export default function SplashIntro() {
       id="splash-intro"
       ref={sectionRef}
       aria-label={t({ id: "Layar pembuka portofolio Muchamad Yazid Ardani", en: "Muchamad Yazid Ardani portfolio opening splash screen" })}
-      className={`splash-intro-section ${entered ? "splash-entered" : ""}`}
+      className="splash-intro-section"
     >
       {/* Moonlit Coastal Archway & Shimmering Bay Artwork (Art-Directed Portrait & Landscape WebP — Zero Cropping!) */}
       <div className="splash-backdrop" aria-hidden="true">
@@ -612,7 +607,7 @@ export default function SplashIntro() {
       {/* Editorial Typography & Rolling Pill Navigation (In-Flow Flex Column so Scroll Cue NEVER overlaps Pills on any screen!) */}
       <div className="container splash-stage">
         <div ref={contentRef} className="splash-content-block">
-          <div className="splash-reveal" style={{ transitionDelay: "80ms" }}>
+          <div className="splash-reveal" style={{ animationDelay: "0ms" }}>
             <div className="splash-kicker-row">
               <span className="splash-kicker-rule" aria-hidden="true" />
               <span className="splash-kicker-text">
@@ -621,23 +616,23 @@ export default function SplashIntro() {
             </div>
           </div>
 
-          <h2 className="splash-headline">
-            <span className="splash-reveal splash-headline-line1" style={{ transitionDelay: "200ms" }}>
+          <p className="splash-headline">
+            <span className="splash-reveal splash-headline-line1" style={{ animationDelay: "60ms" }}>
               Muchamad Yazid Ardani
             </span>
-            <span className="splash-reveal splash-headline-line2" style={{ transitionDelay: "330ms" }}>
+            <span className="splash-reveal splash-headline-line2" style={{ animationDelay: "120ms" }}>
               {d("splash_role_line", "Web Developer & UI/UX")}
             </span>
-          </h2>
+          </p>
 
-          <p className="splash-reveal splash-subtitle" style={{ transitionDelay: "460ms" }}>
+          <p className="splash-reveal splash-subtitle" style={{ animationDelay: "180ms" }}>
             {d(
               "splash_desc",
               "Mahasiswa Teknik Informatika UNU Yogyakarta yang membangun aplikasi web modern, API & database terstruktur, serta antarmuka yang bersih dan responsif."
             )}
           </p>
 
-          <div className="splash-reveal splash-stats-wrap" style={{ transitionDelay: "580ms" }}>
+          <div className="splash-reveal splash-stats-wrap" style={{ animationDelay: "240ms" }}>
             <div id="hero-stats" ref={statsRef}>
               {targetStats.map((s, i) => (
                 <div key={i} className="stat-item-premium">

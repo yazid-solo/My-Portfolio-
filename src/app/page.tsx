@@ -6,14 +6,32 @@ import { ToolsMarqueeSection, AboutTeaserSection } from "@/components/home/Tools
 
 export default function HomePage() {
   return (
-    <main id="main-content">
-      <SplashIntro />
-      <HeroSection />
-      <HighlightsSection />
-      <FeaturedProjectsCarousel />
-      <ToolsMarqueeSection />
-      <AboutTeaserSection />
-    </main>
+    <>
+      <link
+        rel="preload"
+        as="image"
+        href="/assets/splash-moonlit-bay-mobile.webp"
+        media="(orientation: portrait)"
+        type="image/webp"
+        fetchPriority="high"
+      />
+      <link
+        rel="preload"
+        as="image"
+        href="/assets/splash-moonlit-bay.webp"
+        media="(orientation: landscape)"
+        type="image/webp"
+        fetchPriority="high"
+      />
+      <main id="main-content">
+        <SplashIntro />
+        <HeroSection />
+        <HighlightsSection />
+        <FeaturedProjectsCarousel />
+        <ToolsMarqueeSection />
+        <AboutTeaserSection />
+      </main>
+    </>
   );
 }
 

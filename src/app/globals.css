@@ -841,16 +841,21 @@ main div[id="competency-grid"] {
   -webkit-backface-visibility: hidden;
 }
 
-.splash-reveal {
-  display: block;
-  opacity: 0;
-  transform: translate3d(0, 44px, 0) scale3d(0.97, 0.97, 1);
-  transition: opacity 1050ms cubic-bezier(0.16, 1, 0.3, 1), transform 1050ms cubic-bezier(0.16, 1, 0.3, 1);
+@keyframes splashRevealIn {
+  0% {
+    opacity: 0.01;
+    transform: translate3d(0, 22px, 0) scale3d(0.985, 0.985, 1);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
 }
 
-.splash-intro-section.splash-entered .splash-reveal {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+.splash-reveal {
+  display: block;
+  animation: splashRevealIn 680ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .splash-kicker-row {
@@ -1079,6 +1084,7 @@ main div[id="competency-grid"] {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
+    animation: none !important;
   }
 }
 
@@ -2642,9 +2648,25 @@ footer {
   animation: pageFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
-/* Containment only (no content-visibility:auto mid-scroll layout stalls or scrollbar jumps!) */
+/* Containment only on sticky/dynamic sections (no mid-scroll sticky stalls!) */
 .below-fold-section {
   contain: layout style;
+}
+
+/* Fixed-height non-sticky below-fold sections skip off-screen Layout & Paint on cold load (0 scrollbar jump) */
+.cv-auto-carousel {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
+}
+
+.cv-auto-marquee {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
+}
+
+.cv-auto-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
 }
 
 /* Pause ambient/shimmer animations inside off-screen sections (>300px) & off-screen cards/media (>160px)

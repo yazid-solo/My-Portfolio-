@@ -293,6 +293,7 @@ export default function Navbar() {
         id="navbar"
         aria-label={lang === "en" ? "Main navigation" : "Navigasi utama"}
         aria-hidden={onSplash || undefined}
+        inert={onSplash || undefined}
         className={`${scrolled ? "scrolled" : ""} ${onSplash ? "navbar-splash-hidden" : ""}`.trim()}
       >
         <div

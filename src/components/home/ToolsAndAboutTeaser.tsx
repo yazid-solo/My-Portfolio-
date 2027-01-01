@@ -132,7 +132,7 @@ export function ToolsMarqueeSection() {
 
   return (
     <section
-      className="section-pad below-fold-section"
+      className="section-pad below-fold-section cv-auto-marquee"
       style={{
         position: "relative",
         overflow: "hidden",
