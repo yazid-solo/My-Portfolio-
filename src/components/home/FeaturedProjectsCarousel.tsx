@@ -182,7 +182,9 @@ export default function FeaturedProjectsCarousel() {
       (entries) => {
         const latest = entries[entries.length - 1];
         if (!latest) return;
-        isVisible = latest.isIntersecting || isCarouselOnScreen();
+        const rect = latest.boundingClientRect;
+        isVisible =
+          latest.isIntersecting || (rect.bottom > -260 && rect.top < window.innerHeight + 260);
         if (isVisible && !radiusApplied) {
           applyRadius();
           updateCards();

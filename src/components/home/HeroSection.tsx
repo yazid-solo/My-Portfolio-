@@ -756,11 +756,15 @@ export default function HeroSection() {
                   media="(orientation: portrait)"
                   srcSet="/assets/hero-radiant-night-mobile.webp"
                   type="image/webp"
+                  width={828}
+                  height={1472}
                 />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/assets/hero-radiant-night-left.webp"
                   alt=""
+                  width={1344}
+                  height={756}
                   loading="lazy"
                   fetchPriority="low"
                   decoding="async"

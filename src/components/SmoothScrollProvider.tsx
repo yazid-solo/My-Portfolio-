@@ -364,9 +364,9 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
     };
     window.addEventListener("portfolio:dom-updated", onDomUpdated);
 
-    // Re-sync scroll bounds once fonts finish loading
+    // Re-sync scroll bounds once fonts finish loading (skip redundant resize if fonts are already loaded)
     let cancelled = false;
-    if (document.fonts?.ready) {
+    if (document.fonts && document.fonts.status !== "loaded" && typeof document.fonts.ready?.then === "function") {
       document.fonts.ready.then(() => {
         if (!cancelled) {
           syncLenisBoundsSafely();

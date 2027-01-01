@@ -130,7 +130,7 @@ export default function ClientEffects() {
     let crossfadeEntries: CrossfadeEntry[] = [];
     let splashElRef: HTMLElement | null = null;
     let cachedVh = window.innerHeight || 1;
-    let cachedDocH = document.documentElement.scrollHeight || cachedVh;
+    let cachedDocH = cachedVh;
     let cachedSplashH = 0;
     let crossfadeCache = new WeakMap<HTMLElement, { vis: number; dy: number }>();
     let layoutMeasureTimer = 0;
@@ -302,8 +302,10 @@ export default function ClientEffects() {
     let unsubscribeLayoutResize: (() => void) | null = null;
     let stage1Done = false;
     let stage2Done = false;
-    let stage1Timer = 0;
-    let stage2Timer = 0;
+    let stage3Done = false;
+    let stage4Done = false;
+    let stageTimer = 0;
+    let starsTimer = 0;
 
     const bootStage1 = () => {
       if (stage1Done || unmounted) return;
@@ -316,34 +318,61 @@ export default function ClientEffects() {
           updateSectionCrossfade(scrollY);
         });
       }
-      horizontalController = initHorizontalScroll();
-      parallaxController = initParallaxScroll();
     };
 
     const bootStage2 = () => {
       if (stage2Done || unmounted) return;
       stage2Done = true;
+      horizontalController = initHorizontalScroll();
+      parallaxController = initParallaxScroll();
+    };
+
+    const bootStage3 = () => {
+      if (stage3Done || unmounted) return;
+      stage3Done = true;
       pinnedController = initPinnedSections();
+    };
+
+    const bootStage4 = () => {
+      if (stage4Done || unmounted) return;
+      stage4Done = true;
       stackingController = initStackingCards();
     };
 
     const bootAllNow = () => {
-      window.clearTimeout(stage1Timer);
-      window.clearTimeout(stage2Timer);
+      window.clearTimeout(stageTimer);
       bootStage1();
       bootStage2();
+      bootStage3();
+      bootStage4();
       window.removeEventListener("scroll", bootAllNow);
+      if (!starsTimer) {
+        starsTimer = window.setTimeout(() => {
+          if (!unmounted) injectStars();
+        }, 60);
+      }
     };
 
-    // Yield layout-measuring scroll engines out of the synchronous hydration frame (wakes immediately on early scroll!)
+    // Yield each layout-measuring scroll engine into its own macrotask so no style write forces
+    // a synchronous reflow in the next engine (wakes immediately on early scroll with 0-frame lag!)
     window.addEventListener("scroll", bootAllNow, { passive: true, once: true });
-    stage1Timer = window.setTimeout(() => {
-      bootStage1();
-      stage2Timer = window.setTimeout(() => {
-        bootStage2();
-        window.removeEventListener("scroll", bootAllNow);
-      }, 48);
-    }, 64);
+    const stages = [bootStage1, bootStage2, bootStage3, bootStage4];
+    let stageIdx = 0;
+    const runNextStage = () => {
+      if (unmounted) return;
+      if (stageIdx < stages.length) {
+        stages[stageIdx++]();
+        if (stageIdx < stages.length) {
+          stageTimer = window.setTimeout(runNextStage, 40);
+        } else {
+          window.removeEventListener("scroll", bootAllNow);
+          starsTimer = window.setTimeout(() => {
+            if (!unmounted) injectStars();
+          }, 48);
+        }
+      }
+    };
+    stageTimer = window.setTimeout(runNextStage, 64);
 
     const onDomUpdated = () => {
       bootAllNow();
@@ -361,35 +390,19 @@ export default function ClientEffects() {
     };
     window.addEventListener("portfolio:dom-updated", onDomUpdated);
 
-    // Single lightweight post-font settle pass (parallax/pinned/horizontal already subscribe to document.fonts.ready)
-    let settled = false;
-    const runSingleSettle = () => {
-      if (settled || unmounted) return;
-      settled = true;
-      bootAllNow();
-      injectStars();
-      observeSections();
-      scheduleCrossfade();
-      scrollRevealController.refresh();
-      magneticController.refresh();
-      spotlightController.refresh();
-      tiltController.refresh();
-    };
-
-    const settleTimer = window.setTimeout(runSingleSettle, 460);
-    if (document.fonts?.ready) {
+    // Only schedule a lightweight crossfade re-measure if fonts were still loading at mount time
+    if (document.fonts && document.fonts.status !== "loaded" && typeof document.fonts.ready?.then === "function") {
       document.fonts.ready.then(() => {
-        if (!unmounted && !settled) {
-          window.clearTimeout(settleTimer);
-          requestAnimationFrame(runSingleSettle);
+        if (!unmounted && stage1Done) {
+          scheduleLayoutRemeasure();
         }
       });
     }
 
     return () => {
       unmounted = true;
-      window.clearTimeout(stage1Timer);
-      window.clearTimeout(stage2Timer);
+      window.clearTimeout(stageTimer);
+      window.clearTimeout(starsTimer);
       window.removeEventListener("scroll", bootAllNow);
       scrollRevealController.destroy();
       horizontalController?.destroy();
@@ -399,7 +412,6 @@ export default function ClientEffects() {
       magneticController.destroy();
       spotlightController.destroy();
       tiltController.destroy();
-      window.clearTimeout(settleTimer);
       window.clearTimeout(layoutMeasureTimer);
       unsubscribeCrossfade?.();
       unsubscribeLayoutResize?.();

@@ -204,6 +204,13 @@ export function initScrollReveal(): ScrollRevealController {
   // Viewport safety net: catches ultra-fast scrolls & bottom-of-page elements without ever revealing far-below cards
   const revealInViewportNow = (): void => {
     if (destroyed) return;
+    const scrollY = window.scrollY;
+    // At rest on the Home splash screen, all `.sr4d` items sit below the fold and are tracked by IntersectionObserver
+    // with zero forced reflow; skipping getBoundingClientRect preserves `content-visibility: auto` on below-fold sections.
+    if (scrollY < 24 && document.getElementById("splash-intro")) {
+      return;
+    }
+
     const vh = window.innerHeight || 1;
     const heroEl = document.getElementById("hero");
     if (heroEl && !heroEl.classList.contains("start-hero")) {
@@ -221,7 +228,7 @@ export function initScrollReveal(): ScrollRevealController {
       return;
     }
 
-    const nearBottom = window.scrollY + vh >= document.documentElement.scrollHeight - 80;
+    const nearBottom = scrollY + vh >= document.documentElement.scrollHeight - 80;
     const bottomLimit = nearBottom ? vh + 40 : vh - 24;
     const batch: Array<{ el: HTMLElement; top: number; left: number }> = [];
 
@@ -284,19 +291,25 @@ export function initScrollReveal(): ScrollRevealController {
     }
   };
 
-  // Register observers immediately on mount (zero sync layout read), then reveal above-the-fold items on Frame 1
+  // Register observers immediately on mount (zero sync layout read).
+  // IntersectionObserver reveals above-the-fold items on Frame 1 with zero forced reflow; only run the
+  // bounding-rect fallback sweep immediately if the browser restored a mid-page scroll position.
   registerTargets();
-  bootRaf = requestAnimationFrame(() => {
-    if (!destroyed) revealInViewportNow();
-  });
+  if (window.scrollY >= 24) {
+    bootRaf = requestAnimationFrame(() => {
+      if (!destroyed) revealInViewportNow();
+    });
+  }
 
   return {
     refresh: () => {
       registerTargets();
-      cancelAnimationFrame(refreshRaf);
-      refreshRaf = requestAnimationFrame(() => {
-        if (!destroyed) revealInViewportNow();
-      });
+      if (window.scrollY >= 24) {
+        cancelAnimationFrame(refreshRaf);
+        refreshRaf = requestAnimationFrame(() => {
+          if (!destroyed) revealInViewportNow();
+        });
+      }
     },
     revealInViewportNow,
     destroy: () => {

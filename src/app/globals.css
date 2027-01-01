@@ -843,7 +843,7 @@ main div[id="competency-grid"] {
 
 @keyframes splashRevealIn {
   0% {
-    opacity: 0.01;
+    opacity: 0.12;
     transform: translate3d(0, 22px, 0) scale3d(0.985, 0.985, 1);
   }
 

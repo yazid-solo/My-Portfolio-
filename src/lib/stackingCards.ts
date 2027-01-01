@@ -365,7 +365,7 @@ export function initStackingCards(): MotionController {
   });
   document.addEventListener("visibilitychange", onVisibilityChange);
 
-  if (document.fonts?.ready) {
+  if (document.fonts && document.fonts.status !== "loaded" && typeof document.fonts.ready?.then === "function") {
     document.fonts.ready.then(() => {
       if (!destroyed) scheduleRemeasure();
     });

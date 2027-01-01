@@ -199,8 +199,31 @@ export function initHorizontalScroll(): MotionController {
       }
     }
 
+    if (sections.length === 0) {
+      states = [];
+      return;
+    }
+
     const nextStates: HorizontalTrackState[] = [];
     selfMutating = true;
+
+    // Strict Read pass first: measure ALL tracks & sticky heights before any DOM/style writes (0 forced reflows!)
+    const rawMeasured: Array<{
+      section: HTMLElement;
+      runway: HTMLElement;
+      sticky: HTMLElement;
+      viewport: HTMLElement;
+      track: HTMLElement;
+      cards: HTMLElement[];
+      progressEl: HTMLElement | null;
+      currentEl: HTMLElement | null;
+      totalEl: HTMLElement | null;
+      prevBtn: HTMLButtonElement | null;
+      nextBtn: HTMLButtonElement | null;
+      maxX: number;
+      usePinned: boolean;
+      stickyH: number;
+    }> = [];
 
     for (let i = 0; i < sections.length; i++) {
       const section = sections[i];
@@ -217,15 +240,40 @@ export function initHorizontalScroll(): MotionController {
       const prevBtn = section.querySelector<HTMLButtonElement>("[data-hscroll-prev]");
       const nextBtn = section.querySelector<HTMLButtonElement>("[data-hscroll-next]");
 
-      if (totalEl) {
-        totalEl.textContent = pad2(Math.max(1, cards.length));
-      }
-
-      // Measure natural track width & viewport width
       const trackWidth = track.scrollWidth;
       const viewportWidth = viewport.clientWidth;
       const maxX = Math.max(0, trackWidth - viewportWidth);
       const usePinned = allowPinned && cards.length >= 2 && maxX > 24;
+      const stickyH = usePinned ? Math.max(vh, sticky.offsetHeight || vh) : vh;
+
+      rawMeasured.push({
+        section,
+        runway,
+        sticky,
+        viewport,
+        track,
+        cards,
+        progressEl,
+        currentEl,
+        totalEl,
+        prevBtn,
+        nextBtn,
+        maxX,
+        usePinned,
+        stickyH,
+      });
+    }
+
+    let anyRunwayMutated = false;
+
+    // Write pass: apply attributes & runway heights without interleaving layout reads
+    for (let i = 0; i < rawMeasured.length; i++) {
+      const m = rawMeasured[i];
+      const { section, runway, sticky, viewport, track, cards, progressEl, currentEl, totalEl, prevBtn, nextBtn, maxX, usePinned, stickyH } = m;
+
+      if (totalEl) {
+        totalEl.textContent = pad2(Math.max(1, cards.length));
+      }
 
       const st: HorizontalTrackState = {
         section,
@@ -260,12 +308,12 @@ export function initHorizontalScroll(): MotionController {
 
       if (usePinned) {
         // Balanced vertical-to-horizontal scroll distance (brisk, never sluggish)
-        const stickyH = Math.max(vh, sticky.offsetHeight || vh);
         const extraScroll = Math.round(Math.min(maxX * 0.92, Math.max(maxX * 0.68, 2100)));
         const targetRunwayH = Math.round(stickyH + extraScroll);
         if (Math.abs(targetRunwayH - st.writtenRunwayH) >= 2) {
           st.writtenRunwayH = targetRunwayH;
           runway.style.height = `${targetRunwayH}px`;
+          anyRunwayMutated = true;
         }
         // Reset any leftover native scrollLeft when resizing from tablet -> desktop
         if (viewport.scrollLeft !== 0) viewport.scrollLeft = 0;
@@ -273,6 +321,7 @@ export function initHorizontalScroll(): MotionController {
         if (st.writtenRunwayH !== 0 || runway.style.height !== "") {
           st.writtenRunwayH = 0;
           runway.style.height = "";
+          anyRunwayMutated = true;
         }
         track.style.transform = "";
         sticky.removeAttribute("data-hscroll-stuck");
@@ -302,21 +351,29 @@ export function initHorizontalScroll(): MotionController {
       nextStates.push(st);
     }
 
-    // Second pass: read final runway document bounds after ALL runway heights are set (0 interleaved reflows!)
-    const scrollYNow = window.scrollY;
-    for (let i = 0; i < nextStates.length; i++) {
-      const st = nextStates[i];
-      if (st.mode !== "pinned") continue;
-      const rect = st.runway.getBoundingClientRect();
-      st.runwayTop = rect.top + scrollYNow;
-      st.scrollRange = Math.max(1, rect.height - vh);
-      st.section.dataset.hsRunwayTop = String(Math.round(st.runwayTop));
-      st.section.dataset.hsScrollRange = String(Math.round(st.scrollRange));
-      st.section.dataset.hsMaxX = String(Math.round(st.maxX));
-    }
+    const finalizePinnedBounds = () => {
+      if (destroyed) return;
+      const scrollYNow = window.scrollY;
+      for (let i = 0; i < nextStates.length; i++) {
+        const st = nextStates[i];
+        if (st.mode !== "pinned") continue;
+        const rect = st.runway.getBoundingClientRect();
+        st.runwayTop = rect.top + scrollYNow;
+        st.scrollRange = Math.max(1, rect.height - vh);
+        st.section.dataset.hsRunwayTop = String(Math.round(st.runwayTop));
+        st.section.dataset.hsScrollRange = String(Math.round(st.scrollRange));
+        st.section.dataset.hsMaxX = String(Math.round(st.maxX));
+      }
+      states = nextStates;
+      paintPinnedFrame();
+    };
 
-    states = nextStates;
-    paintPinnedFrame();
+    if (anyRunwayMutated) {
+      // Let the browser commit runway height writes before reading final bounds (0 synchronous forced reflow!)
+      requestAnimationFrame(finalizePinnedBounds);
+    } else {
+      finalizePinnedBounds();
+    }
 
     window.setTimeout(() => {
       selfMutating = false;
@@ -338,7 +395,7 @@ export function initHorizontalScroll(): MotionController {
 
   const unsubscribeResize = subscribeLayoutResize(scheduleRemeasure);
 
-  if (document.fonts && typeof document.fonts.ready?.then === "function") {
+  if (document.fonts && document.fonts.status !== "loaded" && typeof document.fonts.ready?.then === "function") {
     document.fonts.ready.then(() => {
       if (!destroyed) scheduleRemeasure();
     });

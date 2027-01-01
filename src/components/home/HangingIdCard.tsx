@@ -800,8 +800,7 @@ export default function HangingIdCard() {
                     src="/assets/Foto_Profil/foto-profile.png"
                     alt="Muchamad Yazid Ardani"
                     fill
-                    preload
-                    fetchPriority="high"
+                    loading="lazy"
                     draggable={false}
                     sizes="286px"
                     style={{ objectFit: "cover", objectPosition: "center 18%" }}

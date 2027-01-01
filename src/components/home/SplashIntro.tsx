@@ -118,9 +118,14 @@ export default function SplashIntro() {
       }
 
       if (cueRef.current) {
-        const cueOpacity = Math.max(0, 1 - raw * 4.2);
-        cueRef.current.style.opacity = cueOpacity.toFixed(3);
-        cueRef.current.style.transform = `translate3d(0, ${(-eased * 18).toFixed(2)}px, 0)`;
+        if (eased <= 0.002) {
+          cueRef.current.style.opacity = "";
+          cueRef.current.style.transform = "";
+        } else {
+          const cueOpacity = Math.max(0, 1 - raw * 4.2);
+          cueRef.current.style.opacity = cueOpacity.toFixed(3);
+          cueRef.current.style.transform = `translate3d(0, ${(-eased * 18).toFixed(2)}px, 0)`;
+        }
       }
     };
 
@@ -147,6 +152,10 @@ export default function SplashIntro() {
       if (contentRef.current) {
         contentRef.current.style.transform = "";
         contentRef.current.style.opacity = "";
+      }
+      if (cueRef.current) {
+        cueRef.current.style.transform = "";
+        cueRef.current.style.opacity = "";
       }
     };
   }, []);
@@ -579,11 +588,15 @@ export default function SplashIntro() {
                 media="(orientation: portrait)"
                 srcSet="/assets/splash-moonlit-bay-mobile.webp"
                 type="image/webp"
+                width={828}
+                height={1472}
               />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/assets/splash-moonlit-bay.webp"
                 alt=""
+                width={1344}
+                height={756}
                 fetchPriority="high"
                 decoding="async"
                 className="splash-backdrop-img"

@@ -64,7 +64,7 @@ function MarqueeRow({ items, direction }: { items: ToolItem[]; direction: "left"
         if (!latest) return;
         let visible = latest.isIntersecting;
         if (!visible) {
-          const rect = el.getBoundingClientRect();
+          const rect = latest.boundingClientRect;
           visible = rect.bottom > -120 && rect.top < window.innerHeight + 120;
         }
         inView = visible;

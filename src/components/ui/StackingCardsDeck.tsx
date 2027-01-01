@@ -55,6 +55,31 @@ interface StackingCardsDeckProps {
   itemRoleLabel?: string;
 }
 
+const UNSPLASH_WIDTH_RE = /([?&])w=\d+/;
+const UNSPLASH_QUALITY_RE = /([?&])q=\d+/;
+
+function getResponsiveCardImage(rawUrl: string): { src: string; srcSet?: string; sizes?: string } {
+  if (!rawUrl.includes("images.unsplash.com")) {
+    return { src: rawUrl };
+  }
+  const withWidth = (w: number) => {
+    let u = UNSPLASH_WIDTH_RE.test(rawUrl)
+      ? rawUrl.replace(UNSPLASH_WIDTH_RE, `$1w=${w}`)
+      : `${rawUrl}${rawUrl.includes("?") ? "&" : "?"}w=${w}`;
+    u = UNSPLASH_QUALITY_RE.test(u)
+      ? u.replace(UNSPLASH_QUALITY_RE, "$1q=75")
+      : `${u}&q=75`;
+    if (!u.includes("auto=format")) u += "&auto=format";
+    if (!u.includes("fit=crop")) u += "&fit=crop";
+    return u;
+  };
+  return {
+    src: withWidth(720),
+    srcSet: `${withWidth(480)} 480w, ${withWidth(680)} 680w, ${withWidth(840)} 840w`,
+    sizes: "(max-width: 640px) 92vw, (max-width: 1024px) 84vw, 790px",
+  };
+}
+
 /**
  * Reusable 3D/4D Scroll-Driven Stacking Cards Deck (Zero Duplication, Pure GPU)
  *
@@ -129,30 +154,37 @@ export default function StackingCardsDeck({
               >
                 {/* Full-bleed atmospheric photography with GPU dolly entrance */}
                 <div className="stack-card-bg" aria-hidden="true">
-                  {item.imageUrl && (
-                    <div className="stack-card-media" data-stack-media="">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={item.imageUrl}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        referrerPolicy="no-referrer"
-                        className="stack-card-img"
-                        ref={(img) => {
-                          if (img && img.complete && img.naturalWidth > 0) {
-                            img.style.opacity = "1";
-                          }
-                        }}
-                        onLoad={(e) => {
-                          e.currentTarget.style.opacity = "1";
-                        }}
-                        onError={(e) => {
-                          e.currentTarget.style.display = "none";
-                        }}
-                      />
-                    </div>
-                  )}
+                  {item.imageUrl && (() => {
+                    const imgAttrs = getResponsiveCardImage(item.imageUrl);
+                    return (
+                      <div className="stack-card-media" data-stack-media="">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={imgAttrs.src}
+                          srcSet={imgAttrs.srcSet}
+                          sizes={imgAttrs.sizes}
+                          width={800}
+                          height={600}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          className="stack-card-img"
+                          ref={(img) => {
+                            if (img && img.complete && img.naturalWidth > 0) {
+                              img.style.opacity = "1";
+                            }
+                          }}
+                          onLoad={(e) => {
+                            e.currentTarget.style.opacity = "1";
+                          }}
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                          }}
+                        />
+                      </div>
+                    );
+                  })()}
                   <div className="stack-card-vignette" />
                   <div className="stack-card-grid-tex" />
                   <div className="stack-card-bloom" />

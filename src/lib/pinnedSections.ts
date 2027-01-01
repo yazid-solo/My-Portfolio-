@@ -333,7 +333,7 @@ export function initPinnedSections(): MotionController {
 
   const unsubscribeResize = subscribeLayoutResize(scheduleRemeasure);
 
-  if (document.fonts && typeof document.fonts.ready?.then === "function") {
+  if (document.fonts && document.fonts.status !== "loaded" && typeof document.fonts.ready?.then === "function") {
     document.fonts.ready.then(() => {
       if (!destroyed) scheduleRemeasure();
     });

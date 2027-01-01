@@ -312,9 +312,11 @@ export function initParallaxScroll(): MotionController {
       if (!anchorRectCache.has(anchor)) {
         anchorRectCache.set(anchor, anchor.getBoundingClientRect());
       }
-      // Guard: never apply `translate` to a 0x0 unpositioned wrapper (creates a collapsed containing block for absolute children)
+      // Guard: never apply `translate` to a 0x0 unpositioned wrapper (creates a collapsed containing block for absolute children).
+      // Skip offsetWidth/offsetHeight inside content-visibility:auto sections so Chromium never forces eager off-screen layout.
+      const insideCvAuto = Boolean(el.closest(".cv-auto-carousel, .cv-auto-marquee, .cv-auto-footer"));
       collapsedLayerFlags[i] =
-        el !== anchor && el.offsetWidth === 0 && el.offsetHeight === 0;
+        !insideCvAuto && el !== anchor && el.offsetWidth === 0 && el.offsetHeight === 0;
     }
 
     for (let i = 0; i < rawStages.length; i++) {
@@ -452,7 +454,7 @@ export function initParallaxScroll(): MotionController {
 
   const unsubscribeResize = subscribeLayoutResize(scheduleRemeasure);
 
-  if (document.fonts && typeof document.fonts.ready?.then === "function") {
+  if (document.fonts && document.fonts.status !== "loaded" && typeof document.fonts.ready?.then === "function") {
     document.fonts.ready.then(() => {
       if (!destroyed) scheduleRemeasure();
     });
