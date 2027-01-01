@@ -9044,6 +9044,17 @@ html.shimmer-paused .avatar-spin-ring {
   outline: none;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .hscroll-viewport {
+    cursor: grab;
+  }
+
+  .hscroll-viewport[data-hscroll-dragging="true"] {
+    cursor: grabbing;
+    user-select: none;
+  }
+}
+
 .hscroll-viewport:focus-visible {
   box-shadow: inset 0 0 0 2px rgba(var(--accent-rgb), 0.45);
 }
@@ -9056,6 +9067,10 @@ html.shimmer-paused .avatar-spin-ring {
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   padding-bottom: 0.5rem;
+}
+
+[data-hscroll-mode="native"] .hscroll-viewport[data-hscroll-dragging="true"] {
+  scroll-snap-type: none;
 }
 
 [data-hscroll-mode="native"] .hscroll-viewport::-webkit-scrollbar {
@@ -9109,10 +9124,11 @@ html.shimmer-paused .avatar-spin-ring {
 
 .hscroll-rail {
   flex: 1;
-  height: 2.5px;
+  height: 5px;
   border-radius: 99px;
   background: rgba(255, 255, 255, 0.08);
   overflow: hidden;
+  cursor: pointer;
 }
 
 .hscroll-rail-fill {
@@ -9165,8 +9181,8 @@ html.shimmer-paused .avatar-spin-ring {
   }
 }
 
-@media (min-width: 1024px) and (max-width: 1380px) {
-  [data-hscroll-mode="pinned"] .hscroll-footer-hud {
+@media (min-width: 641px) and (max-width: 1440px) {
+  .hscroll-footer-hud {
     padding-right: 5.5rem;
   }
 }
@@ -9199,6 +9215,42 @@ html.shimmer-paused .avatar-spin-ring {
 
   [data-hscroll-section="projects-reel"][data-hscroll-mode="pinned"] .pc-img-wrapper {
     height: 158px;
+  }
+}
+
+/* Compact vertical proportions for short-height laptops (e.g. 1366x768 or 125-150% DPI scaling, vh 480-740px)
+   so pinned horizontal certificate/org exhibitions NEVER clip cards or fall back to vertical-only scroll */
+@media (min-width: 1024px) and (max-height: 740px) {
+  [data-hscroll-mode="pinned"] .hscroll-sticky {
+    padding-top: calc(68px + clamp(0.4rem, 1.1vh, 0.85rem));
+    padding-bottom: clamp(0.7rem, 1.4vh, 1.15rem);
+    gap: clamp(0.65rem, 1.3vh, 1rem);
+  }
+
+  [data-hscroll-mode="pinned"] .hscroll-header-wrap .section-title {
+    font-size: clamp(1.35rem, 2.5vw, 1.95rem) !important;
+    margin-bottom: 0.2rem !important;
+  }
+
+  [data-hscroll-mode="pinned"] .resume-cert-tabs {
+    margin-top: 0.55rem !important;
+  }
+
+  [data-hscroll-mode="pinned"] .cert-card-item .media-zoom-trigger {
+    height: 132px !important;
+  }
+
+  [data-hscroll-mode="pinned"] .cert-card-item > div:last-child {
+    padding: 0.85rem 1rem !important;
+  }
+
+  [data-hscroll-mode="pinned"] .cert-card-item h3 {
+    font-size: 0.88rem !important;
+    margin-bottom: 0.25rem !important;
+  }
+
+  [data-hscroll-mode="pinned"] .cert-card-item p {
+    margin-bottom: 0.65rem !important;
   }
 }
 

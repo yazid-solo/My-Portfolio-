@@ -1,7 +1,7 @@
 /**
  * Centralized 3D/4D Scroll-Driven Horizontal Exhibition Engine (Pure GPU, Zero Reflow)
  *
- * - Desktop (`>= 1024px`, `vh >= 600px`, fine pointer, `!prefers-reduced-motion`):
+ * - Desktop (`>= 1024px`, `vh >= 480px`, fine pointer, `!prefers-reduced-motion`):
  *   Maps vertical scroll travel across a dynamically sized sticky runway directly to
  *   pure-GPU horizontal `translate3d(-x, 0, 0)` on the card rail (zero layout reads during scroll,
  *   zero React re-renders, sleeps immediately when idle).
@@ -43,7 +43,7 @@ interface HorizontalTrackState {
 }
 
 const DESKTOP_MIN_W = 1024;
-const DESKTOP_MIN_H = 600;
+const DESKTOP_MIN_H = 480;
 const VIEWPORT_MARGIN_PX = 280;
 const X_EPSILON = 0.18;
 const PROGRESS_EPSILON = 0.002;

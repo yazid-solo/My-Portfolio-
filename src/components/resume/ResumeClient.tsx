@@ -1187,7 +1187,7 @@ export default function ResumeClient() {
               showHud={false}
               belowHeader={certTabsBar}
               afterRunway={certExpandBtn}
-              hintDesktop={t({ id: "Gulir untuk menelusuri sertifikat", en: "Scroll to browse certificates" })}
+              hintDesktop={t({ id: "Gulir atau geser menyamping untuk menelusuri sertifikat", en: "Scroll or drag sideways to browse certificates" })}
               hintMobile={t({ id: "Geser menyamping untuk melihat sertifikat", en: "Swipe sideways to browse certificates" })}
               prevAriaLabel={t({ id: "Sertifikat sebelumnya", en: "Previous certificate" })}
               nextAriaLabel={t({ id: "Sertifikat berikutnya", en: "Next certificate" })}
