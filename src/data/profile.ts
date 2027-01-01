@@ -379,7 +379,7 @@ export const PROFILE: ProfileData = {
     },
     {
       "name": "Pydantic",
-      "icon": "/assets/Foto_Logo/pydantic.svg",
+      "icon": "/assets/Foto_Logo/pydantic.svg?v=2",
       "color": "#e520e9"
     },
     {
@@ -457,8 +457,8 @@ export const PROFILE: ProfileData = {
     },
     {
       "name": "Canva",
-      "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/canva/canva-original.svg",
-      "style": "width: 28px; height: 28px;",
+      "icon": "/assets/Foto_Logo/canva.svg",
+      "style": "width: 24px; height: 24px;",
       "color": "#00c4cc"
     },
     {
@@ -468,25 +468,25 @@ export const PROFILE: ProfileData = {
     },
     {
       "name": "MS Excel",
-      "icon": "/assets/Foto_Logo/excel.svg",
+      "icon": "/assets/Foto_Logo/excel.svg?v=2",
       "style": "width: 24px; height: 24px;",
       "color": "#107c41"
     },
     {
       "name": "MS Word",
-      "icon": "/assets/Foto_Logo/word.svg",
+      "icon": "/assets/Foto_Logo/word.svg?v=2",
       "style": "width: 24px; height: 24px;",
       "color": "#2b579a"
     },
     {
       "name": "MS PowerPoint",
-      "icon": "/assets/Foto_Logo/powerpoint.svg",
+      "icon": "/assets/Foto_Logo/powerpoint.svg?v=2",
       "style": "width: 24px; height: 24px;",
       "color": "#d24726"
     },
     {
       "name": "Pytest",
-      "icon": "/assets/Foto_Logo/pytest.svg",
+      "icon": "/assets/Foto_Logo/pytest.svg?v=2",
       "color": "#0a9edc"
     },
     {
@@ -516,7 +516,7 @@ export const PROFILE: ProfileData = {
     },
     {
       "name": "ChatGPT",
-      "icon": "/assets/Foto_Logo/chatgpt.svg",
+      "icon": "/assets/Foto_Logo/chatgpt.svg?v=2",
       "color": "#10a37f"
     },
     {
@@ -536,7 +536,7 @@ export const PROFILE: ProfileData = {
     },
     {
       "name": "Antigravity IDE",
-      "icon": "/assets/Foto_Logo/antigravity.svg",
+      "icon": "/assets/Foto_Logo/antigravity.svg?v=2",
       "color": "#4285f4"
     },
     {
@@ -611,7 +611,7 @@ export const PROFILE: ProfileData = {
         },
         {
           "name": "Pydantic",
-          "icon": "/assets/Foto_Logo/pydantic.svg"
+          "icon": "/assets/Foto_Logo/pydantic.svg?v=2"
         }
       ]
     },
@@ -636,7 +636,7 @@ export const PROFILE: ProfileData = {
         },
         {
           "name": "Canva",
-          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/canva/canva-original.svg"
+          "icon": "/assets/Foto_Logo/canva.svg"
         },
         {
           "name": "Adobe Photoshop",
@@ -689,7 +689,7 @@ export const PROFILE: ProfileData = {
         },
         {
           "name": "Pytest",
-          "icon": "/assets/Foto_Logo/pytest.svg"
+          "icon": "/assets/Foto_Logo/pytest.svg?v=2"
         },
         {
           "name": "Postman",
@@ -714,15 +714,15 @@ export const PROFILE: ProfileData = {
       "items": [
         {
           "name": "MS Excel / Sheets",
-          "icon": "/assets/Foto_Logo/excel.svg"
+          "icon": "/assets/Foto_Logo/excel.svg?v=2"
         },
         {
           "name": "MS Word / Docs",
-          "icon": "/assets/Foto_Logo/word.svg"
+          "icon": "/assets/Foto_Logo/word.svg?v=2"
         },
         {
           "name": "MS PowerPoint",
-          "icon": "/assets/Foto_Logo/powerpoint.svg"
+          "icon": "/assets/Foto_Logo/powerpoint.svg?v=2"
         },
         {
           "name": "Google Colab",
@@ -751,11 +751,11 @@ export const PROFILE: ProfileData = {
         },
         {
           "name": "ChatGPT",
-          "icon": "/assets/Foto_Logo/chatgpt.svg"
+          "icon": "/assets/Foto_Logo/chatgpt.svg?v=2"
         },
         {
           "name": "Antigravity IDE",
-          "icon": "/assets/Foto_Logo/antigravity.svg"
+          "icon": "/assets/Foto_Logo/antigravity.svg?v=2"
         }
       ]
     }
