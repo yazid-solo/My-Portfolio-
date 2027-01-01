@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
@@ -114,12 +114,17 @@ const COMPETENCIES = [
   },
 ];
 
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
 export default function ResumeClient() {
   const { d, t, lang, openImageModal } = usePortfolio();
   const smoothScrollTo = useSmoothScroll();
   const cvInnerRef = useRef<HTMLDivElement>(null);
-  const trainingSectionRef = useRef<HTMLHeadingElement>(null);
-  const certsSectionRef = useRef<HTMLHeadingElement>(null);
+  const pendingSectionAnchorRef = useRef<{
+    id: string;
+    mode: "collapse" | "snap-top";
+  } | null>(null);
   const resumeStatsRef = useRef<HTMLDivElement>(null);
   const resumeStatNumRefs = useRef<Array<HTMLDivElement | null>>([]);
   const certTabsRef = useRef<HTMLDivElement>(null);
@@ -128,7 +133,6 @@ export default function ResumeClient() {
   const [trainingExpanded, setTrainingExpanded] = useState(false);
   const [certsExpanded, setCertsExpanded] = useState(false);
   const [certCategory, setCertCategory] = useState<"all" | CertificateCategory>("all");
-  const [certViewMode, setCertViewMode] = useState<"gallery" | "grid">("gallery");
 
   useCountUpGroup({
     containerRef: resumeStatsRef,
@@ -142,20 +146,54 @@ export default function ResumeClient() {
     containerRef: certTabsRef,
     pillRef: certTabsPillRef,
     activeKey: certCategory,
-    deps: [lang, certViewMode, certsExpanded],
+    deps: [lang, certsExpanded],
   });
+
+  // Pre-paint scroll stabilization after collapsing/expanding or switching Galeri <-> Grid:
+  // prevents browser height-shrink from clamping scrollY down onto the Footer or next section.
+  useIsomorphicLayoutEffect(() => {
+    const pending = pendingSectionAnchorRef.current;
+    if (!pending) return;
+    pendingSectionAnchorRef.current = null;
+
+    const targetEl = document.getElementById(pending.id);
+    if (!targetEl) return;
+
+    const vh = window.innerHeight || 1;
+    const rect = targetEl.getBoundingClientRect();
+    const secTopY = Math.max(0, Math.round(rect.top + window.scrollY - 108));
+
+    if (pending.mode === "collapse") {
+      // Keep viewport strictly inside the collapsed section BEFORE browser paints (0-frame flash of Footer/next section),
+      // then glide smoothly up to the section header so the upward direction feels natural and clear.
+      const collapsedBottomY = Math.max(
+        secTopY,
+        Math.round(rect.bottom + window.scrollY - vh + 72)
+      );
+      const startY = Math.min(window.scrollY, collapsedBottomY);
+      if (window.scrollY > collapsedBottomY + 4) {
+        smoothScrollTo(startY, { immediate: true, offset: 0 });
+      }
+      if (Math.abs(startY - secTopY) > 36) {
+        requestAnimationFrame(() => {
+          smoothScrollTo(pending.id, { offset: -108, duration: 0.72 });
+        });
+      } else {
+        smoothScrollTo(secTopY, { immediate: true, offset: 0 });
+      }
+      return;
+    }
+
+    // Mode "snap-top": layout switched cleanly (e.g. Horizontal Gallery <-> Full Grid) — anchor right to section top
+    smoothScrollTo(secTopY, { immediate: true, offset: 0 });
+  }, [trainingExpanded, certsExpanded, certCategory, smoothScrollTo]);
 
   // Trigger fresh staggered reveal & horizontal/pinned recalculation on view or filter changes
   useEffect(() => {
     window.dispatchEvent(
       new CustomEvent("portfolio:dom-updated", { detail: { resetVisible: false } })
     );
-  }, [trainingExpanded, certsExpanded, certCategory, certViewMode]);
-
-  const scrollToElement = (el: HTMLElement | null) => {
-    if (!el) return;
-    smoothScrollTo(el);
-  };
+  }, [trainingExpanded, certsExpanded, certCategory]);
 
   const jumpToSectionId = (sectionId: string) => {
     smoothScrollTo(sectionId);
@@ -180,7 +218,7 @@ export default function ResumeClient() {
       label: d("res_core_competencies", "Kompetensi Inti"),
       description: t({ id: "Pilar teknis & kolaborasi", en: "Core engineering pillars" }),
       badge: `${COMPETENCIES.length}`,
-      onSelect: () => jumpToSectionId("competency-grid"),
+      onSelect: () => jumpToSectionId("resume-competencies-heading"),
     },
     {
       id: "experience",
@@ -656,7 +694,7 @@ export default function ResumeClient() {
             })}
           </div>
 
-          <div className="reveal" style={{ marginTop: "4.5rem", marginBottom: "-1rem", paddingLeft: "0.25rem", borderLeft: "4px solid var(--accent)", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+          <div id="resume-competencies-heading" className="reveal" style={{ marginTop: "4.5rem", marginBottom: "-1rem", paddingLeft: "0.25rem", borderLeft: "4px solid var(--accent)", display: "flex", flexDirection: "column", justifyContent: "center" }}>
             <h3 style={{ fontSize: "1.35rem", fontWeight: 800, color: "#fff", margin: "0 0 0.35rem 0.85rem" }}>
               {d("res_core_competencies", "Kompetensi Inti & Profesionalisme")}
             </h3>
@@ -745,13 +783,17 @@ export default function ResumeClient() {
       </section>
 
       {/* ========== TRAINING ========== */}
-      <section data-pinned-section="resume-training" className="section-pad pinned-section-shell">
+      <section
+        id="training-section"
+        data-pinned-section="resume-training"
+        className="section-pad pinned-section-shell"
+      >
         <div className="container" style={{ maxWidth: "1300px", margin: "0 auto" }}>
           <div className="pinned-split-grid">
             <div className="pinned-sticky-col" data-pin-sticky="">
               <div className="reveal">
                 <p className="section-label">{d("res_sec_belajar", "Pengalaman Belajar")}</p>
-                <h2 className="section-title" id="training-section" ref={trainingSectionRef}>
+                <h2 className="section-title">
                   {d("res_hist_train", "Pelatihan & Bootcamp")}
                 </h2>
                 <div className="accent-line" />
@@ -839,8 +881,8 @@ export default function ResumeClient() {
                 type="button"
                 onClick={() => {
                   if (trainingExpanded) {
+                    pendingSectionAnchorRef.current = { id: "training-section", mode: "collapse" };
                     setTrainingExpanded(false);
-                    scrollToElement(trainingSectionRef.current);
                   } else {
                     setTrainingExpanded(true);
                   }
@@ -862,32 +904,9 @@ export default function ResumeClient() {
         </div>
       </section>
 
-      {/* ========== CERTIFICATES (Horizontal Exhibition + Full Grid Toggle) ========== */}
+      {/* ========== CERTIFICATES (Horizontal Exhibition + Expandable Full Grid) ========== */}
       {(() => {
-        const useCertHorizontal = certViewMode === "gallery" && !certsExpanded && visibleCerts.length > 1;
-        const certViewSwitch = (
-          <div className="view-mode-switch" role="group" aria-label={t({ id: "Mode tampilan sertifikat", en: "Certificate display mode" })}>
-            <button
-              type="button"
-              className={`view-mode-btn ${useCertHorizontal ? "active" : ""}`}
-              aria-pressed={useCertHorizontal}
-              onClick={() => {
-                setCertsExpanded(false);
-                setCertViewMode("gallery");
-              }}
-            >
-              {t({ id: "Galeri", en: "Reel" })}
-            </button>
-            <button
-              type="button"
-              className={`view-mode-btn ${!useCertHorizontal ? "active" : ""}`}
-              aria-pressed={!useCertHorizontal}
-              onClick={() => setCertViewMode("grid")}
-            >
-              Grid
-            </button>
-          </div>
-        );
+        const useCertHorizontal = !certsExpanded && visibleCerts.length > 1;
 
         const certTabsBar = (
           <div
@@ -912,6 +931,10 @@ export default function ResumeClient() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => {
+                    const sec = document.getElementById("certs-section");
+                    if (sec && sec.getBoundingClientRect().top < -40) {
+                      pendingSectionAnchorRef.current = { id: "certs-section", mode: "snap-top" };
+                    }
                     setCertCategory(tab.id);
                     if (tab.id !== "all") setCertsExpanded(false);
                   }}
@@ -940,13 +963,8 @@ export default function ResumeClient() {
               <button
                 type="button"
                 onClick={() => {
-                  if (certsExpanded) {
-                    setCertsExpanded(false);
-                    scrollToElement(certsSectionRef.current);
-                  } else {
-                    setCertViewMode("grid");
-                    setCertsExpanded(true);
-                  }
+                  pendingSectionAnchorRef.current = { id: "certs-section", mode: "snap-top" };
+                  setCertsExpanded((prev) => !prev);
                 }}
                 className="btn-ghost"
                 style={{ padding: "10px 24px", fontWeight: 600, borderRadius: "99px", display: "inline-flex", alignItems: "center", gap: "8px" }}
@@ -1060,12 +1078,12 @@ export default function ResumeClient() {
               style={{ background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 16%, var(--bg2) 84%, var(--bg) 100%)" }}
               eyebrow={<p className="section-label">{d("res_sec_pencapaian", "Pencapaian")}</p>}
               title={
-                <h2 className="section-title" ref={certsSectionRef} style={{ marginBottom: "0.35rem" }}>
+                <h2 className="section-title" style={{ marginBottom: "0.35rem" }}>
                   {d("res_hist_cert", "Sertifikat & Penghargaan")}
                 </h2>
               }
               subtitle={<div className="accent-line" style={{ marginBottom: 0 }} />}
-              headerRight={certViewSwitch}
+              showHud={false}
               belowHeader={certTabsBar}
               afterRunway={certExpandBtn}
               hintDesktop={t({ id: "Gulir untuk menelusuri sertifikat", en: "Scroll to browse certificates" })}
@@ -1081,15 +1099,12 @@ export default function ResumeClient() {
         return (
           <section id="certs-section" className="section-pad" style={{ background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 16%, var(--bg2) 84%, var(--bg) 100%)" }}>
             <div className="container" style={{ maxWidth: "1300px", margin: "0 auto" }}>
-              <div className="reveal" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "1rem", marginBottom: "0.75rem" }}>
-                <div>
-                  <p className="section-label">{d("res_sec_pencapaian", "Pencapaian")}</p>
-                  <h2 className="section-title" ref={certsSectionRef}>
-                    {d("res_hist_cert", "Sertifikat & Penghargaan")}
-                  </h2>
-                  <div className="accent-line" />
-                </div>
-                {certViewSwitch}
+              <div className="reveal" style={{ marginBottom: "0.75rem" }}>
+                <p className="section-label">{d("res_sec_pencapaian", "Pencapaian")}</p>
+                <h2 className="section-title">
+                  {d("res_hist_cert", "Sertifikat & Penghargaan")}
+                </h2>
+                <div className="accent-line" />
               </div>
 
               <div style={{ marginBottom: "2rem" }}>{certTabsBar}</div>

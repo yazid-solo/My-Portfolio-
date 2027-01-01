@@ -70,6 +70,34 @@ function resolveElement(target: string | HTMLElement): HTMLElement | null {
   }
 }
 
+/**
+ * Resolves a normal-flow document anchor so scrolling to an element nested inside
+ * `position: sticky` (`.pinned-sticky-col`, `.hscroll-sticky`, `.stack-card-slot`)
+ * ALWAYS measures the section's true start rather than its currently stuck viewport Y.
+ */
+function resolveNormalFlowAnchor(el: HTMLElement): HTMLElement {
+  if (el.classList.contains("stack-card-slot")) {
+    const prev = el.previousElementSibling;
+    if (prev instanceof HTMLElement && prev.classList.contains("stack-card-sentinel")) {
+      return prev;
+    }
+  }
+  const stickyHost = el.closest<HTMLElement>("[data-pin-sticky], [data-hscroll-sticky]");
+  if (stickyHost) {
+    const sectionHost = stickyHost.closest<HTMLElement>(
+      "[data-pinned-section], [data-hscroll-section], section"
+    );
+    if (sectionHost) return sectionHost;
+  }
+  if (window.getComputedStyle(el).position === "sticky") {
+    const sectionHost = el.closest<HTMLElement>(
+      "[data-pinned-section], [data-hscroll-section], section"
+    );
+    if (sectionHost) return sectionHost;
+  }
+  return el;
+}
+
 export default function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const lenisRef = useRef<Lenis | null>(null);
@@ -159,19 +187,31 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
       const resolvedEl = isElementOrSelector ? resolveElement(target) : null;
       if (isElementOrSelector && !resolvedEl) return;
 
-      const targetY =
+      const anchorEl = resolvedEl ? resolveNormalFlowAnchor(resolvedEl) : null;
+
+      // Sync Lenis bounds immediately before computing targetY so dynamic expand/collapse never clamps to stale limits
+      if (lenis) {
+        if (lenis.dimensions && typeof lenis.dimensions.resize === "function") {
+          lenis.dimensions.resize();
+        } else {
+          lenis.resize();
+        }
+      }
+
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const rawTargetY =
         typeof target === "number"
-          ? Math.max(0, target + offset)
-          : Math.max(0, (resolvedEl as HTMLElement).getBoundingClientRect().top + window.scrollY + offset);
+          ? target + offset
+          : (anchorEl as HTMLElement).getBoundingClientRect().top + window.scrollY + offset;
+      const targetY = Math.max(0, Math.min(maxScroll, rawTargetY));
 
       if (prefersReduced || options.immediate) {
         cancelMobileGlide();
         if (lenis) {
           lenis.scrollTo(targetY, { immediate: true, force: true });
-        } else {
-          window.scrollTo(0, targetY);
-          emitScrollFrame(targetY, 0, 0);
         }
+        window.scrollTo(0, targetY);
+        emitScrollFrame(targetY, 0, 0);
         return;
       }
 
@@ -180,16 +220,17 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
         const dist = Math.abs(targetY - window.scrollY);
         const adaptiveDuration =
           options.duration ?? Math.min(1.25, Math.max(0.72, 0.62 + dist / 4000));
-        lenis.scrollTo(resolvedEl ?? targetY, {
-          offset: resolvedEl ? offset : 0,
+        // Always pass numeric targetY (already sticky-safe & clamped) + force:true so stale momentum never overrides clicks
+        lenis.scrollTo(targetY, {
           duration: adaptiveDuration,
           easing: EXPO_OUT_EASING,
+          force: true,
         });
         return;
       }
 
       // Touch-primary mobile/tablet: buttery touch-cancellable expo-out glide aligned safely below header
-      const headingExtra = resolvedEl && /^H[1-6]$/.test(resolvedEl.tagName) ? 28 : 0;
+      const headingExtra = anchorEl && /^H[1-6]$/.test(anchorEl.tagName) ? 28 : 0;
       runMobileGlide(Math.max(0, targetY - headingExtra), options.duration);
     },
     [cancelMobileGlide, runMobileGlide]
@@ -350,6 +391,7 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
 
     // Immediately sync Lenis bounds whenever filters, expandable lists, or language change document height
     const onDomUpdated = () => {
+      syncLenisBoundsSafely();
       if (domResizeRaf) return;
       domResizeRaf = requestAnimationFrame(() => {
         domResizeRaf = 0;

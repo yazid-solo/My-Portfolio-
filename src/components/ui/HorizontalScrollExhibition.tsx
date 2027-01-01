@@ -21,6 +21,7 @@ interface HorizontalScrollExhibitionProps {
   hintMobile: string;
   prevAriaLabel: string;
   nextAriaLabel: string;
+  showHud?: boolean;
   trackId?: string;
   children: React.ReactNode;
 }
@@ -50,6 +51,7 @@ export default function HorizontalScrollExhibition({
   hintMobile,
   prevAriaLabel,
   nextAriaLabel,
+  showHud = true,
   trackId,
   children,
 }: HorizontalScrollExhibitionProps) {
@@ -102,10 +104,15 @@ export default function HorizontalScrollExhibition({
     if (nextIdx === currentIdx) return;
 
     if (mode === "pinned") {
-      const runwayTop = Number.parseFloat(sec.dataset.hsRunwayTop || "0");
-      const scrollRange = Number.parseFloat(sec.dataset.hsScrollRange || "0");
-      if (scrollRange > 0) {
-        const targetY = Math.round(runwayTop + (nextIdx / (itemCount - 1)) * scrollRange);
+      const runway = sec.querySelector<HTMLElement>("[data-hscroll-runway]");
+      const liveRunwayTop = runway
+        ? runway.getBoundingClientRect().top + window.scrollY
+        : Number.parseFloat(sec.dataset.hsRunwayTop || "0");
+      const liveScrollRange = runway
+        ? Math.max(0, runway.offsetHeight - window.innerHeight)
+        : Number.parseFloat(sec.dataset.hsScrollRange || "0");
+      if (liveScrollRange > 0) {
+        const targetY = Math.round(liveRunwayTop + (nextIdx / (itemCount - 1)) * liveScrollRange);
         smoothScrollTo(targetY, { duration: 0.72 });
         return;
       }
@@ -140,42 +147,44 @@ export default function HorizontalScrollExhibition({
                 {subtitle}
               </div>
 
-              <div className="hscroll-controls-col">
-                {headerRight}
-                {itemCount > 1 && (
-                  <div className="hscroll-hud-bar">
-                    <span className="hscroll-counter" aria-live="off">
-                      <span data-hscroll-current="">01</span>
-                      <span className="hscroll-counter-sep" aria-hidden="true">/</span>
-                      <span data-hscroll-total="">{totalPadded}</span>
-                    </span>
-                    <div className="hscroll-btn-group">
-                      <button
-                        type="button"
-                        className="hscroll-nav-btn"
-                        data-hscroll-prev=""
-                        aria-label={prevAriaLabel}
-                        onClick={() => stepBy(-1)}
-                      >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <polyline points="15 18 9 12 15 6" />
-                        </svg>
-                      </button>
-                      <button
-                        type="button"
-                        className="hscroll-nav-btn"
-                        data-hscroll-next=""
-                        aria-label={nextAriaLabel}
-                        onClick={() => stepBy(1)}
-                      >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <polyline points="9 18 15 12 9 6" />
-                        </svg>
-                      </button>
+              {(headerRight || (showHud && itemCount > 1)) && (
+                <div className="hscroll-controls-col">
+                  {headerRight}
+                  {showHud && itemCount > 1 && (
+                    <div className="hscroll-hud-bar">
+                      <span className="hscroll-counter" aria-live="off">
+                        <span data-hscroll-current="">01</span>
+                        <span className="hscroll-counter-sep" aria-hidden="true">/</span>
+                        <span data-hscroll-total="">{totalPadded}</span>
+                      </span>
+                      <div className="hscroll-btn-group">
+                        <button
+                          type="button"
+                          className="hscroll-nav-btn"
+                          data-hscroll-prev=""
+                          aria-label={prevAriaLabel}
+                          onClick={() => stepBy(-1)}
+                        >
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <polyline points="15 18 9 12 15 6" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          className="hscroll-nav-btn"
+                          data-hscroll-next=""
+                          aria-label={nextAriaLabel}
+                          onClick={() => stepBy(1)}
+                        >
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <polyline points="9 18 15 12 9 6" />
+                          </svg>
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                )}
-              </div>
+                  )}
+                </div>
+              )}
             </div>
             {belowHeader}
           </div>

@@ -374,6 +374,7 @@ export default function ClientEffects() {
     };
     stageTimer = window.setTimeout(runNextStage, 64);
 
+    let domUpdatedRaf = 0;
     const onDomUpdated = () => {
       bootAllNow();
       injectStars();
@@ -387,6 +388,17 @@ export default function ClientEffects() {
       magneticController.refresh();
       spotlightController.refresh();
       tiltController.refresh();
+      // Second-frame settle after any HorizontalScroll runway height commit so below-section bounds stay exact
+      cancelAnimationFrame(domUpdatedRaf);
+      domUpdatedRaf = requestAnimationFrame(() => {
+        if (unmounted) return;
+        observeSections();
+        scheduleCrossfade();
+        parallaxController?.refresh();
+        pinnedController?.refresh();
+        stackingController?.refresh();
+        scrollRevealController.revealInViewportNow();
+      });
     };
     window.addEventListener("portfolio:dom-updated", onDomUpdated);
 
@@ -403,6 +415,7 @@ export default function ClientEffects() {
       unmounted = true;
       window.clearTimeout(stageTimer);
       window.clearTimeout(starsTimer);
+      cancelAnimationFrame(domUpdatedRaf);
       window.removeEventListener("scroll", bootAllNow);
       scrollRevealController.destroy();
       horizontalController?.destroy();

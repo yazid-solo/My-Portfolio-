@@ -8856,7 +8856,6 @@ html.shimmer-paused .avatar-spin-ring {
 
 @media (max-width: 768px) {
   .pinned-monitor,
-  .view-mode-switch,
   .hscroll-hud-bar,
   .hscroll-controls-col {
     display: none !important;
@@ -9150,45 +9149,6 @@ html.shimmer-paused .avatar-spin-ring {
   display: inline;
 }
 
-/* Segmented View Mode Switcher (Projects & Resume Certificates) */
-.view-mode-switch {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px;
-  border-radius: 99px;
-  background: rgba(10, 17, 36, 0.92);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  gap: 2px;
-}
-
-.view-mode-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.42rem 0.82rem;
-  border-radius: 99px;
-  border: 0;
-  background: transparent;
-  color: var(--text-dim);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  cursor: pointer;
-  transition: background-color 0.22s ease, color 0.22s ease;
-}
-
-.view-mode-btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.view-mode-btn.active {
-  background: rgba(var(--accent-rgb), 0.18);
-  color: var(--accent);
-  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.35);
-}
-
 @media (min-width: 901px) and (max-width: 1180px) {
   .hero-left-col {
     max-width: 405px;
@@ -9253,11 +9213,6 @@ html.shimmer-paused .avatar-spin-ring {
     height: 44px;
   }
 
-  .view-mode-btn {
-    min-height: 40px;
-    padding: 0.48rem 0.9rem;
-  }
-
   .hscroll-track {
     gap: 1rem;
     padding-inline: 1.25rem;
@@ -9284,8 +9239,7 @@ html.shimmer-paused .avatar-spin-ring {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hscroll-nav-btn,
-  .view-mode-btn {
+  .hscroll-nav-btn {
     transition: none !important;
   }
 }
