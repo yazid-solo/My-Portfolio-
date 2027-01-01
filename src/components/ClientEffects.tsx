@@ -12,6 +12,7 @@ import { initParallaxScroll } from "@/lib/parallaxScroll";
 import { initPinnedSections } from "@/lib/pinnedSections";
 import { initStackingCards } from "@/lib/stackingCards";
 import { initHorizontalScroll } from "@/lib/horizontalScroll";
+import { initPerspectiveTunnel } from "@/lib/perspectiveTunnel";
 import { subscribeScrollFrame } from "@/lib/scrollBus";
 import { subscribeLayoutResize } from "@/lib/resizeBus";
 import type { MotionController } from "@/lib/motionGuards";
@@ -167,7 +168,8 @@ export default function ClientEffects() {
           isPinnedSection:
             el.hasAttribute("data-pinned-section") ||
             el.hasAttribute("data-hscroll-section") ||
-            el.hasAttribute("data-depth-stage"),
+            el.hasAttribute("data-depth-stage") ||
+            el.hasAttribute("data-tunnel-section"),
         };
       });
     };
@@ -295,6 +297,7 @@ export default function ClientEffects() {
     const tiltController = initTiltCards();
 
     let horizontalController: MotionController | null = null;
+    let tunnelController: MotionController | null = null;
     let parallaxController: MotionController | null = null;
     let pinnedController: MotionController | null = null;
     let stackingController: MotionController | null = null;
@@ -324,6 +327,7 @@ export default function ClientEffects() {
       if (stage2Done || unmounted) return;
       stage2Done = true;
       horizontalController = initHorizontalScroll();
+      tunnelController = initPerspectiveTunnel();
       parallaxController = initParallaxScroll();
     };
 
@@ -380,6 +384,7 @@ export default function ClientEffects() {
       injectStars();
       scrollRevealController.refresh();
       horizontalController?.refresh();
+      tunnelController?.refresh();
       observeSections();
       scheduleCrossfade();
       parallaxController?.refresh();
@@ -419,6 +424,7 @@ export default function ClientEffects() {
       window.removeEventListener("scroll", bootAllNow);
       scrollRevealController.destroy();
       horizontalController?.destroy();
+      tunnelController?.destroy();
       parallaxController?.destroy();
       pinnedController?.destroy();
       stackingController?.destroy();

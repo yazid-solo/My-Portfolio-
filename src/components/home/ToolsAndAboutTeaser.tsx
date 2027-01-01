@@ -5,8 +5,30 @@ import Link from "next/link";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useCountUpGroup } from "@/hooks/useCountUpGroup";
+import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import CascadeText from "@/components/ui/CascadeText";
 import type { ToolItem } from "@/types/portfolio";
+
+interface TunnelToolMeta {
+  name: string;
+  track: { id: string; en: string };
+  role: { id: string; en: string };
+}
+
+const TUNNEL_CORE_STACK: TunnelToolMeta[] = [
+  { name: "Next.js", track: { id: "Frontend", en: "Frontend" }, role: { id: "App Router & SSR", en: "App Router & SSR" } },
+  { name: "React", track: { id: "Frontend", en: "Frontend" }, role: { id: "Arsitektur UI", en: "UI Architecture" } },
+  { name: "TypeScript", track: { id: "Bahasa", en: "Language" }, role: { id: "Strict Type-Safe", en: "Strict Type-Safe" } },
+  { name: "Tailwind CSS", track: { id: "Styling", en: "Styling" }, role: { id: "Sistem Desain", en: "Design System" } },
+  { name: "Python", track: { id: "Backend", en: "Backend" }, role: { id: "API & Automasi", en: "API & Automation" } },
+  { name: "FastAPI", track: { id: "Backend", en: "Backend" }, role: { id: "REST API Engine", en: "REST API Engine" } },
+  { name: "PostgreSQL", track: { id: "Database", en: "Database" }, role: { id: "Database Relasional", en: "Relational DB" } },
+  { name: "Supabase", track: { id: "Database", en: "Database" }, role: { id: "Auth & RLS DB", en: "Auth & RLS DB" } },
+  { name: "Docker", track: { id: "DevOps", en: "DevOps" }, role: { id: "Container Dasar", en: "Container Basics" } },
+  { name: "Figma", track: { id: "Desain", en: "Design" }, role: { id: "Prototipe UI/UX", en: "UI/UX Prototyping" } },
+  { name: "Google Gemini", track: { id: "AI Stack", en: "AI Stack" }, role: { id: "Integrasi AI Web", en: "Web AI Integration" } },
+  { name: "Antigravity IDE", track: { id: "AI IDE", en: "AI IDE" }, role: { id: "Workflow Agentic", en: "Agentic Workflow" } },
+];
 
 const TECH_STACK_NAMES = new Set([
   "html5",
@@ -127,56 +149,218 @@ function MarqueeRow({ items, direction }: { items: ToolItem[]; direction: "left"
 }
 
 export function ToolsMarqueeSection() {
-  const { d } = usePortfolio();
-  const row1 = PROFILE.tools.filter((t) => TECH_STACK_NAMES.has(t.name.toLowerCase()));
-  const row2 = PROFILE.tools.filter((t) => !TECH_STACK_NAMES.has(t.name.toLowerCase()));
+  const { d, t } = usePortfolio();
+  const smoothScrollTo = useSmoothScroll();
+  const tunnelSecRef = useRef<HTMLElement>(null);
+
+  const row1 = PROFILE.tools.filter((item) => TECH_STACK_NAMES.has(item.name.toLowerCase()));
+  const row2 = PROFILE.tools.filter((item) => !TECH_STACK_NAMES.has(item.name.toLowerCase()));
+
+  const toolMap = new Map(PROFILE.tools.map((item) => [item.name.toLowerCase(), item]));
+  const tunnelCards = TUNNEL_CORE_STACK.map((meta) => {
+    const found = toolMap.get(meta.name.toLowerCase());
+    return found ? { ...meta, tool: found } : null;
+  }).filter((entry): entry is TunnelToolMeta & { tool: ToolItem } => entry !== null);
+
+  const jumpTunnelToFraction = (frac: number) => {
+    const sec = tunnelSecRef.current;
+    if (!sec || sec.getAttribute("data-tunnel-mode") !== "spatial") return;
+    const runway = sec.querySelector<HTMLElement>("[data-tunnel-runway]");
+    const liveTop = runway
+      ? runway.getBoundingClientRect().top + window.scrollY
+      : Number.parseFloat(sec.dataset.tunnelRunwayTop || "0");
+    const liveRange = runway
+      ? Math.max(1, runway.offsetHeight - window.innerHeight)
+      : Number.parseFloat(sec.dataset.tunnelScrollRange || "1");
+    smoothScrollTo(Math.round(liveTop + Math.min(1, Math.max(0, frac)) * liveRange), {
+      duration: 0.78,
+    });
+  };
+
+  const handleRailClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const frac = (e.clientX - rect.left) / Math.max(1, rect.width);
+    jumpTunnelToFraction(frac);
+  };
+
+  const totalPadded = String(tunnelCards.length).padStart(2, "0");
 
   return (
     <section
-      className="section-pad below-fold-section cv-auto-marquee"
+      id="skills-tools-section"
+      ref={tunnelSecRef}
+      data-tunnel-section="skills-tunnel"
+      className="tools-tunnel-section below-fold-section"
       style={{
         position: "relative",
-        overflow: "hidden",
-        background: "linear-gradient(180deg, var(--bg) 0%, #0b1326 24%, #0b1326 76%, var(--bg) 100%)",
+        background: "linear-gradient(180deg, var(--bg) 0%, #091122 14%, #0b1326 84%, var(--bg) 100%)",
       }}
     >
-      <div
-        aria-hidden="true"
-        data-parallax="-0.14"
-        data-parallax-max="32"
-        data-parallax-scope="section"
-        style={{ position: "absolute", inset: "-48px 0", background: "radial-gradient(ellipse 68% 54% at 50% 45%, rgba(var(--accent-rgb), 0.07) 0%, transparent 72%)", pointerEvents: "none", zIndex: 0 }}
-      />
+      {/* ========== PART 1: 4D SPATIAL PERSPECTIVE TUNNEL (12 Core Tools in Z-Space) ========== */}
+      <div className="tunnel-runway" data-tunnel-runway="">
+        <div className="tunnel-stage" data-tunnel-stage="">
+          {/* Layer 0: Atmospheric Blueprint Dot-Grid & Radial Nebula Aura */}
+          <div className="tunnel-bg-grid" data-tunnel-grid="" aria-hidden="true" />
+          <div className="tunnel-bg-aura" aria-hidden="true" />
 
-      <div className="container" style={{ position: "relative", zIndex: 2 }}>
-        <div className="reveal" style={{ textAlign: "center", marginBottom: "3.5rem" }}>
-          <p className="section-label" style={{ textShadow: "0 0 12px rgba(0,212,255,0.8)", fontWeight: 800, letterSpacing: "0.2em" }}>
-            {d("idx_skills_label", "SKILLS")}
-          </p>
-          <h2 className="section-title" style={{ textShadow: "0 5px 25px rgba(0,0,0,0.9)", fontWeight: 900 }}>
-            {d("idx_skills_title", "Teknologi & Tools")}
-          </h2>
-          <div className="accent-line" style={{ margin: "0.75rem auto 0", boxShadow: "0 0 15px var(--accent)", height: "4px" }} />
+          {/* Layer 1: Concentric 3D Orbital Depth Rings (Counter-Rotating Scroll Parallax) */}
+          <div className="tunnel-ring tunnel-ring-inner" data-tunnel-ring-inner="" aria-hidden="true" />
+          <div className="tunnel-ring tunnel-ring-outer" data-tunnel-ring-outer="" aria-hidden="true" />
+
+          {/* Layer 2: Central Anchor Editorial Typography */}
+          <div className="tunnel-anchor" data-tunnel-anchor="">
+            <p className="section-label tunnel-eyebrow">
+              {d("idx_skills_label", "SKILLS")} · 3D STACK CORRIDOR
+            </p>
+            <h2 className="section-title tunnel-heading">
+              {d("idx_skills_title", "Teknologi & Tools")}
+            </h2>
+            <div className="accent-line tunnel-accent-line" />
+            <p className="tunnel-lead tunnel-lead-desktop">
+              {t({
+                id: "Gulir untuk menembus 12 teknologi inti dalam ruang perspektif 3D — diikuti katalog lengkap 43 stack & tools aktif di bawah.",
+                en: "Scroll to fly through 12 core technologies in 3D perspective space — followed by the complete 43-tool active stack below.",
+              })}
+            </p>
+            <p className="tunnel-lead tunnel-lead-mobile">
+              {t({
+                id: "Geser menyamping untuk melihat 12 teknologi inti — diikuti katalog lengkap 43 stack & tools aktif di bawah.",
+                en: "Swipe sideways to explore 12 core technologies — followed by the complete 43-tool active stack below.",
+              })}
+            </p>
+          </div>
+
+          {/* Layer 3: 3D Z-Space Spatial Spiral Tool Cards (Desktop: Z-flight | Mobile/Touch: Snap Rail) */}
+          <div className="tunnel-cards-plane" role="list" aria-label={t({ id: "12 teknologi inti", en: "12 core technologies" })}>
+            {tunnelCards.map((entry, idx) => {
+              const idxStr = String(idx + 1).padStart(2, "0");
+              const color = entry.tool.color || "var(--accent)";
+              const focusFrac =
+                tunnelCards.length > 1
+                  ? Math.min(0.98, Math.max(0.02, ((idx / tunnelCards.length) * (1 - 0.44) + 0.24 - 0.065) / 0.935))
+                  : 0.5;
+              return (
+                <div
+                  key={entry.name}
+                  role="listitem"
+                  data-tunnel-card=""
+                  data-tunnel-name={entry.name}
+                  className="tunnel-card-slot"
+                  style={{ ["--tool-color" as string]: color, zIndex: idx + 1 } as React.CSSProperties}
+                >
+                  <button
+                    type="button"
+                    className="tunnel-card-surface"
+                    onClick={() => jumpTunnelToFraction(focusFrac)}
+                    aria-label={`${entry.name} — ${t(entry.role)}`}
+                  >
+                    <span className="tunnel-card-topline" aria-hidden="true" />
+                    <span className="tunnel-card-halo" aria-hidden="true" />
+
+                    <div className="tunnel-card-head">
+                      <span className="tunnel-card-track">{t(entry.track)}</span>
+                      <span className="tunnel-card-idx tabular-num">{idxStr}</span>
+                    </div>
+
+                    <div className="tunnel-card-medallion">
+                      <div className="tunnel-card-medallion-inner">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={entry.tool.icon}
+                          alt={entry.name}
+                          loading="lazy"
+                          decoding="async"
+                          width={40}
+                          height={40}
+                          style={parseInlineStyle(entry.tool.style)}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="tunnel-card-foot">
+                      <span className="tunnel-card-title">{entry.name}</span>
+                      <span className="tunnel-card-role">{t(entry.role)}</span>
+                    </div>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Layer 4: Desktop Warp Telemetry HUD & Clickable Progress Rail */}
+          <div className="container tunnel-hud">
+            <div className="tunnel-hud-meta">
+              <span className="tunnel-hud-count tabular-num">
+                <span data-tunnel-active-idx="">01</span>
+                <span className="tunnel-hud-sep" aria-hidden="true">/</span>
+                <span>{totalPadded}</span>
+              </span>
+              <span className="tunnel-hud-dot" aria-hidden="true" />
+              <span className="tunnel-hud-active" data-tunnel-active-name="">
+                {tunnelCards[0]?.name || "Next.js"}
+              </span>
+            </div>
+
+            <div
+              className="tunnel-rail"
+              onClick={handleRailClick}
+              role="presentation"
+              title={t({ id: "Klik untuk melompat di lorong 3D", en: "Click to jump along the 3D tunnel" })}
+            >
+              <span className="tunnel-rail-fill" data-tunnel-progress="" />
+            </div>
+
+            <div className="tunnel-prompt" data-tunnel-prompt="" aria-hidden="true">
+              <span>{t({ id: "Gulir untuk terbang", en: "Scroll to fly" })}</span>
+              <span className="tunnel-prompt-line" />
+            </div>
+          </div>
         </div>
-        <div className="gallery-nav-wrapper reveal" style={{ marginBottom: "2rem" }}>
-          <div className="marquee-wrapper" style={{ padding: "1rem 0", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.75rem", margin: "0 0 0.65rem 0" }}>
-              <span aria-hidden="true" style={{ height: "1px", width: "36px", flexShrink: 1, minWidth: "16px", background: "linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.55))" }} />
-              <p style={{ color: "var(--text-muted)", fontSize: "0.74rem", fontFamily: "var(--font-mono)", letterSpacing: "0.14em", textTransform: "uppercase", margin: 0, fontWeight: 600, textAlign: "center" }}>
-                {d("idx_skills_stack", "Tech Stack")}
-              </p>
-              <span aria-hidden="true" style={{ height: "1px", width: "36px", flexShrink: 1, minWidth: "16px", background: "linear-gradient(90deg, rgba(var(--accent-rgb), 0.55), transparent)" }} />
-            </div>
-            <MarqueeRow items={row1} direction="left" />
+      </div>
 
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.75rem", margin: "1.6rem 0 0.65rem 0" }}>
-              <span aria-hidden="true" style={{ height: "1px", width: "36px", flexShrink: 1, minWidth: "16px", background: "linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.55))" }} />
-              <p style={{ color: "var(--text-muted)", fontSize: "0.74rem", fontFamily: "var(--font-mono)", letterSpacing: "0.14em", textTransform: "uppercase", margin: 0, fontWeight: 600, textAlign: "center" }}>
-                {d("idx_skills_soft", "Software & Tools")}
-              </p>
-              <span aria-hidden="true" style={{ height: "1px", width: "36px", flexShrink: 1, minWidth: "16px", background: "linear-gradient(90deg, rgba(var(--accent-rgb), 0.55), transparent)" }} />
+      {/* ========== PART 2: COMPLETE 43-TOOL DUAL-ROW MARQUEE DECK (100% Preserved + Parallax) ========== */}
+      <div className="tools-marquee-deck cv-auto-marquee">
+        <div
+          aria-hidden="true"
+          data-parallax="-0.10"
+          data-parallax-max="24"
+          data-parallax-scope="section"
+          style={{ position: "absolute", inset: "-32px 0", background: "radial-gradient(ellipse 68% 54% at 50% 45%, rgba(var(--accent-rgb), 0.06) 0%, transparent 72%)", pointerEvents: "none", zIndex: 0 }}
+        />
+
+        <div className="container" style={{ position: "relative", zIndex: 2 }}>
+          <div className="tools-deck-badge-row reveal">
+            <span className="tools-deck-pill">
+              <span className="tools-deck-pill-dot" aria-hidden="true" />
+              <span>
+                {t({
+                  id: `Katalog Lengkap · ${PROFILE.tools.length} Teknologi & Perangkat Aktif`,
+                  en: `Complete Catalog · ${PROFILE.tools.length} Active Technologies & Tools`,
+                })}
+              </span>
+            </span>
+          </div>
+
+          <div className="gallery-nav-wrapper reveal" style={{ marginBottom: "1rem" }}>
+            <div className="marquee-wrapper" style={{ padding: "0.75rem 0 1rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.75rem", margin: "0 0 0.65rem 0" }}>
+                <span aria-hidden="true" style={{ height: "1px", width: "36px", flexShrink: 1, minWidth: "16px", background: "linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.55))" }} />
+                <p style={{ color: "var(--text-muted)", fontSize: "0.74rem", fontFamily: "var(--font-mono)", letterSpacing: "0.14em", textTransform: "uppercase", margin: 0, fontWeight: 600, textAlign: "center" }}>
+                  {d("idx_skills_stack", "Tech Stack")}
+                </p>
+                <span aria-hidden="true" style={{ height: "1px", width: "36px", flexShrink: 1, minWidth: "16px", background: "linear-gradient(90deg, rgba(var(--accent-rgb), 0.55), transparent)" }} />
+              </div>
+              <MarqueeRow items={row1} direction="left" />
+
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.75rem", margin: "1.6rem 0 0.65rem 0" }}>
+                <span aria-hidden="true" style={{ height: "1px", width: "36px", flexShrink: 1, minWidth: "16px", background: "linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.55))" }} />
+                <p style={{ color: "var(--text-muted)", fontSize: "0.74rem", fontFamily: "var(--font-mono)", letterSpacing: "0.14em", textTransform: "uppercase", margin: 0, fontWeight: 600, textAlign: "center" }}>
+                  {d("idx_skills_soft", "Software & Tools")}
+                </p>
+                <span aria-hidden="true" style={{ height: "1px", width: "36px", flexShrink: 1, minWidth: "16px", background: "linear-gradient(90deg, rgba(var(--accent-rgb), 0.55), transparent)" }} />
+              </div>
+              <MarqueeRow items={row2} direction="right" />
             </div>
-            <MarqueeRow items={row2} direction="right" />
           </div>
         </div>
       </div>
