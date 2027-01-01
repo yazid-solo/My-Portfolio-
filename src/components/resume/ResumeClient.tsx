@@ -248,12 +248,12 @@ export default function ResumeClient() {
 
   const primaryCvHref =
     lang === "en"
-      ? "/assets/CV/CV_English_MuchamadYazidArdani.pdf?v=2027b"
-      : "/assets/CV/CV_Utama_MuchamadYazidArdani.pdf?v=2027b";
+      ? "/assets/CV/CV_English_MuchamadYazidArdani.pdf?v=2027c"
+      : "/assets/CV/CV_Utama_MuchamadYazidArdani.pdf?v=2027c";
   const secondaryCvHref =
     lang === "en"
-      ? "/assets/CV/CV_Utama_MuchamadYazidArdani.pdf?v=2027b"
-      : "/assets/CV/CV_English_MuchamadYazidArdani.pdf?v=2027b";
+      ? "/assets/CV/CV_Utama_MuchamadYazidArdani.pdf?v=2027c"
+      : "/assets/CV/CV_English_MuchamadYazidArdani.pdf?v=2027c";
 
   return (
     <main id="main-content">
