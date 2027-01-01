@@ -75,11 +75,24 @@ Karena proyek ini berstatus **`PRIBADI / PROFESIONAL`**, arah estetika dan penul
 
 ## 4. Arsitektur Motion, Smooth Scroll & Keamanan Lifecycle
 
-### 4.1 Aturan Lifecycle Animasi Saat Ini (Baseline Aktif)
-1. **Zero Listener Leak:** Efek *card tilt* wajib menggunakan satu *event delegation* terpusat di `src/components/ClientEffects.tsx` (dilarang memasang `mousemove` terpisah berulang kali pada setiap kartu saat filter/bahasa berubah).
-2. **Off-Screen Pause (`IntersectionObserver`):** Seluruh loop `requestAnimationFrame` berkelanjutan (seperti `FeaturedProjectsCarousel.tsx`, `RobotScene.tsx`, canvas hero, dan partikel kartu CV di `ResumeClient.tsx`) wajib dihentikan/di-*pause* saat keluar dari *viewport* dan dibersihkan (`cancelAnimationFrame`, `clearInterval`, `observer.disconnect()`) saat komponen *unmount*.
-3. **Scroll Blocking pada Modal & Drawer:** Seluruh container *scroll* internal (`#mobile-menu`, `#project-modal`, `#global-image-modal`) wajib menyertakan atribut `data-lenis-prevent` dan mengunci scroll `document.body` saat terbuka, serta melepaskannya saat tertutup atau *unmount*.
-4. **Kepatuhan `prefers-reduced-motion: reduce`:** Jika pengguna mengaktifkan pengurangan gerak di tingkat OS/browser, animasi kemunculan langsung menampilkan status akhir yang terbaca (`opacity: 1`, `transform: none`) dan efek *tilt* 3D dinonaktifkan otomatis.
+### 4.1 Aturan Arsitektur Motion & Performa Nol-Lag (Baseline Aktif Wajib)
+Setiap penambahan animasi, efek, motion, atau komponen UI baru **WAJIB** mengikuti 5 pilar berikut tanpa pengecualian:
+1. **Single Engine & Shared Bus (Nol Engine Duplikat):**
+   - **DILARANG** membuat instance `Lenis` kedua, menambah `window.addEventListener("scroll" | "resize")` terpisah, atau membuat `new ResizeObserver(document.body)` baru. Gunakan satu `Lenis` global di `src/components/SmoothScrollProvider.tsx` (`useSmoothScroll()`) dan daftarkan efek baru ke bus terpusat `src/lib/scrollBus.ts` serta `src/lib/resizeBus.ts`.
+   - **DILARANG** memasang library animasi/scroll berat tambahan (`gsap`, `framer-motion`/`motion`, `three`, `@studio-freight/lenis`) jika efek dapat dibuat native pure-GPU di atas modul `src/lib/` yang sudah ada (`parallaxScroll.ts`, `pinnedSections.ts`, `horizontalScroll.ts`, `stackingCards.ts`, `scrollReveal.ts`). Referensi eksternal (mis. 21st.dev atau video demo) hanya diambil desain/koreografinya lalu diadaptasi ke arsitektur bus tunggal ini.
+   - **DILARANG** menggunakan CSS `scroll-behavior: smooth` atau JS `{ behavior: "smooth" }` (bentrok dengan Lenis dan diblokir otomatis oleh `scripts/lint-audit.mjs`).
+2. **Pure GPU & Nol Forced Reflow:**
+   - Animasi hanya boleh mengubah properti composited GPU (`transform: translate3d/scale`, `opacity`). **DILARANG** menganimasikan `width`, `height`, `top`, `left`, `right`, `bottom`, `margin`, `padding`, `background-position`, `box-shadow`, atau `filter` di dalam `@keyframes` maupun loop scroll.
+   - **DILARANG** memakai `backdrop-filter: blur(...)` atau utilitas Tailwind berat (`blur-2xl`, `blur-3xl`, `backdrop-blur-*`) yang memicu *scroll jank* (divalidasi ketat oleh `scripts/lint-audit.mjs`).
+   - Wajib memisahkan fase baca geometri DOM (*read pass*) dari fase tulis gaya/DOM (*write pass*) agar **0 forced synchronous reflow** saat scroll maupun re-measure; simpan *bounds* di cache dan perbarui hanya saat `resizeBus.ts` atau `portfolio:dom-updated` terpanggil.
+3. **Zero Listener Leak & Event Delegation Terpusat:**
+   - Efek interaksi pointer (`tilt`, `spotlight`, `magnetic`) wajib menggunakan *event delegation* terpusat di `src/components/ClientEffects.tsx` & `src/lib/` (dilarang memasang listener per-kartu berulang kali saat filter/bahasa berubah).
+4. **Off-Screen Pause, Cleanup & Battery Safety (`IntersectionObserver`):**
+   - Seluruh loop `requestAnimationFrame` berkelanjutan (seperti `FeaturedProjectsCarousel.tsx`, `RobotScene.tsx`, canvas hero, dan animasi ambien) wajib tetap mulus saat terlihat, menggunakan entri terbaru `IntersectionObserver` dengan `rootMargin` aman (`120px–320px`), otomatis *pause* saat keluar layar atau `document.hidden`, serta dibersihkan penuh (`cancelAnimationFrame`, `clearInterval`, `observer.disconnect()`, `MotionController.destroy()`) saat komponen *unmount*.
+5. **Scroll Blocking, Reduced Motion & Responsivitas Laptop Pendek:**
+   - Seluruh container *scroll* internal (`#mobile-menu`, `#project-modal`, `#global-image-modal`, bottom sheet) wajib menyertakan `data-lenis-prevent` dan mengunci scroll `document.body` saat terbuka.
+   - Wajib mematuhi `prefers-reduced-motion: reduce` (`src/lib/motionGuards.ts`) serta menyediakan fallback sentuh ringan (*native scroll-snap*) untuk perangkat `pointer: coarse` / `hover: none`.
+   - Setiap komponen motion/pin/horizontal wajib teruji rapi tanpa potongan kartu maupun tabrakan tombol melayang pada Mobile (`360px`), Laptop Windows Pendek (`1366×560`, `vh >= 480px`), dan Desktop (`1440px+`).
 
 ### 4.2 Spesifikasi Integrasi Studio Motion (`GSAP` + `ScrollTrigger` + `Lenis` — Standar Ekspansi)
 Apabila mengimplementasikan *smooth scroll* global atau *editorial text reveal* berbasis GSAP & Lenis pada iterasi berikutnya, wajib mematuhi kontrak berikut tanpa pengecualian:
@@ -103,7 +116,7 @@ Apabila mengimplementasikan *smooth scroll* global atau *editorial text reveal* 
 ## 5. Responsivitas, Aksesibilitas (WCAG 2.1 AA) & Performa (Lighthouse 95+)
 
 ### 5.1 Responsivitas Ketat (`360px` – `1440px+`)
-- Seluruh halaman wajib bebas *horizontal overflow* (`document.documentElement.scrollWidth <= window.innerWidth`) pada lebar layar **`360px`**, **`390px`**, **`768px`**, **`1024px`**, **`1280px`**, dan **`1440px+`**.
+- Seluruh halaman wajib bebas *horizontal overflow* (`document.documentElement.scrollWidth <= window.innerWidth`) pada lebar layar **`360px`**, **`390px`**, **`768px`**, **`1024px`**, **`1280px`**, **`1366×560`** (laptop Windows pendek), dan **`1440px+`**.
 - Skala tipografi menggunakan `clamp(...)` proporsional tanpa teks bertumpuk atau tombol terpotong.
 - Target sentuh interaktif di perangkat *mobile* minimal **`44px × 44px`**.
 - Menu *mobile* (`#mobile-menu`), modal proyek (`#project-modal`), dan *lightbox* gambar (`#global-image-modal`) wajib dapat ditutup menggunakan tombol **`Escape`**.

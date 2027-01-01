@@ -43,15 +43,25 @@ Every AI coding agent working in this repository MUST read **`BLUEPRINT.md`** an
 - **Single Source of Content:** Keep 100% of portfolio content in `src/data/profile.ts` and UI translations in `src/data/i18n.ts`.
 - **Editorial Tone (`Crafted Signature Editorial`):** Keep copy human, factual, confident, and grounded in concrete case-study outcomes (problem solved, architecture/tools used, and verifiable links/certificates).
 
-## 4. Motion, Accessibility (WCAG 2.1 AA), SEO & Security Rules
+## 4. Motion, Performance Architecture, Accessibility (WCAG 2.1 AA), SEO & Security Rules
 
-- **Lifecycle Safety:**
-  - Any continuous `requestAnimationFrame` or interval animation MUST remain smooth and uninterrupted while visible (NEVER pause visible Hero/ambient animations during scroll), read the **latest** `IntersectionObserver` entry (`entries[entries.length - 1]`) with a generous `rootMargin` (e.g. `120px-320px`) + viewport rect safety check so fast up-and-down scrolling never freezes animations, pause only when genuinely off-screen or when `document.hidden` is true, and clean up on unmount.
-  - Card tilt effects must use centralized event delegation (`src/components/ClientEffects.tsx`), never per-card duplicate listeners.
-  - If adding `GSAP` + `ScrollTrigger` + `Lenis`: initialize a single `Lenis` instance, remove the **exact same** ticker callback reference (`gsap.ticker.remove(update)`) + `lenis.destroy()` on unmount, wrap animations in `gsap.context(..., ref)` with `ctx.revert()`, add `clearProps: "transform"` on cards, put full-sentence `aria-label` on split-text parents, and keep `data-lenis-prevent` on internal scroll containers (`#mobile-menu`, `#project-modal`, `#global-image-modal`).
-  - Always respect `prefers-reduced-motion: reduce`.
+- **Zero-Lag Motion & Component Architecture (Mandatory for EVERY New Animation, Effect, or Component):**
+  - **Single Engine & Bus Rule (Zero Duplicate Engines):**
+    - NEVER instantiate a second `Lenis`, add standalone `window.addEventListener("scroll" | "resize")`, or create a duplicate `new ResizeObserver(document.body)`. Always reuse the single global `Lenis` in `src/components/SmoothScrollProvider.tsx` (`useSmoothScroll()`) and subscribe to the shared frame/layout buses (`src/lib/scrollBus.ts`, `src/lib/resizeBus.ts`).
+    - NEVER install heavy external animation/scroll packages (`gsap`, `framer-motion`/`motion`, `three`, `@studio-freight/lenis`, etc.) when the visual result can be built cleanly with the existing pure-GPU engine (`src/lib/`). When adapting external references (e.g., 21st.dev, Dribbble, video demos), port only the design/choreography onto our native single-bus architecture — never paste competing scroll engines.
+    - NEVER use CSS `scroll-behavior: smooth` or JS `{ behavior: "smooth" }` (conflicts with Lenis and is blocked by `scripts/lint-audit.mjs`).
+  - **Pure GPU & Zero Forced Reflow:**
+    - Animate strictly GPU-composited properties (`transform: translate3d/scale`, `opacity`). NEVER animate layout/paint properties (`width`, `height`, `top`, `left`, `right`, `bottom`, `margin`, `padding`, `background-position`, `box-shadow`, `filter`) inside `@keyframes` or scroll loops.
+    - NEVER use `backdrop-filter: blur(...)`, inline `backdropFilter: "blur(...)"`, or heavy Tailwind blur classes (`blur-2xl`, `blur-3xl`, `backdrop-blur-*`) — use crisp translucent surfaces instead (enforced by `scripts/lint-audit.mjs`).
+    - Strictly separate DOM layout read passes (`getBoundingClientRect`, `scrollWidth`, `offsetHeight`) from DOM/style write passes (`style.height`, `setAttribute`, `style.transform`) — zero forced synchronous reflows during scroll or re-measurement. Cache section bounds and recompute only via `src/lib/resizeBus.ts` or `portfolio:dom-updated`.
+  - **Lifecycle, Off-Screen Pause & Reduced Motion Safety:**
+    - Any continuous `requestAnimationFrame` or interval animation MUST remain smooth and uninterrupted while visible (NEVER pause visible Hero/ambient animations during scroll), read the **latest** `IntersectionObserver` entry (`entries[entries.length - 1]`) with a generous `rootMargin` (`120px-320px`) + viewport rect safety check so fast up-and-down scrolling never freezes animations, pause when genuinely off-screen or when `document.hidden` is true, and clean up all RAFs, timers, observers, and listeners on unmount (`MotionController.destroy()`).
+    - Pointer/card effects (`tilt`, `spotlight`, `magnetic`) MUST use centralized event delegation (`src/components/ClientEffects.tsx` & `src/lib/`), never per-card duplicate listeners.
+    - Always respect `prefers-reduced-motion: reduce` (`src/lib/motionGuards.ts`) and provide lightweight native touch/scroll-snap fallbacks for `pointer: coarse` / `hover: none` devices.
+    - Keep `data-lenis-prevent` on all internal scroll containers (`#mobile-menu`, `#project-modal`, `#global-image-modal`, bottom sheets).
+    - If a future task explicitly requires `GSAP` + `ScrollTrigger`: bind to the single `Lenis` instance, remove the **exact same** ticker callback reference (`gsap.ticker.remove(update)`), wrap inside `gsap.context(..., ref)` with `ctx.revert()`, apply `clearProps: "transform"` on cards, and put full-sentence `aria-label` on split-text parents.
 - **Accessibility & Responsiveness:**
-  - Maintain `<a href="#main-content" className="skip-to-content">`, `<main id="main-content">`, **exactly one semantic `<h1>` per page**, `Escape` key dismissal on all drawers/modals, `>= 44px` mobile touch targets, and zero horizontal overflow from `360px` to `1440px+`.
+  - Maintain `<a href="#main-content" className="skip-to-content">`, `<main id="main-content">`, **exactly one semantic `<h1>` per page**, `Escape` key dismissal on all drawers/modals, `>= 44px` mobile touch targets, and zero horizontal overflow across Mobile (`360px`/`390px`), Short Windows Laptops (`1366×560`, `vh >= 480px`), and Desktop (`1440px+`), with zero card clipping and zero floating-button/HUD overlap.
 - **SEO & Security:**
   - Every public route must define accurate metadata, `alternates.canonical`, and OpenGraph tags; keep `src/app/robots.ts`, `src/app/sitemap.ts`, and escaped JSON-LD (`<` escaped as `\u003c`) up to date.
   - Never use `eval` or pass untrusted data into `dangerouslySetInnerHTML`.
@@ -67,6 +77,6 @@ Every AI coding agent working in this repository MUST read **`BLUEPRINT.md`** an
 ## 6. Mandatory Verification Gates (Run Before Finalizing Any Code Task)
 
 1. `npm run typecheck` (`tsc --noEmit` — 0 errors)
-2. `npm run lint` (`node scripts/lint-audit.mjs` — 0 errors across unused locals, asset case matching, link security, and semantic landmarks)
-3. `npm run build` (`next build` — 0 errors across all static routes, `/robots.txt`, and `/sitemap.xml`)
-4. Verify zero broken internal routes/assets and inspect `git status` & `git diff --stat`.
+2. `npm run lint` (`node scripts/lint-audit.mjs` — 0 errors across unused locals, `AGENTS.md` integrity, GPU/scroll invariants, asset case matching, link security, and semantic landmarks)
+3. `npm run build` (`next build` — 0 errors across all static/SSG routes, `/robots.txt`, and `/sitemap.xml`)
+4. For any UI, layout, or motion change: verify real-browser rendering & smooth scroll across Mobile (`360px`), Short Laptop (`1366×560`), and Desktop (`1440px+`), confirm zero broken routes/assets, inspect `git status` & `git diff --stat`, and do **not** push to GitHub until explicitly requested by the owner.
