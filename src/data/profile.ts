@@ -380,16 +380,16 @@ export const PROFILE: ProfileData = {
     {
       "name": "Pydantic",
       "icon": "/assets/Foto_Logo/pydantic.svg",
-      "color": "#e92063"
+      "color": "#e520e9"
     },
     {
       "name": "Vite",
-      "icon": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Vitejs-logo.svg",
+      "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vitejs/vitejs-original.svg",
       "color": "#646CFF"
     },
     {
       "name": "Zustand",
-      "icon": "/assets/Foto_Logo/zustand.svg",
+      "icon": "/assets/Foto_Logo/zustand.png",
       "color": "#d49a6a"
     },
     {
@@ -457,7 +457,7 @@ export const PROFILE: ProfileData = {
     },
     {
       "name": "Canva",
-      "icon": "https://www.vectorlogo.zone/logos/canva/canva-icon.svg",
+      "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/canva/canva-original.svg",
       "style": "width: 28px; height: 28px;",
       "color": "#00c4cc"
     },
@@ -537,18 +537,18 @@ export const PROFILE: ProfileData = {
     {
       "name": "Antigravity IDE",
       "icon": "/assets/Foto_Logo/antigravity.svg",
-      "color": "#ff00ff"
+      "color": "#4285f4"
     },
     {
       "name": "Kiro",
       "icon": "/assets/Foto_Logo/kiro.svg",
-      "color": "#ffff00"
+      "color": "#9046ff"
     },
     {
       "name": "Stitch",
-      "icon": "/assets/Foto_Logo/stitch.svg",
-      "style": "width: 28px; height: 28px;",
-      "color": "#FFA1E0"
+      "icon": "/assets/Foto_Logo/stitch.png",
+      "style": "width: 26px; height: 26px; border-radius: 999px;",
+      "color": "#60a5fa"
     }
   ],
   "skills": [
@@ -590,11 +590,11 @@ export const PROFILE: ProfileData = {
         },
         {
           "name": "Vite",
-          "icon": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Vitejs-logo.svg"
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vitejs/vitejs-original.svg"
         },
         {
           "name": "Zustand",
-          "icon": "/assets/Foto_Logo/zustand.svg"
+          "icon": "/assets/Foto_Logo/zustand.png"
         },
         {
           "name": "Node.js",
@@ -636,7 +636,7 @@ export const PROFILE: ProfileData = {
         },
         {
           "name": "Canva",
-          "icon": "https://www.vectorlogo.zone/logos/canva/canva-icon.svg"
+          "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/canva/canva-original.svg"
         },
         {
           "name": "Adobe Photoshop",
