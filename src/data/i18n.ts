@@ -597,28 +597,28 @@ export const I18N_DICT: Record<string, { id: string; en: string }> = {
     "en": "Certificates & Awards"
   },
   "res_skill_fs": {
-    "id": "Web Development",
-    "en": "Web Development"
+    "id": "Full-Stack Web (Next.js / React)",
+    "en": "Full-Stack Web (Next.js / React)"
   },
   "res_skill_api": {
-    "id": "API & Database",
-    "en": "API & Database"
+    "id": "Backend REST API (FastAPI / Express)",
+    "en": "Backend REST API (FastAPI / Express)"
   },
   "res_skill_fast": {
-    "id": "Cepat Belajar",
-    "en": "Fast Learner"
+    "id": "PostgreSQL & Supabase RLS",
+    "en": "PostgreSQL & Supabase RLS"
   },
   "res_skill_team": {
-    "id": "Team & Mandiri",
-    "en": "Team & Independent"
+    "id": "Integrasi AI & Agentic AI",
+    "en": "Web AI & Agentic AI"
   },
   "res_skill_prob": {
-    "id": "Problem Solver",
-    "en": "Problem Solver"
+    "id": "Pytest & Git/GitLab",
+    "en": "Pytest & Git/GitLab"
   },
   "res_skill_adapt": {
-    "id": "Adaptif & Proaktif",
-    "en": "Adaptive & Proactive"
+    "id": "Figma UI/UX & Office Expert",
+    "en": "Figma UI/UX & Office Expert"
   },
   "splash_kicker": {
     "id": "PORTOFOLIO · YOGYAKARTA",

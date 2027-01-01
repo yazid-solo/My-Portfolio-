@@ -184,13 +184,14 @@ export function ToolsMarqueeSection() {
 }
 
 export function AboutTeaserSection() {
-  const { d } = usePortfolio();
+  const { d, t, lang } = usePortfolio();
   const statsWrapRef = useRef<HTMLDivElement>(null);
   const statRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const webAppCount = PROJECTS.filter((p) => p.category === "web").length;
+  const designCount = PROJECTS.length - webAppCount;
   const targets = [
-    PROFILE.semester || 5,
-    PROJECTS.length,
-    PROFILE.certificates.length,
+    webAppCount,
+    designCount,
     PROFILE.organization.length,
     PROFILE.training.length,
   ];
@@ -325,44 +326,66 @@ export function AboutTeaserSection() {
             </div>
           </div>
 
-          {/* Right: Stat Cards */}
+          {/* Right: Differentiated Proof Highlights (Complements Splash totals without repeating the exact same 4 counters) */}
           <div className="reveal reveal-delay-2" ref={statsWrapRef}>
             <div className="about-teaser-stats" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
-              <div className="about-stat-card glass-card" data-pin-step="0" style={{ "--c": "var(--accent)" } as React.CSSProperties}>
+              <Link
+                href="/resume#resume-education-section"
+                className="about-stat-card glass-card"
+                data-pin-step="0"
+                style={{ "--c": "var(--accent)", textDecoration: "none", color: "inherit" } as React.CSSProperties}
+              >
                 <div className="about-stat-bg-glow" style={{ background: "var(--accent)" }} />
-                <div className="stat-number about-count" id="stat-semester" ref={(el) => { statRefs.current[0] = el; }}>{targets[0]}</div>
-                <div className="about-stat-label">{d("idx_stat_sem", "Semester Aktif")}</div>
+                <div className="stat-number about-count tabular-num" id="stat-gpa">
+                  {lang === "en" ? "3.84" : "3,84"}
+                </div>
+                <div className="about-stat-label">{t({ id: "IPK Akademik / 4,00", en: "Academic GPA / 4.00" })}</div>
                 <div style={{ marginTop: "0.75rem", fontSize: "0.75rem", fontWeight: 600, color: "#06b6d4", background: "rgba(6,182,212,0.1)", border: "1px solid rgba(6,182,212,0.2)", padding: "4px 8px", borderRadius: "99px", display: "inline-block" }}>
-                  {d("idx_stat_sem_sub", "Mahasiswa Aktif")}
+                  {t({ id: `UNU Yogyakarta · Sem. ${PROFILE.semester}`, en: `UNU Yogyakarta · Sem. ${PROFILE.semester}` })}
                 </div>
-              </div>
+              </Link>
 
-              <div className="about-stat-card glass-card" data-pin-step="1" style={{ "--c": "#f59e0b" } as React.CSSProperties}>
+              <Link
+                href="/projects"
+                className="about-stat-card glass-card"
+                data-pin-step="1"
+                style={{ "--c": "#f59e0b", textDecoration: "none", color: "inherit" } as React.CSSProperties}
+              >
                 <div className="about-stat-bg-glow" style={{ background: "#f59e0b" }} />
-                <div className="stat-number about-count" id="stat-project" ref={(el) => { statRefs.current[1] = el; }}>{targets[1]}</div>
-                <div className="about-stat-label">{d("idx_stat_proj", "Proyek Portofolio")}</div>
+                <div className="stat-number about-count" id="stat-project" ref={(el) => { statRefs.current[0] = el; }}>{targets[0]}</div>
+                <div className="about-stat-label">{t({ id: "Aplikasi Web Nyata", en: "Real Web Apps" })}</div>
                 <div style={{ marginTop: "0.75rem", fontSize: "0.75rem", fontWeight: 600, color: "#f59e0b", background: "rgba(245,158,11,0.1)", border: "1px solid rgba(245,158,11,0.2)", padding: "4px 8px", borderRadius: "99px", display: "inline-block" }}>
-                  {d("idx_stat_proj_sub", "Web, UI & Mini Apps")}
+                  {t({ id: "Full-Stack, API & AI", en: "Full-Stack, API & AI" })}
                 </div>
-              </div>
+              </Link>
 
-              <div className="about-stat-card glass-card" data-pin-step="2" style={{ "--c": "#10b981" } as React.CSSProperties}>
+              <Link
+                href="/projects"
+                className="about-stat-card glass-card"
+                data-pin-step="2"
+                style={{ "--c": "#10b981", textDecoration: "none", color: "inherit" } as React.CSSProperties}
+              >
                 <div className="about-stat-bg-glow" style={{ background: "#10b981" }} />
-                <div className="stat-number about-count" id="stat-cert" ref={(el) => { statRefs.current[2] = el; }}>{targets[2]}</div>
-                <div className="about-stat-label">{d("idx_stat_cert", "Sertifikat")}</div>
+                <div className="stat-number about-count" id="stat-design" ref={(el) => { statRefs.current[1] = el; }}>{targets[1]}</div>
+                <div className="about-stat-label">{t({ id: "Desain UI & Visual", en: "UI & Visual Designs" })}</div>
                 <div style={{ marginTop: "0.75rem", fontSize: "0.75rem", fontWeight: 600, color: "#10b981", background: "rgba(16,185,129,0.1)", border: "1px solid rgba(16,185,129,0.2)", padding: "4px 8px", borderRadius: "99px", display: "inline-block" }}>
-                  {d("idx_stat_cert_sub", "Tervalidasi Resmi")}
+                  {t({ id: "Figma, Poster & Infografis", en: "Figma, Posters & Infographics" })}
                 </div>
-              </div>
+              </Link>
 
-              <div className="about-stat-card glass-card" data-pin-step="3" style={{ "--c": "#8b5cf6" } as React.CSSProperties}>
+              <Link
+                href="/about#about-org-section"
+                className="about-stat-card glass-card"
+                data-pin-step="3"
+                style={{ "--c": "#8b5cf6", textDecoration: "none", color: "inherit" } as React.CSSProperties}
+              >
                 <div className="about-stat-bg-glow" style={{ background: "#8b5cf6" }} />
-                <div className="stat-number about-count" id="stat-org" ref={(el) => { statRefs.current[3] = el; }}>{targets[3]}</div>
-                <div className="about-stat-label">{d("idx_stat_org", "Organisasi")}</div>
+                <div className="stat-number about-count" id="stat-org" ref={(el) => { statRefs.current[2] = el; }}>{targets[2]}</div>
+                <div className="about-stat-label">{t({ id: "Peran Organisasi", en: "Leadership Roles" })}</div>
                 <div style={{ marginTop: "0.75rem", fontSize: "0.75rem", fontWeight: 600, color: "#c4b5fd", background: "rgba(139,92,246,0.12)", border: "1px solid rgba(139,92,246,0.28)", padding: "4px 8px", borderRadius: "99px", display: "inline-block" }}>
-                  {d("idx_stat_org_sub", "Aktif Berpartisipasi")}
+                  {t({ id: "Ketua UKM & Pengurus", en: "Club Chair & Officer" })}
                 </div>
-              </div>
+              </Link>
 
               <Link
                 href="/resume#training-section"
@@ -373,8 +396,8 @@ export function AboutTeaserSection() {
                 <div className="about-stat-bg-glow" style={{ background: "#ef4444" }} />
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", width: "100%", flexWrap: "wrap", gap: "0.75rem" }}>
                   <div>
-                    <div className="stat-number about-count" id="stat-training" ref={(el) => { statRefs.current[4] = el; }}>{targets[4]}</div>
-                    <div className="about-stat-label">{d("idx_stat_train", "Pelatihan yang Diikuti")}</div>
+                    <div className="stat-number about-count" id="stat-training" ref={(el) => { statRefs.current[3] = el; }}>{targets[3]}</div>
+                    <div className="about-stat-label">{d("idx_stat_train", "Pelatihan & Bootcamp")}</div>
                   </div>
                   <div className="stat-detail-chip" style={{ background: "rgba(239, 68, 68, 0.1)", border: "1px solid rgba(239, 68, 68, 0.2)", borderRadius: "99px", padding: "4px 12px", fontSize: "0.75rem", fontWeight: 700, color: "#fca5a5", display: "flex", alignItems: "center", gap: "4px", marginTop: "0.5rem", position: "relative", zIndex: 2 }}>
                     <span>{d("idx_stat_detail", "Lihat Detail")}</span>
@@ -384,7 +407,7 @@ export function AboutTeaserSection() {
                   </div>
                 </div>
                 <div style={{ marginTop: "1rem", position: "relative", zIndex: 2, fontSize: "0.75rem", fontWeight: 600, color: "#fca5a5", background: "rgba(239, 68, 68, 0.12)", border: "1px solid rgba(239, 68, 68, 0.28)", padding: "4px 8px", borderRadius: "99px", display: "inline-block" }}>
-                  {d("idx_skill_t2", "Selalu Mengasah Skill")}
+                  {t({ id: "Predikat Excellent · Stechoq Bootcamp UGM", en: "Excellent Predicate · Stechoq Bootcamp UGM" })}
                 </div>
               </Link>
             </div>

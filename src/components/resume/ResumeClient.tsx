@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import Image from "next/image";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
@@ -207,6 +208,13 @@ export default function ResumeClient() {
       onSelect: () => jumpToSectionId("resume-summary-section"),
     },
     {
+      id: "education",
+      label: d("res_title_pendidikan", "Pendidikan"),
+      description: t({ id: "UNU Yogyakarta (IPK 3,84) & SMK", en: "UNU Yogyakarta (GPA 3.84) & Vocational" }),
+      badge: `${PROFILE.education.length}`,
+      onSelect: () => jumpToSectionId("resume-education-section"),
+    },
+    {
       id: "skills",
       label: d("res_chart_t1", "Skill & Tools"),
       description: t({ id: "Teknologi & perangkat aktif", en: "Active stack & tools" }),
@@ -221,6 +229,13 @@ export default function ResumeClient() {
       onSelect: () => jumpToSectionId("resume-competencies-heading"),
     },
     {
+      id: "training",
+      label: d("res_hist_train", "Pelatihan & Bootcamp"),
+      description: t({ id: "Bootcamp industri & kursus", en: "Bootcamps & structured courses" }),
+      badge: `${PROFILE.training.length}`,
+      onSelect: () => jumpToSectionId("training-section"),
+    },
+    {
       id: "experience",
       label: d("res_hist_work", "Riwayat Kerja & Magang"),
       description: t({ id: "Pengalaman praktik lapangan", en: "Field & internship history" }),
@@ -228,25 +243,11 @@ export default function ResumeClient() {
       onSelect: () => jumpToSectionId("resume-experience-section"),
     },
     {
-      id: "training",
-      label: d("res_hist_train", "Riwayat Pelatihan"),
-      description: t({ id: "Bootcamp & kursus terstruktur", en: "Bootcamps & structured courses" }),
-      badge: `${PROFILE.training.length}`,
-      onSelect: () => jumpToSectionId("training-section"),
-    },
-    {
       id: "certs",
       label: d("res_hist_cert", "Sertifikat & Penghargaan"),
       description: t({ id: "Pratinjau & dokumen PDF", en: "Previews & PDF credentials" }),
       badge: `${PROFILE.certificates.length}`,
       onSelect: () => jumpToSectionId("certs-section"),
-    },
-    {
-      id: "education",
-      label: d("res_title_pendidikan", "Pendidikan"),
-      description: t({ id: "Riwayat akademik formal", en: "Formal academic background" }),
-      badge: `${PROFILE.education.length}`,
-      onSelect: () => jumpToSectionId("resume-education-section"),
     },
   ];
 
@@ -583,12 +584,12 @@ export default function ResumeClient() {
 
               <div style={{ display: "flex", flexWrap: "wrap", gap: "0.65rem" }}>
                 {[
-                  { key: "res_skill_fs", fallback: "Web Development", color: "#67e8f9", bg: "rgba(0,212,255,0.12)", border: "rgba(0,212,255,0.3)" },
-                  { key: "res_skill_api", fallback: "API & Database", color: "#c4b5fd", bg: "rgba(139,92,246,0.12)", border: "rgba(139,92,246,0.3)" },
-                  { key: "res_skill_fast", fallback: "Cepat Belajar", color: "#fdba74", bg: "rgba(251,146,60,0.12)", border: "rgba(251,146,60,0.3)" },
-                  { key: "res_skill_team", fallback: "Team & Mandiri", color: "#86efac", bg: "rgba(34,197,94,0.12)", border: "rgba(34,197,94,0.3)" },
-                  { key: "res_skill_prob", fallback: "Problem Solver", color: "#f9a8d4", bg: "rgba(236,72,153,0.12)", border: "rgba(236,72,153,0.3)" },
-                  { key: "res_skill_adapt", fallback: "Adaptif & Proaktif", color: "#fde68a", bg: "rgba(251,191,36,0.12)", border: "rgba(251,191,36,0.3)" },
+                  { key: "res_skill_fs", fallback: "Full-Stack Web (Next.js / React)", color: "#67e8f9", bg: "rgba(0,212,255,0.12)", border: "rgba(0,212,255,0.3)" },
+                  { key: "res_skill_api", fallback: "Backend REST API (FastAPI / Express)", color: "#c4b5fd", bg: "rgba(139,92,246,0.12)", border: "rgba(139,92,246,0.3)" },
+                  { key: "res_skill_fast", fallback: "PostgreSQL & Supabase RLS", color: "#fdba74", bg: "rgba(251,146,60,0.12)", border: "rgba(251,146,60,0.3)" },
+                  { key: "res_skill_team", fallback: "Integrasi AI & Agentic AI", color: "#86efac", bg: "rgba(34,197,94,0.12)", border: "rgba(34,197,94,0.3)" },
+                  { key: "res_skill_prob", fallback: "Pytest & Git/GitLab", color: "#f9a8d4", bg: "rgba(236,72,153,0.12)", border: "rgba(236,72,153,0.3)" },
+                  { key: "res_skill_adapt", fallback: "Figma UI/UX & Office Expert", color: "#fde68a", bg: "rgba(251,191,36,0.12)", border: "rgba(251,191,36,0.3)" },
                 ].map((b) => (
                   <span
                     key={b.key}
@@ -614,8 +615,107 @@ export default function ResumeClient() {
         </div>
       </section>
 
+      {/* ========== EDUCATION (Single Authoritative Timeline — Aligned with CV Page 1) ========== */}
+      <section
+        id="resume-education-section"
+        className="section-pad"
+        style={{ background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 16%, var(--bg2) 84%, var(--bg) 100%)" }}
+      >
+        <div className="container" style={{ maxWidth: "1300px", margin: "0 auto" }}>
+          <div className="reveal" style={{ marginBottom: "2.75rem" }}>
+            <p className="section-label">{d("res_sec_akademik", "Akademik")}</p>
+            <h2 className="section-title">{d("res_title_pendidikan", "Pendidikan")}</h2>
+            <div className="accent-line" />
+          </div>
+
+          <div id="resume-education-list" style={{ position: "relative", display: "block" }}>
+            <div className="edu-line-3d" />
+            <div style={{ display: "flex", flexDirection: "column", gap: "3rem" }}>
+              {PROFILE.education.map((edu, i) => (
+                <div key={i} className="reveal about-edu-item" style={{ position: "relative", paddingLeft: "4rem" }}>
+                  <div className="edu-node-3d" />
+                  <div className="about-edu-connector" style={{ position: "absolute", top: "3.4rem", left: "32px", width: "2rem", height: "6px", borderRadius: "6px", background: "linear-gradient(to right, var(--accent), transparent)", opacity: 0.9, zIndex: 1, boxShadow: "inset 0 1px 3px rgba(255,255,255,0.4), 0 4px 10px rgba(0,0,0,0.6)" }} />
+
+                  <div className="edu-card-3d resume-edu-card">
+                    <div
+                      className="edu-image-wrap resume-edu-img media-zoom-trigger skel-media"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={t({ id: `Perbesar foto ${t(edu.institution)}`, en: `Enlarge photo of ${t(edu.institution)}` })}
+                      style={{ flex: "0 0 auto", width: "100%", maxWidth: "260px", position: "relative", background: "var(--bg3)", minHeight: "200px", cursor: "pointer" }}
+                      onClick={() => openImageModal(edu.image)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          openImageModal(edu.image);
+                        }
+                      }}
+                      title={t({ id: "Klik untuk perbesar", en: "Click to enlarge" })}
+                    >
+                      <Image
+                        src={edu.image}
+                        alt={t(edu.institution)}
+                        fill
+                        sizes="260px"
+                        style={{ objectFit: "cover", opacity: 0.9 }}
+                        onLoad={(e) => e.currentTarget.parentElement?.setAttribute("data-loaded", "true")}
+                      />
+                    </div>
+
+                    <div className="edu-content-wrap resume-edu-content" style={{ flex: "1 1 0%", padding: "2.4rem 2.2rem", display: "flex", flexDirection: "column", justifyContent: "center", position: "relative", zIndex: 2 }}>
+                      <div
+                        aria-hidden="true"
+                        data-parallax="-0.10"
+                        data-parallax-max="20"
+                        data-parallax-scope="section"
+                        style={{ position: "absolute", top: "-12px", right: "20px", fontSize: "8rem", fontWeight: 900, color: "var(--text)", opacity: 0.035, zIndex: 0, pointerEvents: "none", fontFamily: "var(--font-display)" }}
+                      >
+                        {i + 1}
+                      </div>
+                      <div style={{ position: "relative", zIndex: 1 }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "0.75rem", marginBottom: "0.9rem" }}>
+                          <h3 style={{ fontSize: "1.45rem", fontWeight: 800, lineHeight: 1.3 }}>{t(edu.institution)}</h3>
+                          <span style={{ fontSize: "0.76rem", fontFamily: "var(--font-mono)", color: "var(--accent)", background: "rgba(var(--accent-rgb),0.1)", padding: "6px 12px", borderRadius: "5px", border: "1px solid rgba(var(--accent-rgb),0.32)", whiteSpace: "nowrap", fontWeight: 700 }}>
+                            {t(edu.period)}
+                          </span>
+                        </div>
+                        <p style={{ fontSize: "1.05rem", fontWeight: 800, color: "var(--accent)", marginBottom: "1rem", display: "flex", alignItems: "center", gap: "8px" }}>
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z" /><path d="M6 12v5c3 3 9 3 12 0v-5" /></svg>
+                          <span>{t(edu.degree)}</span>
+                        </p>
+                        <p style={{ fontSize: "0.935rem", color: "var(--text-dim)", lineHeight: 1.78, marginBottom: "1.5rem" }}>
+                          {t(edu.desc)}
+                        </p>
+                        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.85rem" }}>
+                          {edu.current ? (
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "0.74rem", fontFamily: "var(--font-mono)", letterSpacing: "0.06em", textTransform: "uppercase", color: "#34d399", background: "rgba(16,185,129,0.1)", padding: "6px 12px", borderRadius: "5px", fontWeight: 700, border: "1px solid rgba(16,185,129,0.28)", borderLeft: "2px solid #10b981" }}>
+                              {d("lbl_in_progress", "Sedang Ditempuh")}
+                            </span>
+                          ) : (
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "0.74rem", fontFamily: "var(--font-mono)", letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--text-dim)", fontWeight: 600, padding: "6px 12px", background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: "5px" }}>
+                              <CheckIcon size={13} strokeWidth={2.5} />
+                              <span>{d("lbl_graduated", "Lulus / Selesai")}</span>
+                            </span>
+                          )}
+                          {edu.mapUrl && (
+                            <a href={edu.mapUrl} target="_blank" rel="noopener noreferrer" className="action-chip-link" style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "0.75rem", fontFamily: "var(--font-mono)", color: "var(--accent)", border: "1px solid var(--border-accent)", padding: "6px 12px", borderRadius: "5px", textDecoration: "none", fontWeight: 600 }}>
+                              <MapPinIcon size={13} strokeWidth={2.2} />
+                              <span>{d("lbl_view_location", "Lihat Lokasi")}</span>
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ========== SKILLS & COMPETENCIES ========== */}
-      <section id="resume-skills-section" className="section-pad" style={{ background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 16%, var(--bg2) 84%, var(--bg) 100%)" }}>
+      <section id="resume-skills-section" className="section-pad">
         <div className="container">
           <div className="reveal" style={{ marginBottom: "2.5rem" }}>
             <p className="section-label">{d("res_sec_kemampuan", "Kemampuan")}</p>
@@ -723,70 +823,12 @@ export default function ResumeClient() {
         </div>
       </section>
 
-      {/* ========== EXPERIENCE ========== */}
-      <section
-        id="resume-experience-section"
-        data-pinned-section="resume-experience"
-        className="section-pad pinned-section-shell"
-      >
-        <div className="container" style={{ maxWidth: "1300px", margin: "0 auto" }}>
-          <div className="pinned-split-grid">
-            <div className="pinned-sticky-col" data-pin-sticky="">
-              <div className="reveal">
-                <p className="section-label">{d("res_stat_exp", "Pengalaman")}</p>
-                <h2 className="section-title">{d("res_hist_work", "Riwayat Kerja & Magang")}</h2>
-                <div className="accent-line" />
-              </div>
-              <PinnedStageMonitor
-                kicker={t({ id: "Pengalaman Aktif", en: "Active Record" })}
-                navAriaLabel={t({ id: "Navigasi riwayat kerja", en: "Work experience navigation" })}
-                steps={PROFILE.experience.map((exp, idx) => ({
-                  id: `exp-step-${idx}`,
-                  title: t(exp.role),
-                  sub: `${t(exp.company)} · ${t(exp.period)}`,
-                  accent: ["#00d4ff", "#a78bfa", "#34d399"][idx % 3],
-                }))}
-              />
-            </div>
-
-            <StackingCardsDeck
-              deckId="resume-experience"
-              id="experience-list"
-              variant="experience"
-              itemRoleLabel={t({ id: "Pengalaman", en: "Experience" })}
-              items={PROFILE.experience.map((exp, idx) => {
-                const expAccent = ["#00d4ff", "#a78bfa", "#34d399"][idx % 3];
-                return {
-                  id: `exp-step-${idx}`,
-                  label: t(exp.period),
-                  badge: t(exp.type),
-                  subtitle: t(exp.company),
-                  title: t(exp.role),
-                  bullets: exp.tasks.map((task) => t(task)),
-                  imageUrl: exp.image,
-                  accentColor: expAccent,
-                  glowColor: `${expAccent}44`,
-                  pinSub: `${t(exp.company)} · ${t(exp.period)}`,
-                  action: exp.mapUrl
-                    ? {
-                        label: d("lbl_view_location", "Lihat Lokasi"),
-                        href: exp.mapUrl,
-                        external: true,
-                        icon: "map",
-                      }
-                    : undefined,
-                };
-              })}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* ========== TRAINING ========== */}
+      {/* ========== TRAINING & BOOTCAMPS (Elevated Before Non-IT Field Internships) ========== */}
       <section
         id="training-section"
         data-pinned-section="resume-training"
         className="section-pad pinned-section-shell"
+        style={{ background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 16%, var(--bg2) 84%, var(--bg) 100%)" }}
       >
         <div className="container" style={{ maxWidth: "1300px", margin: "0 auto" }}>
           <div className="pinned-split-grid">
@@ -900,6 +942,65 @@ export default function ResumeClient() {
             </div>
           )}
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ========== EXPERIENCE ========== */}
+      <section
+        id="resume-experience-section"
+        data-pinned-section="resume-experience"
+        className="section-pad pinned-section-shell"
+      >
+        <div className="container" style={{ maxWidth: "1300px", margin: "0 auto" }}>
+          <div className="pinned-split-grid">
+            <div className="pinned-sticky-col" data-pin-sticky="">
+              <div className="reveal">
+                <p className="section-label">{d("res_stat_exp", "Pengalaman")}</p>
+                <h2 className="section-title">{d("res_hist_work", "Riwayat Kerja & Magang")}</h2>
+                <div className="accent-line" />
+              </div>
+              <PinnedStageMonitor
+                kicker={t({ id: "Pengalaman Aktif", en: "Active Record" })}
+                navAriaLabel={t({ id: "Navigasi riwayat kerja", en: "Work experience navigation" })}
+                steps={PROFILE.experience.map((exp, idx) => ({
+                  id: `exp-step-${idx}`,
+                  title: t(exp.role),
+                  sub: `${t(exp.company)} · ${t(exp.period)}`,
+                  accent: ["#00d4ff", "#a78bfa", "#34d399"][idx % 3],
+                }))}
+              />
+            </div>
+
+            <StackingCardsDeck
+              deckId="resume-experience"
+              id="experience-list"
+              variant="experience"
+              itemRoleLabel={t({ id: "Pengalaman", en: "Experience" })}
+              items={PROFILE.experience.map((exp, idx) => {
+                const expAccent = ["#00d4ff", "#a78bfa", "#34d399"][idx % 3];
+                return {
+                  id: `exp-step-${idx}`,
+                  label: t(exp.period),
+                  badge: t(exp.type),
+                  subtitle: t(exp.company),
+                  title: t(exp.role),
+                  bullets: exp.tasks.map((task) => t(task)),
+                  imageUrl: exp.image,
+                  accentColor: expAccent,
+                  glowColor: `${expAccent}44`,
+                  pinSub: `${t(exp.company)} · ${t(exp.period)}`,
+                  action: exp.mapUrl
+                    ? {
+                        label: d("lbl_view_location", "Lihat Lokasi"),
+                        href: exp.mapUrl,
+                        external: true,
+                        icon: "map",
+                      }
+                    : undefined,
+                };
+              })}
+            />
           </div>
         </div>
       </section>
@@ -1126,90 +1227,77 @@ export default function ResumeClient() {
         );
       })()}
 
-      {/* ========== EDUCATION QUICK VIEW ========== */}
-      <section id="resume-education-section" className="section-pad">
+      {/* ========== CROSS-ROUTE PORTFOLIO & LEADERSHIP REFERENCE (Zero Duplication) ========== */}
+      <section className="section-pad">
         <div className="container" style={{ maxWidth: "1300px", margin: "0 auto" }}>
-          <div className="reveal" style={{ marginBottom: "2.5rem" }}>
-            <p className="section-label">{d("res_sec_akademik", "Akademik")}</p>
-            <h2 className="section-title">{d("res_title_pendidikan", "Pendidikan")}</h2>
-            <div className="accent-line" />
-          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: "1.5rem" }}>
+            <Link
+              href="/projects"
+              className="glass-card tilt-card reveal"
+              style={{
+                padding: "1.85rem 2rem",
+                textDecoration: "none",
+                color: "inherit",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                gap: "1rem",
+                borderLeft: "3px solid var(--accent)",
+              }}
+            >
+              <div>
+                <p className="section-label" style={{ marginBottom: "0.45rem" }}>
+                  {t({ id: "Katalog Karya Nyata", en: "Verified Project Catalog" })}
+                </p>
+                <h2 style={{ fontSize: "1.3rem", fontWeight: 800, margin: "0 0 0.55rem", color: "var(--text)" }}>
+                  {t({ id: `${PROJECTS.length} Proyek Portofolio`, en: `${PROJECTS.length} Portfolio Projects` })}
+                </h2>
+                <p style={{ margin: 0, fontSize: "0.9rem", color: "var(--text-muted)", lineHeight: 1.65 }}>
+                  {t({
+                    id: "Lihat studi kasus lengkap 9 aplikasi web (GitArch, CatatResik, WMS, JogjaCourt, CMS Sibuku, dll.) dan 6 desain UI/visual beserta demo langsung & repositori.",
+                    en: "Explore full case studies across 9 web apps (GitArch, CatatResik, WMS, JogjaCourt, CMS Sibuku, etc.) and 6 UI/visual designs with live demos & repositories.",
+                  })}
+                </p>
+              </div>
+              <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.78rem", fontWeight: 700, color: "var(--accent)", display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                <span>{t({ id: "Buka Halaman Proyek", en: "Open Projects Page" })}</span>
+                <span aria-hidden="true">→</span>
+              </span>
+            </Link>
 
-          <div id="resume-education-list" style={{ position: "relative", display: "block" }}>
-            <div className="resume-edu-line" style={{ position: "absolute", top: "2rem", bottom: 0, left: "16px", width: "4px", background: "linear-gradient(to bottom, var(--accent), rgba(var(--accent-rgb),0.1) 80%, transparent)", borderRadius: "4px", boxShadow: "0 0 20px rgba(var(--accent-rgb), 0.8)", zIndex: 0 }} />
-            <div style={{ display: "flex", flexDirection: "column", gap: "3rem" }}>
-              {PROFILE.education.map((edu, i) => (
-                <div key={i} className="reveal resume-edu-item" style={{ position: "relative", paddingLeft: "3.5rem" }}>
-                  <div className="resume-edu-node" style={{ position: "absolute", top: "2.5rem", left: "8px", width: "20px", height: "20px", background: "var(--bg)", border: "4px solid var(--accent)", borderRadius: "50%", boxShadow: "0 0 12px rgba(var(--accent-rgb), 0.55)", zIndex: 2 }} />
-                  <div className="resume-edu-connector" style={{ position: "absolute", top: "3rem", left: "28px", width: "1.5rem", height: "2px", background: "linear-gradient(to right, var(--accent), transparent)", opacity: 0.6, zIndex: 1 }} />
-
-                  <div className="glass-card tilt-card resume-edu-card" style={{ display: "flex", flexWrap: "wrap", overflow: "hidden", background: "var(--surface2)", padding: 0, border: "1px solid rgba(255,255,255,0.08)", boxShadow: "0 10px 24px rgba(0,0,0,0.38)" }}>
-                    <div
-                      className="resume-edu-img media-zoom-trigger skel-media"
-                      role="button"
-                      tabIndex={0}
-                      aria-label={t({ id: `Perbesar foto ${t(edu.institution)}`, en: `Enlarge photo of ${t(edu.institution)}` })}
-                      style={{ flex: "0 0 auto", width: "100%", maxWidth: "240px", position: "relative", background: "var(--bg3)", minHeight: "180px", cursor: "pointer" }}
-                      onClick={() => openImageModal(edu.image)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          openImageModal(edu.image);
-                        }
-                      }}
-                      title={t({ id: "Klik untuk perbesar", en: "Click to enlarge" })}
-                    >
-                      <Image
-                        src={edu.image}
-                        alt={t(edu.institution)}
-                        fill
-                        sizes="240px"
-                        style={{ objectFit: "cover", opacity: 0.85 }}
-                        onLoad={(e) => e.currentTarget.parentElement?.setAttribute("data-loaded", "true")}
-                      />
-                    </div>
-
-                    <div className="resume-edu-content" style={{ flex: "1 1 0%", padding: "2.5rem 2rem", display: "flex", flexDirection: "column", justifyContent: "center", position: "relative" }}>
-                      <div style={{ position: "absolute", top: "-10px", right: "15px", fontSize: "7rem", fontWeight: 900, color: "var(--text)", opacity: 0.02, zIndex: 0, pointerEvents: "none", fontFamily: "var(--font-display)" }}>
-                        {i + 1}
-                      </div>
-                      <div style={{ position: "relative", zIndex: 1 }}>
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.75rem" }}>
-                          <h3 style={{ fontSize: "1.4rem", fontWeight: 800, lineHeight: 1.3 }}>{t(edu.institution)}</h3>
-                          <span style={{ fontSize: "0.74rem", fontFamily: "var(--font-mono)", color: "var(--accent)", background: "rgba(var(--accent-rgb),0.09)", padding: "5px 11px", borderRadius: "5px", border: "1px solid rgba(var(--accent-rgb),0.3)", whiteSpace: "nowrap", fontWeight: 700 }}>
-                            {t(edu.period)}
-                          </span>
-                        </div>
-                        <p style={{ fontSize: "1rem", fontWeight: 700, color: "var(--text-muted)", marginBottom: "1rem" }}>
-                          {t(edu.degree)}
-                        </p>
-                        <p style={{ fontSize: "0.925rem", color: "var(--text-dim)", lineHeight: 1.75, marginBottom: "1.5rem" }}>
-                          {t(edu.desc)}
-                        </p>
-                        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.85rem" }}>
-                          {edu.current ? (
-                            <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "0.73rem", fontFamily: "var(--font-mono)", letterSpacing: "0.06em", textTransform: "uppercase", color: "#34d399", background: "rgba(16,185,129,0.1)", padding: "6px 12px", borderRadius: "5px", fontWeight: 700, border: "1px solid rgba(16,185,129,0.28)", borderLeft: "2px solid #10b981" }}>
-                              {d("lbl_in_progress", "Sedang Ditempuh")}
-                            </span>
-                          ) : (
-                            <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "0.73rem", fontFamily: "var(--font-mono)", letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--text-dim)", fontWeight: 600, padding: "6px 12px", background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: "5px" }}>
-                              <CheckIcon size={13} strokeWidth={2.5} />
-                              <span>{d("lbl_graduated", "Lulus / Selesai")}</span>
-                            </span>
-                          )}
-                          {edu.mapUrl && (
-                            <a href={edu.mapUrl} target="_blank" rel="noopener noreferrer" className="action-chip-link" style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "0.74rem", fontFamily: "var(--font-mono)", color: "var(--accent)", border: "1px solid var(--border-accent)", padding: "6px 12px", borderRadius: "5px", textDecoration: "none", fontWeight: 600 }}>
-                              <MapPinIcon size={13} strokeWidth={2.2} />
-                              <span>{d("lbl_view_location", "Lihat Lokasi")}</span>
-                            </a>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <Link
+              href="/about#about-org-section"
+              className="glass-card tilt-card reveal"
+              style={{
+                padding: "1.85rem 2rem",
+                textDecoration: "none",
+                color: "inherit",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                gap: "1rem",
+                borderLeft: "3px solid #a78bfa",
+              }}
+            >
+              <div>
+                <p className="section-label" style={{ marginBottom: "0.45rem", color: "#c4b5fd" }}>
+                  {t({ id: "Kepemimpinan & Komunitas", en: "Leadership & Community" })}
+                </p>
+                <h2 style={{ fontSize: "1.3rem", fontWeight: 800, margin: "0 0 0.55rem", color: "var(--text)" }}>
+                  {t({ id: `${PROFILE.organization.length} Pengalaman Organisasi`, en: `${PROFILE.organization.length} Organizational Roles` })}
+                </h2>
+                <p style={{ margin: 0, fontSize: "0.9rem", color: "var(--text-muted)", lineHeight: 1.65 }}>
+                  {t({
+                    id: "Rekam jejak kepemimpinan sebagai Ketua UKM Badminton UNU Yogyakarta, pengurus PAC IPNU Mantrijeron, Media UKM JQH IAC (2 periode), dan Ketua Irmas Darussalam.",
+                    en: "Leadership record as Chair of UNU Yogyakarta Badminton Club, PAC IPNU Mantrijeron officer, UKM JQH IAC Media Officer (2 terms), and Chair of Irmas Darussalam.",
+                  })}
+                </p>
+              </div>
+              <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.78rem", fontWeight: 700, color: "#c4b5fd", display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                <span>{t({ id: "Lihat Organisasi di Tentang", en: "View Leadership on About" })}</span>
+                <span aria-hidden="true">→</span>
+              </span>
+            </Link>
           </div>
         </div>
       </section>

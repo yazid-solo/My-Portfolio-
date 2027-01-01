@@ -81,7 +81,7 @@ const CORE_VALUES = [
 ];
 
 export default function AboutClient() {
-  const { d, t, lang, openImageModal } = usePortfolio();
+  const { d, t, lang } = usePortfolio();
   const smoothScrollTo = useSmoothScroll();
   const bioHeadingWrapRef = useRef<HTMLDivElement>(null);
   const bioHeadingTextRef = useRef<HTMLSpanElement>(null);
@@ -115,13 +115,6 @@ export default function AboutClient() {
       description: t({ id: "Prinsip kerja & pola kolaborasi", en: "Core engineering principles" }),
       badge: `${CORE_VALUES.length}`,
       onSelect: () => jumpToAboutSection("about-values-section"),
-    },
-    {
-      id: "education",
-      label: d("abt_edu_h2", "Riwayat Pendidikan"),
-      description: t({ id: "UNU Yogyakarta & SMK vokasi", en: "University & vocational track" }),
-      badge: `${PROFILE.education.length}`,
-      onSelect: () => jumpToAboutSection("about-education-section"),
     },
     {
       id: "org",
@@ -606,6 +599,50 @@ export default function AboutClient() {
                   })}
                 </div>
               </div>
+              {/* Compact Academic Reference Card (Authoritative full timeline lives on /resume to avoid duplication) */}
+              <div
+                className="glass-card reveal"
+                style={{
+                  marginTop: "1rem",
+                  padding: "1.15rem 1.25rem",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: "0.9rem",
+                  borderLeft: "3px solid var(--accent)",
+                }}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: "0.74rem", fontFamily: "var(--font-mono)", color: "var(--accent)", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 700, marginBottom: "0.25rem" }}>
+                    {d("abt_edu_h2", "Riwayat Pendidikan")}
+                  </div>
+                  <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--text-muted)", lineHeight: 1.55 }}>
+                    <strong style={{ color: "var(--text)" }}>UNU Yogyakarta</strong> — {t({ id: "S1 Teknik Informatika (IPK 3,84/4,00) · SMK Ma'arif Al-Munawwir", en: "B.Sc. Informatics Engineering (GPA 3.84/4.00) · SMK Ma'arif Al-Munawwir" })}
+                  </p>
+                </div>
+                <Link
+                  href="/resume#resume-education-section"
+                  className="action-chip-link"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "6px",
+                    fontSize: "0.76rem",
+                    fontFamily: "var(--font-mono)",
+                    color: "var(--accent)",
+                    border: "1px solid var(--border-accent)",
+                    padding: "7px 13px",
+                    borderRadius: "8px",
+                    textDecoration: "none",
+                    fontWeight: 700,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  <span>{t({ id: "Detail di Resume", en: "Full Timeline in Resume" })}</span>
+                  <span aria-hidden="true">→</span>
+                </Link>
+              </div>
             </div>
           </div>
         </div>
@@ -659,102 +696,6 @@ export default function AboutClient() {
         </div>
       </section>
 
-      {/* ========== EDUCATION TIMELINE ========== */}
-      <section id="about-education-section" className="section-pad">
-        <div className="container">
-          <div style={{ maxWidth: "720px", margin: "0 auto" }}>
-            <div className="reveal" style={{ marginBottom: "3rem" }}>
-              <p className="section-label">{d("abt_edu_lbl", "Latar Belakang")}</p>
-              <h2 className="section-title">{d("abt_edu_h2", "Riwayat Pendidikan")}</h2>
-              <div className="accent-line" />
-            </div>
-            <div id="education-timeline" style={{ display: "block", position: "relative" }}>
-              <div className="edu-line-3d" />
-              <div style={{ display: "flex", flexDirection: "column", gap: "3.5rem" }}>
-                {PROFILE.education.map((edu, i) => (
-                  <div key={i} className="reveal about-edu-item" style={{ position: "relative", paddingLeft: "4rem" }}>
-                    <div className="edu-node-3d" />
-                    <div className="about-edu-connector" style={{ position: "absolute", top: "3.4rem", left: "32px", width: "2rem", height: "6px", borderRadius: "6px", background: "linear-gradient(to right, var(--accent), transparent)", opacity: 0.9, zIndex: 1, boxShadow: "inset 0 1px 3px rgba(255,255,255,0.4), 0 4px 10px rgba(0,0,0,0.6)" }} />
-
-                    <div className="edu-card-3d">
-                      <div
-                        className="edu-image-wrap media-zoom-trigger skel-media"
-                        role="button"
-                        tabIndex={0}
-                        aria-label={t({ id: `Perbesar foto ${t(edu.institution)}`, en: `Enlarge photo of ${t(edu.institution)}` })}
-                        style={{ flex: "0 0 auto", width: "100%", maxWidth: "270px", minHeight: "220px", cursor: "pointer" }}
-                        onClick={() => openImageModal(edu.image)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.preventDefault();
-                            openImageModal(edu.image);
-                          }
-                        }}
-                        title={t({ id: "Klik untuk perbesar", en: "Click to enlarge" })}
-                      >
-                        <Image
-                          src={edu.image}
-                          alt={t(edu.institution)}
-                          fill
-                          sizes="270px"
-                          style={{ objectFit: "cover", opacity: 0.9 }}
-                          onLoad={(e) => e.currentTarget.parentElement?.setAttribute("data-loaded", "true")}
-                        />
-                      </div>
-
-                      <div className="edu-content-wrap" style={{ flex: "1 1 0%", padding: "2.8rem 2.4rem", display: "flex", flexDirection: "column", justifyContent: "center", position: "relative", zIndex: 2 }}>
-                        <div
-                          aria-hidden="true"
-                          data-parallax="-0.10"
-                          data-parallax-max="20"
-                          data-parallax-scope="section"
-                          style={{ position: "absolute", top: "-15px", right: "20px", fontSize: "9rem", fontWeight: 900, color: "var(--text)", opacity: 0.04, zIndex: 0, pointerEvents: "none", fontFamily: "var(--font-display)" }}
-                        >
-                          {i + 1}
-                        </div>
-                        <div style={{ position: "relative", zIndex: 1 }}>
-                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "0.8rem", marginBottom: "1.2rem" }}>
-                            <h3 style={{ fontSize: "1.65rem", fontWeight: 800, lineHeight: 1.3 }}>{t(edu.institution)}</h3>
-                            <span style={{ fontSize: "0.78rem", fontFamily: "var(--font-mono)", color: "var(--accent)", background: "rgba(var(--accent-rgb),0.1)", padding: "7px 14px", borderRadius: "5px", border: "1px solid rgba(var(--accent-rgb),0.32)", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: "8px", fontWeight: 700 }}>
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
-                              {t(edu.period)}
-                            </span>
-                          </div>
-                          <p style={{ fontSize: "1.15rem", fontWeight: 800, color: "var(--accent)", marginBottom: "1.4rem", display: "flex", alignItems: "center", gap: "8px" }}>
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M22 10v6M2 10l10-5 10 5-10 5z" /><path d="M6 12v5c3 3 9 3 12 0v-5" /></svg>
-                            {t(edu.degree)}
-                          </p>
-                          <p style={{ fontSize: "1rem", color: "var(--text-dim)", lineHeight: 1.8, marginBottom: "2rem" }}>{t(edu.desc)}</p>
-
-                          <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "1rem" }}>
-                            {edu.current ? (
-                              <span style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "0.78rem", fontFamily: "var(--font-mono)", letterSpacing: "0.06em", textTransform: "uppercase", color: "#34d399", background: "rgba(16,185,129,0.1)", padding: "8px 14px", borderRadius: "5px", fontWeight: 700, border: "1px solid rgba(16,185,129,0.28)", borderLeft: "2px solid #10b981" }}>
-                                {d("lbl_in_progress", "Sedang Ditempuh")}
-                              </span>
-                            ) : (
-                              <span style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "0.78rem", fontFamily: "var(--font-mono)", letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--text-dim)", fontWeight: 600, padding: "8px 14px", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.14)", borderRadius: "5px" }}>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
-                                {d("lbl_graduated", "Lulus / Selesai")}
-                              </span>
-                            )}
-                            {edu.mapUrl && (
-                              <a href={edu.mapUrl} target="_blank" rel="noopener noreferrer" className="action-chip-link" style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "0.8rem", fontFamily: "var(--font-mono)", color: "var(--accent)", border: "1px solid rgba(var(--accent-rgb),0.35)", background: "rgba(var(--accent-rgb),0.08)", padding: "8px 14px", borderRadius: "5px", textDecoration: "none", fontWeight: 700 }}>
-                                <MapPinIcon size={15} strokeWidth={2.2} />
-                                {d("lbl_view_location", "Lihat Lokasi")}
-                              </a>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* ========== ORGANIZATION (4D Horizontal Exhibition) ========== */}
       <HorizontalScrollExhibition
         id="about-org-section"
@@ -762,7 +703,7 @@ export default function AboutClient() {
         trackId="org-list"
         cardWidth="medium"
         itemCount={sortedOrg.length}
-        style={{ background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 16%, var(--bg2) 84%, var(--bg) 100%)" }}
+        style={{ background: "var(--bg)" }}
         eyebrow={<p className="section-label">{d("abt_org_lbl", "Kepemimpinan")}</p>}
         title={<h2 className="section-title" style={{ marginBottom: "0.35rem" }}>{d("abt_org_h2", "Pengalaman Organisasi")}</h2>}
         subtitle={<div className="accent-line" style={{ marginBottom: 0 }} />}

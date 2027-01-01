@@ -414,7 +414,7 @@ export default function ContactClient() {
                 <p style={{ fontSize: "0.9rem", color: "var(--text-muted)", marginBottom: "2rem", lineHeight: 1.6 }}>
                   {d(
                     "con_form_desc",
-                    "Saat ini saya terbuka untuk peluang Magang (Internship), Posisi Entry-Level, maupun kolaborasi proyek lepas (Freelance). Jika Anda mencari developer yang adaptif, komunikatif, dan terbiasa bekerja dengan target, mari berdiskusi. Silakan isi form di bawah ini."
+                    "Punya kebutuhan magang, posisi entry-level, atau kolaborasi proyek web & backend? Pilih topik cepat atau tuliskan detail singkat Anda di bawah agar saya bisa langsung merespons."
                   )}
                 </p>
 
