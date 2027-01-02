@@ -264,21 +264,18 @@ export function ToolsMarqueeSection() {
             {/* Layer 1: Circle-Phase Centered Typography (dissolves cleanly as Ring morphs to Rainbow Arch) */}
             <div className="morph-intro-anchor" data-morph-intro="">
               <p className="section-label morph-eyebrow">
-                {d("idx_skills_soft", "Perangkat Lunak & Tools")} ({morphCards.length})
+                {d("idx_skills_soft", "Perangkat Lunak & Tools")}
               </p>
               <h2 className="section-title morph-intro-heading">
                 {t({ id: "Ekosistem Kerja Digital", en: "Digital Workflow Stack" })}
               </h2>
               <div className="accent-line morph-accent-line" />
-              <p className="morph-intro-cue">
-                {t({ id: "Gulir untuk membuka lengkung 3D", en: "Scroll to unfold the 3D arch" })}
-              </p>
             </div>
 
             {/* Layer 2: Arch-Phase Editorial Header (glides smoothly into top canvas as Rainbow Arch forms) */}
             <div className="morph-arc-header" data-morph-header="">
               <p className="section-label morph-eyebrow">
-                {d("idx_skills_soft", "Perangkat Lunak & Tools")} · {morphCards.length}
+                {d("idx_skills_soft", "Perangkat Lunak & Tools")}
               </p>
               <h2 className="section-title morph-arc-heading">
                 {t({ id: "Alat Desain, Deploy & AI", en: "Design, Deploy & AI Tools" })}

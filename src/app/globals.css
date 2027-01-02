@@ -14953,16 +14953,6 @@ html.light .cs-feature-card {
   box-shadow: 0 0 14px var(--accent);
 }
 
-.morph-intro-cue {
-  margin: 0.8rem 0 0;
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(148, 163, 184, 0.78);
-}
-
 /* Rainbow-Arch top editorial header (emerges cleanly once Ring morphs to Arch) */
 .morph-arc-header {
   position: absolute;
@@ -15314,11 +15304,6 @@ html.light .cs-feature-card {
     font-size: clamp(1.1rem, 1.9vw, 1.45rem);
   }
 
-  .morph-intro-cue {
-    font-size: 0.56rem;
-    margin-top: 0.45rem;
-  }
-
   .morph-arc-header {
     top: 86px;
   }
@@ -15395,12 +15380,6 @@ html.light .cs-feature-card {
   .morph-accent-line {
     margin-top: 0.4rem !important;
     width: 30px !important;
-  }
-
-  .morph-intro-cue {
-    font-size: 0.48rem;
-    letter-spacing: 0.08em;
-    margin-top: 0.4rem;
   }
 
   .morph-arc-header {
