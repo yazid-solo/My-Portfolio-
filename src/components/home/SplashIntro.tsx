@@ -64,7 +64,7 @@ export default function SplashIntro() {
       lastProgress = raw;
 
       const eased = smoothstep(raw);
-      const amp = cachedNarrow ? 0.56 : 1;
+      const amp = cachedNarrow ? 0.78 : 1;
       // Keep moonlit bay sky alive behind rising curved #hero curtain, dissolving smoothly right before #hero locks
       const dissolve = smoothstep((raw - 0.22) / 0.78);
       const sectionOpacity = Math.max(0, 1 - dissolve);

@@ -375,7 +375,7 @@ export default function FeaturedProjectsCarousel() {
       />
 
       <div className="container" style={{ position: "relative", zIndex: 2 }}>
-        <div className="reveal" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "1.5rem", marginBottom: "3rem" }}>
+        <div className="reveal" data-parallax-emerge="" data-emerge-y="32" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "1.5rem", marginBottom: "3rem" }}>
           <div>
             <div className="editorial-eyebrow" style={{ marginBottom: "0.9rem" }}>
               <span className="editorial-eyebrow-rule" aria-hidden="true" />
@@ -401,7 +401,7 @@ export default function FeaturedProjectsCarousel() {
           </Link>
         </div>
 
-        <div className="reveal featured-carousel-bleed" style={{ position: "relative" }}>
+        <div className="reveal featured-carousel-bleed" data-parallax-emerge="" data-emerge-y="38" data-emerge-scale="0.95" style={{ position: "relative" }}>
           <div className="featured-fade-mask left" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: "76px", background: "linear-gradient(to right, rgba(14, 21, 39, 0.94), transparent)", zIndex: 5, pointerEvents: "none" }} />
           <div className="featured-fade-mask right" style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: "76px", background: "linear-gradient(to left, rgba(14, 21, 39, 0.94), transparent)", zIndex: 5, pointerEvents: "none" }} />
 

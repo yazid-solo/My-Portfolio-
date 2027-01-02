@@ -56,6 +56,18 @@ interface DepthStage {
   layers: DepthStageLayer[];
 }
 
+interface EmergeLayer {
+  el: HTMLElement;
+  anchorTop: number;
+  anchorHeight: number;
+  travelPx: number;
+  startScale: number;
+  lastY: number;
+  lastScale: number;
+  lastHint: boolean;
+  dirty: boolean;
+}
+
 const DEFAULT_MAX_PX = 40;
 const VIEWPORT_MARGIN_PX = 240;
 const WRITE_EPSILON_PX = 0.14;
@@ -87,14 +99,21 @@ function parseCurrentTranslateY(el: HTMLElement): number {
 }
 
 function getViewportScale(vw: number, isCoarse: boolean): number {
-  if (vw <= 640 || (isCoarse && vw <= 768)) return 0.46;
-  if (vw <= 900 || isCoarse) return 0.66;
+  if (vw <= 640 || (isCoarse && vw <= 768)) return 0.72;
+  if (vw <= 900 || isCoarse) return 0.84;
   return 1;
 }
 
 function clearElementStyles(el: HTMLElement): void {
   el.removeAttribute("data-parallax-ready");
   el.style.translate = "";
+}
+
+function clearEmergeStyles(el: HTMLElement): void {
+  el.removeAttribute("data-emerge-ready");
+  el.style.translate = "";
+  el.style.scale = "";
+  el.style.willChange = "";
 }
 
 function clearDepthLayerStyles(el: HTMLElement): void {
@@ -112,15 +131,23 @@ export function initParallaxScroll(): MotionController {
 
   let layers: ParallaxLayer[] = [];
   let depthStages: DepthStage[] = [];
+  let emergeLayers: EmergeLayer[] = [];
   let trackedElements = new Set<HTMLElement>();
   let trackedDepthElements = new Set<HTMLElement>();
+  let trackedEmergeElements = new Set<HTMLElement>();
   let remeasureTimer = 0;
   let destroyed = false;
   let cachedVh = window.innerHeight || 1;
   let tabHidden = document.hidden;
 
   const paintFrame = (scrollY = window.scrollY) => {
-    if (destroyed || tabHidden || (layers.length === 0 && depthStages.length === 0)) return;
+    if (
+      destroyed ||
+      tabHidden ||
+      (layers.length === 0 && depthStages.length === 0 && emergeLayers.length === 0)
+    ) {
+      return;
+    }
 
     const vh = cachedVh;
     const viewTop = scrollY - VIEWPORT_MARGIN_PX;
@@ -221,10 +248,57 @@ export function initParallaxScroll(): MotionController {
         dl.dirty = false;
       }
     }
+
+    // 3. Continuous Scroll-Emergence Parallax (`data-parallax-emerge`) — Desktop & Mobile parity
+    for (let e = 0; e < emergeLayers.length; e++) {
+      const em = emergeLayers[e];
+      const emBottom = em.anchorTop + em.anchorHeight;
+      const inWindow = emBottom >= viewTop && em.anchorTop <= viewBottom;
+      if (!inWindow && !em.dirty) {
+        if (em.lastHint) {
+          em.lastHint = false;
+          em.el.style.willChange = "";
+        }
+        continue;
+      }
+
+      const enterStart = em.anchorTop - vh * 1.02;
+      const enterEnd = em.anchorTop - vh * 0.5;
+      const raw = clamp((scrollY - enterStart) / Math.max(150, enterEnd - enterStart), 0, 1);
+      const settled = raw >= 0.992;
+      const inv = 1 - raw;
+      const eased = settled ? 1 : 1 - inv * inv * inv;
+
+      const wantHint = inWindow && raw > 0.004 && !settled;
+      if (wantHint !== em.lastHint) {
+        em.lastHint = wantHint;
+        em.el.style.willChange = wantHint ? "translate, scale" : "";
+      }
+
+      const nextY = settled ? 0 : (1 - eased) * em.travelPx;
+      const nextScale = settled ? 1 : em.startScale + (1 - em.startScale) * eased;
+
+      if (em.dirty || (settled && em.lastY !== 0) || Math.abs(nextY - em.lastY) >= WRITE_EPSILON_PX) {
+        em.lastY = nextY;
+        em.el.style.translate = settled || Math.abs(nextY) < 0.08 ? "" : `0px ${nextY.toFixed(2)}px 0px`;
+      }
+      if (em.dirty || (settled && em.lastScale !== 1) || Math.abs(nextScale - em.lastScale) >= 0.0008) {
+        em.lastScale = nextScale;
+        em.el.style.scale = settled || Math.abs(nextScale - 1) < 0.0005 ? "" : nextScale.toFixed(4);
+      }
+
+      em.dirty = false;
+    }
   };
 
   const schedulePaint = () => {
-    if (destroyed || tabHidden || (layers.length === 0 && depthStages.length === 0)) return;
+    if (
+      destroyed ||
+      tabHidden ||
+      (layers.length === 0 && depthStages.length === 0 && emergeLayers.length === 0)
+    ) {
+      return;
+    }
     paintFrame(window.scrollY);
   };
 
@@ -326,6 +400,17 @@ export function initParallaxScroll(): MotionController {
       }
     }
 
+    // Collect Scroll-Emergence Parallax targets in the SAME read-then-write pass (0 extra reflows!)
+    const emergeNodes = Array.from(document.querySelectorAll<HTMLElement>("[data-parallax-emerge]"));
+    const nextTrackedEmerge = new Set<HTMLElement>();
+    for (let i = 0; i < emergeNodes.length; i++) {
+      const el = emergeNodes[i];
+      nextTrackedEmerge.add(el);
+      if (!anchorRectCache.has(el)) {
+        anchorRectCache.set(el, el.getBoundingClientRect());
+      }
+    }
+
     // Release elements removed from DOM or disabled on current breakpoint
     trackedElements.forEach((prevEl) => {
       if (!nextTracked.has(prevEl) && prevEl.isConnected) {
@@ -343,6 +428,13 @@ export function initParallaxScroll(): MotionController {
       }
     });
     trackedDepthElements = nextTrackedDepth;
+
+    trackedEmergeElements.forEach((prevEl) => {
+      if (!nextTrackedEmerge.has(prevEl) && prevEl.isConnected) {
+        clearEmergeStyles(prevEl);
+      }
+    });
+    trackedEmergeElements = nextTrackedEmerge;
 
     const nextLayers: ParallaxLayer[] = [];
     for (let i = 0; i < activeEntries.length; i++) {
@@ -434,8 +526,37 @@ export function initParallaxScroll(): MotionController {
       }
     }
 
+    const nextEmergeLayers: EmergeLayer[] = [];
+    for (let i = 0; i < emergeNodes.length; i++) {
+      const el = emergeNodes[i];
+      const rect = anchorRectCache.get(el);
+      if (!rect || (rect.width === 0 && rect.height === 0)) {
+        clearEmergeStyles(el);
+        continue;
+      }
+      const existingY = parseCurrentTranslateY(el);
+      const anchorTop = rect.top + scrollY - existingY;
+      const rawTravel = Math.max(12, Math.abs(parseFinite(el.getAttribute("data-emerge-y"), 34)));
+      const travelPx = clamp(rawTravel * scale, 12, 46);
+      const startScale = clamp(parseFinite(el.getAttribute("data-emerge-scale"), 0.955), 0.9, 0.99);
+      el.setAttribute("data-emerge-ready", "true");
+
+      nextEmergeLayers.push({
+        el,
+        anchorTop,
+        anchorHeight: rect.height,
+        travelPx,
+        startScale,
+        lastY: Number.NaN,
+        lastScale: Number.NaN,
+        lastHint: false,
+        dirty: true,
+      });
+    }
+
     layers = nextLayers;
     depthStages = nextDepthStages;
+    emergeLayers = nextEmergeLayers;
     paintFrame();
   };
 
@@ -481,10 +602,15 @@ export function initParallaxScroll(): MotionController {
       trackedDepthElements.forEach((el) => {
         if (el.isConnected) clearDepthLayerStyles(el);
       });
+      trackedEmergeElements.forEach((el) => {
+        if (el.isConnected) clearEmergeStyles(el);
+      });
       trackedElements.clear();
       trackedDepthElements.clear();
+      trackedEmergeElements.clear();
       layers = [];
       depthStages = [];
+      emergeLayers = [];
     },
   };
 }

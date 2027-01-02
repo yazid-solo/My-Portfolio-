@@ -286,7 +286,7 @@ export default function ProjectsClient() {
                   <div id="projects-grid" className="proj-dual-track-wrap">
                     {/* ── TRACK 01: WEB APP & ENGINEERING ── */}
                     <div className="proj-track-block">
-                      <div className="proj-track-header">
+                      <div className="proj-track-header" data-parallax-emerge="" data-emerge-y="30">
                         <div className="proj-track-title-group">
                           <div className="proj-track-eyebrow">
                             <span className="proj-track-num">01</span>
@@ -356,7 +356,7 @@ export default function ProjectsClient() {
 
                     {/* ── TRACK 02: UI/UX & VISUAL DESIGN ── */}
                     <div className="proj-track-block">
-                      <div className="proj-track-header">
+                      <div className="proj-track-header" data-parallax-emerge="" data-emerge-y="30">
                         <div className="proj-track-title-group">
                           <div className="proj-track-eyebrow proj-eyebrow-design">
                             <span className="proj-track-num">02</span>
@@ -397,7 +397,7 @@ export default function ProjectsClient() {
                 ) : filter === "webapp" ? (
                   <div id="projects-grid" className="proj-dual-track-wrap">
                     <div className="proj-track-block">
-                      <div className="proj-track-header">
+                      <div className="proj-track-header" data-parallax-emerge="" data-emerge-y="30">
                         <div className="proj-track-title-group">
                           <div className="proj-track-eyebrow">
                             <span className="proj-track-num">01</span>
@@ -441,7 +441,7 @@ export default function ProjectsClient() {
                 ) : (
                   <div id="projects-grid" className="proj-dual-track-wrap">
                     <div className="proj-track-block">
-                      <div className="proj-track-header">
+                      <div className="proj-track-header" data-parallax-emerge="" data-emerge-y="30">
                         <div className="proj-track-title-group">
                           <div className="proj-track-eyebrow proj-eyebrow-design">
                             <span className="proj-track-num">02</span>

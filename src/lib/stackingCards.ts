@@ -157,22 +157,9 @@ export function initStackingCards(): MotionController {
           else c.cardEl.removeAttribute("data-stack-occluded");
         }
 
-        // 2. Entrance media dolly-zoom strictly during arrival on desktop (mobile keeps static artwork for 60fps touch)
+        // 2. Entrance media dolly-zoom across BOTH Desktop & Mobile (single entering card only — 0 idle will-change!)
         if (c.mediaEl) {
-          if (cachedNarrow) {
-            if (c.lastMediaHint) {
-              c.lastMediaHint = false;
-              c.mediaEl.style.willChange = "";
-            }
-            if (c.dirty || c.lastMediaScale !== 1) {
-              c.lastMediaScale = 1;
-              c.mediaEl.style.transform = "";
-            }
-            if (c.dirty || c.lastMediaOp !== 0.44) {
-              c.lastMediaOp = 0.44;
-              c.mediaEl.style.opacity = "0.44";
-            }
-          } else if (isOccluded) {
+          if (isOccluded) {
             if (c.lastMediaHint) {
               c.lastMediaHint = false;
               c.mediaEl.style.willChange = "";
@@ -184,8 +171,9 @@ export function initStackingCards(): MotionController {
               coveredDepth > 0.01
                 ? 1
                 : easeOutCubic((scrollY - enterStart) / Math.max(1, enterEnd - enterStart));
-            const mediaScale = 1.09 - 0.09 * localP;
-            const mediaOp = 0.3 + 0.2 * localP;
+            const zoomSpan = cachedNarrow ? 0.075 : 0.09;
+            const mediaScale = 1 + zoomSpan - zoomSpan * localP;
+            const mediaOp = (cachedNarrow ? 0.32 : 0.3) + (cachedNarrow ? 0.16 : 0.2) * localP;
 
             // Lock raster scale on GPU strictly while the single entering image is scaling (0 idle will-change!)
             const wantMediaHint = inWindow && coveredDepth <= 0.01 && localP > 0.005 && localP < 0.995;

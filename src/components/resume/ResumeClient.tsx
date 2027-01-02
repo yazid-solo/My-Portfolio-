@@ -505,7 +505,7 @@ export default function ResumeClient() {
       {/* ========== SUMMARY ========== */}
       <section id="resume-summary-section" style={{ padding: "3rem 0" }}>
         <div className="container">
-          <div className="glass-card reveal resume-summary-card" style={{ padding: 0, overflow: "hidden", border: "1px solid rgba(var(--accent-rgb),0.25)", boxShadow: "0 10px 24px rgba(0,0,0,0.32)" }}>
+          <div className="glass-card reveal resume-summary-card" data-parallax-emerge="" data-emerge-y="32" style={{ padding: 0, overflow: "hidden", border: "1px solid rgba(var(--accent-rgb),0.25)", boxShadow: "0 10px 24px rgba(0,0,0,0.32)" }}>
             <div className="resume-summary-header" style={{ padding: "1.8rem 2rem", background: "linear-gradient(110deg,rgba(var(--accent-rgb),0.18) 0%,rgba(var(--accent-rgb),0.04) 60%,transparent 100%)", borderBottom: "1px solid rgba(var(--accent-rgb),0.15)", display: "flex", alignItems: "center", gap: "1.2rem" }}>
               <div style={{ position: "relative", flexShrink: 0 }}>
                 <div className="avatar-spin-ring" style={{ position: "absolute", inset: "-4px", borderRadius: "50%", background: "conic-gradient(from 0deg,var(--accent),transparent 60%,var(--accent))", animation: "spin 4s linear infinite", zIndex: 0 }} />
@@ -626,7 +626,7 @@ export default function ResumeClient() {
         style={{ background: "linear-gradient(180deg, var(--bg) 0%, var(--bg2) 16%, var(--bg2) 84%, var(--bg) 100%)" }}
       >
         <div className="container" style={{ maxWidth: "1300px", margin: "0 auto" }}>
-          <div className="reveal" style={{ marginBottom: "2.75rem" }}>
+          <div className="reveal" data-parallax-emerge="" data-emerge-y="30" style={{ marginBottom: "2.75rem" }}>
             <p className="section-label">{d("res_sec_akademik", "Akademik")}</p>
             <h2 className="section-title">{d("res_title_pendidikan", "Pendidikan")}</h2>
             <div className="accent-line" />

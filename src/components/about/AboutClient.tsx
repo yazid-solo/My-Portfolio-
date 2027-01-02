@@ -790,7 +790,7 @@ export default function AboutClient() {
       {/* ========== CTA ========== */}
       <section className="section-pad">
         <div className="container">
-          <div className="reveal cta-3d-card">
+          <div className="reveal cta-3d-card" data-parallax-emerge="" data-emerge-y="36" data-emerge-scale="0.95">
             <div className="cta-real-bg" />
             <div className="cta-bg-glow" />
             <div className="cta-grid-bg" />

@@ -171,12 +171,24 @@ export function ToolsMarqueeSection() {
     return { ...meta, name: tool.name, tool };
   });
 
-  const staggerSpan = tunnelCards.length > 14 ? 0.3 : 0.44;
   const seedOffset = tunnelCards.length > 14 ? 0.045 : 0.065;
 
-  const handleCardJump = (frac: number) => {
+  const handleCardJump = (idx: number) => {
     const sec = tunnelSecRef.current;
     if (!sec || sec.getAttribute("data-tunnel-mode") !== "spatial") return;
+    const isMobile = window.innerWidth < 768;
+    const span = isMobile
+      ? tunnelCards.length > 14
+        ? 0.24
+        : 0.34
+      : tunnelCards.length > 14
+        ? 0.3
+        : 0.44;
+    const targetMapped =
+      tunnelCards.length > 1
+        ? (idx / tunnelCards.length) * (1 - span) + span * 0.56
+        : 0.5;
+    const frac = Math.min(0.98, Math.max(0.02, (targetMapped - seedOffset) / (1 - seedOffset)));
     const runway = sec.querySelector<HTMLElement>("[data-tunnel-runway]");
     const liveTop = runway
       ? runway.getBoundingClientRect().top + window.scrollY
@@ -184,7 +196,7 @@ export function ToolsMarqueeSection() {
     const liveRange = runway
       ? Math.max(1, runway.offsetHeight - window.innerHeight)
       : Number.parseFloat(sec.dataset.tunnelScrollRange || "1");
-    smoothScrollTo(Math.round(liveTop + Math.min(1, Math.max(0, frac)) * liveRange), {
+    smoothScrollTo(Math.round(liveTop + frac * liveRange), {
       duration: 0.78,
     });
   };
@@ -222,19 +234,11 @@ export function ToolsMarqueeSection() {
             <div className="accent-line tunnel-accent-line" />
           </div>
 
-          {/* Layer 3: 3D Z-Space Spatial Spiral Tech Stack Cards (Desktop: Z-flight | Mobile/Touch: Snap Rail) */}
+          {/* Layer 3: 3D Z-Space Spatial Spiral Tech Stack Cards (Desktop & Mobile 3D Z-flight; Reduced-Motion: Snap Rail) */}
           <div className="tunnel-cards-plane" role="list" aria-label={t({ id: `${tunnelCards.length} Tech Stack pemrograman`, en: `${tunnelCards.length} Tech Stack technologies` })}>
             {tunnelCards.map((entry, idx) => {
               const idxStr = String(idx + 1).padStart(2, "0");
               const color = entry.tool.color || "var(--accent)";
-              const targetMapped =
-                tunnelCards.length > 1
-                  ? (idx / tunnelCards.length) * (1 - staggerSpan) + staggerSpan * 0.56
-                  : 0.5;
-              const focusFrac = Math.min(
-                0.98,
-                Math.max(0.02, (targetMapped - seedOffset) / (1 - seedOffset))
-              );
               return (
                 <div
                   key={entry.name}
@@ -246,7 +250,7 @@ export function ToolsMarqueeSection() {
                   <button
                     type="button"
                     className="tunnel-card-surface"
-                    onClick={() => handleCardJump(focusFrac)}
+                    onClick={() => handleCardJump(idx)}
                     aria-label={`${entry.name} — ${t(entry.role)}`}
                   >
                     <span className="tunnel-card-topline" aria-hidden="true" />
@@ -295,7 +299,7 @@ export function ToolsMarqueeSection() {
         />
 
         <div className="container" style={{ position: "relative", zIndex: 2 }}>
-          <div className="gallery-nav-wrapper reveal" style={{ marginBottom: "1rem" }}>
+          <div className="gallery-nav-wrapper reveal" data-parallax-emerge="" data-emerge-y="34" style={{ marginBottom: "1rem" }}>
             <div className="marquee-wrapper" style={{ padding: "0.75rem 0 1rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.75rem", margin: "0 0 0.85rem 0" }}>
                 <span aria-hidden="true" style={{ height: "1px", width: "42px", flexShrink: 1, minWidth: "16px", background: "linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.55))" }} />
@@ -457,7 +461,7 @@ export function AboutTeaserSection() {
           </div>
 
           {/* Right: Differentiated Proof Highlights (Complements Splash totals without repeating the exact same 4 counters) */}
-          <div className="reveal reveal-delay-2" ref={statsWrapRef}>
+          <div className="reveal reveal-delay-2" data-parallax-emerge="" data-emerge-y="34" ref={statsWrapRef}>
             <div className="about-teaser-stats" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
               <Link
                 href="/resume#resume-education-section"

@@ -627,7 +627,7 @@ export default function ContactClient() {
 
       {/* ========== 3D MAP CARD ========== */}
       <section style={{ padding: "4rem 0 6rem", background: "linear-gradient(180deg, var(--bg2) 0%, var(--bg2) 78%, var(--bg) 100%)" }}>
-        <div className="container reveal">
+        <div className="container reveal" data-parallax-emerge="" data-emerge-y="34" data-emerge-scale="0.95">
           <div className="glass-card tilt-card contact-map-card" style={{ padding: "1.5rem", overflow: "hidden", border: "1px solid rgba(255,255,255,0.05)", position: "relative" }}>
             <div className="contact-map-badge" style={{ position: "absolute", top: "2.5rem", left: "2.5rem", background: "rgba(15,23,42,0.92)", padding: "1rem 1.5rem", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.12)", display: "flex", alignItems: "center", gap: "1rem", pointerEvents: "none", zIndex: 10 }}>
               <MapPinIcon size={20} style={{ color: "var(--accent)", flexShrink: 0 }} />

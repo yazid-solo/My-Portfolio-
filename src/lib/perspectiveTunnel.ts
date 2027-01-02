@@ -1,14 +1,13 @@
 /**
  * Native 4D Spatial Perspective Tunnel Engine (Pure GPU, Zero Dependencies, Zero Reflow)
  *
- * - Desktop & Short Laptops (`vw >= 1024px`, `vh >= 480px`, fine pointer, `!prefers-reduced-motion`):
- *   Drives a sticky 100svh 3D perspective corridor directly from the single unified `scrollBus`
- *   (0-frame sync with Lenis, 0 React re-renders, 0 layout reads during scroll).
- *   12 signature tool cards glide along a golden-angle (137.5°) Z-space spiral around the anchor
- *   typography with layered orbital depth-ring parallax and auto-sleeping mouse camera parallax.
- * - Mobile, Tablet & Reduced Motion (`data-tunnel-mode="compact"`):
- *   Releases the sticky scroll runway completely and falls back cleanly to a lightweight native
- *   CSS scroll-snap card rail + full dual-row marquee (0 touch scroll trapping).
+ * - Runs full 3D Z-Space Perspective Corridor (`data-tunnel-mode="spatial"`) on Desktop, Short Laptops,
+ *   Tablets, AND Mobile phones whenever `!prefers-reduced-motion`:
+ *   18 Tech Stack cards glide along a golden-angle (137.5°) Z-space spiral around the anchor typography
+ *   with responsive viewport-calibrated perspective/spread/card density, counter-rotating orbital rings,
+ *   and auto-sleeping desktop mouse camera parallax (0-frame lag on `scrollBus`, 0 React re-renders).
+ * - Reduced Motion (`prefers-reduced-motion: reduce`, `data-tunnel-mode="compact"`):
+ *   Releases the sticky scroll runway cleanly into a calm native CSS scroll-snap card rail.
  * - Cleans up all listeners, RAFs, and inline transforms on `destroy()`.
  */
 
@@ -52,14 +51,11 @@ interface TunnelInstance {
   onPointerLeave: (() => void) | null;
 }
 
-const DESKTOP_MIN_W = 1024;
-const DESKTOP_MIN_H = 480;
-const FAR_Z = -1550;
-const NEAR_Z = 480;
 const VIEWPORT_MARGIN_PX = 280;
 const GOLDEN_ANGLE_RAD = 137.5 * (Math.PI / 180);
 
-function getStaggerSpan(total: number): number {
+function getStaggerSpan(total: number, vw: number): number {
+  if (vw < 768) return total > 14 ? 0.24 : 0.34;
   return total > 14 ? 0.3 : 0.44;
 }
 
@@ -169,14 +165,17 @@ export function initPerspectiveTunnel(): MotionController {
     }
 
     // 3. 3D Z-Space Spatial Spiral Cards (pure GPU translate3d + rotateZ + opacity)
-    // Scale stagger span cleanly for 18 Tech Stack cards (~6-8 simultaneous visible cards, never crowded)
+    // Responsively calibrated for Desktop, Short Laptops, Tablets, AND Mobile portrait viewports
     const total = inst.cards.length;
-    const staggerSpan = getStaggerSpan(total);
+    const isMobile = inst.stageW < 768;
+    const farZ = isMobile ? -1150 : -1550;
+    const nearZ = isMobile ? 340 : 480;
+    const staggerSpan = getStaggerSpan(total, inst.stageW);
     const seedOffset = total > 14 ? 0.045 : 0.065;
     const mappedP = seedOffset + progress * (1 - seedOffset);
     const halfSpreadW = inst.stageW;
     const halfSpreadH = inst.stageH;
-    const panStrength = inst.stageH < 640 ? 28 : 42;
+    const panStrength = isMobile ? 0 : inst.stageH < 640 ? 28 : 42;
 
     for (let i = 0; i < total; i++) {
       const card = inst.cards[i];
@@ -193,7 +192,7 @@ export function initPerspectiveTunnel(): MotionController {
         continue;
       }
 
-      const z = FAR_Z + localP * (NEAR_Z - FAR_Z);
+      const z = farZ + localP * (nearZ - farZ);
       let op = 1;
       if (localP < 0.18) {
         op = localP / 0.18;
@@ -273,7 +272,8 @@ export function initPerspectiveTunnel(): MotionController {
     const isCoarse =
       window.matchMedia("(pointer: coarse)").matches ||
       window.matchMedia("(hover: none)").matches;
-    const allowSpatial = vw >= DESKTOP_MIN_W && vh >= DESKTOP_MIN_H && !isCoarse && !reduced;
+    const isMobile = vw < 768;
+    const allowSpatial = !reduced && vh >= 420;
 
     for (let i = 0; i < instances.length; i++) {
       detachPointer(instances[i]);
@@ -331,9 +331,13 @@ export function initPerspectiveTunnel(): MotionController {
           index: idx,
           angleCos: Math.cos(angle),
           angleSin: Math.sin(angle),
-          radiusFactorX: 0.295 + (idx % 3) * 0.072,
-          radiusFactorY: (vh < 650 ? 0.22 : 0.25) + (idx % 2) * (vh < 650 ? 0.068 : 0.082),
-          rotationZ: (idx % 2 === 0 ? 1 : -1) * (2.8 + (idx % 5) * 1.65),
+          radiusFactorX: isMobile
+            ? 0.24 + (idx % 3) * 0.055
+            : 0.295 + (idx % 3) * 0.072,
+          radiusFactorY: isMobile
+            ? 0.24 + (idx % 2) * 0.075
+            : (vh < 650 ? 0.22 : 0.25) + (idx % 2) * (vh < 650 ? 0.068 : 0.082),
+          rotationZ: (idx % 2 === 0 ? 1 : -1) * ((isMobile ? 2.2 : 2.8) + (idx % 5) * (isMobile ? 1.2 : 1.65)),
           lastVisible: true,
         };
       });
@@ -369,7 +373,9 @@ export function initPerspectiveTunnel(): MotionController {
       if (inst.mode === "spatial") {
         section.dataset.tunnelRunwayTop = String(Math.round(inst.runwayTop));
         section.dataset.tunnelScrollRange = String(Math.round(inst.scrollRange));
-        attachPointerCamera(inst);
+        if (!isCoarse && !isMobile) {
+          attachPointerCamera(inst);
+        }
       } else {
         clearInstanceStyles(inst);
         section.setAttribute("data-tunnel-ready", "true");

@@ -4018,14 +4018,17 @@ body {
     font-size: clamp(1.55rem, 6.8vw, 2.05rem) !important;
   }
 
-  .sr4d-left,
+  .sr4d-left {
+    transform: perspective(900px) translate3d(-14px, 18px, 0) rotateY(3.2deg) scale3d(0.975, 0.975, 1) !important;
+  }
+
   .sr4d-right {
-    transform: translateY(20px) scale(0.96) !important;
+    transform: perspective(900px) translate3d(14px, 18px, 0) rotateY(-3.2deg) scale3d(0.975, 0.975, 1) !important;
   }
 
   .sr4d-left.sr-visible,
   .sr4d-right.sr-visible {
-    transform: translateY(0) scale(1) !important;
+    transform: none !important;
   }
 }
 
@@ -4289,26 +4292,26 @@ body {
 }
 
 .reveal {
-  transform: translate3d(0, 26px, 0);
+  transform: perspective(920px) translate3d(0, 26px, 0) rotateX(3deg);
 }
 
 .sr4d {
-  transform: translate3d(0, 28px, 0) scale3d(0.985, 0.985, 1);
+  transform: perspective(920px) translate3d(0, 28px, 0) rotateX(4deg) scale3d(0.975, 0.975, 1);
 }
 
 .sr4d-left {
-  transform: translate3d(-22px, 10px, 0) scale3d(0.985, 0.985, 1);
+  transform: perspective(920px) translate3d(-18px, 12px, 0) rotateY(3.5deg) scale3d(0.98, 0.98, 1);
 }
 
 .sr4d-right {
-  transform: translate3d(22px, 10px, 0) scale3d(0.985, 0.985, 1);
+  transform: perspective(920px) translate3d(18px, 12px, 0) rotateY(-3.5deg) scale3d(0.98, 0.98, 1);
 }
 
 .sr4d-zoom {
-  transform: translate3d(0, 20px, 0) scale3d(0.955, 0.955, 1);
+  transform: perspective(900px) translate3d(0, 22px, 0) rotateX(3.2deg) scale3d(0.95, 0.95, 1);
 }
 
-/* Desktop 3D/4D spatial perspective glide (flat-clipped, zero preserve-3d corner seams) */
+/* Desktop 3D/4D spatial perspective glide (wider amplitude on large screens) */
 @media (min-width: 769px) {
   .sr4d {
     transform: perspective(1050px) translate3d(0, 34px, 0) rotateX(4.5deg) scale3d(0.98, 0.98, 1);
@@ -9106,8 +9109,23 @@ html.shimmer-paused .avatar-spin-ring {
   width: min(82vw, 340px);
 }
 
-/* Crisp active-card editorial focus ring inside horizontal exhibition */
+/* Crisp active-card editorial focus ring + mobile coverflow depth inside horizontal exhibition */
+[data-hscroll-ready="true"] [data-hscroll-card] {
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.38s ease,
+    border-color 0.28s ease,
+    box-shadow 0.34s ease;
+}
+
+[data-hscroll-mode="native"][data-hscroll-ready="true"] [data-hscroll-card][data-hs-active="false"] {
+  transform: scale3d(0.955, 0.955, 1);
+  opacity: 0.78;
+}
+
 [data-hscroll-ready="true"] [data-hscroll-card][data-hs-active="true"] {
+  transform: scale3d(1, 1, 1);
+  opacity: 1;
   border-color: rgba(var(--accent-rgb), 0.42) !important;
   box-shadow:
     0 20px 44px rgba(0, 0, 0, 0.46),
@@ -14361,10 +14379,22 @@ html.light .cs-feature-card {
   width: 100%;
 }
 
-/* Pre-reserve exact desktop runway height in CSS so CLS === 0 on Frame 1 before JS hydrates */
-@media (min-width: 1024px) and (min-height: 480px) and (hover: hover) and (pointer: fine) {
+/* Pre-reserve exact spatial runway height across Mobile, Tablet, AND Desktop so CLS === 0 on Frame 1 */
+@media (prefers-reduced-motion: no-preference) {
   .tools-tunnel-section:not([data-tunnel-mode="compact"]) .tunnel-runway {
-    height: 3100px;
+    height: 2300px;
+  }
+
+  @media (min-width: 768px) {
+    .tools-tunnel-section:not([data-tunnel-mode="compact"]) .tunnel-runway {
+      height: 2750px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .tools-tunnel-section:not([data-tunnel-mode="compact"]) .tunnel-runway {
+      height: 3100px;
+    }
   }
 }
 
@@ -14385,8 +14415,14 @@ html.light .cs-feature-card {
   height: 100vh;
   height: 100svh;
   padding: 0;
-  perspective: 1150px;
+  perspective: 860px;
   transform-style: preserve-3d;
+}
+
+@media (min-width: 768px) {
+  [data-tunnel-mode="spatial"] .tunnel-stage {
+    perspective: 1150px;
+  }
 }
 
 /* Atmospheric blueprint dot-grid & radial nebula glow */
@@ -14728,9 +14764,62 @@ html.light .cs-feature-card {
   padding: 2.25rem 0 4.75rem;
 }
 
+/* Mobile & Small Portrait 3D Spatial Tunnel Calibration (360px - 767px) */
+@media (max-width: 767px) {
+  [data-tunnel-mode="spatial"] .tunnel-card-slot {
+    width: clamp(118px, 34vw, 152px);
+    aspect-ratio: 4 / 4.7;
+  }
+
+  [data-tunnel-mode="spatial"] .tunnel-card-surface {
+    padding: 0.68rem 0.65rem 0.78rem;
+    border-radius: 15px;
+  }
+
+  [data-tunnel-mode="spatial"] .tunnel-card-track {
+    font-size: 0.54rem;
+    padding: 2px 5px;
+  }
+
+  [data-tunnel-mode="spatial"] .tunnel-card-idx {
+    font-size: 0.58rem;
+  }
+
+  [data-tunnel-mode="spatial"] .tunnel-card-medallion {
+    width: 48px;
+    height: 48px;
+  }
+
+  [data-tunnel-mode="spatial"] .tunnel-card-medallion-inner {
+    width: 36px;
+    height: 36px;
+  }
+
+  [data-tunnel-mode="spatial"] .tunnel-card-medallion-inner img {
+    width: 22px;
+    height: 22px;
+  }
+
+  [data-tunnel-mode="spatial"] .tunnel-card-title {
+    font-size: 0.78rem;
+  }
+
+  [data-tunnel-mode="spatial"] .tunnel-card-role {
+    font-size: 0.56rem;
+  }
+
+  [data-tunnel-mode="spatial"] .tunnel-heading {
+    font-size: clamp(1.75rem, 8.2vw, 2.35rem);
+  }
+}
+
 @media (max-width: 640px) {
   .tunnel-stage {
     padding: 4rem 0 1.5rem;
+  }
+
+  [data-tunnel-mode="spatial"] .tunnel-stage {
+    padding: 0;
   }
 
   .tunnel-ring-inner {
