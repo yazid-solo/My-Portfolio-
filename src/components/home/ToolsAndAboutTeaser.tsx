@@ -174,7 +174,7 @@ export function ToolsMarqueeSection() {
   const staggerSpan = tunnelCards.length > 14 ? 0.3 : 0.44;
   const seedOffset = tunnelCards.length > 14 ? 0.045 : 0.065;
 
-  const jumpTunnelToFraction = (frac: number) => {
+  const handleCardJump = (frac: number) => {
     const sec = tunnelSecRef.current;
     if (!sec || sec.getAttribute("data-tunnel-mode") !== "spatial") return;
     const runway = sec.querySelector<HTMLElement>("[data-tunnel-runway]");
@@ -188,14 +188,6 @@ export function ToolsMarqueeSection() {
       duration: 0.78,
     });
   };
-
-  const handleRailClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const frac = (e.clientX - rect.left) / Math.max(1, rect.width);
-    jumpTunnelToFraction(frac);
-  };
-
-  const totalPadded = String(tunnelCards.length).padStart(2, "0");
 
   return (
     <section
@@ -228,18 +220,6 @@ export function ToolsMarqueeSection() {
               {d("idx_skills_title", "Teknologi & Tools")}
             </h2>
             <div className="accent-line tunnel-accent-line" />
-            <p className="tunnel-lead tunnel-lead-desktop">
-              {t({
-                id: `Gulir ke bawah untuk menembus seluruh ${tunnelCards.length} Tech Stack pemrograman dalam ruang perspektif 3D — diikuti ${softwareToolItems.length} Perangkat Lunak & Tools di bawah.`,
-                en: `Scroll down to fly through all ${tunnelCards.length} core Tech Stack technologies in 3D perspective space — followed by ${softwareToolItems.length} Software & Tools below.`,
-              })}
-            </p>
-            <p className="tunnel-lead tunnel-lead-mobile">
-              {t({
-                id: `Geser menyamping untuk melihat seluruh ${tunnelCards.length} Tech Stack pemrograman — diikuti ${softwareToolItems.length} Perangkat Lunak & Tools di bawah.`,
-                en: `Swipe sideways to browse all ${tunnelCards.length} core Tech Stack technologies — followed by ${softwareToolItems.length} Software & Tools below.`,
-              })}
-            </p>
           </div>
 
           {/* Layer 3: 3D Z-Space Spatial Spiral Tech Stack Cards (Desktop: Z-flight | Mobile/Touch: Snap Rail) */}
@@ -260,14 +240,13 @@ export function ToolsMarqueeSection() {
                   key={entry.name}
                   role="listitem"
                   data-tunnel-card=""
-                  data-tunnel-name={entry.name}
                   className="tunnel-card-slot"
                   style={{ ["--tool-color" as string]: color, zIndex: idx + 1 } as React.CSSProperties}
                 >
                   <button
                     type="button"
                     className="tunnel-card-surface"
-                    onClick={() => jumpTunnelToFraction(focusFrac)}
+                    onClick={() => handleCardJump(focusFrac)}
                     aria-label={`${entry.name} — ${t(entry.role)}`}
                   >
                     <span className="tunnel-card-topline" aria-hidden="true" />
@@ -301,35 +280,6 @@ export function ToolsMarqueeSection() {
                 </div>
               );
             })}
-          </div>
-
-          {/* Layer 4: Desktop Warp Telemetry HUD & Clickable Progress Rail */}
-          <div className="container tunnel-hud">
-            <div className="tunnel-hud-meta">
-              <span className="tunnel-hud-count tabular-num">
-                <span data-tunnel-active-idx="">01</span>
-                <span className="tunnel-hud-sep" aria-hidden="true">/</span>
-                <span>{totalPadded}</span>
-              </span>
-              <span className="tunnel-hud-dot" aria-hidden="true" />
-              <span className="tunnel-hud-active" data-tunnel-active-name="">
-                {tunnelCards[0]?.name || "HTML5"}
-              </span>
-            </div>
-
-            <div
-              className="tunnel-rail"
-              onClick={handleRailClick}
-              role="presentation"
-              title={t({ id: "Klik untuk melompat di lorong 3D Tech Stack", en: "Click to jump along the 3D Tech Stack tunnel" })}
-            >
-              <span className="tunnel-rail-fill" data-tunnel-progress="" />
-            </div>
-
-            <div className="tunnel-prompt" data-tunnel-prompt="" aria-hidden="true">
-              <span>{t({ id: "Gulir untuk terbang", en: "Scroll to fly" })}</span>
-              <span className="tunnel-prompt-line" />
-            </div>
           </div>
         </div>
       </div>

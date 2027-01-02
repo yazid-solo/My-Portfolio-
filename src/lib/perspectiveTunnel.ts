@@ -19,7 +19,6 @@ import { subscribeLayoutResize } from "./resizeBus";
 interface TunnelCardNode {
   el: HTMLElement;
   index: number;
-  name: string;
   angleCos: number;
   angleSin: number;
   radiusFactorX: number;
@@ -36,10 +35,6 @@ interface TunnelInstance {
   gridBg: HTMLElement | null;
   ringInner: HTMLElement | null;
   ringOuter: HTMLElement | null;
-  prompt: HTMLElement | null;
-  progressEl: HTMLElement | null;
-  activeIdxEl: HTMLElement | null;
-  activeNameEl: HTMLElement | null;
   cards: TunnelCardNode[];
   mode: "spatial" | "compact";
   runwayTop: number;
@@ -47,7 +42,6 @@ interface TunnelInstance {
   stageW: number;
   stageH: number;
   lastProgress: number;
-  lastActiveIdx: number;
   lastInWindow: boolean;
   targetPx: number;
   targetPy: number;
@@ -71,10 +65,6 @@ function getStaggerSpan(total: number): number {
 
 function clamp01(v: number): number {
   return v < 0 ? 0 : v > 1 ? 1 : v;
-}
-
-function pad2(n: number): string {
-  return String(n).padStart(2, "0");
 }
 
 function detachPointer(inst: TunnelInstance): void {
@@ -105,8 +95,6 @@ function clearInstanceStyles(inst: TunnelInstance): void {
   if (inst.gridBg) inst.gridBg.style.transform = "";
   if (inst.ringInner) inst.ringInner.style.transform = "";
   if (inst.ringOuter) inst.ringOuter.style.transform = "";
-  if (inst.prompt) inst.prompt.style.opacity = "";
-  if (inst.progressEl) inst.progressEl.style.transform = "";
   for (let i = 0; i < inst.cards.length; i++) {
     const c = inst.cards[i].el;
     c.style.transform = "";
@@ -180,18 +168,7 @@ export function initPerspectiveTunnel(): MotionController {
       inst.anchor.style.opacity = titleOpacity.toFixed(3);
     }
 
-    // 3. Bottom scroll prompt fade-out
-    if (inst.prompt) {
-      const promptOp = progress <= 0.14 ? 1 - progress / 0.14 : 0;
-      inst.prompt.style.opacity = promptOp.toFixed(3);
-    }
-
-    // 4. Warp HUD progress bar
-    if (inst.progressEl) {
-      inst.progressEl.style.transform = `scaleX(${Math.max(0.03, progress).toFixed(4)})`;
-    }
-
-    // 5. 3D Z-Space Spatial Spiral Cards (pure GPU translate3d + rotateZ + opacity)
+    // 3. 3D Z-Space Spatial Spiral Cards (pure GPU translate3d + rotateZ + opacity)
     // Scale stagger span cleanly for 18 Tech Stack cards (~6-8 simultaneous visible cards, never crowded)
     const total = inst.cards.length;
     const staggerSpan = getStaggerSpan(total);
@@ -200,8 +177,6 @@ export function initPerspectiveTunnel(): MotionController {
     const halfSpreadW = inst.stageW;
     const halfSpreadH = inst.stageH;
     const panStrength = inst.stageH < 640 ? 28 : 42;
-    let closestIdx = 0;
-    let closestDist = 999;
 
     for (let i = 0; i < total; i++) {
       const card = inst.cards[i];
@@ -236,20 +211,6 @@ export function initPerspectiveTunnel(): MotionController {
       }
       card.el.style.transform = `translate3d(calc(-50% + ${offsetX.toFixed(1)}px), calc(-50% + ${offsetY.toFixed(1)}px), ${z.toFixed(1)}px) rotateZ(${card.rotationZ.toFixed(1)}deg)`;
       card.el.style.opacity = op.toFixed(3);
-
-      const dist = Math.abs(localP - 0.56);
-      if (dist < closestDist) {
-        closestDist = dist;
-        closestIdx = i;
-      }
-    }
-
-    if (closestIdx !== inst.lastActiveIdx || force) {
-      inst.lastActiveIdx = closestIdx;
-      if (inst.activeIdxEl) inst.activeIdxEl.textContent = pad2(closestIdx + 1);
-      if (inst.activeNameEl && inst.cards[closestIdx]) {
-        inst.activeNameEl.textContent = inst.cards[closestIdx].name;
-      }
     }
   };
 
@@ -368,7 +329,6 @@ export function initPerspectiveTunnel(): MotionController {
         return {
           el,
           index: idx,
-          name: el.dataset.tunnelName || "",
           angleCos: Math.cos(angle),
           angleSin: Math.sin(angle),
           radiusFactorX: 0.295 + (idx % 3) * 0.072,
@@ -386,10 +346,6 @@ export function initPerspectiveTunnel(): MotionController {
         gridBg: stage.querySelector<HTMLElement>("[data-tunnel-grid]"),
         ringInner: stage.querySelector<HTMLElement>("[data-tunnel-ring-inner]"),
         ringOuter: stage.querySelector<HTMLElement>("[data-tunnel-ring-outer]"),
-        prompt: stage.querySelector<HTMLElement>("[data-tunnel-prompt]"),
-        progressEl: stage.querySelector<HTMLElement>("[data-tunnel-progress]"),
-        activeIdxEl: stage.querySelector<HTMLElement>("[data-tunnel-active-idx]"),
-        activeNameEl: stage.querySelector<HTMLElement>("[data-tunnel-active-name]"),
         cards,
         mode: allowSpatial && cards.length >= 2 ? "spatial" : "compact",
         runwayTop: m.runwayTop,
@@ -397,7 +353,6 @@ export function initPerspectiveTunnel(): MotionController {
         stageW: vw,
         stageH: vh,
         lastProgress: -1,
-        lastActiveIdx: -1,
         lastInWindow: false,
         targetPx: 0,
         targetPy: 0,

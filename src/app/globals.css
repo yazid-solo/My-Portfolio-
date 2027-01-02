@@ -14468,30 +14468,9 @@ html.light .cs-feature-card {
 }
 
 .tunnel-accent-line {
-  margin: 0.85rem auto 1rem !important;
+  margin: 0.85rem auto 0 !important;
   height: 3.5px !important;
   box-shadow: 0 0 16px var(--accent);
-}
-
-.tunnel-lead {
-  margin: 0;
-  max-width: 48ch;
-  font-size: clamp(0.84rem, 1.15vw, 0.95rem);
-  line-height: 1.68;
-  color: rgba(203, 213, 225, 0.84);
-  text-shadow: 0 2px 12px rgba(4, 8, 20, 0.85);
-}
-
-.tunnel-lead-desktop {
-  display: none;
-}
-
-[data-tunnel-mode="spatial"] .tunnel-lead-desktop {
-  display: block;
-}
-
-[data-tunnel-mode="spatial"] .tunnel-lead-mobile {
-  display: none;
 }
 
 /* 3D Z-Space Plane (Desktop spatial mode) */
@@ -14714,104 +14693,6 @@ html.light .cs-feature-card {
   font-weight: 600;
   color: rgba(148, 163, 184, 0.88);
   letter-spacing: 0.05em;
-}
-
-/* Bottom Spatial Warp HUD (Desktop spatial mode only) */
-.tunnel-hud {
-  display: none;
-}
-
-[data-tunnel-mode="spatial"] .tunnel-hud {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: clamp(1rem, 2.4vh, 1.85rem);
-  z-index: 8;
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-  padding-right: 5.5rem;
-}
-
-.tunnel-hud-meta {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.35rem 0.75rem;
-  border-radius: 99px;
-  background: rgba(10, 17, 34, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-}
-
-.tunnel-hud-count {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-  color: var(--text-dim);
-}
-
-.tunnel-hud-count [data-tunnel-active-idx] {
-  color: var(--accent);
-}
-
-.tunnel-hud-sep {
-  opacity: 0.45;
-}
-
-.tunnel-hud-dot {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.tunnel-hud-active {
-  color: #f8fafc;
-  min-width: 11ch;
-}
-
-.tunnel-rail {
-  flex: 1;
-  height: 5px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.09);
-  overflow: hidden;
-  cursor: pointer;
-}
-
-.tunnel-rail-fill {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--accent) 0%, #8b5cf6 100%);
-  transform-origin: left center;
-  transform: scaleX(0.03);
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-
-.tunnel-prompt {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(203, 213, 225, 0.78);
-}
-
-.tunnel-prompt-line {
-  width: 24px;
-  height: 1.5px;
-  background: linear-gradient(90deg, var(--accent), transparent);
 }
 
 /* Short-Height Windows Laptop Polish (1366x560 — vh 480-720px) */
