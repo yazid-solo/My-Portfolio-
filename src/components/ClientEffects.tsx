@@ -13,6 +13,7 @@ import { initPinnedSections } from "@/lib/pinnedSections";
 import { initStackingCards } from "@/lib/stackingCards";
 import { initHorizontalScroll } from "@/lib/horizontalScroll";
 import { initPerspectiveTunnel } from "@/lib/perspectiveTunnel";
+import { initScrollMorph } from "@/lib/scrollMorph";
 import { subscribeScrollFrame } from "@/lib/scrollBus";
 import { subscribeLayoutResize } from "@/lib/resizeBus";
 import type { MotionController } from "@/lib/motionGuards";
@@ -169,7 +170,8 @@ export default function ClientEffects() {
             el.hasAttribute("data-pinned-section") ||
             el.hasAttribute("data-hscroll-section") ||
             el.hasAttribute("data-depth-stage") ||
-            el.hasAttribute("data-tunnel-section"),
+            el.hasAttribute("data-tunnel-section") ||
+            el.hasAttribute("data-morph-section"),
         };
       });
     };
@@ -298,6 +300,7 @@ export default function ClientEffects() {
 
     let horizontalController: MotionController | null = null;
     let tunnelController: MotionController | null = null;
+    let morphController: MotionController | null = null;
     let parallaxController: MotionController | null = null;
     let pinnedController: MotionController | null = null;
     let stackingController: MotionController | null = null;
@@ -328,6 +331,7 @@ export default function ClientEffects() {
       stage2Done = true;
       horizontalController = initHorizontalScroll();
       tunnelController = initPerspectiveTunnel();
+      morphController = initScrollMorph();
       parallaxController = initParallaxScroll();
     };
 
@@ -385,6 +389,7 @@ export default function ClientEffects() {
       scrollRevealController.refresh();
       horizontalController?.refresh();
       tunnelController?.refresh();
+      morphController?.refresh();
       observeSections();
       scheduleCrossfade();
       parallaxController?.refresh();
@@ -425,6 +430,7 @@ export default function ClientEffects() {
       scrollRevealController.destroy();
       horizontalController?.destroy();
       tunnelController?.destroy();
+      morphController?.destroy();
       parallaxController?.destroy();
       pinnedController?.destroy();
       stackingController?.destroy();

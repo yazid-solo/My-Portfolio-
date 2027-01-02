@@ -1,13 +1,12 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { usePortfolio } from "@/context/PortfolioContext";
 import { useCountUpGroup } from "@/hooks/useCountUpGroup";
 import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import CascadeText from "@/components/ui/CascadeText";
-import type { ToolItem } from "@/types/portfolio";
 
 interface TechStackMeta {
   track: { id: string; en: string };
@@ -61,6 +60,39 @@ const TECH_STACK_NAMES = new Set([
   "supabase",
 ]);
 
+const SOFTWARE_TOOL_META: Record<string, TechStackMeta> = {
+  figma: { track: { id: "UI / UX", en: "UI / UX" }, role: { id: "Prototipe UI", en: "UI Prototyping" } },
+  git: { track: { id: "Versi", en: "VCS" }, role: { id: "Branch & Sync", en: "Branch & Sync" } },
+  github: { track: { id: "Kolaborasi", en: "Collab" }, role: { id: "Repo & PR Flow", en: "Repo & PR Flow" } },
+  gitlab: { track: { id: "Kolaborasi", en: "Collab" }, role: { id: "CI & Review", en: "CI & Review" } },
+  vercel: { track: { id: "Deploy", en: "Deploy" }, role: { id: "Next.js Cloud", en: "Next.js Cloud" } },
+  netlify: { track: { id: "Deploy", en: "Deploy" }, role: { id: "Static & PWA", en: "Static & PWA" } },
+  postman: { track: { id: "Testing", en: "Testing" }, role: { id: "Debug REST API", en: "REST Debugging" } },
+  canva: { track: { id: "Visual", en: "Visual" }, role: { id: "Poster & Grafis", en: "Posters & Assets" } },
+  photoshop: { track: { id: "Visual", en: "Visual" }, role: { id: "Edit & Retouch", en: "Image Editing" } },
+  "ms excel": { track: { id: "Office", en: "Office" }, role: { id: "Pivot & Data", en: "Pivot & Data" } },
+  "ms word": { track: { id: "Office", en: "Office" }, role: { id: "Dokumentasi", en: "Documentation" } },
+  "ms powerpoint": { track: { id: "Office", en: "Office" }, role: { id: "Presentasi", en: "Presentations" } },
+  pytest: { track: { id: "Testing", en: "Testing" }, role: { id: "Unit Test API", en: "API Unit Tests" } },
+  docker: { track: { id: "DevOps", en: "DevOps" }, role: { id: "Container Dasar", en: "Basic Containers" } },
+  swagger: { track: { id: "API Docs", en: "API Docs" }, role: { id: "Spec OpenAPI", en: "OpenAPI Spec" } },
+  phpmyadmin: { track: { id: "DB Tool", en: "DB Tool" }, role: { id: "Admin MySQL", en: "MySQL Admin" } },
+  "google colab": { track: { id: "Notebook", en: "Notebook" }, role: { id: "Cloud Python", en: "Cloud Python" } },
+  capcut: { track: { id: "Media", en: "Media" }, role: { id: "Editing Video", en: "Video Editing" } },
+  chatgpt: { track: { id: "AI Tool", en: "AI Tool" }, role: { id: "Riset & Prompt", en: "Research & Code" } },
+  "github copilot": { track: { id: "AI Coding", en: "AI Coding" }, role: { id: "Pair Assistant", en: "Pair Assistant" } },
+  claude: { track: { id: "AI Tool", en: "AI Tool" }, role: { id: "Analisis Kode", en: "Code Reasoning" } },
+  "google gemini": { track: { id: "AI Stack", en: "AI Stack" }, role: { id: "Integrasi Web AI", en: "Web AI API" } },
+  "antigravity ide": { track: { id: "AI IDE", en: "AI IDE" }, role: { id: "Alur Agentic", en: "Agentic Flow" } },
+  kiro: { track: { id: "AI IDE", en: "AI IDE" }, role: { id: "Spec-Driven Dev", en: "Spec-Driven Dev" } },
+  stitch: { track: { id: "UI AI", en: "UI AI" }, role: { id: "Eksplorasi UI", en: "UI Exploration" } },
+};
+
+const DEFAULT_SOFTWARE_META: TechStackMeta = {
+  track: { id: "Tools", en: "Tools" },
+  role: { id: "Alur Kerja", en: "Workflow Tool" },
+};
+
 function parseInlineStyle(styleStr?: string): React.CSSProperties | undefined {
   if (!styleStr) return undefined;
   const out: Record<string, string> = {};
@@ -74,100 +106,22 @@ function parseInlineStyle(styleStr?: string): React.CSSProperties | undefined {
   return out as React.CSSProperties;
 }
 
-function MarqueeRow({ items, direction }: { items: ToolItem[]; direction: "left" | "right" }) {
-  const rowRef = useRef<HTMLDivElement>(null);
-
-  // Build one base group (~22 items, ~2,880px CSS width — well below 8,192px/16,384px GPU texture caps even at 2x DPI)
-  const baseGroup = items.length < 16 ? [...items, ...items] : items;
-
-  // Auto-pause marquee animation when off-screen or tab is hidden (0% idle GPU usage)
-  useEffect(() => {
-    const el = rowRef.current;
-    if (!el) return;
-    let inView = false;
-    let tabVisible = !document.hidden;
-
-    const syncState = () => {
-      el.classList.toggle("marquee-paused", !inView || !tabVisible);
-    };
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        const latest = entries[entries.length - 1];
-        if (!latest) return;
-        let visible = latest.isIntersecting;
-        if (!visible) {
-          const rect = latest.boundingClientRect;
-          visible = rect.bottom > -120 && rect.top < window.innerHeight + 120;
-        }
-        inView = visible;
-        syncState();
-      },
-      { rootMargin: "200px 0px", threshold: 0 }
-    );
-    io.observe(el);
-
-    const onVisibility = () => {
-      tabVisible = !document.hidden;
-      syncState();
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-
-    return () => {
-      io.disconnect();
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
-  }, []);
-
-  const trackClass = direction === "left" ? "marquee-group-left" : "marquee-group-right";
-
-  const renderGroup = (suffix: string, hidden: boolean) => (
-    <div className={`marquee-group ${trackClass}`} aria-hidden={hidden || undefined}>
-      {baseGroup.map((tool, idx) => (
-        <div
-          key={`${suffix}-${tool.name}-${idx}`}
-          className="tool-item"
-          style={{ "--tool-color": tool.color || "var(--accent)" } as React.CSSProperties}
-        >
-          <div className="tool-glow" style={{ background: tool.color || "var(--accent)" }} />
-          <div className="tool-icon-ring">
-            <div className="tool-icon-inner">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={tool.icon}
-                alt={hidden ? "" : tool.name}
-                loading="lazy"
-                decoding="async"
-                width={26}
-                height={26}
-                style={parseInlineStyle(tool.style)}
-              />
-            </div>
-          </div>
-          <span className="tool-name">{tool.name}</span>
-        </div>
-      ))}
-    </div>
-  );
-
-  return (
-    <div ref={rowRef} className="marquee-row marquee-paused">
-      {renderGroup("a", false)}
-      {renderGroup("b", true)}
-    </div>
-  );
-}
-
 export function ToolsMarqueeSection() {
   const { d, t } = usePortfolio();
   const smoothScrollTo = useSmoothScroll();
   const tunnelSecRef = useRef<HTMLElement>(null);
+  const [flippedIdx, setFlippedIdx] = useState<number | null>(null);
 
   const techStackItems = PROFILE.tools.filter((item) => TECH_STACK_NAMES.has(item.name.toLowerCase()));
   const softwareToolItems = PROFILE.tools.filter((item) => !TECH_STACK_NAMES.has(item.name.toLowerCase()));
 
   const tunnelCards = techStackItems.map((tool) => {
     const meta = TECH_STACK_META[tool.name.toLowerCase()] || DEFAULT_TECH_META;
+    return { ...meta, name: tool.name, tool };
+  });
+
+  const morphCards = softwareToolItems.map((tool) => {
+    const meta = SOFTWARE_TOOL_META[tool.name.toLowerCase()] || DEFAULT_SOFTWARE_META;
     return { ...meta, name: tool.name, tool };
   });
 
@@ -202,118 +156,211 @@ export function ToolsMarqueeSection() {
   };
 
   return (
-    <section
-      id="skills-tools-section"
-      ref={tunnelSecRef}
-      data-tunnel-section="skills-tunnel"
-      className="tools-tunnel-section below-fold-section"
-      style={{
-        position: "relative",
-        background: "linear-gradient(180deg, var(--bg) 0%, #091122 14%, #0b1326 84%, var(--bg) 100%)",
-      }}
-    >
-      {/* ========== PART 1: 4D SPATIAL PERSPECTIVE TUNNEL (Exclusively ALL Tech Stack) ========== */}
-      <div className="tunnel-runway" data-tunnel-runway="">
-        <div className="tunnel-stage" data-tunnel-stage="">
-          {/* Layer 0: Atmospheric Blueprint Dot-Grid & Radial Nebula Aura */}
-          <div className="tunnel-bg-grid" data-tunnel-grid="" aria-hidden="true" />
-          <div className="tunnel-bg-aura" aria-hidden="true" />
+    <>
+      <section
+        id="skills-tools-section"
+        ref={tunnelSecRef}
+        data-tunnel-section="skills-tunnel"
+        className="tools-tunnel-section below-fold-section"
+        style={{
+          position: "relative",
+          background: "linear-gradient(180deg, var(--bg) 0%, #091122 14%, #0b1326 84%, var(--bg) 100%)",
+        }}
+      >
+        {/* ========== ACT 1: 4D SPATIAL PERSPECTIVE TUNNEL (Exclusively ALL 18 Tech Stack) ========== */}
+        <div className="tunnel-runway" data-tunnel-runway="">
+          <div className="tunnel-stage" data-tunnel-stage="">
+            {/* Layer 0: Atmospheric Blueprint Dot-Grid & Radial Nebula Aura */}
+            <div className="tunnel-bg-grid" data-tunnel-grid="" aria-hidden="true" />
+            <div className="tunnel-bg-aura" aria-hidden="true" />
 
-          {/* Layer 1: Concentric 3D Orbital Depth Rings (Counter-Rotating Scroll Parallax) */}
-          <div className="tunnel-ring tunnel-ring-inner" data-tunnel-ring-inner="" aria-hidden="true" />
-          <div className="tunnel-ring tunnel-ring-outer" data-tunnel-ring-outer="" aria-hidden="true" />
+            {/* Layer 1: Concentric 3D Orbital Depth Rings (Counter-Rotating Scroll Parallax) */}
+            <div className="tunnel-ring tunnel-ring-inner" data-tunnel-ring-inner="" aria-hidden="true" />
+            <div className="tunnel-ring tunnel-ring-outer" data-tunnel-ring-outer="" aria-hidden="true" />
 
-          {/* Layer 2: Central Anchor Editorial Typography */}
-          <div className="tunnel-anchor" data-tunnel-anchor="">
-            <p className="section-label tunnel-eyebrow">
-              {d("idx_skills_label", "SKILLS")} · {d("idx_skills_stack", "TECH STACK")} ({tunnelCards.length})
-            </p>
-            <h2 className="section-title tunnel-heading">
-              {d("idx_skills_title", "Teknologi & Tools")}
-            </h2>
-            <div className="accent-line tunnel-accent-line" />
-          </div>
+            {/* Layer 2: Central Anchor Editorial Typography */}
+            <div className="tunnel-anchor" data-tunnel-anchor="">
+              <p className="section-label tunnel-eyebrow">
+                {d("idx_skills_label", "SKILLS")} · {d("idx_skills_stack", "TECH STACK")} ({tunnelCards.length})
+              </p>
+              <h2 className="section-title tunnel-heading">
+                {d("idx_skills_title", "Teknologi & Tools")}
+              </h2>
+              <div className="accent-line tunnel-accent-line" />
+            </div>
 
-          {/* Layer 3: 3D Z-Space Spatial Spiral Tech Stack Cards (Desktop & Mobile 3D Z-flight; Reduced-Motion: Snap Rail) */}
-          <div className="tunnel-cards-plane" role="list" aria-label={t({ id: `${tunnelCards.length} Tech Stack pemrograman`, en: `${tunnelCards.length} Tech Stack technologies` })}>
-            {tunnelCards.map((entry, idx) => {
-              const idxStr = String(idx + 1).padStart(2, "0");
-              const color = entry.tool.color || "var(--accent)";
-              return (
-                <div
-                  key={entry.name}
-                  role="listitem"
-                  data-tunnel-card=""
-                  className="tunnel-card-slot"
-                  style={{ ["--tool-color" as string]: color, zIndex: idx + 1 } as React.CSSProperties}
-                >
-                  <button
-                    type="button"
-                    className="tunnel-card-surface"
-                    onClick={() => handleCardJump(idx)}
-                    aria-label={`${entry.name} — ${t(entry.role)}`}
+            {/* Layer 3: 3D Z-Space Spatial Spiral Tech Stack Cards (Desktop & Mobile 3D Z-flight; Reduced-Motion: Snap Rail) */}
+            <div className="tunnel-cards-plane" role="list" aria-label={t({ id: `${tunnelCards.length} Tech Stack pemrograman`, en: `${tunnelCards.length} Tech Stack technologies` })}>
+              {tunnelCards.map((entry, idx) => {
+                const idxStr = String(idx + 1).padStart(2, "0");
+                const color = entry.tool.color || "var(--accent)";
+                return (
+                  <div
+                    key={entry.name}
+                    role="listitem"
+                    data-tunnel-card=""
+                    className="tunnel-card-slot"
+                    style={{ ["--tool-color" as string]: color, zIndex: idx + 1 } as React.CSSProperties}
                   >
-                    <span className="tunnel-card-topline" aria-hidden="true" />
-                    <span className="tunnel-card-halo" aria-hidden="true" />
+                    <button
+                      type="button"
+                      className="tunnel-card-surface"
+                      onClick={() => handleCardJump(idx)}
+                      aria-label={`${entry.name} — ${t(entry.role)}`}
+                    >
+                      <span className="tunnel-card-topline" aria-hidden="true" />
+                      <span className="tunnel-card-halo" aria-hidden="true" />
 
-                    <div className="tunnel-card-head">
-                      <span className="tunnel-card-track">{t(entry.track)}</span>
-                      <span className="tunnel-card-idx tabular-num">{idxStr}</span>
-                    </div>
-
-                    <div className="tunnel-card-medallion">
-                      <div className="tunnel-card-medallion-inner">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={entry.tool.icon}
-                          alt={entry.name}
-                          loading="lazy"
-                          decoding="async"
-                          width={40}
-                          height={40}
-                          style={parseInlineStyle(entry.tool.style)}
-                        />
+                      <div className="tunnel-card-head">
+                        <span className="tunnel-card-track">{t(entry.track)}</span>
+                        <span className="tunnel-card-idx tabular-num">{idxStr}</span>
                       </div>
-                    </div>
 
-                    <div className="tunnel-card-foot">
-                      <span className="tunnel-card-title">{entry.name}</span>
-                      <span className="tunnel-card-role">{t(entry.role)}</span>
-                    </div>
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
+                      <div className="tunnel-card-medallion">
+                        <div className="tunnel-card-medallion-inner">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={entry.tool.icon}
+                            alt={entry.name}
+                            loading="lazy"
+                            decoding="async"
+                            width={40}
+                            height={40}
+                            style={parseInlineStyle(entry.tool.style)}
+                          />
+                        </div>
+                      </div>
 
-      {/* ========== PART 2: SOFTWARE & TOOLS CONTINUOUS MARQUEE (Unchanged Smooth Glide, Zero Tech Stack Duplication) ========== */}
-      <div className="tools-marquee-deck cv-auto-marquee">
-        <div
-          aria-hidden="true"
-          data-parallax="-0.10"
-          data-parallax-max="24"
-          data-parallax-scope="section"
-          style={{ position: "absolute", inset: "-32px 0", background: "radial-gradient(ellipse 68% 54% at 50% 45%, rgba(var(--accent-rgb), 0.06) 0%, transparent 72%)", pointerEvents: "none", zIndex: 0 }}
-        />
-
-        <div className="container" style={{ position: "relative", zIndex: 2 }}>
-          <div className="gallery-nav-wrapper reveal" data-parallax-emerge="" data-emerge-y="34" style={{ marginBottom: "1rem" }}>
-            <div className="marquee-wrapper" style={{ padding: "0.75rem 0 1rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.75rem", margin: "0 0 0.85rem 0" }}>
-                <span aria-hidden="true" style={{ height: "1px", width: "42px", flexShrink: 1, minWidth: "16px", background: "linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.55))" }} />
-                <p style={{ color: "var(--text-muted)", fontSize: "0.76rem", fontFamily: "var(--font-mono)", letterSpacing: "0.14em", textTransform: "uppercase", margin: 0, fontWeight: 700, textAlign: "center" }}>
-                  {d("idx_skills_soft", "Perangkat Lunak & Tools")} ({softwareToolItems.length})
-                </p>
-                <span aria-hidden="true" style={{ height: "1px", width: "42px", flexShrink: 1, minWidth: "16px", background: "linear-gradient(90deg, rgba(var(--accent-rgb), 0.55), transparent)" }} />
-              </div>
-              <MarqueeRow items={softwareToolItems} direction="right" />
+                      <div className="tunnel-card-foot">
+                        <span className="tunnel-card-title">{entry.name}</span>
+                        <span className="tunnel-card-role">{t(entry.role)}</span>
+                      </div>
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      {/* ========== ACT 2: 4D SCROLL-MORPH ORBITAL RING -> CONVEX RAINBOW ARCH (Exclusively ALL 25 Software & Tools) ========== */}
+      <section
+        id="software-tools-section"
+        data-morph-section="software-morph"
+        className="tools-morph-section below-fold-section"
+        style={{
+          position: "relative",
+          background: "linear-gradient(180deg, var(--bg) 0%, #091224 14%, #0b1428 86%, var(--bg) 100%)",
+        }}
+      >
+        <div className="morph-runway" data-morph-runway="">
+          <div className="morph-stage" data-morph-stage="">
+            {/* Layer 0: Parallax Blueprint Grid, Nebula Glow & Orbital Guide */}
+            <div className="morph-bg-grid" data-morph-grid="" aria-hidden="true" />
+            <div className="morph-bg-aura" aria-hidden="true" />
+            <div className="morph-ring-guide" data-morph-ring="" aria-hidden="true" />
+
+            {/* Layer 1: Circle-Phase Centered Typography (dissolves cleanly as Ring morphs to Rainbow Arch) */}
+            <div className="morph-intro-anchor" data-morph-intro="">
+              <p className="section-label morph-eyebrow">
+                {d("idx_skills_soft", "Perangkat Lunak & Tools")} ({morphCards.length})
+              </p>
+              <h2 className="section-title morph-intro-heading">
+                {t({ id: "Ekosistem Kerja Digital", en: "Digital Workflow Stack" })}
+              </h2>
+              <div className="accent-line morph-accent-line" />
+              <p className="morph-intro-cue">
+                {t({ id: "Gulir untuk membuka lengkung 3D", en: "Scroll to unfold the 3D arch" })}
+              </p>
+            </div>
+
+            {/* Layer 2: Arch-Phase Editorial Header (glides smoothly into top canvas as Rainbow Arch forms) */}
+            <div className="morph-arc-header" data-morph-header="">
+              <p className="section-label morph-eyebrow">
+                {d("idx_skills_soft", "Perangkat Lunak & Tools")} · {morphCards.length}
+              </p>
+              <h2 className="section-title morph-arc-heading">
+                {t({ id: "Alat Desain, Deploy & AI", en: "Design, Deploy & AI Tools" })}
+              </h2>
+              <p className="morph-arc-sub">
+                {t({
+                  id: "Arahkan kursor atau ketuk kartu untuk membalik detail peran setiap perangkat.",
+                  en: "Hover or tap any card to flip and inspect each tool's workflow role.",
+                })}
+              </p>
+            </div>
+
+            {/* Layer 3: 25 Pure-GPU 3D Flip Cards (Wave Line -> 360° Ring -> Rainbow Bottom Arch Sweep -> Parallax Exit) */}
+            <div
+              className="morph-cards-plane"
+              role="list"
+              aria-label={t({
+                id: `${morphCards.length} Perangkat Lunak dan Tools`,
+                en: `${morphCards.length} Software and Workflow Tools`,
+              })}
+            >
+              {morphCards.map((entry, idx) => {
+                const idxStr = String(idx + 1).padStart(2, "0");
+                const color = entry.tool.color || "var(--accent)";
+                const isFlipped = flippedIdx === idx;
+                return (
+                  <div
+                    key={entry.name}
+                    role="listitem"
+                    data-morph-card=""
+                    data-flipped={isFlipped ? "true" : undefined}
+                    className="morph-card-slot"
+                    style={{ ["--tool-color" as string]: color, zIndex: idx + 1 } as React.CSSProperties}
+                  >
+                    <button
+                      type="button"
+                      className={`morph-card-btn${isFlipped ? " is-flipped" : ""}`}
+                      onClick={() => setFlippedIdx((prev) => (prev === idx ? null : idx))}
+                      aria-pressed={isFlipped}
+                      aria-label={`${entry.name} — ${t(entry.track)} · ${t(entry.role)}`}
+                    >
+                      <span className="morph-card-inner">
+                        {/* Front Face */}
+                        <span className="morph-card-face morph-face-front">
+                          <span className="morph-card-topline" aria-hidden="true" />
+                          <span className="morph-card-halo" aria-hidden="true" />
+                          <span className="morph-card-index tabular-num">{idxStr}</span>
+                          <span className="morph-card-medallion">
+                            <span className="morph-card-medallion-inner">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={entry.tool.icon}
+                                alt={entry.name}
+                                loading="lazy"
+                                decoding="async"
+                                width={28}
+                                height={28}
+                                style={parseInlineStyle(entry.tool.style)}
+                              />
+                            </span>
+                          </span>
+                          <span className="morph-card-name">{entry.name}</span>
+                        </span>
+
+                        {/* Back Face (3D Flip Detail) */}
+                        <span className="morph-card-face morph-face-back">
+                          <span className="morph-card-topline" aria-hidden="true" />
+                          <span className="morph-back-track">{t(entry.track)}</span>
+                          <span className="morph-back-title">{entry.name}</span>
+                          <span className="morph-back-divider" aria-hidden="true" />
+                          <span className="morph-back-role">{t(entry.role)}</span>
+                        </span>
+                      </span>
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
 

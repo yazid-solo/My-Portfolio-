@@ -14757,13 +14757,6 @@ html.light .cs-feature-card {
   }
 }
 
-/* Seamless Software & Tools Marquee Deck Below Tunnel */
-.tools-marquee-deck {
-  position: relative;
-  overflow: hidden;
-  padding: 2.25rem 0 4.75rem;
-}
-
 /* Mobile & Small Portrait 3D Spatial Tunnel Calibration (360px - 767px) */
 @media (max-width: 767px) {
   [data-tunnel-mode="spatial"] .tunnel-card-slot {
@@ -14831,8 +14824,643 @@ html.light .cs-feature-card {
     width: 340px;
     height: 340px;
   }
+}
 
-  .tools-marquee-deck {
-    padding: 1.5rem 0 3.75rem;
+/* ============================================================
+   4D SCROLL-MORPH ORBITAL RING -> RAINBOW ARCH (.tools-morph-*)
+   Pure GPU `translate3d` + `rotate` + `scale3d` + `rotateY(180deg)`
+   Zero backdrop-filter blur, Zero CLS, Zero wheel/touch trapping
+   ============================================================ */
+.tools-morph-section {
+  position: relative;
+  z-index: 2;
+}
+
+.morph-runway {
+  position: relative;
+  width: 100%;
+}
+
+/* Pre-reserve exact morph runway height across Mobile, Tablet & Desktop so CLS === 0 on Frame 1 */
+@media (prefers-reduced-motion: no-preference) {
+  .tools-morph-section:not([data-morph-mode="static"]) .morph-runway {
+    height: 2450px;
+  }
+
+  @media (min-width: 768px) {
+    .tools-morph-section:not([data-morph-mode="static"]) .morph-runway {
+      height: 2850px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .tools-morph-section:not([data-morph-mode="static"]) .morph-runway {
+      height: 3200px;
+    }
+  }
+}
+
+.morph-stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4.5rem 0 3rem;
+}
+
+[data-morph-mode="morph"] .morph-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  padding: 0;
+}
+
+/* Parallax blueprint dot-grid, atmospheric radial glow & orbital guide */
+.morph-bg-grid {
+  position: absolute;
+  inset: -64px;
+  pointer-events: none;
+  z-index: 0;
+  background-image: radial-gradient(rgba(var(--accent-rgb), 0.22) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(ellipse 68% 66% at 50% 50%, #000 44%, transparent 100%);
+  mask-image: radial-gradient(ellipse 68% 66% at 50% 50%, #000 44%, transparent 100%);
+  opacity: 0.46;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.morph-bg-aura {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 62% 52% at 50% 58%, rgba(var(--accent-rgb), 0.14) 0%, rgba(99, 102, 241, 0.06) 38%, transparent 72%);
+}
+
+.morph-ring-guide {
+  position: absolute;
+  width: min(62vmin, 520px);
+  height: min(62vmin, 520px);
+  border-radius: 50%;
+  border: 1px dashed rgba(var(--accent-rgb), 0.24);
+  box-shadow: inset 0 0 60px rgba(var(--accent-rgb), 0.05);
+  pointer-events: none;
+  z-index: 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Circle-phase centered editorial anchor */
+.morph-intro-anchor {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 1rem;
+  max-width: 390px;
+  pointer-events: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.morph-eyebrow {
+  text-shadow: 0 0 14px rgba(var(--accent-rgb), 0.6);
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  margin-bottom: 0.45rem;
+}
+
+.morph-intro-heading {
+  font-size: clamp(1.35rem, 2.8vw, 2.35rem);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-shadow: 0 8px 28px rgba(0, 0, 0, 0.9);
+  margin: 0;
+}
+
+.morph-accent-line {
+  margin: 0.7rem auto 0 !important;
+  height: 3px !important;
+  box-shadow: 0 0 14px var(--accent);
+}
+
+.morph-intro-cue {
+  margin: 0.8rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(148, 163, 184, 0.78);
+}
+
+/* Rainbow-Arch top editorial header (emerges cleanly once Ring morphs to Arch) */
+.morph-arc-header {
+  position: absolute;
+  top: clamp(82px, 13.5svh, 132px);
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 1.25rem;
+  max-width: 620px;
+  opacity: 0;
+  pointer-events: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.morph-arc-heading {
+  font-size: clamp(1.65rem, 3.6vw, 2.85rem);
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  text-shadow: 0 8px 28px rgba(0, 0, 0, 0.9);
+  margin: 0;
+}
+
+.morph-arc-sub {
+  margin: 0.65rem 0 0;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: rgba(148, 163, 184, 0.88);
+  max-width: 44ch;
+}
+
+/* Morph-Mode 3D Card Plane (authored at peak 1:1 Arch Apex resolution, scaled <= 1.0) */
+[data-morph-mode="morph"] .morph-cards-plane {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+[data-morph-mode="morph"] .morph-card-slot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 112px;
+  height: 144px;
+  opacity: 0;
+  visibility: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+[data-morph-mode="morph"] .morph-card-slot[data-morph-apex="true"] {
+  z-index: 40 !important;
+}
+
+[data-morph-mode="morph"] .morph-card-slot[data-flipped="true"],
+[data-morph-mode="morph"] .morph-card-slot:hover {
+  z-index: 60 !important;
+}
+
+/* Static / Reduced-Motion Fallback: Calm Responsive Grid with 3D Flip */
+.tools-morph-section:not([data-morph-mode="morph"]) .morph-ring-guide,
+.tools-morph-section:not([data-morph-mode="morph"]) .morph-intro-anchor {
+  display: none;
+}
+
+.tools-morph-section:not([data-morph-mode="morph"]) .morph-arc-header {
+  position: relative;
+  top: auto;
+  opacity: 1 !important;
+  transform: none !important;
+  margin-bottom: 2rem;
+}
+
+.tools-morph-section:not([data-morph-mode="morph"]) .morph-cards-plane {
+  position: relative;
+  z-index: 4;
+  width: min(100% - 2rem, 1120px);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+  gap: 0.85rem;
+}
+
+.tools-morph-section:not([data-morph-mode="morph"]) .morph-card-slot {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 112 / 144;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* 3D Flip Card Button & Dual Faces (Zero backdrop-filter blur!) */
+.morph-card-btn {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  perspective: 900px;
+  color: var(--text);
+  text-align: center;
+  touch-action: manipulation;
+}
+
+.morph-card-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 16px;
+}
+
+.morph-card-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.morph-card-btn.is-flipped .morph-card-inner {
+  transform: rotateY(180deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .morph-card-btn:hover .morph-card-inner {
+    transform: rotateY(180deg);
+  }
+}
+
+.morph-card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: linear-gradient(
+    158deg,
+    rgba(16, 26, 52, 0.96) 0%,
+    rgba(9, 15, 32, 0.98) 100%
+  );
+  box-shadow:
+    0 18px 36px rgba(0, 0, 0, 0.56),
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 0.5rem 0.72rem;
+  transition: border-color 0.28s ease, box-shadow 0.32s ease;
+}
+
+[data-morph-apex="true"] .morph-face-front {
+  border-color: var(--tool-color, var(--accent));
+  box-shadow:
+    0 22px 44px rgba(0, 0, 0, 0.68),
+    0 0 24px rgba(var(--accent-rgb), 0.28);
+}
+
+.morph-face-back {
+  transform: rotateY(180deg);
+  justify-content: center;
+  gap: 0.35rem;
+  border-color: var(--tool-color, var(--accent));
+  background: linear-gradient(
+    160deg,
+    rgba(14, 24, 48, 0.98) 0%,
+    rgba(7, 12, 26, 0.99) 100%
+  );
+  box-shadow:
+    0 20px 40px rgba(0, 0, 0, 0.66),
+    0 0 20px rgba(var(--accent-rgb), 0.22);
+}
+
+.morph-card-topline {
+  position: absolute;
+  top: 0;
+  left: 18%;
+  right: 18%;
+  height: 2px;
+  border-radius: 99px;
+  background: var(--tool-color, var(--accent));
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.morph-card-halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 96px;
+  height: 96px;
+  transform: translate3d(-50%, -54%, 0);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--tool-color, var(--accent)) 0%, transparent 68%);
+  opacity: 0.19;
+  pointer-events: none;
+}
+
+[data-morph-apex="true"] .morph-card-halo {
+  opacity: 0.34;
+}
+
+.morph-card-index {
+  position: relative;
+  z-index: 2;
+  align-self: flex-end;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: var(--tool-color, var(--accent));
+  opacity: 0.85;
+  line-height: 1;
+}
+
+.morph-card-medallion {
+  position: relative;
+  z-index: 2;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 23, 42, 0.9);
+  box-shadow:
+    0 10px 20px rgba(0, 0, 0, 0.45),
+    inset 0 1px 1px rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.morph-card-medallion-inner {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.morph-card-medallion-inner img {
+  width: 26px;
+  height: 26px;
+  max-width: 68%;
+  max-height: 68%;
+  object-fit: contain;
+  display: block;
+}
+
+.morph-card-name {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.morph-back-track {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tool-color, var(--accent));
+}
+
+.morph-back-title {
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.18;
+}
+
+.morph-back-divider {
+  width: 26px;
+  height: 1.5px;
+  border-radius: 99px;
+  background: var(--tool-color, var(--accent));
+  opacity: 0.75;
+}
+
+.morph-back-role {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 600;
+  color: rgba(203, 213, 225, 0.9);
+  line-height: 1.3;
+}
+
+/* Tablet Calibration (768px - 1023px) */
+@media (min-width: 768px) and (max-width: 1023px) {
+  [data-morph-mode="morph"] .morph-card-slot {
+    width: 96px;
+    height: 124px;
+  }
+
+  .morph-card-medallion {
+    width: 46px;
+    height: 46px;
+  }
+
+  .morph-card-medallion-inner {
+    width: 34px;
+    height: 34px;
+  }
+
+  .morph-card-medallion-inner img {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* Short-Height Windows Laptop Calibration (1366x560 — vh 480-679px) */
+@media (min-width: 1024px) and (max-height: 679px) {
+  [data-morph-mode="morph"] .morph-card-slot {
+    width: 88px;
+    height: 112px;
+  }
+
+  .morph-ring-guide {
+    width: 340px;
+    height: 340px;
+  }
+
+  .morph-intro-anchor {
+    max-width: 245px;
+  }
+
+  .morph-intro-heading {
+    font-size: clamp(1.1rem, 1.9vw, 1.45rem);
+  }
+
+  .morph-intro-cue {
+    font-size: 0.56rem;
+    margin-top: 0.45rem;
+  }
+
+  .morph-arc-header {
+    top: 86px;
+  }
+
+  .morph-arc-heading {
+    font-size: clamp(1.38rem, 2.5vw, 1.98rem);
+  }
+
+  .morph-arc-sub {
+    font-size: 0.76rem;
+    margin-top: 0.35rem;
+  }
+
+  .morph-card-face {
+    border-radius: 13px;
+    padding: 0.48rem 0.34rem 0.54rem;
+  }
+
+  .morph-card-medallion {
+    width: 42px;
+    height: 42px;
+  }
+
+  .morph-card-medallion-inner {
+    width: 32px;
+    height: 32px;
+  }
+
+  .morph-card-medallion-inner img {
+    width: 21px;
+    height: 21px;
+  }
+
+  .morph-card-name {
+    font-size: 0.58rem;
+  }
+
+  .morph-back-title {
+    font-size: 0.66rem;
+  }
+
+  .morph-back-role {
+    font-size: 0.53rem;
+  }
+}
+
+/* Mobile Portrait Calibration (360px - 767px) */
+@media (max-width: 767px) {
+  [data-morph-mode="morph"] .morph-card-slot {
+    width: 76px;
+    height: 98px;
+  }
+
+  .morph-ring-guide {
+    width: 276px;
+    height: 276px;
+  }
+
+  .morph-intro-anchor {
+    max-width: 158px;
+    padding: 0 0.35rem;
+  }
+
+  .morph-eyebrow {
+    font-size: 0.5rem;
+    letter-spacing: 0.11em;
+    margin-bottom: 0.25rem;
+  }
+
+  .morph-intro-heading {
+    font-size: clamp(0.88rem, 4vw, 1.12rem);
+  }
+
+  .morph-accent-line {
+    margin-top: 0.4rem !important;
+    width: 30px !important;
+  }
+
+  .morph-intro-cue {
+    font-size: 0.48rem;
+    letter-spacing: 0.08em;
+    margin-top: 0.4rem;
+  }
+
+  .morph-arc-header {
+    top: clamp(78px, 12.5svh, 112px);
+    padding: 0 1rem;
+  }
+
+  .morph-arc-heading {
+    font-size: clamp(1.35rem, 6.4vw, 1.85rem);
+  }
+
+  .morph-arc-sub {
+    font-size: 0.76rem;
+    margin-top: 0.45rem;
+  }
+
+  .morph-card-face {
+    border-radius: 12px;
+    padding: 0.42rem 0.26rem 0.46rem;
+  }
+
+  .morph-card-index {
+    font-size: 0.5rem;
+  }
+
+  .morph-card-medallion {
+    width: 36px;
+    height: 36px;
+  }
+
+  .morph-card-medallion-inner {
+    width: 28px;
+    height: 28px;
+  }
+
+  .morph-card-medallion-inner img {
+    width: 18px;
+    height: 18px;
+  }
+
+  .morph-card-name {
+    font-size: 0.52rem;
+  }
+
+  .morph-back-track {
+    font-size: 0.46rem;
+  }
+
+  .morph-back-title {
+    font-size: 0.6rem;
+  }
+
+  .morph-back-role {
+    font-size: 0.48rem;
+  }
+}
+
+/* Reduced-Motion: disable 3D flip motion transition */
+@media (prefers-reduced-motion: reduce) {
+  .morph-card-inner {
+    transition: none;
   }
 }
