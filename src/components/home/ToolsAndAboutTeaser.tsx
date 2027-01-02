@@ -278,12 +278,12 @@ export function ToolsMarqueeSection() {
                 {d("idx_skills_soft", "Perangkat Lunak & Tools")}
               </p>
               <h2 className="section-title morph-arc-heading">
-                {t({ id: "Alat Desain, Deploy & AI", en: "Design, Deploy & AI Tools" })}
+                {t({ id: "Dari Desain hingga Produksi", en: "From Design to Production" })}
               </h2>
               <p className="morph-arc-sub">
                 {t({
-                  id: "Arahkan kursor atau ketuk kartu untuk membalik detail peran setiap perangkat.",
-                  en: "Hover or tap any card to flip and inspect each tool's workflow role.",
+                  id: "Perangkat kolaborasi, pengujian API, rilis produksi, hingga alur kerja AI yang menopang setiap tahap pengembangan.",
+                  en: "Collaboration, API testing, production release, and AI workflow tools supporting every stage of delivery.",
                 })}
               </p>
             </div>

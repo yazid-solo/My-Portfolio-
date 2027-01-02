@@ -14966,7 +14966,7 @@ html.light .cs-feature-card {
   align-items: center;
   text-align: center;
   padding: 0 1.25rem;
-  max-width: 620px;
+  max-width: 760px;
   opacity: 0;
   pointer-events: none;
   backface-visibility: hidden;
@@ -14987,7 +14987,7 @@ html.light .cs-feature-card {
   font-size: 0.86rem;
   line-height: 1.6;
   color: rgba(148, 163, 184, 0.88);
-  max-width: 44ch;
+  max-width: 50ch;
 }
 
 /* Morph-Mode 3D Card Plane (authored at peak 1:1 Arch Apex resolution, scaled <= 1.0) */
