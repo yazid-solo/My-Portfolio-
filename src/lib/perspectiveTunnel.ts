@@ -60,11 +60,14 @@ interface TunnelInstance {
 
 const DESKTOP_MIN_W = 1024;
 const DESKTOP_MIN_H = 480;
-const STAGGER_SPAN = 0.44;
 const FAR_Z = -1550;
 const NEAR_Z = 480;
 const VIEWPORT_MARGIN_PX = 280;
 const GOLDEN_ANGLE_RAD = 137.5 * (Math.PI / 180);
+
+function getStaggerSpan(total: number): number {
+  return total > 14 ? 0.3 : 0.44;
+}
 
 function clamp01(v: number): number {
   return v < 0 ? 0 : v > 1 ? 1 : v;
@@ -189,9 +192,11 @@ export function initPerspectiveTunnel(): MotionController {
     }
 
     // 5. 3D Z-Space Spatial Spiral Cards (pure GPU translate3d + rotateZ + opacity)
-    // Pre-seed mappedP by 0.065 so arriving at progress=0 immediately reveals deep glowing spatial depth cues
-    const mappedP = 0.065 + progress * 0.935;
+    // Scale stagger span cleanly for 18 Tech Stack cards (~6-8 simultaneous visible cards, never crowded)
     const total = inst.cards.length;
+    const staggerSpan = getStaggerSpan(total);
+    const seedOffset = total > 14 ? 0.045 : 0.065;
+    const mappedP = seedOffset + progress * (1 - seedOffset);
     const halfSpreadW = inst.stageW;
     const halfSpreadH = inst.stageH;
     const panStrength = inst.stageH < 640 ? 28 : 42;
@@ -200,8 +205,8 @@ export function initPerspectiveTunnel(): MotionController {
 
     for (let i = 0; i < total; i++) {
       const card = inst.cards[i];
-      const start = total > 1 ? (i / total) * (1 - STAGGER_SPAN) : 0;
-      const localP = (mappedP - start) / STAGGER_SPAN;
+      const start = total > 1 ? (i / total) * (1 - staggerSpan) : 0;
+      const localP = (mappedP - start) / staggerSpan;
 
       if (localP <= 0.002 || localP >= 0.998) {
         if (card.lastVisible || force) {

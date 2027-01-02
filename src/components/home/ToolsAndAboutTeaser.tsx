@@ -9,26 +9,36 @@ import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import CascadeText from "@/components/ui/CascadeText";
 import type { ToolItem } from "@/types/portfolio";
 
-interface TunnelToolMeta {
-  name: string;
+interface TechStackMeta {
   track: { id: string; en: string };
   role: { id: string; en: string };
 }
 
-const TUNNEL_CORE_STACK: TunnelToolMeta[] = [
-  { name: "Next.js", track: { id: "Frontend", en: "Frontend" }, role: { id: "App Router & SSR", en: "App Router & SSR" } },
-  { name: "React", track: { id: "Frontend", en: "Frontend" }, role: { id: "Arsitektur UI", en: "UI Architecture" } },
-  { name: "TypeScript", track: { id: "Bahasa", en: "Language" }, role: { id: "Strict Type-Safe", en: "Strict Type-Safe" } },
-  { name: "Tailwind CSS", track: { id: "Styling", en: "Styling" }, role: { id: "Sistem Desain", en: "Design System" } },
-  { name: "Python", track: { id: "Backend", en: "Backend" }, role: { id: "API & Automasi", en: "API & Automation" } },
-  { name: "FastAPI", track: { id: "Backend", en: "Backend" }, role: { id: "REST API Engine", en: "REST API Engine" } },
-  { name: "PostgreSQL", track: { id: "Database", en: "Database" }, role: { id: "Database Relasional", en: "Relational DB" } },
-  { name: "Supabase", track: { id: "Database", en: "Database" }, role: { id: "Auth & RLS DB", en: "Auth & RLS DB" } },
-  { name: "Docker", track: { id: "DevOps", en: "DevOps" }, role: { id: "Container Dasar", en: "Container Basics" } },
-  { name: "Figma", track: { id: "Desain", en: "Design" }, role: { id: "Prototipe UI/UX", en: "UI/UX Prototyping" } },
-  { name: "Google Gemini", track: { id: "AI Stack", en: "AI Stack" }, role: { id: "Integrasi AI Web", en: "Web AI Integration" } },
-  { name: "Antigravity IDE", track: { id: "AI IDE", en: "AI IDE" }, role: { id: "Workflow Agentic", en: "Agentic Workflow" } },
-];
+const TECH_STACK_META: Record<string, TechStackMeta> = {
+  html5: { track: { id: "Markup", en: "Markup" }, role: { id: "Semantic Web", en: "Semantic Web" } },
+  css3: { track: { id: "Styling", en: "Styling" }, role: { id: "Layout Responsif", en: "Responsive Layout" } },
+  javascript: { track: { id: "Bahasa", en: "Language" }, role: { id: "ES6+ & Web APIs", en: "ES6+ & Web APIs" } },
+  typescript: { track: { id: "Bahasa", en: "Language" }, role: { id: "Strict Type-Safe", en: "Strict Type-Safe" } },
+  python: { track: { id: "Backend", en: "Backend" }, role: { id: "API & Automasi", en: "API & Automation" } },
+  "next.js": { track: { id: "Frontend", en: "Frontend" }, role: { id: "App Router & SSR", en: "App Router & SSR" } },
+  react: { track: { id: "Frontend", en: "Frontend" }, role: { id: "Arsitektur UI", en: "UI Architecture" } },
+  "tailwind css": { track: { id: "Styling", en: "Styling" }, role: { id: "Sistem Desain", en: "Design System" } },
+  bootstrap: { track: { id: "Styling", en: "Styling" }, role: { id: "Komponen UI", en: "UI Components" } },
+  fastapi: { track: { id: "Backend", en: "Backend" }, role: { id: "REST API Engine", en: "REST API Engine" } },
+  pydantic: { track: { id: "Backend", en: "Backend" }, role: { id: "Validasi Skema", en: "Schema Validation" } },
+  vite: { track: { id: "Tooling", en: "Tooling" }, role: { id: "Fast Build Engine", en: "Fast Build Engine" } },
+  zustand: { track: { id: "State", en: "State" }, role: { id: "Manajemen State", en: "State Management" } },
+  "node.js": { track: { id: "Backend", en: "Backend" }, role: { id: "JS Runtime", en: "JS Runtime" } },
+  "express.js": { track: { id: "Backend", en: "Backend" }, role: { id: "REST Middleware", en: "REST Middleware" } },
+  mysql: { track: { id: "Database", en: "Database" }, role: { id: "Database Relasional", en: "Relational DB" } },
+  postgresql: { track: { id: "Database", en: "Database" }, role: { id: "Database Relasional", en: "Relational DB" } },
+  supabase: { track: { id: "Database", en: "Database" }, role: { id: "Auth & RLS DB", en: "Auth & RLS DB" } },
+};
+
+const DEFAULT_TECH_META: TechStackMeta = {
+  track: { id: "Tech Stack", en: "Tech Stack" },
+  role: { id: "Teknologi Inti", en: "Core Technology" },
+};
 
 const TECH_STACK_NAMES = new Set([
   "html5",
@@ -153,14 +163,16 @@ export function ToolsMarqueeSection() {
   const smoothScrollTo = useSmoothScroll();
   const tunnelSecRef = useRef<HTMLElement>(null);
 
-  const row1 = PROFILE.tools.filter((item) => TECH_STACK_NAMES.has(item.name.toLowerCase()));
-  const row2 = PROFILE.tools.filter((item) => !TECH_STACK_NAMES.has(item.name.toLowerCase()));
+  const techStackItems = PROFILE.tools.filter((item) => TECH_STACK_NAMES.has(item.name.toLowerCase()));
+  const softwareToolItems = PROFILE.tools.filter((item) => !TECH_STACK_NAMES.has(item.name.toLowerCase()));
 
-  const toolMap = new Map(PROFILE.tools.map((item) => [item.name.toLowerCase(), item]));
-  const tunnelCards = TUNNEL_CORE_STACK.map((meta) => {
-    const found = toolMap.get(meta.name.toLowerCase());
-    return found ? { ...meta, tool: found } : null;
-  }).filter((entry): entry is TunnelToolMeta & { tool: ToolItem } => entry !== null);
+  const tunnelCards = techStackItems.map((tool) => {
+    const meta = TECH_STACK_META[tool.name.toLowerCase()] || DEFAULT_TECH_META;
+    return { ...meta, name: tool.name, tool };
+  });
+
+  const staggerSpan = tunnelCards.length > 14 ? 0.3 : 0.44;
+  const seedOffset = tunnelCards.length > 14 ? 0.045 : 0.065;
 
   const jumpTunnelToFraction = (frac: number) => {
     const sec = tunnelSecRef.current;
@@ -196,7 +208,7 @@ export function ToolsMarqueeSection() {
         background: "linear-gradient(180deg, var(--bg) 0%, #091122 14%, #0b1326 84%, var(--bg) 100%)",
       }}
     >
-      {/* ========== PART 1: 4D SPATIAL PERSPECTIVE TUNNEL (12 Core Tools in Z-Space) ========== */}
+      {/* ========== PART 1: 4D SPATIAL PERSPECTIVE TUNNEL (Exclusively ALL Tech Stack) ========== */}
       <div className="tunnel-runway" data-tunnel-runway="">
         <div className="tunnel-stage" data-tunnel-stage="">
           {/* Layer 0: Atmospheric Blueprint Dot-Grid & Radial Nebula Aura */}
@@ -210,7 +222,7 @@ export function ToolsMarqueeSection() {
           {/* Layer 2: Central Anchor Editorial Typography */}
           <div className="tunnel-anchor" data-tunnel-anchor="">
             <p className="section-label tunnel-eyebrow">
-              {d("idx_skills_label", "SKILLS")} · 3D STACK CORRIDOR
+              {d("idx_skills_label", "SKILLS")} · {d("idx_skills_stack", "TECH STACK")} ({tunnelCards.length})
             </p>
             <h2 className="section-title tunnel-heading">
               {d("idx_skills_title", "Teknologi & Tools")}
@@ -218,27 +230,31 @@ export function ToolsMarqueeSection() {
             <div className="accent-line tunnel-accent-line" />
             <p className="tunnel-lead tunnel-lead-desktop">
               {t({
-                id: "Gulir untuk menembus 12 teknologi inti dalam ruang perspektif 3D — diikuti katalog lengkap 43 stack & tools aktif di bawah.",
-                en: "Scroll to fly through 12 core technologies in 3D perspective space — followed by the complete 43-tool active stack below.",
+                id: `Gulir ke bawah untuk menembus seluruh ${tunnelCards.length} Tech Stack pemrograman dalam ruang perspektif 3D — diikuti ${softwareToolItems.length} Perangkat Lunak & Tools di bawah.`,
+                en: `Scroll down to fly through all ${tunnelCards.length} core Tech Stack technologies in 3D perspective space — followed by ${softwareToolItems.length} Software & Tools below.`,
               })}
             </p>
             <p className="tunnel-lead tunnel-lead-mobile">
               {t({
-                id: "Geser menyamping untuk melihat 12 teknologi inti — diikuti katalog lengkap 43 stack & tools aktif di bawah.",
-                en: "Swipe sideways to explore 12 core technologies — followed by the complete 43-tool active stack below.",
+                id: `Geser menyamping untuk melihat seluruh ${tunnelCards.length} Tech Stack pemrograman — diikuti ${softwareToolItems.length} Perangkat Lunak & Tools di bawah.`,
+                en: `Swipe sideways to browse all ${tunnelCards.length} core Tech Stack technologies — followed by ${softwareToolItems.length} Software & Tools below.`,
               })}
             </p>
           </div>
 
-          {/* Layer 3: 3D Z-Space Spatial Spiral Tool Cards (Desktop: Z-flight | Mobile/Touch: Snap Rail) */}
-          <div className="tunnel-cards-plane" role="list" aria-label={t({ id: "12 teknologi inti", en: "12 core technologies" })}>
+          {/* Layer 3: 3D Z-Space Spatial Spiral Tech Stack Cards (Desktop: Z-flight | Mobile/Touch: Snap Rail) */}
+          <div className="tunnel-cards-plane" role="list" aria-label={t({ id: `${tunnelCards.length} Tech Stack pemrograman`, en: `${tunnelCards.length} Tech Stack technologies` })}>
             {tunnelCards.map((entry, idx) => {
               const idxStr = String(idx + 1).padStart(2, "0");
               const color = entry.tool.color || "var(--accent)";
-              const focusFrac =
+              const targetMapped =
                 tunnelCards.length > 1
-                  ? Math.min(0.98, Math.max(0.02, ((idx / tunnelCards.length) * (1 - 0.44) + 0.24 - 0.065) / 0.935))
+                  ? (idx / tunnelCards.length) * (1 - staggerSpan) + staggerSpan * 0.56
                   : 0.5;
+              const focusFrac = Math.min(
+                0.98,
+                Math.max(0.02, (targetMapped - seedOffset) / (1 - seedOffset))
+              );
               return (
                 <div
                   key={entry.name}
@@ -297,7 +313,7 @@ export function ToolsMarqueeSection() {
               </span>
               <span className="tunnel-hud-dot" aria-hidden="true" />
               <span className="tunnel-hud-active" data-tunnel-active-name="">
-                {tunnelCards[0]?.name || "Next.js"}
+                {tunnelCards[0]?.name || "HTML5"}
               </span>
             </div>
 
@@ -305,7 +321,7 @@ export function ToolsMarqueeSection() {
               className="tunnel-rail"
               onClick={handleRailClick}
               role="presentation"
-              title={t({ id: "Klik untuk melompat di lorong 3D", en: "Click to jump along the 3D tunnel" })}
+              title={t({ id: "Klik untuk melompat di lorong 3D Tech Stack", en: "Click to jump along the 3D Tech Stack tunnel" })}
             >
               <span className="tunnel-rail-fill" data-tunnel-progress="" />
             </div>
@@ -318,7 +334,7 @@ export function ToolsMarqueeSection() {
         </div>
       </div>
 
-      {/* ========== PART 2: COMPLETE 43-TOOL DUAL-ROW MARQUEE DECK (100% Preserved + Parallax) ========== */}
+      {/* ========== PART 2: SOFTWARE & TOOLS CONTINUOUS MARQUEE (Unchanged Smooth Glide, Zero Tech Stack Duplication) ========== */}
       <div className="tools-marquee-deck cv-auto-marquee">
         <div
           aria-hidden="true"
@@ -329,37 +345,16 @@ export function ToolsMarqueeSection() {
         />
 
         <div className="container" style={{ position: "relative", zIndex: 2 }}>
-          <div className="tools-deck-badge-row reveal">
-            <span className="tools-deck-pill">
-              <span className="tools-deck-pill-dot" aria-hidden="true" />
-              <span>
-                {t({
-                  id: `Katalog Lengkap · ${PROFILE.tools.length} Teknologi & Perangkat Aktif`,
-                  en: `Complete Catalog · ${PROFILE.tools.length} Active Technologies & Tools`,
-                })}
-              </span>
-            </span>
-          </div>
-
           <div className="gallery-nav-wrapper reveal" style={{ marginBottom: "1rem" }}>
             <div className="marquee-wrapper" style={{ padding: "0.75rem 0 1rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.75rem", margin: "0 0 0.65rem 0" }}>
-                <span aria-hidden="true" style={{ height: "1px", width: "36px", flexShrink: 1, minWidth: "16px", background: "linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.55))" }} />
-                <p style={{ color: "var(--text-muted)", fontSize: "0.74rem", fontFamily: "var(--font-mono)", letterSpacing: "0.14em", textTransform: "uppercase", margin: 0, fontWeight: 600, textAlign: "center" }}>
-                  {d("idx_skills_stack", "Tech Stack")}
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.75rem", margin: "0 0 0.85rem 0" }}>
+                <span aria-hidden="true" style={{ height: "1px", width: "42px", flexShrink: 1, minWidth: "16px", background: "linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.55))" }} />
+                <p style={{ color: "var(--text-muted)", fontSize: "0.76rem", fontFamily: "var(--font-mono)", letterSpacing: "0.14em", textTransform: "uppercase", margin: 0, fontWeight: 700, textAlign: "center" }}>
+                  {d("idx_skills_soft", "Perangkat Lunak & Tools")} ({softwareToolItems.length})
                 </p>
-                <span aria-hidden="true" style={{ height: "1px", width: "36px", flexShrink: 1, minWidth: "16px", background: "linear-gradient(90deg, rgba(var(--accent-rgb), 0.55), transparent)" }} />
+                <span aria-hidden="true" style={{ height: "1px", width: "42px", flexShrink: 1, minWidth: "16px", background: "linear-gradient(90deg, rgba(var(--accent-rgb), 0.55), transparent)" }} />
               </div>
-              <MarqueeRow items={row1} direction="left" />
-
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.75rem", margin: "1.6rem 0 0.65rem 0" }}>
-                <span aria-hidden="true" style={{ height: "1px", width: "36px", flexShrink: 1, minWidth: "16px", background: "linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.55))" }} />
-                <p style={{ color: "var(--text-muted)", fontSize: "0.74rem", fontFamily: "var(--font-mono)", letterSpacing: "0.14em", textTransform: "uppercase", margin: 0, fontWeight: 600, textAlign: "center" }}>
-                  {d("idx_skills_soft", "Software & Tools")}
-                </p>
-                <span aria-hidden="true" style={{ height: "1px", width: "36px", flexShrink: 1, minWidth: "16px", background: "linear-gradient(90deg, rgba(var(--accent-rgb), 0.55), transparent)" }} />
-              </div>
-              <MarqueeRow items={row2} direction="right" />
+              <MarqueeRow items={softwareToolItems} direction="right" />
             </div>
           </div>
         </div>
