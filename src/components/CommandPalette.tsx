@@ -164,7 +164,7 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
         kind: "action",
         run: () => {
           onClose();
-          window.open("/assets/CV/CV_Utama_MuchamadYazidArdani.pdf?v=2027c", "_blank", "noopener,noreferrer");
+          window.open("/assets/CV/CV_Utama_MuchamadYazidArdani.pdf?v=2027d", "_blank", "noopener,noreferrer");
         },
       },
       {
@@ -177,7 +177,7 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
         kind: "action",
         run: () => {
           onClose();
-          window.open("/assets/CV/CV_English_MuchamadYazidArdani.pdf?v=2027c", "_blank", "noopener,noreferrer");
+          window.open("/assets/CV/CV_English_MuchamadYazidArdani.pdf?v=2027d", "_blank", "noopener,noreferrer");
         },
       },
       {
